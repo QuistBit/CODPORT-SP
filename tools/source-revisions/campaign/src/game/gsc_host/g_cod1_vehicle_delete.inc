@@ -104,6 +104,36 @@ int G_Cod1VehicleHandoffCurrent(const GscEntityRef *q){
     return q&&l->active&&l->handoff&&!l->notifying&&l->detached.serial&&
         GscVehicleRef(q,&l->refs[0])&&GscVehicleDeleteScope()&&GscVehicleBodyMatches(&l->detached,q);
 }
+/* An existing named child keeps its physical parent after the script
+ * controller is retired. Only the exact pre-existing model and bone can
+ * read its retained DObj. No new lookup or script owner is created. */
+int G_Cod1VehicleBodyTag(const GscEntityRef *ref,const GscTreeModel *model,
+                         const char *name,int index,cod1ScriptTagResult_t *out){
+    GscVehicleBodyReceipt saved;
+    GscVehicleRow row={0};
+    GscTreeModel live={0};
+    cod1ScriptTagResult_t result;
+    if(!model||!name||!*name||index<0||gscVehicleBusy||!gscVehicleBankEpoch||
+       !GscVehicleRetainedHull(ref,0)||ref->epoch!=gscVehicleBankEpoch||GscVehicleFind(ref))return 0;
+    saved=gscVehicleBodies[ref->slot];
+    if((unsigned)index>=saved.boneCount||!saved.model[0]||
+       !memchr(saved.model,0,sizeof(saved.model)))return 0;
+    row.owner=saved.owner;row.serial=saved.serial;
+    live.key=GscVehicleKey(&row);live.topology=saved.topology;live.revision=saved.treeRevision;
+    if(memcmp(&live,model,sizeof(live)))return 0;
+    if(!out)return 1;
+    if(GscVehiclePrivate(out,sizeof(*out))||C1V14_Overlap(ref,sizeof(*ref),out,sizeof(*out))||
+       C1V14_Overlap(model,sizeof(*model),out,sizeof(*out)))return 0;
+    row.topology.topologySerial=saved.topology;row.topology.boneCount=saved.boneCount;
+    row.modelIndex=saved.modelIndex;memcpy(row.model,saved.model,sizeof(row.model));
+    row.treeRevision=saved.treeRevision;row.treeSpace=saved.treeSpace;row.treeCursor=saved.treeCursor;
+    if(GscVehicleDObjTag(&row,name,index,&result)!=1||gscVehicleBusy||
+       gscVehicleBankEpoch!=saved.owner.epoch||!GscVehicleRef(ref,&saved.owner)||
+       !GscVehicleRetainedHull(ref,0)||GscVehicleFind(ref)||
+       memcmp(&saved,gscVehicleBodies+ref->slot,sizeof(saved))||memcmp(model,&live,sizeof(live)))return 0;
+    *out=result;
+    return 1;
+}
 static int GscVehicleTransfer(GscVehicleDeleteLease *l,char *error,size_t cap){
     GscVehicleRow *r=l->row;
     const GscEntityRef *ref=l->refs;
@@ -126,6 +156,8 @@ static int GscVehicleTransfer(GscVehicleDeleteLease *l,char *error,size_t cap){
     b->contents=e->r.contents;
     memcpy(b->origin,e->r.currentOrigin,12);memcpy(b->angles,e->r.currentAngles,12);
     memcpy(b->mins,e->r.mins,12);memcpy(b->maxs,e->r.maxs,12);
+    b->treeSpace=r->treeSpace;b->treeCursor=r->treeCursor;b->boneCount=r->topology.boneCount;
+    memcpy(b->model,r->model,sizeof(b->model));
     l->detached=*b;
     memset(r,0,sizeof(*r));l->expected=*r;
     if(!GscVehicleDeleteCurrent())return 0;

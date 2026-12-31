@@ -15,6 +15,7 @@ CHECK = r"""
 enum {qtrue=1,qfalse=0};
 enum {MAX_GENTITIES=32,TR_STATIONARY=0,ET_GENERAL=0,COD1_VEHICLE_NET_MARKER=679};
 typedef float vec3_t[3];
+typedef struct {uint64_t runtime;} cod1PlaySpace_t;
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct ent {
  int inuse,health,neverFree,freetime;
@@ -26,6 +27,10 @@ typedef struct ent {
 } gentity_t;
 typedef struct {
  int present,committed,freeing,deleteAttempted,childLinked[2];
+ cod1PlaySpace_t treeSpace;
+ uint64_t treeCursor;
+ struct {unsigned boneCount;}topology;
+ char model[128];
  GscEntityRef owner,children[2],target;
  struct {int targetEntity,soundEntities[2];}record;
 } GscVehicleRow;
@@ -78,6 +83,7 @@ static void G_FreeEntity(gentity_t*e){
 static void retained(void){
  GscEntityRef ref={1,4,2};
  GscVehicleBodyReceipt*b=gscVehicleBodies+ref.slot;
+ GscVehicleRow row={0},*r=&row;
  gentity_t*e=g_entities+ref.slot;
  for(int flags=0;flags<=1;flags++)for(int masked=0;masked<=1;masked++){
   memset(b,0,sizeof(*b));memset(e,0,sizeof(*e));

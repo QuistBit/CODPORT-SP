@@ -13,6 +13,7 @@ HOST = r"""
 #include "cod1_dobj.h"
 #define CAR (SLOT-1)
 #define G_Cod1VehicleScriptTag(...) (abort(),0)
+#define G_Cod1VehicleBodyTag(...) (abort(),0)
 #define G_Cod1VehicleScriptTree(...) (abort(),0)
 #define G_Cod1LinkReadStamp(...) 0
 #define G_Cod1ScriptFrameEntered() 1

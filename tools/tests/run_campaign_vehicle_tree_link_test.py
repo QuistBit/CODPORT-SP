@@ -17,6 +17,8 @@ def source():
 
     game = (GAME / "gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
     links = (GAME / "gsc_host/g_cod1_entity_links.inc").read_text(encoding="utf-8")
+    vehicle = (GAME / "gsc_host/g_cod1_vehicle_host.inc").read_text(encoding="utf-8")
+    delete = (GAME / "gsc_host/g_cod1_vehicle_delete.inc").read_text(encoding="utf-8")
     before = owner.source()
     head = before[:before.index("int trap_Cod1DObjScriptTag(")]
     head = head.replace("return q&&!memcmp(&car,q,sizeof(car));",
@@ -25,6 +27,11 @@ def source():
     prepare = prepare.replace("memset(&scriptTagCache,0,sizeof(scriptTagCache));", "") + "}\n"
     body = {
         "HEAD": head,
+        "RETAINED": (part(vehicle, "/* The vehicle pool can be reused", "static int GscVehicleNotifyOwner(")
+                     + part(vehicle, "static int GscVehicleBodyMatches(", "static int GscVehicleReturnedBody(")
+                     + part(vehicle, "static int GscVehicleRetainedHull(", "/* Native GAME 3AB4A")
+                     + part(delete, "int G_Cod1VehicleBodyTag(", "static int GscVehicleTransfer(")),
+        "HANDOFF": part(delete, "e->nextthink=0;e->think=NULL;", "l->detached=*b;").replace("l->bodies[0]=*e;", ""),
         "PREPARE": prepare,
         "LINKS": (part(links, "typedef struct {GscEntityRef owner,parent;", "static int EntityLinkLookup(")
                   + part(links, "static int EntityLinkParentFrame(", "/* Map-local visit state.")
@@ -53,6 +60,7 @@ static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
 #define G_Cod1LinkReadStamp(...) (abort(),0)
 #define ScriptTagQuery(...) (abort(),0)
 #define EntityLinkDetach(...) (abort(),0)
+@RETAINED@
 @LINKS@
 enum {FRESH_LINK_UNATTACHED=1,FRESH_LINK_ATTACHED,SLOT_LEFT=CAR+1,SLOT_RIGHT,SLOT_ORIGIN};
 typedef struct {
@@ -127,6 +135,11 @@ int trap_Cod1DObjScriptTag(const cod1ScriptTagRequest_t*q,cod1ScriptTagResult_t*
  case 7:cod1EntityLinkCancelled=1;break;
  case 8:out->index=-1;return COD1_DOBJ_TAG_ABSENT;
  case 9:if(!strcmp(q->model.path,"xmodel/shifted"))return COD1_DOBJ_STALE;break;
+ case 31:++gscVehicleBodies[CAR].treeCursor;break;
+ case 32:gscVehicleBodies[CAR].freeing=1;break;
+ case 33:g_entities[CAR].r.currentOrigin[1]++;break;
+ case 34:++gscVehicleBankEpoch;break;
+ case 35:gscVehicles->present=1;gscVehicles->owner=car;break;
  }
  return COD1_DOBJ_OK;
 }
@@ -167,6 +180,52 @@ static void check(void){
 }
 static C1EntityLink prior[MAX_GENTITIES];
 static C1LinkTag tags[MAX_GENTITIES];
+static void retained(int tree){
+ const GscEntityRef *ref=&car;
+ GscVehicleRow*r=gscVehicles;
+ GscVehicleBodyReceipt*b=gscVehicleBodies+CAR,saved;
+ gentity_t*e=g_entities+CAR;
+ GscTreeModel model;
+ C1LinkTag *tag=cod1LinkTags+SLOT_RIGHT;
+ float frame[12],unchanged[12];
+ int i;
+ prepare();
+ if(tree){assert(choose(41));r->treeCursor=serverCursor=101;}
+ e->health=0;
+ @HANDOFF@
+ b->published=1;memset(r,0,sizeof(*r));
+ assert(!G_Cod1VehicleScriptTree(ref,&model));
+ assert(EntityLinkParentFrame(&actors[1].owner,ref,tag,0,frame));
+ assert(fabsf(frame[11]-30.0f-(float)serverRevision)<0.001f);
+ assert(!G_Cod1VehicleBodyTag(ref,&tag->model,tag->name,-1,NULL));
+ assert(!G_Cod1VehicleBodyTag(ref,&tag->model,tag->name,b->boneCount,NULL));
+ saved=*b;
+ memset(unchanged,0x55,sizeof(unchanged));
+ for(i=1;i<=19;i++){
+  memcpy(frame,unchanged,sizeof(frame));
+  switch(i){
+  case 1:b->published=0;break;
+  case 2:b->owner.generation++;break;
+  case 3:b->treeRevision++;break;
+  case 4:b->topology++;break;
+  case 5:b->serial++;break;
+  case 6:b->modelIndex++;break;
+  case 7:b->treeCursor++;break;
+  case 8:b->model[0]=0;break;
+  case 9:b->treeSpace.definition++;break;
+  case 10:bad=8;break;
+  case 11:case 12:case 13:case 14:bad=i-10;break;
+  default:bad=i+16;break;
+  }
+  assert(!EntityLinkParentFrame(&actors[1].owner,ref,tag,0,frame));
+  assert(!memcmp(frame,unchanged,sizeof(frame)));
+  bad=0;*b=saved;memset(r,0,sizeof(*r));
+  memcpy(e->r.currentOrigin,b->origin,12);gscVehicleBankEpoch=car.epoch;
+ }
+ r->present=1;r->serial=98;r->owner=car;r->owner.generation++;
+ assert(EntityLinkParentFrame(&actors[1].owner,ref,tag,0,frame));
+ memset(b,0,sizeof(*b));
+}
 int main(void){
  int i;
  _set_error_mode(_OUT_TO_STDERR);
@@ -214,7 +273,8 @@ int main(void){
  }
  prepare();cod1EntityLinkHeads[CAR]=0;
  assert(choose(41)&&!probes);
- puts("PASS passenger links, player seat, unchanged local frames, tree changes and 21 failed transactions");
+ retained(0);retained(1);
+ puts("PASS passenger links, player seat, tree changes, 21 failed transactions, retained bodies and 38 stale tag reads");
  return 0;
 }
 """

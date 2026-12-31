@@ -186,6 +186,7 @@ static int G_Cod1ScriptTreeCurrent(const GscEntityRef *q,const GscTreeModel *tre
  ++scriptReads;
  return scriptOk&&tree==&scriptModelThreads[q->slot].tree&&EntityLinkSame(q,&scriptModelThreads[q->slot].owner);
 }
+#define G_Cod1VehicleBodyTag(...) 0
 static int G_Cod1VehicleScriptTree(const GscEntityRef *q,GscTreeModel *tree){
  ++vehicleReads;
  if(!vehicleOk||q->slot!=vehicleModel.key.slot||q->generation!=vehicleModel.key.generation)return 0;

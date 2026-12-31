@@ -17,7 +17,9 @@ static int EntityLinkModelCurrent(const GscEntityRef *parent,const C1LinkTag *ta
     if(!parent || parent->slot>=MAX_GENTITIES || !tag->name[0])return 0;
     if(tag->vehicle){
         GscTreeModel live;
-        return G_Cod1VehicleScriptTree(parent,&live) && !memcmp(&live,&tag->model,sizeof(live));
+        if(G_Cod1VehicleScriptTree(parent,&live))return !memcmp(&live,&tag->model,sizeof(live));
+        /* 2 identifies a physical vehicle body with no script controller. */
+        return G_Cod1VehicleBodyTag(parent,&tag->model,tag->name,tag->index,NULL)?2:0;
     }
     current=&scriptModelThreads[parent->slot].tree;
     return G_Cod1ScriptTreeCurrent(parent,current) && !memcmp(current,&tag->model,sizeof(*current));
@@ -49,20 +51,22 @@ static int EntityLinkParentFrame(const GscEntityRef *child,const GscEntityRef *p
     const gentity_t *p;
     const GscTreeModel *model;
     float origin[3],angles[3];
+    int kind;
     if(!G_Cod1EntitySameAllocation(parent) || !G_Cod1EntitySameAllocation(child))return 0;
     p=g_entities+parent->slot;
     if(!tag)return C1EL_Parent(p->r.currentOrigin,p->r.currentAngles,0,NULL,frame);
-    if(!EntityLinkModelCurrent(parent,tag))return 0;
+    if(!(kind=EntityLinkModelCurrent(parent,tag)))return 0;
     model=&scriptModelThreads[parent->slot].tree;
     memcpy(origin,p->r.currentOrigin,sizeof(origin));
     memcpy(angles,p->r.currentAngles,sizeof(angles));
     if((tag->vehicle ?
         (turn ? G_Cod1LinkReadStamp(child)!=turn : !G_Cod1ScriptFrameEntered()) ||
-        G_Cod1VehicleScriptTag(parent,&tag->model,tag->name,tag->index,&row)!=1 ||
+        (kind==2?G_Cod1VehicleBodyTag(parent,&tag->model,tag->name,tag->index,&row):
+                 G_Cod1VehicleScriptTag(parent,&tag->model,tag->name,tag->index,&row))!=1 ||
         (turn ? G_Cod1LinkReadStamp(child)!=turn : !G_Cod1ScriptFrameEntered()) :
         !ScriptTagRead(parent,model,tag->name,tag->index,&row,child,turn)) ||
        !G_Cod1EntitySameAllocation(child) || !G_Cod1EntitySameAllocation(parent) ||
-       !EntityLinkModelCurrent(parent,tag) || memcmp(origin,p->r.currentOrigin,sizeof(origin)) ||
+       EntityLinkModelCurrent(parent,tag)!=kind || memcmp(origin,p->r.currentOrigin,sizeof(origin)) ||
        memcmp(angles,p->r.currentAngles,sizeof(angles)))return 0;
     return C1EL_Parent(origin,angles,1,row.matrix,frame);
 }

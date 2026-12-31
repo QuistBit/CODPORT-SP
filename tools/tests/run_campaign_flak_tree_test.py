@@ -93,6 +93,7 @@ static int testTag(const cod1ScriptTagRequest_t *in,cod1ScriptTagResult_t *out){
 #define G_Cod1LinkReadStamp(...) (abort(),0)
 #define trap_Cod1DObjScriptTag testTag
 #define G_Cod1VehicleScriptTag(...) (abort(),0)
+#define G_Cod1VehicleBodyTag(...) (abort(),0)
 #define G_Cod1VehicleScriptTree(...) (abort(),0)
 #define G_Cod1GscNativeCampaignActive() 1
 #define G_Cod1EntityTagFxQuery(...) (abort(),0)

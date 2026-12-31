@@ -44,6 +44,7 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef *q){
 static uint64_t G_Cod1LinkReadStamp(const GscEntityRef*r){return G_Cod1EntitySameAllocation(r)?level.framenum:0;}
 static int G_Cod1ScriptFrameEntered(void){return 1;}
 static int ActorMapAvailable(void){return 1;}
+#define G_Cod1VehicleBodyTag(...) 0
 static int G_Cod1VehicleScriptTree(const GscEntityRef*q,GscTreeModel*m){
  if(q->slot!=CAR||!G_Cod1EntitySameAllocation(q))return 0;
  memset(m,0,sizeof(*m));m->topology=6;m->revision=4;return 1;

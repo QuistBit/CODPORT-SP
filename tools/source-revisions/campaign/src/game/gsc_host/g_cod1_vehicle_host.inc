@@ -62,6 +62,10 @@ typedef struct {
     uint64_t serial,topology,treeRevision;
     int modelIndex,published,freeing,contents;
     vec3_t origin,angles,mins,maxs;
+    cod1PlaySpace_t treeSpace;
+    uint64_t treeCursor;
+    unsigned boneCount;
+    char model[128];
 } GscVehicleBodyReceipt;
 static GscVehicleBodyReceipt gscVehicleBodies[MAX_GENTITIES];
 static int GscVehicleNotifyOwner(const GscEntityRef*,uint64_t);
