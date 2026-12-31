@@ -1,24 +1,24 @@
 /* A clock may advance again after its prefix. Keep generation and
  * ownership stable, but read phase and poses from the actual closed frame. */
-static int ActorMapQueuedTree(const C1MapQueued*q,const cod1ActorLease_t*l,
- const C1GARecord*r,uint64_t identity,uint64_t frame){
- const unsigned i=l->actorIndex,n=q->ordinal;
+static int ActorMapDisarmedLeaf(const C1GARecord*r,const c1XAnimTree_t*tree,
+ unsigned n,uint64_t slot,uint64_t registration){
  const c1XAnimRow_t*row;
- if(!q->selection||q->selection==UINT64_MAX||!q->record||!q->lease||q->lease!=l->serial||
-    !q->frame||q->frame!=frame||!q->identity||q->identity!=identity||
-    !q->registration||q->registration==UINT64_MAX||!q->aux||q->aux>=UINT64_MAX-1||
-    !q->slot||!n||n>=C1GA_COUNT||cod1GenericDefinitions[n].children||
-    !r->notify||!r->names||!r->nodes||r->notify->ownerIdentity!=identity||
-    !ActorMapRecordTracks(r,n,q->registration,0)||
-    r->notify->generation[n]||r->notify->pending[n]||r->notify->pendingTick[n]||
-    r->notify->flags[n].token||r->notify->flags[n].cursor!=-1||
-    r->notify->flags[n].descendant||ActorGenericName(r,n)[0]||
-    memcmp(q,&cod1MapTrees.projection[i].queued,sizeof(*q)))return 0;
- row=C1XAnimGet(&cod1ActorXAnim[i].tree,n);
- return row&&row->generation==q->slot&&!row->registrationGeneration&&
+ if(!slot||registration==UINT64_MAX||!ActorMapRecordTracks(r,n,registration,0)||
+    r->notify->flags[n].cursor!=-1||r->notify->flags[n].descendant)return 0;
+ row=C1XAnimGet(tree,n);
+ return row&&row->generation==slot&&!row->registrationGeneration&&
      row->server.goalWeight==1&&row->server.rate==1&&
      !memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))&&
      !memcmp(&row->server,r->nodes+n,sizeof(row->server));
+}
+static int ActorMapQueuedTree(const C1MapQueued*q,const cod1ActorLease_t*l,
+ const C1GARecord*r,uint64_t identity,uint64_t frame){
+ const unsigned i=l->actorIndex;
+ return q->selection&&q->selection!=UINT64_MAX&&q->record&&q->lease&&q->lease==l->serial&&
+    q->frame&&q->frame==frame&&q->identity&&q->identity==identity&&
+    q->aux&&q->aux<UINT64_MAX-1&&r->notify&&r->notify->ownerIdentity==identity&&
+    !memcmp(q,&cod1MapTrees.projection[i].queued,sizeof(*q))&&
+    ActorMapDisarmedLeaf(r,&cod1ActorXAnim[i].tree,q->ordinal,q->slot,q->registration);
 }
 static int ActorMapQueuedSelection(const C1ControllerOperation*o,const C1GARecord*r){
  const C1MapQueued*q=&o->map.queued;

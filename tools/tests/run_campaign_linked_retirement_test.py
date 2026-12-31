@@ -23,7 +23,7 @@ static struct {int framenum,time,previousTime,spawning,restarted;} level={15,750
 static struct {int integer;} g_debugMove;
 #define G_Printf(...) ((void)0)
 enum {MAX_GENTITIES=32,FRESH_LINK_ATTACHED=2,FRESH_LINK_UNATTACHED=1,FRESH_PREFIX_UNUSED=0,
-      FRESH_AUX_OWNED=2,FRESH_AUX_EMPTY=1};
+      FRESH_AUX_OWNED=2,FRESH_AUX_EMPTY=1,FRESH_PREFIX_QUEUE_COMMITTED=1};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex;uint64_t serial;unsigned sentientIndex;} cod1ActorLease_t;
 typedef struct {GscEntityRef child;int operation,now_ms;GscEntityRef parent;int explicit_offsets;char tag[16];} GscEntityLinkRequest;
@@ -52,7 +52,7 @@ typedef struct {int invalid,currentSource,entered,initialized,initTask,force250,
 typedef struct {
  int alive,pathPlanning,stationaryGoal;
  uint64_t pathGraphReceipt,goalGraphReceipt;
- struct {int source,kind;uint64_t frame,goal;}mapPath;
+ struct {int source,kind;uint64_t frame,goal,releasedQueueFrame;}mapPath;
  struct {uint64_t assignment;}goal;
  struct {uint32_t pathWords[C1PF_BYTES/4];}defaults;
  struct {int linked,busy;} spatial;
@@ -70,7 +70,7 @@ static int cod1EntityDeleteBusy=1,cod1EntityLinkBusy,cod1FaceFrameOperation,reti
 static uint64_t cod1EntityEpoch=1;
 static struct {int busy;} cod1NormalOperation,cod1NormalUpdate,actorStop,cod1ControllerOperation,cod1ControllerAnimation,cod1GenericOperation;
 static int cod1EntityLinkCancelled,cod1MapActorCall,fault,explicitUnlink;
-typedef struct {uint64_t aux,record,selection;} C1MapQueued;
+typedef struct {uint64_t aux,record,selection,frame;} C1MapQueued;
 static struct {int poseBusy,moving,closing;struct {int used;}deferred[2];struct {uint64_t tree,record;C1MapQueued queued;}projection[2];} cod1MapTrees;
 #define ActorMapQueuedRebind(l,a,r,n) ((a)->scriptedAux.prefix==1&&cod1MapTrees.projection[(l)->actorIndex].queued.selection==7)
 typedef struct {uint64_t program,epoch;} MapOwner;
@@ -248,6 +248,7 @@ static void unlinkCase(unsigned index,int cause,int deleting){
  n=cod1NormalRecords[1];
  n->mapRegistration=92;n->mapSlot=71;n->created=100;n->updated=level.time;
  n->clipNative=cod1GenericSourceOrder.order[4]=23;
+ memset(&cod1MapTrees.projection[1].queued,0,sizeof(C1MapQueued));
  cod1MapTrees.projection[1].tree=6;cod1MapTrees.projection[1].record=8;
  a->scriptedController.initialized=a->scriptedController.entered=1;
  assert(C1ASR14_NormalBasis(&n->value,4,0,origin,zero));
@@ -276,9 +277,9 @@ static void unlinkCase(unsigned index,int cause,int deleting){
  }
  before=n->value;
  assert(!EntityLinkDetach(&child,1));
- if(deleting==4){
+ if(deleting==4||deleting==5){
   a->scriptedAux.prefix=1;
-  cod1MapTrees.projection[1].queued=(C1MapQueued){13,17,7};
+  cod1MapTrees.projection[1].queued=(C1MapQueued){13,17,7,23};
  }
  if(deleting==3||deleting==4){
   q.operation=GSC_ENTITY_LINK_ATTACH;q.parent=parent;strcpy(q.tag,"seat");
@@ -293,7 +294,16 @@ static void unlinkCase(unsigned index,int cause,int deleting){
   cod1ActorLease_t lease=n->lease;lease.serial=a->scriptedAux.actorSerial;
   assert(!ActorMapRetireLinkedRecord(&lease,0));
   cod1EntityLinkBusy=0;
-  if(!cause){
+   if(deleting==5){
+    C1MapQueued*pending=&cod1MapTrees.projection[1].queued;
+    assert(!ActorMapRetireLinkedRecord(&lease,0));
+    ++pending->selection;
+    assert(!ActorMapDetachDyingRecord(&lease,0));--pending->selection;
+    a->mapPath.releasedQueueFrame=23;assert(!ActorMapDetachDyingRecord(&lease,0));
+    a->mapPath.releasedQueueFrame=0;
+    assert(ActorMapDetachDyingRecord(&lease,0)==(!cause||cause==23||cause==24||cause==27||cause==29));
+    assert(pending->selection==7&&a->scriptedAux.prefix==1);
+   }else if(!cause){
    assert(ActorMapRetireLinkedRecord(&lease,0));
    assert(cod1NormalRecords[1]==n&&EntityLinkOwner(&child)&&a->scriptedAux.revision==13);
   }
@@ -304,6 +314,11 @@ static void unlinkCase(unsigned index,int cause,int deleting){
   }else{
    assert(!ActorMapRetireLinkedRecord(&lease,1));
    assert(ActorMapDetachDyingRecord(&lease,1)==!cause);
+   if(deleting==5){
+    assert(cod1MapTrees.projection[1].queued.selection==(cause?7:0));
+    assert(a->mapPath.releasedQueueFrame==(cause?0:23));
+    assert(a->scriptedAux.prefix==(cause?FRESH_PREFIX_QUEUE_COMMITTED:FRESH_PREFIX_UNUSED));
+   }
    if(!cause){
     assert(cod1NormalRecords[1]==n&&a->scriptedAux.record==FRESH_AUX_OWNED);
     assert(!memcmp(&before,&n->value,sizeof(before))&&!ActorMapDetachDyingRecord(&lease,1));
@@ -509,6 +524,8 @@ int main(void){
  }
  for(unsigned i=6;i<=10;i++)for(int cause=0;cause<=32;cause++){
    unlinkCase(i,cause,0);unlinkCase(i,cause,3);if(!cause)unlinkCase(i,cause,4);
+   if(!cause||cause==17||cause==21||cause==23||cause==24||cause==26||cause==27||cause==29)
+    unlinkCase(i,cause,5);
    if(!cause||(cause>=14&&cause!=22)){
     unlinkCase(i,cause,1);unlinkCase(i,cause,2);
    }
@@ -517,6 +534,7 @@ int main(void){
  puts("PASS current and later clock rows, drained notes, 190 invalidations, retired actor and reused index");
  puts("PASS 10 routed Actor retirements, stale selections, busy frames, stray links and cover ownership");
  puts("PASS 10 linked Actor retirements, stale records, parent lists and real release before detach");
+ puts("PASS 5 fatal queued replacements, 35 failed unlinks preserve the pending record");
  return 0;
 }
 """

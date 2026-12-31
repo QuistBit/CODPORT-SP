@@ -165,8 +165,8 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
     return ActorMapRegisteredLeaf(r,&cod1ActorXAnim[i].tree,a->mapPath.releasedLeaf,
            a->mapPath.releasedSlot,a->mapPath.releasedSerial);
    }
-   /* SET 6 interrupts a weighted leaf. Its registration must still be
-    * live on this tree before the old MAIN can be released. */
+    /* SET 6 interrupts a weighted leaf. Only a verified linked replacement
+     * in this very frame could already have consumed its registration. */
    if(!m->resumed4&&m->currentSource==4&&o->q.step.locomotion_source==GSC_MAP_DEATH){
     n=a->mapPath.releasedLeaf;
     if(!ActorMapRouteDomain(o,a)||!ActorMapBaseDeath(a)||
@@ -174,6 +174,9 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
        !m->lastSelectionFrame||m->lastSelectionFrame>=o->q.step.frame_generation||
        a->mapPath.releasedSelection!=m->selectionSerial||!a->mapPath.releasedSlot||
        a->mapPath.releasedTree!=o->treeOwnerIdentity||r->notify->ownerIdentity!=o->treeOwnerIdentity)return 0;
+    if(a->mapPath.releasedQueueFrame)
+     return a->mapPath.releasedQueueFrame==o->q.step.frame_generation&&
+        ActorMapDisarmedLeaf(r,&cod1ActorXAnim[i].tree,n,a->mapPath.releasedSlot,a->mapPath.releasedSerial);
     return ActorMapRegisteredLeaf(r,&cod1ActorXAnim[i].tree,n,
        a->mapPath.releasedSlot,a->mapPath.releasedSerial);
    }

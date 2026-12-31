@@ -51,7 +51,7 @@ typedef struct {
  struct {uint64_t runtime,program;int module,function;} custom244;
  char customLabel248[9];
  struct {uint64_t actorSerial,revision;int record,link,prefix,admitted;} scriptedAux;
- struct {GscEntityRef releasedParent;uint64_t releasedAux,deathGoal,deathSelection,directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,replacement,source;int category,kind,deathFrom,singleWait,timeout;struct {uint64_t serial;} contact;struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;} push;} mapPath;
+ struct {GscEntityRef releasedParent;uint64_t releasedAux,releasedQueueFrame,deathGoal,deathSelection,directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,replacement,source;int category,kind,deathFrom,singleWait,timeout;struct {uint64_t serial;} contact;struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;} push;} mapPath;
 } cod1ActorRecord_t;
 typedef struct {uint64_t selection_serial,actor_serial,task_serial,main_receipt;GscEntityRef entity;
  int frontier,record_present;} GscActorControllerPrefixRun;

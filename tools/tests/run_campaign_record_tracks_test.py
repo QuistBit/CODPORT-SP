@@ -12,7 +12,7 @@ FIXTURE = r"""
 #include <stdio.h>
 #include <string.h>
 enum { C1GA_COUNT=12, MAIN=2, FACE=5, OTHER=6, GROUP=3, EYES=4 };
-typedef struct {unsigned token,clientType,descendant;} Flag;
+typedef struct {unsigned token,clientType,descendant;int cursor;} Flag;
 typedef struct {struct {uint64_t epoch;} entity;} Lease;
 typedef struct {
  uint64_t serial,generation[C1GA_COUNT],pending[C1GA_COUNT];
@@ -126,6 +126,24 @@ int main(void){
    row->server.rate=0;assert(!TRACK);row->server.rate=1;
    nodes[MAIN].goalWeight=row->server.goalWeight=0;assert(!TRACK);
 #undef TRACK
+   row->flag=v.flags[MAIN];row->flag.cursor=v.flags[MAIN].cursor=-1;
+   row->registrationGeneration=0;nodes[MAIN].goalWeight=row->server.goalWeight=1;
+#define DISARM ActorMapDisarmedLeaf(&r,&tree,MAIN,73,serial)
+   assert(DISARM==!playing);
+   assert(!ActorMapDisarmedLeaf(&r,NULL,MAIN,73,serial));
+   assert(!ActorMapDisarmedLeaf(&r,&tree,MAIN,74,serial));
+   assert(!ActorMapDisarmedLeaf(&r,&tree,MAIN,73,serial+2));
+   row->registrationGeneration=serial;assert(!DISARM);row->registrationGeneration=0;
+   row->flag.cursor=v.flags[MAIN].cursor=0;assert(!DISARM);
+   row->flag.cursor=v.flags[MAIN].cursor=-1;
+   row->flag.descendant=v.flags[MAIN].descendant=1;assert(!DISARM);
+   row->flag.descendant=v.flags[MAIN].descendant=0;
+   row->server.rate=nodes[MAIN].rate=0;assert(!DISARM);
+   row->server.rate=nodes[MAIN].rate=1;
+   nodes[MAIN].goalWeight=0;assert(!DISARM);
+   row->server.goalWeight=0;assert(!DISARM);
+   v.flags[MAIN].cursor=0;
+#undef DISARM
   }
   assert(!ActorMapRecordTracks(&r,MAIN,serial,!playing));
   assert(!ActorMapRecordTracks(&r,MAIN,0,playing));
@@ -159,14 +177,16 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     def function(text, name):
         import re
-        start = re.search(r"^static (?:void|int) " + name + r"\([^;\n]*\)\s*\{", text, re.M).start()
+        start = re.search(r"^static (?:void|int) " + name + r"\([^;]*\)\s*\{", text, re.M).start()
         return text[start:text.index("\n}", start) + 2]
 
     update = (HOST / "g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
+    queued = (HOST / "g_cod1_actor_map_queued.inc").read_text(encoding="utf-8")
     route = (HOST / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     actual = [function(route, "ActorMapFacialGroup"), function(route, "ActorMapFacialLeaf"),
               function(update, "ActorMapFaceRegistration"), function(update, "ActorMapFaceTrack"), function(update, "ActorMapBeforeBody"),
-              function(update, "ActorMapRecordTracks"), function(update, "ActorMapRegisteredLeaf")]
+              function(update, "ActorMapRecordTracks"), function(update, "ActorMapRegisteredLeaf"),
+              function(queued, "ActorMapDisarmedLeaf")]
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

@@ -410,7 +410,7 @@ def source():
         ("map_route", "ActorMapPositionFields ActorMapPositionOnGraph ActorMapPositionBound ActorMapStoredGoal"),
         ("map_update", "ActorMapRecordTracks"),
         ("map_previous", "ActorMapPrefixFrame"),
-        ("map_queued", "ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
+        ("map_queued", "ActorMapDisarmedLeaf ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
         ("map_record", "ActorMapQueuedRebind"),
         ("map_previous", "ActorMapPreviousOwner ActorMapPreviousCommit"),
         ("scripted_controller", "ActorControllerRouteEmptyEnter ActorControllerExitNine ActorControllerStateCallback"),

@@ -899,6 +899,7 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
  a->mapPath.directInit=a->mapPath.directTree=0;
  a->mapPath.releasedFrame=a->mapPath.releasedTree=a->mapPath.releasedSlot=0;
  a->mapPath.releasedSelection=a->mapPath.releasedSerial=a->mapPath.releasedLeaf=0;
+ a->mapPath.releasedQueueFrame=0;
  memset(&a->mapPath.releasedParent,0,sizeof(a->mapPath.releasedParent));
  a->mapPath.releasedAux=0;
  return ActorControllerUnrouted(a);

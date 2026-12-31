@@ -167,6 +167,8 @@ typedef struct {
         /* Direct INIT and a completed scripted leaf are separate owners. */
         uint64_t directInit, directTree;
         uint64_t releasedFrame, releasedTree, releasedSlot, releasedSelection, releasedSerial;
+        /* A linked REPLACE 9 can disarm the old leaf before SET 6 wins. */
+        uint64_t releasedQueueFrame;
         unsigned releasedLeaf;
         GscEntityRef releasedParent;
         uint64_t releasedAux;

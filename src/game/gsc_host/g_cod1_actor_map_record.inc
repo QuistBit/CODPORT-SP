@@ -409,7 +409,7 @@ static int ActorMapUnlinkRecord(const GscEntityLinkRequest*input,const GscEntity
 /* Both delete and lethal damage can interrupt a linked animscripted.
  * Validate the same record as unlink and walk the incoming list before
  * removing the edge. Neither caller resumes the old clip. */
-static int ActorMapReleaseRecordEdge(const cod1ActorLease_t*l,int commit){
+static int ActorMapReleaseRecordEdge(const cod1ActorLease_t*l,int commit,int dying){
  const unsigned i=l->actorIndex;
  C1EntityLink edge;
  cod1ActorScriptedAux_t*aux;
@@ -417,11 +417,20 @@ static int ActorMapReleaseRecordEdge(const cod1ActorLease_t*l,int commit){
  if(i>=COD1_ACTOR_CAPACITY||l->entity.slot>=MAX_GENTITIES)return 0;
  aux=&cod1Actors[i].scriptedAux;
  if(aux->link!=FRESH_LINK_ATTACHED||aux->record!=FRESH_AUX_OWNED||
-    aux->prefix!=FRESH_PREFIX_UNUSED||cod1EntityLinkBusy||cod1EntityLinkCancelled)return 0;
+    (aux->prefix!=FRESH_PREFIX_UNUSED&&(!dying||aux->prefix!=FRESH_PREFIX_QUEUE_COMMITTED))||
+    cod1Actors[i].mapPath.releasedQueueFrame||cod1EntityLinkBusy||cod1EntityLinkCancelled)return 0;
  edge=cod1EntityLinks[l->entity.slot];
  cod1EntityLinkBusy=1;
  ok=ActorMapUnlinkOwner(l,&edge,cod1NormalRecords[i]);
  if(ok&&commit)ok=EntityLinkDetachChecked(&l->entity,1,aux);
+ /* ActorMapUnlinkOwner also verified a queued replacement against the
+  * old clip's cleared notification. Death supersedes that replacement.
+  * Consume it only after publishing the pose and unlinking succeeded. */
+ if(ok&&commit&&dying&&aux->prefix==FRESH_PREFIX_QUEUE_COMMITTED){
+  cod1Actors[i].mapPath.releasedQueueFrame=cod1MapTrees.projection[i].queued.frame;
+  memset(&cod1MapTrees.projection[i].queued,0,sizeof(C1MapQueued));
+  aux->prefix=FRESH_PREFIX_UNUSED;
+ }
  cod1EntityLinkBusy=0;
  return ok;
 }
@@ -430,11 +439,11 @@ static int ActorMapRetireLinkedRecord(const cod1ActorLease_t*l,int commit){
  if(l->actorIndex>=COD1_ACTOR_CAPACITY||!!commit!=!!cod1EntityDeleteBusy)return 0;
  aux=&cod1Actors[l->actorIndex].scriptedAux;
  if(aux->link!=FRESH_LINK_ATTACHED||aux->record!=FRESH_AUX_OWNED)return 1;
- if(!ActorMapReleaseRecordEdge(l,commit))return 0;
+ if(!ActorMapReleaseRecordEdge(l,commit,0))return 0;
  if(commit)ActorNormalReleaseOwned(l->actorIndex,aux);
  return 1;
 }
 static int ActorMapDetachDyingRecord(const cod1ActorLease_t*l,int commit){
  /* EXIT9 keeps the animation until its leaf has been recorded. */
- return !cod1EntityDeleteBusy&&ActorMapReleaseRecordEdge(l,commit);
+ return !cod1EntityDeleteBusy&&ActorMapReleaseRecordEdge(l,commit,1);
 }
