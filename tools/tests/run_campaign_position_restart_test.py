@@ -97,7 +97,7 @@ static void*ActorFollowTarget(const cod1SentientRecord_t*s){return (void*)s;}
 typedef struct {int status;U receipt;float position[3],yaw;} cod1NodeGoalSource_t;
 static int expectNode;
 static cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const GscNodeRef*n){
- cod1NodeGoalSource_t node={1,1,{-23.3f,-19468.8f,-1.2f},0};
+ cod1NodeGoalSource_t node={1,graph,{-23.3f,-19468.8f,-1.2f},0};
  assert(expectNode);
  if(n->epoch!=1||n->index!=7||n->generation!=1)node.status=0;
  return node;
@@ -154,7 +154,10 @@ static int ActorControllerScope(const C1ControllerOperation*o){
 }
 
 #define DENY(expr,x) do{++(x);assert(!(expr));--(x);++negative;}while(0)
-int main(void){
+int main(int argc,char**argv){
+ const int spawned=argc==2;
+ cod1ActorRecord_t initialSpawn={0};
+ (void)argv;
  const unsigned n=2; /* Stand-in for a named leaf, independent of any particular catalog size. */
  cod1ActorRecord_t*a=cod1Actors,stage={0},before={0};
  cod1SentientRecord_t*s=cod1Sentients;
@@ -225,6 +228,22 @@ int main(void){
   BAD_POS(a->positionAssignment);BAD_POS(a->spawnCompletion.operation);
   a->placedTargetApplied=0;a->dynamicTargetApplied=1;
   a->spawnCompletion.operation=4;a->spawnCompletion.serial=lease.serial;
+  {
+   FreshPrefixCall first=c;C1MapPrevious previous={0};
+   assert(ActorMapRestartPosition(&lease,a)&&ActorMapPreviousOwner(&first,&previous,0));
+   assert(first.previousRecord==&rec&&previous.dispatch==113);
+   initialSpawn=*a;
+   BAD_POS(expiredLink);BAD_POS(a->goal.assigned);BAD_POS(a->positionAssignment);
+   BAD_POS(a->spawnCompletion.serial);BAD_POS(a->goal.node.generation);BAD_POS(a->placedTargetApplied);
+   BAD_POS(a->goalGraphReceipt);BAD_POS(a->goal.position[1]);BAD_POS(a->initialGoalAssignment);
+   BAD_POS(a->mapPath.push.selection);BAD_POS(a->mapPath.push.heldNode);BAD_POS(a->mapPath.push.tree);
+   BAD_POS(a->mapPath.push.frame);BAD_POS(a->mapPath.push.registration);BAD_POS(a->mapPath.push.lower);
+   BAD_POS(a->combat.active);BAD_POS(a->combat.receipt);BAD_POS(s->claimGraph);BAD_POS(s->followPending);
+   BAD_POS(a->mapPath.frame);BAD_POS(a->pathGraphReceipt);BAD_POS(a->pathPlanning);
+   DENY(ActorMapPreviousOwner(&first,&previous,1),rec.revision);
+   DENY(ActorMapPreviousOwner(&first,&previous,1),a->goal.node.generation);
+   a->dynamicTargetApplied=0;assert(!ActorMapRestartPosition(&lease,a));a->dynamicTargetApplied=1;
+  }
   a->scriptedAux.link=FRESH_LINK_ATTACHED;
   assert(ActorMapRestartPosition(&lease,a));
   BAD_POS(expiredLink);BAD_POS(a->goal.assigned);BAD_POS(a->positionAssignment);
@@ -302,6 +321,7 @@ int main(void){
  }
  a->positionAssignment=a->initialGoalAssignment=0;assert(ActorControllerFreshDomain(a));
  a->positionAssignment=a->initialGoalAssignment=1;
+ if(spawned){*a=initialSpawn;expectNode=1;}
  assert(ActorMapPreviousOwner(&c,&old,0)&&c.previousRecord==&rec&&old.dispatch==113);
 #define BAD_PRE(x) DENY(ActorMapPreviousOwner(&c,&old,1),x)
  BAD_PRE(graph);BAD_PRE(a->initialGoalAssignment);BAD_PRE(a->critical.command_count);
@@ -354,7 +374,7 @@ int main(void){
  DENY(ActorMapQueuedRebind(&lease,a,r,&rec),aux->revision);
  DENY(ActorMapQueuedRebind(&lease,a,r,&rec),a->critical.commands[0].operation);
  DENY(ActorMapQueuedRebind(&lease,a,r,&rec),f->frame);
- {
+ if(!spawned){
   cod1ActorRecord_t detached=*a;
   C1MapQueued*pending=&cod1MapTrees.projection[0].queued;
   detached.goal.assignment=detached.initialGoalAssignment=detached.positionAssignment=detached.goalGraphReceipt=0;
@@ -370,7 +390,7 @@ int main(void){
   assert(NODE());pending->detached=0;assert(!NODE());
 #undef NODE
  }
- {cod1ActorRecord_t fresh=*a;
+ if(!spawned){cod1ActorRecord_t fresh=*a;
   fresh.positionAssignment=0;
   assert(ActorControllerFreshDomain(&fresh)&&ActorControllerRecordDomain(&o,&fresh));
   o.map.bank.program=0;o.before=NULL;
@@ -383,6 +403,7 @@ int main(void){
  BAD_Q(o.lease.entity.generation);BAD_Q(o.lease.serial);BAD_Q(o.treeOwnerIdentity);BAD_Q(o.resourceRevision);
  BAD_Q(o.map.exited9);BAD_Q(before.goal.assignment);BAD_Q(before.initialGoalAssignment);
  BAD_Q(before.positionAssignment);BAD_Q(before.goalGraphReceipt);BAD_Q(before.goal.position[2]);
+ if(spawned){BAD_Q(before.goal.node.generation);BAD_Q(a->spawnCompletion.serial);BAD_Q(a->placedTargetApplied);}
  BAD_Q(q->ordinal);BAD_Q(q->record);BAD_Q(q->frame);BAD_Q(q->registration);BAD_Q(q->slot);BAD_Q(q->aux);
  /* Keep the queue and its projection in agreement while invalidating a single issuer field. */
 #define BAD_ISSUE(x) do{++q->x;++cod1MapTrees.projection[0].queued.x;assert(!ActorControllerRecordDomain(&o,a)); \
@@ -423,7 +444,8 @@ int main(void){
  DENY(ActorMapStartPredecessor(&seal,&lease,a,r,f),row->generation);
  cod1MapTrees.projection[0].queued=(C1MapQueued){0};
  assert(!ActorMapStartPredecessor(&seal,&lease,a,r,f)&&releases==1);
- printf("PASS retained INIT position, queued 9 -> EXIT9 -> ENTER9 -> next MAIN, %d rejected mutations\n",negative);
+ printf("PASS retained %s, queued 9 -> EXIT9 -> ENTER9 -> next MAIN, %d rejected mutations\n",
+        spawned?"spawn node":"INIT position",negative);
  return 0;
 }
 """
@@ -466,6 +488,7 @@ def main():
                         "/I" + str(ROOT / "src/game"), *flags, "work.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "work.exe"], cwd=path, check=True)
+        subprocess.run([path / "work.exe", "spawn"], cwd=path, check=True)
 
 if __name__ == "__main__":
     main()

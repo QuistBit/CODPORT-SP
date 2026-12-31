@@ -924,6 +924,14 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
 static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const cod1SentientRecord_t*s;
  const int base=a->turretMount.currentStack[0];
+ /* A spawner may give an Actor a node before its first scripted clip.
+  * A stationary loop and a linked passenger both retain that node
+  * while there is no displaced movement, node claim or combat visit. */
+ const int spawned=a->spawnCompletion.operation&&a->spawnCompletion.serial==l->serial&&
+    a->dynamicTargetApplied&&!a->placedTargetApplied;
+ const int initialNode=base==4&&a->goal.assigned==1&&!a->positionAssignment&&
+    a->initialGoalAssignment==a->goal.assignment&&!a->mapPath.push.selection&&
+    !a->mapPath.push.heldNode&&!a->combat.active&&!a->combat.receipt;
  if(!a->goal.assignment||base!=a->critical.stack[0]||
     (base!=4&&(base!=2||a->scriptedAux.link!=FRESH_LINK_ATTACHED||
      !a->mapPath.push.selection||!a->mapPath.push.registration)))return 0;
@@ -931,20 +939,12 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
   * the vehicle. Check the original position or node, attachment and
   * (for the first restart) the exact selection displaced by PUSH 9. */
  if(a->scriptedAux.link==FRESH_LINK_ATTACHED){
-  /* The spawner may give a passenger its destination node before
-   * the first clip. Retain that assignment across the jump-out clip
-   * only while no route, movement selection or combat owns it. */
-  const int initialNode=base==4&&a->goal.assigned==1&&!a->positionAssignment&&
-     a->initialGoalAssignment==a->goal.assignment&&!a->mapPath.push.selection&&
-     !a->mapPath.push.heldNode&&!a->combat.active&&!a->combat.receipt;
   /* Combat may have supplied the first position without a scripted
    * goal. Only the suspended, linked combat visit owns that position. */
   const int initialPosition=!a->goal.assigned&&
      ((a->initialGoalAssignment==a->goal.assignment&&a->positionAssignment==a->goal.assignment)||
       (base==2&&a->combat.active&&a->goal.assignment==1&&
        !a->initialGoalAssignment&&!a->positionAssignment));
-  const int spawned=a->spawnCompletion.operation&&a->spawnCompletion.serial==l->serial&&
-     a->dynamicTargetApplied&&!a->placedTargetApplied&&(initialNode||initialPosition);
   /* A placed soldier can board after reaching a new script node.
    * The completed movement MAIN has been displaced by PUSH 9. Keep
    * the node and the same suspended combat base through the next clip. */
@@ -952,7 +952,7 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
      !a->spawnCompletion.operation&&!a->spawnCompletion.serial&&a->goal.assigned==1&&
      !a->positionAssignment&&!a->initialGoalAssignment&&a->goal.assignment>1&&
      l->actorIndex<COD1_ACTOR_CAPACITY&&ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0);
-  if((!boarded&&!spawned)||
+  if((!boarded&&!(spawned&&(initialNode||initialPosition)))||
      !EntityLinkScripted(a)||a->mapPath.push.lower||
      (a->mapPath.push.selection?
        (!a->mapPath.push.tree||a->scriptedController.selectionSerial<=1||
@@ -963,8 +963,7 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
   /* A spawned Actor can play another clip at its initial position
    * after the first PUSH displaced a movement MAIN. The prefix and
    * SELECT additionally check the live clip's registration. */
-  if(base!=4||!a->spawnCompletion.operation||a->spawnCompletion.serial!=l->serial||
-     !a->dynamicTargetApplied||a->placedTargetApplied||a->goal.assigned||
+  if(base!=4||!spawned||a->goal.assigned||
      a->initialGoalAssignment!=a->goal.assignment||a->positionAssignment!=a->goal.assignment||
      !EntityLinkScripted(a)||a->mapPath.push.lower||a->mapPath.push.heldNode||
      !ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0))return 0;
@@ -972,7 +971,8 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
     a->mapPath.push.selection||a->mapPath.push.frame||a->mapPath.push.tree||
     a->mapPath.push.registration||a->mapPath.push.lower)return 0;
  else if(a->spawnCompletion.operation){
-  if(a->initialGoalAssignment||a->goal.assigned)return 0;
+  if(!spawned||!EntityLinkScripted(a)||
+     ((a->initialGoalAssignment||a->goal.assigned)&&!initialNode))return 0;
  }else if(!a->placedTargetApplied||a->dynamicTargetApplied||
     a->initialGoalAssignment!=a->goal.assignment)return 0;
  if(!ActorMapScriptedGoal(l,a))return 0;
