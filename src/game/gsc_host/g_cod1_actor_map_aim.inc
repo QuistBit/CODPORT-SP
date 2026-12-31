@@ -14,9 +14,10 @@ static int ActorMapAimStage(c1XAnimTxn_t*tx,const unsigned nodes[6],const float 
 }
 static int ActorMapAimClips(const unsigned nodes[6],uint64_t epoch,C1MapClipRead saved[6],int verify){
  unsigned j;
+ if(!ActorMapAimNodes(nodes))return 0;
  for(j=0;j<6;j++){
   C1MapClipRead clip={0};
-  if(!ActorAimLeaf(nodes[j])||!ActorMapClipRead(nodes[j],epoch,&clip))return 0;
+  if(!ActorMapClipRead(nodes[j],epoch,&clip))return 0;
   if(verify){if(memcmp(saved+j,&clip,sizeof(clip)))return 0;}
   else memcpy(saved+j,&clip,sizeof(clip));
  }
@@ -72,9 +73,9 @@ static int ActorMapAimTransaction(C1AimPosition*pos,char*error,size_t cap){
  /* A pending name belongs to its original animation. No implicit
   * cancellation or cursor transfer on the six affected paths. */
  stage=1;
+ for(j=0;j<6;j++)nodes[j]=pos->actor.aimNodes154[j];
+ if(!ActorMapAimNodes(nodes))goto done;
  for(j=0;j<6;j++){
-  nodes[j]=pos->actor.aimNodes154[j];
-  if(!ActorAimLeaf(nodes[j]))goto done;
   for(p=nodes[j];;p=cod1GenericDefinitions[p].parent){
    const c1XAnimRow_t*row=C1XAnimGet(&cod1ActorXAnim[i].tree,p);
    if(row&&(!ActorMapAimAvailable(row,cod1GenericDefinitions,C1GA_COUNT,p)||

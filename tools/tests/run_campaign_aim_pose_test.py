@@ -22,7 +22,7 @@ static c1agf14Topology_t topology;
 static c1anm14Metadata_t notes;
 static const c1anm14Metadata_t*metadata[N];
 static const unsigned ordinals[6]={5,3,4,8,6,7};
-static void test(unsigned seed){
+static void test(unsigned seed,const unsigned ordinals[6]){
  c1XAnimTree_t tree={0};
  c1XAnimTxn_t tx={0};
  c1atl14Node_t dense[N]={{0}};
@@ -124,6 +124,7 @@ static struct {const c1anm14Metadata_t*const*metadata;}cod1LocoResources={metada
 static int fault,reads,prepares,tags,applied,live,taken;
 static int ActorScriptedClockSelected(int i){return i==0;}
 static int ActorAimLeaf(unsigned n){return n>=3&&n<N;}
+/* map weapon sets */
 static int ActorMapClipRead(unsigned n,uint64_t epoch,C1MapClipRead*v){v->ordinal=n;return epoch==4&&n<N;}
 static const char*ActorGenericName(C1GARecord*r,unsigned p){return "";}
 static int ActorMapTriggerAim(const C1ActorMapCommand*m){return !!m->lookNodes;}
@@ -205,8 +206,12 @@ int main(void){
   if(fault!=6)dispatch(0);
  }
  puts("PASS 17 AimAtPos calls across both clocks, pending notes, failure atomicity and real target weights");
- for(i=0;i<=1024;i++)test(i);
- puts("PASS 1025 target elevations, 6150 discarded journals, exact dense clocks");
+ for(i=0;i<=1024;i++){
+  const unsigned pistol[]={5,3,4,5,6,4};
+  test(i,ordinals);
+  test(i,pistol);
+ }
+ puts("PASS 1025 elevations for distinct and shared leaves, 12300 discarded journals, exact dense clocks");
  return 0;
 }
 """
@@ -221,6 +226,8 @@ def main():
     end = source.index("static int ActorMapAimClips(", start)
     native = (ROOT / "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc").read_text(encoding="utf-8")
     fixture = FIXTURE.replace("/* commands */", source[start:end])
+    resources = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8")
+    fixture = fixture.replace("/* map weapon sets */", resources[resources.index("static int ActorMapAimNodes("):resources.index("static int ActorAimTarget(")])
     scope = native[native.index("typedef struct {"):native.index("static int ActorAimApply(")]
     fixture = fixture.replace("/* production sampler */", scope + source[end:])
     fixture = fixture.replace("/* production aim */", native[native.index("static int ActorAimAtPos("):])

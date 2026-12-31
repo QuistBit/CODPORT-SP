@@ -213,14 +213,14 @@ static int ActorMapPendingCommand(const cod1ActorRecord_t*,const GscActorAnimati
  * existing aim/shoot declarations. This grants no new controller step. */
 static int ActorMapPendingAim(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q,
                               const GscActorLookRequest*look){
- unsigned j;
+ unsigned j,nodes[6];
  if(a->alive||!!q==!!look||!a->mapPath.frame||!ActorMapPendingCommand(a,NULL))return 0;
  if(q){
   if(q->method!=GSC_ACTOR_ANIMATION_AIM_NODES||q->notify[0]||
      q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2])return 0;
  }else if(look->method!=GSC_ACTOR_LOOK_AIM_AT_POS)return 0;
- for(j=0;j<6;j++)if(!ActorAimLeaf(q?q->animation[j].ordinal:a->aimNodes154[j]))return 0;
- return 1;
+ for(j=0;j<6;j++)nodes[j]=q?q->animation[j].ordinal:a->aimNodes154[j];
+ return ActorMapAimNodes(nodes);
 }
 
 /* A wait in an ordinary locomotion thread can expire before its actor

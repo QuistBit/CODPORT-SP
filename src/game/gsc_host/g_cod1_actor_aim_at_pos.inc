@@ -84,7 +84,13 @@ static int ActorAimAtPos(C1ALCall*c,const GscActorLookRequest*q,GscActorLookRepl
 #endif
  if(m->graph.tick!=c->now)goto done;
  if(!ActorAimFence(m))goto done;
- phase=3;for(i=0;i<6;i++)if(!ActorAimLeaf(m->actor.aimNodes154[i]))goto done;
+ phase=3;
+#ifdef C1_ACTOR_MAP_AIM
+ if(c->aimCommand){
+  if(!ActorMapAimNodes(m->actor.aimNodes154))goto done;
+ }else
+#endif
+ for(i=0;i<6;i++)if(!ActorAimLeaf(m->actor.aimNodes154[i]))goto done;
  phase=4;
 #ifdef C1_ACTOR_MAP_AIM
  if(c->aimCommand&&c->poseRead){

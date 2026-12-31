@@ -121,6 +121,22 @@ static int ActorProneTarget(unsigned n){return (n>=254&&n<=284)||(n>=229&&n<=231
 static int ActorProneTreeActive(const C1GARecord*r){unsigned i;if(!r||!r->nodes)return 0;for(i=229;i<=284;i++)if(ActorProneTarget(i)&&(r->nodes[i].currentWeight||r->nodes[i].goalWeight))return 1;return 0;}
 /* Original weaponList auto and rifle aim/shoot sets, standing and crouched. */
 static int ActorAimLeaf(unsigned n){return (n>=15&&n<=17)||(n>=22&&n<=24)||(n>=26&&n<=28)||(n>=36&&n<=38)||(n>=40&&n<=42)||(n>=51&&n<=53);}
+/* Profile 14, in down/straight/up order for aim, then fire. Pistols
+ * use the same two vertical clips for both operations. Admit the
+ * complete weapon sets only. Dense locomotion still owns its old set. */
+static int ActorMapAimNodes(const unsigned nodes[6]){
+ static const unsigned weapons[][6]={
+  {20,43,19,20,18,19}, /* pistol, standing */
+  {29,54,31,29,30,31}, /* pistol, crouched */
+  {57,55,56,34,32,33}  /* Panzerfaust, crouched */
+ };
+ unsigned i;
+ for(i=0;i<6&&ActorAimLeaf(nodes[i]);i++){}
+ if(i==6)return 1;
+ for(i=0;i<sizeof(weapons)/sizeof(weapons[0]);i++)
+  if(!memcmp(nodes,weapons[i],sizeof(weapons[i])))return 1;
+ return 0;
+}
 static int ActorAimTarget(unsigned n){return ActorAimLeaf(n)||n==13||n==14||n==21||n==25||n==35||n==39||n==50;}
 static int ActorAimActive(const C1GARecord*r){
  unsigned i;if(!r||!r->nodes||!r->notify||!ActorLocomotionReady(cod1EntityEpoch)||!ActorScriptedClockSelected(r->lease.actorIndex)||cod1Actors[r->lease.actorIndex].turretMount.mounted)return 0;

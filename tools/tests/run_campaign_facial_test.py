@@ -409,7 +409,7 @@ def main():
     pending = placed[first:placed.index("\n}", first) + 2] + "\n"
     first = placed.index("static int ActorMapPendingAim(")
     resources = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8")
-    leaf = next(line for line in resources.splitlines() if line.startswith("static int ActorAimLeaf("))
+    leaf = resources[resources.index("static int ActorAimLeaf("):resources.index("static int ActorAimTarget(")]
     code_head = "static int ActorMapPendingCommand(const cod1ActorRecord_t*,const GscActorAnimationRequest*);\n" + leaf + "\n"
     trigger = placed.index("static int ActorMapTriggerPoseCurrent(", first)
     clock = code_head + placed[first:placed.index("\n}", trigger) + 2] + "\n"

@@ -684,6 +684,19 @@ int main(void){
     for(j=0;j<6;j++)a->aimNodes154[j]=aim.animation[j].ordinal=nodes[j];
     assert(ActorMapPendingAim(a,&aim,0)&&ActorMapPendingAim(a,0,&look));
     assert(!ActorMapPendingAim(a,&aim,&look)&&!ActorMapPendingAim(a,0,0));
+    {
+     static const unsigned special[][6]={{20,43,19,20,18,19},{29,54,31,29,30,31},{57,55,56,34,32,33}};
+     for(unsigned k=0;k<3;k++){
+      for(j=0;j<6;j++)a->aimNodes154[j]=aim.animation[j].ordinal=special[k][j];
+      assert(ActorMapPendingAim(a,&aim,0)&&ActorMapPendingAim(a,0,&look));
+      for(j=0;j<6;j++){
+       a->aimNodes154[j]=aim.animation[j].ordinal=nodes[j];
+       assert(!ActorMapPendingAim(a,&aim,0)&&!ActorMapPendingAim(a,0,&look));
+       a->aimNodes154[j]=aim.animation[j].ordinal=special[k][j];
+      }
+     }
+     for(j=0;j<6;j++)a->aimNodes154[j]=aim.animation[j].ordinal=nodes[j];
+    }
     for(j=0;j<6;j++){
      aim.animation[j].ordinal=a->aimNodes154[j]=18;
      assert(!ActorMapPendingAim(a,&aim,0)&&!ActorMapPendingAim(a,0,&look));
@@ -906,6 +919,7 @@ def main():
               function(placed, "ActorMapPendingGait"), function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
               next(line for line in (overlay / "g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8").splitlines()
                    if line.startswith("static int ActorAimLeaf(")),
+              function((overlay / "g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8"), "ActorMapAimNodes"),
               placed[placed.index("static int ActorMapPendingAim("):placed.index("\n}", placed.index("static int ActorMapPendingAim("))+2],
               function(stance, "ActorStanceAccess"),
               function(controller, "ActorControllerActualRead"),
