@@ -261,9 +261,13 @@ static void retainedPlayer(void){
  r->enemy=1;r->trBase[0]=37.49999f;
  assert(C1AF14Resolve(p,&v,&step)&&step.retire&&step.classified==1&&step.store6fe&&!step.tail&&
    step.store770&&step.timeout==38000&&step.store774&&!step.deadline);
+ assert(!step.opposing&&!step.peerDelay&&!v.nonzero11d0&&C1AF14SingleWait(&v,&step));
+ step.links[v.owner].driver=1;step.links[v.owner].blocker=2;assert(!C1AF14SingleWait(&v,&step));
+ step.links[v.owner].driver=0;assert(!C1AF14SingleWait(&v,&step));
  v.now=INT32_MAX-499;assert(!C1AF14Scan(p,&v,&step));v.now=37500;
  r->trBase[0]=37.5f;
  assert(C1AF14Resolve(p,&v,&step)&&!step.retire&&step.store6fe&&!step.tail);
+ assert(!C1AF14SingleWait(&v,&step));
  r->enemy=0;
  C1PFSetShort(p,0x38a,0);
  assert(C1AF14Resolve(p,&v,&step)&&!step.store6fe&&!step.store774&&step.deadline==38000);

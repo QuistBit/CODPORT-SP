@@ -40,6 +40,13 @@ typedef struct {
     unsigned char used[C1AF14_ROWS];
 } C1AF14Stage;
 
+/* 53F4A retires the route near the selected player and writes a new
+ * +770 without setting +778. Carry the deadline across a change of
+ * MAIN just like a contact wait. A live driver owns its own wait. */
+static int C1AF14SingleWait(const C1AF14Frame*v,const C1AF14Stage*s){
+    return s->store770&&!s->links[v->owner].driver&&!s->links[v->owner].blocker;
+}
+
 /* 53460 runs before the owner's time check and again for each Actor
  * that passes the physical filters. Follow the actual +778 chain in
  * scan order. Only the root's clock matters. A root keeps its own

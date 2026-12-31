@@ -500,8 +500,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   * can clear at 4E187 before state 8 releases its selected stop or
   * walk. Keep the unpaired delay with that choice, including combat.
   * A surviving +778 pair still owns its own deadline. */
- if(step.store770||v.now>=v.timeout)a->mapPath.singleWait=!step.links[v.owner].driver&&
-   (step.opposing||step.peerDelay||(v.nonzero11d0&&step.store770));
+ if(step.store770||v.now>=v.timeout)a->mapPath.singleWait=C1AF14SingleWait(&v,&step);
  if(g_debugMove.integer&&step.opposing)
   G_Printf("[map oncoming] owner=%u tick=%d until=%d count=%d tail=%d retry=%d\n",
    l->entity.slot,now,step.timeout,C1PFShort(path,0x380),step.tail,step.deadline);
