@@ -99,11 +99,11 @@ static void G_FreeEntity(gentity_t*e){assert(0);}
 @BRIDGE@
 static void multiple(void){
  int i,f,passed=0;
- for(f=0;f<=31;f++)for(i=0;i<38;i++){
+ for(f=0;f<=31;f++)for(i=0;i<49;i++){
   GscEntityRef ref={17,9,3};
   gentity_t*e=g_entities+9;
   C1PathEntityRecord*r=cod1PathEntities+9;
-  int ok=i<4||i==34;
+  int ok=i<4||i==34||i==38;
   live=allowed=1;
   memset(e,0,sizeof(*e));memset(r,0,sizeof(*r));
   e->s.number=9;e->s.eType=ET_INVISIBLE;e->r.linked=e->r.bmodel=1;e->r.svFlags=SVF_NOCLIENT;
@@ -113,6 +113,10 @@ static void multiple(void){
   e->r.contents=(int)r->nativeContents;e->touch=(f&8)?0:G_Cod1TriggerMultipleTouch;
   e->wait=r->multipleWait=.5f;
   e->think=multi_wait;e->nextthink=12300;
+  if(i>=38){
+   r->kind=14;e->classname="trigger_friendlychain";e->target="next";
+   e->wait=r->multipleWait=0;e->think=NULL;e->nextthink=0;
+  }
   switch(i){
    case 0:break;
    case 1:e->nextthink=0;break;
@@ -152,6 +156,17 @@ static void multiple(void){
    case 35:r->once=1;e->classname="trigger_once";break;
    case 36:r->once=1;break;
    case 37:e->classname="trigger_once";break;
+   case 38:break;
+   case 39:e->target=NULL;break;
+   case 40:e->target="";break;
+   case 41:e->think=multi_wait;e->wait=r->multipleWait=.5f;break;
+   case 42:e->think=G_FreeEntity;e->nextthink=12300;e->touch=0;break;
+   case 43:e->nextthink=12300;break;
+   case 44:r->once=1;break;
+   case 45:r->kind=2;break;
+   case 46:r->entity.generation++;break;
+   case 47:r->projected=1;break;
+   case 48:e->s.modelindex++;break;
   }
   assert(EntityDeleteEligible(&ref)==ok);
   if(!ok)continue;
@@ -165,8 +180,8 @@ static void multiple(void){
   r->nativeContents^=4;assert(!DeleteTransactionOrdinaryCurrent(&ref));r->nativeContents^=4;
   assert(DeleteTransactionOrdinaryCurrent(&ref));
  }
- assert(passed==160);
- printf("PASS %d multiple/once cases, %d verified unlink transitions and retained timer callbacks\n",f*i,passed);
+ assert(passed==192);
+ printf("PASS %d multiple/once/friendly chain cases, %d verified unlink transitions and retained timer callbacks\n",f*i,passed);
 }
 static void spawners(void){
  const GscEntityRef ref={17,9,3};

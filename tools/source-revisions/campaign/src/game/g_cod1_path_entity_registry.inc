@@ -274,8 +274,11 @@ int G_Cod1PathTriggerRelink(const GscEntityRef*q,int kind,const entityShared_t*b
 extern void multi_wait(gentity_t*);
 int G_Cod1MultipleTriggerDeleteBody(const GscEntityRef*ref,const gentity_t*e){
  const C1PathEntityRecord*r=Cod1MultipleRecord(ref);
- if(!r||r->kind!=2||r->projected||!e||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL||
+ if(!r||r->projected||!e||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL||
     e->s.number!=(int)ref->slot||e->item||e->takedamage||!Cod1MultipleBound(r,e))return 0;
+ /* A friendly chain dispatches its own contact action. It shares the
+  * multiple brush, but never arms multi_wait or a one-shot free. */
+ if(r->kind==14)return !r->once&&!e->think&&!e->nextthink;
  if(!e->think)return !e->nextthink;
  if(e->think==multi_wait)return e->wait>0&&e->nextthink>=0;
  return e->think==G_FreeEntity&&e->nextthink>0&&e->wait<=0&&!e->touch;
