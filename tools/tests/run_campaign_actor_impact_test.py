@@ -12,6 +12,7 @@ FIXTURE = r"""
 #include <stdio.h>
 #include <string.h>
 #include "gsc_host/g_cod1_script_damage_plan.h"
+#include "../qcommon/cod1_actor_damage_yaw14.h"
 enum {MAX_CLIENTS=1,ENTITYNUM_WORLD=22,COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,
  COD1_LOCATION_TRACE_VERSION=4,COD1_LOCATION_BOX=1,COD1_LOCATION_SURFACE=2,
  C1_DAMAGE_LOCATION_COUNT=19};
@@ -23,18 +24,20 @@ typedef struct {
  unsigned version,bytes;struct {int entityNum;float endpos[3];}trace;cod1LocationPart_t part;
 } cod1LocationTraceResult_t;
 #define CONTENTS_CORPSE 0x04000000
-typedef struct {int health;void*client;}gentity_t;
+typedef struct {int health;void*client;struct {float currentAngles[3];}r;}gentity_t;
+typedef struct {int currentTop,currentStack[6],initialized;uint64_t serial;}cod1ActorTurretMount_t;
 typedef struct {int used;uint64_t runtime;cod1ActorLease_t lease;} C1GARecord;
 typedef struct {
  GscEntityRef owner;uint64_t serial;unsigned sentientIndex;int alive,modelBusy,modelMethodBusy,nativeDataInitialized,dataInitialized;
  int damageTaken21c,damageStateUnavailable,damageLocation230,allowDeathCC,deathPendingD0;
+ int damageYaw220,damageDirectionUnavailable;float damageDirection224[3];
  int deferredDirectionValid;float deferredDirection[3];
  uint64_t damageWorldEpoch,damageReportedEpoch;
  struct {GscEntityRef owner;uint64_t serial;} damageAttacker;
  struct {int busy,linked;}spatial;
  struct {int busy,present;struct {unsigned topologySerial,modelCount,boneCount;}summary;}dobj;
  struct {struct {int health,takedamage,cell01bc,cell01c0;unsigned cell0010,nativeEntityFlags,nativeContents;}entity;}nativeData;
- struct {int currentTop,currentStack[4];}turretMount;
+ cod1ActorTurretMount_t turretMount;
  struct {int lifeWords[32];}defaults;
  cod1ActorCriticalState_t critical;
 } cod1ActorRecord_t;
@@ -92,14 +95,15 @@ static int ActorMapDeathHitLease(const GscEntityRef*r,cod1ActorLease_t*l){
  *l=victim;return ActorDeathLifetime(cod1Actors)&&cod1Actors->turretMount.currentStack[0]==6&&
         ActorRefEqual(&l->entity,r)&&fault!=3;
 }
+static int EntityValidate(void*ctx,const GscEntityRef*r){return G_Cod1EntitySameAllocation(r);}
 /* impact scope */
 static cod1ActorCriticalState_t ActorStateQueueKernel(cod1ActorRecord_t*a){return a->critical;}
 /* gun pain */
 static int ActorDamageProjection(cod1ActorRecord_t*a,uint64_t runtime,int killed,
  const cod1ActorLease_t*p,const GscEntityRef*launcher,int physical,cod1ActorCriticalState_t*out,C1GunPain*gun){
- memset(gun,0,sizeof(*gun));
+ if(gun)memset(gun,0,sizeof(*gun));
  int active=a->turretMount.currentStack[0];cod1ActorLease_t l;
- if(active!=6&&!ActorDamageImpactLease(&a->owner,&l,killed&&physical))return SD_INVALID;
+ if(active!=6&&!ActorDamageImpactLease(&a->owner,&l,killed))return SD_INVALID;
  return SDQueuePlan(&a->critical,killed,active,0,out);
 }
 static void G_Cod1GscTestCombatCapture(gentity_t*e,gentity_t*p,GscCombatEventTicket*t){
@@ -186,6 +190,7 @@ static void reset(void){
  a->nativeData.entity.takedamage=a->nativeData.entity.cell01bc=a->nativeData.entity.cell01c0=1;
  a->spatial.linked=a->alive=a->nativeDataInitialized=a->dataInitialized=1;
  a->critical.stack[0]=a->turretMount.currentStack[0]=1;
+ a->turretMount.initialized=1;a->turretMount.serial=victim.serial;
  a->dobj.present=1;a->dobj.summary.topologySerial=37;a->dobj.summary.modelCount=3;a->dobj.summary.boneCount=9;
 }
 static void eye_query(void){
@@ -431,6 +436,32 @@ int main(void){
  assert(G_Cod1ActorShotDamage(&source.entity,&h,dir,105)&&g_entities[4].health==-839);
  assert(events==4&&finishes==2&&a->critical.command_count==1&&ActorDeathLifetime(a));
  assert(!ActorDamageImpactLease(&a->owner,&l,0));
+ {
+  /* The blast ran before the script enumerated actors in the same frame.
+   * A second, signed DoDamage still observes a pending death. */
+  const float pos[]={20,80,40};C1ScriptDamage plan;int32_t after;
+  cod1ActorRecord_t saved=*a;cod1ActorCriticalState_t projected;
+  assert(SDPlan(SD_ACTOR,-949,pos,pos,-999,1,4,&a->critical,&plan));
+  assert(plan.take==1&&SDDeath(plan.after,&after)==1&&after==-999);
+  SDInlineOrigin(&plan,1,-949,pos,pos);
+  assert(!plan.hasDirection&&plan.hasActorVector);
+  assert(ActorDamageProjection(a,66,1,NULL,NULL,0,&projected,NULL)==SD_PENDING);
+  assert(projected.command_count==1&&projected.commands[0].state==6&&projected.stack[0]==6);
+  assert(!ActorDamageRecordFields(&a->owner,dir,1,0,1,0));
+  assert(!G_Cod1ActorRecordDamageState(&a->owner,dir,1,1));
+  fault=2;assert(!ActorDamageRecordFields(&a->owner,dir,1,1,1,0));fault=0;
+  assert(!memcmp(&saved,a,sizeof(saved)));
+  ActorDamageAttacker(a,NULL,NULL);
+  assert(ActorDamageRecordFields(&a->owner,plan.direction,plan.take,1,1,0));
+  assert(!a->damageLocation230&&!ActorDeathLifetime(a));
+  a->damageLocation230=1;
+  ActorDamageAttacker(a,NULL,NULL);
+  assert(a->damageTaken21c==1&&!memcmp(a->damageDirection224,plan.direction,12)&&ActorDeathLifetime(a));
+  *a=saved;fault=1;
+  assert(!ActorDamageRecordFields(&a->owner,dir,1,1,1,0)&&a->damageStateUnavailable);
+  *a=saved;fault=0;
+  puts("PASS repeated lethal script hit, one death command, signed amount, legacy and stale owner refusals");
+ }
  for(fault=1;fault<=2;fault++)assert(!G_Cod1ActorShotDamage(&source.entity,&h,dir,105));
  fault=0;h.part.topology++;assert(!G_Cod1ActorShotDamage(&source.entity,&h,dir,105));h.part.topology--;
  a->critical.commands[0].state=7;assert(!G_Cod1ActorShotDamage(&source.entity,&h,dir,105));
@@ -515,8 +546,7 @@ def main():
     code = FIXTURE.replace("/* lifetime */", reg[a:reg.index("\n}", a) + 2])
     writer = (live / "g_cod1_actor_damage_direction.inc").read_text(encoding="utf-8")
     a = writer.index("static int ActorDamageImpactLease(")
-    lease = writer[a:writer.index("\n}", a) + 2]
-    code = code.replace("/* impact scope */", lease)
+    code = code.replace("/* impact scope */", writer[a:])
     api = (host / "g_cod1_actor_bullet.h").read_text(encoding="utf-8")
     code = code.replace("/* blast API */", api[api.index("typedef struct {"):api.index("int G_Cod1ActorBlastTarget")])
     look = (live / "g_cod1_actor_look_host.inc").read_text(encoding="utf-8")

@@ -102,7 +102,9 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
        cod1NormalUpdate.busy||actorStop.busy||cod1FaceFrameOperation||
        !ActorCriticalCapture(&a->owner,&lease)||cod1Actors+lease.actorIndex!=a)return SD_INVALID;
     if(killed&&active==6)return SD_NO_CHANGE;
-    if(!ActorDamageImpactLease(&a->owner,&lease,killed&&physical)||
+    /* A second DoDamage can reach the same Actor before SET 6 drains,
+     * just like another physical impact. Recheck the pending owner. */
+    if(!ActorDamageImpactLease(&a->owner,&lease,killed)||
        cod1Actors+lease.actorIndex!=a)return SD_INVALID;
     if(killed){
         for(i=m->currentTop;i>0;--i){
