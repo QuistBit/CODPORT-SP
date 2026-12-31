@@ -163,8 +163,10 @@ int main(void){
  w->next=w->count;q->expected=w->owners[2];q->slot=(int)q->expected.lease.entity.slot;
  assert(!drained());q->stage=0;
  assert(drained()&&!stepped()&&!match()&&!pain(80,GSC_MAP_PAIN,1));
+  assert(pain(80,GSC_MAP_PAIN,0)&&!pain(81,GSC_MAP_PAIN,0)&&!pain(80,5,0));
 #define STALE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
- (x)=(y);assert(!drained());memcpy(&(x),orig,sizeof(x));assert(drained());}while(0)
+ (x)=(y);assert(!drained()&&!pain(80,GSC_MAP_PAIN,0));memcpy(&(x),orig,sizeof(x)); \
+ assert(drained()&&pain(80,GSC_MAP_PAIN,0));}while(0)
  STALE(gscMapClockBucket,w);STALE(gscMapClockCall,1);STALE(gscFrameCursor.stage,2);
  STALE(w->next,2);STALE(w->count,2);STALE(w->count,0);STALE(q->slot,1);STALE(q->stage,C1MC_STEP);
  STALE(w->owners[0].body,1);STALE(w->owners[0].identity,99);STALE(w->owners[0].lease.serial,102);
@@ -173,7 +175,7 @@ int main(void){
  STALE(entered,0);STALE(gscFrameCursor.nativeStage,1);STALE(timing.busy,0);STALE(timing.has_error,1);
  STALE(live.loco,12);STALE(current,0);STALE(q->gameFrame,12);STALE(timing.session_id,13);
 #undef STALE
- puts("PASS death pose only after all map rows have stepped, final drain verified");
+  puts("PASS death and interrupted pain poses at the verified final drain");
  printf("PASS map partial mutations=%u, active, later, closed, nested and failed bucket\n",checks);
  return 0;
 }
