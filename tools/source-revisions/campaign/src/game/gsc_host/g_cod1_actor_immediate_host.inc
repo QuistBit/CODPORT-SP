@@ -238,7 +238,10 @@ static int ActorMapUnroutedLook(const C1ActorMapCommand*m){
  if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
     (cod1FaceFrames[i].frame||cod1GenericActors[i].tick==m->now)&&
     !cod1Actors[i].scriptedController.currentSource&&!cod1Actors[i].scriptedController.selectionSerial)return 1;
- if(cod1GenericActors[i].tick==m->now)return 0;
+ if(cod1GenericActors[i].tick==m->now)
+  return !cod1FaceFrames[i].frame&&!cod1Actors[i].scriptedController.currentSource&&
+     !cod1Actors[i].scriptedController.selectionSerial&&q->method==GSC_ACTOR_ANIMATION_SET&&
+     ActorMapFacialPose(q);
  if(cod1FaceFrames[i].frame)return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
     cod1Actors[i].scriptedController.currentSource==4;
  return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
@@ -442,7 +445,7 @@ static int ActorMapIdleLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
     cod1NormalRecords[i]||cod1MapTrees.projection[i].queued.selection||
     cod1ControllerOperation.busy||cod1NormalOperation.busy||cod1NormalUpdate.busy||actorStop.busy||
     (edit&&(edit->tx.tree!=tree||edit->tx.revision!=tree->revision||edit->tx.failed))||
-    !ActorMapLookTracks(cod1GenericActors+i,root,edit))return 0;
+    (root&&!ActorMapLookTracks(cod1GenericActors+i,root,edit)))return 0;
  if(edit)return !memcmp(c,&saved->controller,sizeof(*c))&&!memcmp(&a->scriptedAux,&saved->aux,sizeof(saved->aux))&&
      !memcmp(clock,&saved->idleClock,sizeof(*clock))&&!memcmp(&a->critical,&saved->queue,sizeof(saved->queue));
  saved->controller=*c;saved->aux=a->scriptedAux;saved->queue=a->critical;saved->idleClock=*clock;
@@ -461,10 +464,12 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
  c1al14State_t look;
  unsigned n,root,used=facial?1:2;
  const int restart=facial&&q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
+ const int initFace=facial&&q&&q->method==GSC_ACTOR_ANIMATION_SET&&!p&&
+    r->tick==m->now&&!cod1FaceFrames[i].frame;
  const int idle=!facial&&q&&q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
     (cod1FaceFrames[i].frame||r->tick==m->now)&&
     !cod1Actors[i].mapPath.frame&&!cod1Actors[i].scriptedController.currentSource;
- if(!q||m->lookNodes||q->now_ms!=m->now||(!p&&!idle)||
+ if(!q||m->lookNodes||q->now_ms!=m->now||(!p&&!idle&&!initFace)||
     (p&&(!p->scripted||p->pendingMuzzle||memcmp(&p->header.lease,&m->lease,sizeof(m->lease))))||
     (!!cod1Actors[i].mapPath.frame!=!!saved->sideTask)||(saved->sideTask&&(!p||!p->frame))||
     (p&&p->frame?facial:!!cod1Actors[i].scriptedController.lastSelectionFrame)||
@@ -481,7 +486,8 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
  /* Speech is owned by the map facial bank. The ordinary facial
   * resource guard validates the token, cursor, generation, pending
   * delivery, binding and the complete clip before and after the edit. */
- if(facial)return (restart||q->method==GSC_ACTOR_ANIMATION_SET)&&ActorMapFacialResources(m,clip,finish);
+ if(facial)return (restart||q->method==GSC_ACTOR_ANIMATION_SET)&&
+    (!initFace||ActorMapIdleLookOwner(m,saved,0,edit))&&ActorMapFacialResources(m,clip,finish);
  n=q->animation[0].ordinal;root=q->animation[1].ordinal;
  return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&n&&n<C1GA_COUNT&&root&&root<C1GA_COUNT&&
     (root==look.nodes[1]||root==look.nodes[2])&&cod1GenericDefinitions[root].children&&

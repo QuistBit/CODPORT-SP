@@ -514,7 +514,7 @@ int main(void){
  }
  /* A spawned Actor can install both look weights in the frame that
   * created its INIT tree. Neither write is a STEP. */
- for(unsigned k=0;k<=13;k++){
+ for(unsigned facial=0;facial<=1;facial++)for(unsigned k=0;k<=15;k++){
   C1MapLookBlend eye={0};
   setup();
   cod1ActorRecord_t*a=cod1Actors;
@@ -539,16 +539,22 @@ int main(void){
   if(k==11)fault=2;
   if(k==12)fault=8;
   if(k==13)fault=25;
-  ActorMapFaceProject(0);request(5,2,1);expected=issued;
+  ActorMapFaceProject(0);request(facial?9:5,facial?0:2,1);expected=issued;
+  if(k==14)notes.pending[issued.animation[0].ordinal]=77;
+  if(k==15){
+   clips[issued.animation[0].ordinal].frames=2;
+   command.clips[0].frames=2;
+  }
   assert(ActorMapUnroutedLook(&command));
-  assert(ActorMapBlendCommand(&command,0,&eye)==!k);
-  assert(callCount==(k==0||k>=11)&&!command.triggerPose&&(!k==!!C1XAnimGet(&cod1ActorXAnim->tree,5)));
+  assert(ActorMapBlendCommand(&command,facial,&eye)==!k);
+  assert(callCount==(k==0||(k>=11&&k<=13))&&!command.triggerPose);
+  assert(!k==!!C1XAnimGet(&cod1ActorXAnim->tree,issued.animation[0].ordinal));
   if(!k){
    C1MapLookBlend other={0};
    assert(eye.eye.initTask==18&&!eye.eye.frame&&!eye.eye.initInstance);
-   request(7,3,1);expected=issued;
-   assert(ActorMapBlendCommand(&command,0,&other)&&callCount==2);
-   assert(nodes[5].goalWeight==1&&nodes[7].goalWeight==1);
+   request(facial?10:7,facial?0:3,1);expected=issued;
+   assert(ActorMapBlendCommand(&command,facial,&other)&&callCount==2);
+   assert(nodes[facial?9:5].goalWeight==1&&nodes[facial?10:7].goalWeight==1);
    assert(cod1ActorLookClocks->tick==level.time&&!cod1FaceFrames->frame&&!cod1FaceFrames->done);
   }
  }
