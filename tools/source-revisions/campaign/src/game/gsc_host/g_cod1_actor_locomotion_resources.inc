@@ -485,6 +485,9 @@ static int ActorLocomotionMutate(C1GARecord*r,const GscActorAnimationRequest*q){
 /* Only a bound DObj may read the clock. Use the same retained metadata
  * as the normal clock, without selecting a movement controller or source. */
 static uint64_t ActorPredictionResources(void) {
+    if(!cod1NativeAnimEnabled)
+        return ActorReserveReceipt(cod1EntityEpoch) && cod1LocoResources.epoch==cod1EntityEpoch &&
+            !cod1LocoResources.busy ? cod1LocoResources.revision : 0;
     return ActorLocomotionReady(cod1EntityEpoch)?cod1LocoResources.revision:0;
 }
 
@@ -821,6 +824,7 @@ static int ActorPredictionCompute(const C1PredictionFacing *in,int mode,
  * weights. Use the live sparse rows, including their retained oldPhase.
  * No acquisition, dense mirror import or ordinary motion tick is needed.
  * This is a synchronous calculation for the caller's private output. */
+static const c1ar14Root_t*ActorMapMotionRoot(unsigned);
 static int ActorPredictionPrepareMotion(const C1GARecord *r,uint64_t frame,
                                         C1PredictionMotion *out) {
     const cod1ActorRecord_t *a;
@@ -856,7 +860,8 @@ static int ActorPredictionPrepareMotion(const C1GARecord *r,uint64_t frame,
     f.duration=(int)a->nativeData.actor.zeroCells[5];
     f.now=level.time;
     active.count=active.leaves=0;
-    if(!MotionActiveRootNodes(r->nodes,&owner->tree,0,-1,0,1,&active) ||
+    if(!MotionCollectRoots(r->nodes,&owner->tree,cod1NativeAnimEnabled?ActorLocomotionRoot:ActorMapMotionRoot,
+                           0,-1,0,1,&active) ||
        !C1ARI14_Interval(active.roots,active.leaves,active.nodes,active.count,1,&delta))return 0;
     return ActorPredictionCompute(&f,(int)a->nativeMode264,&delta,out);
 }
@@ -1094,6 +1099,21 @@ static int ActorMovementGround(const C1PredictionStep*s,unsigned self,int*out){
     if(!ActorContactCurrent(s->ground,&s->contacts.ground))return 0;
     *out=ground;return 1;
 }
+/* A navigation sweep inside PredictOriginAndAngles can visit a different,
+ * already published corpse. Only this synchronous solve can borrow its
+ * physical row. Never run a second script callback from the sweep. */
+static const C1PredictionRead *cod1PredictionWorld;
+static int ActorPredictionBodyRead(const GscEntityRef *ref) {
+    const C1PredictionRead *c=cod1PredictionWorld;
+    return c && ref && !cod1NativeAnimEnabled && !cod1NativeDObjEnabled &&
+        c->request && c->request->method==GSC_ACTOR_PREDICT_ORIGIN_ANGLES &&
+        c->now==level.time && c->frame && c->r && c->lease.entity.epoch==ref->epoch &&
+        c->lease.entity.slot!=ref->slot && ActorRefEqual(&c->request->entity,&c->lease.entity) &&
+        c->resources && c->resources==ActorPredictionResources() &&
+        c->receipt==cod1ActorReserve.receipt && c->identity==cod1ActorReserve.identity &&
+        c->tree==cod1ActorReserve.treeRevision && c->topology==cod1ActorReserve.topology &&
+        ActorReserveOwnerCurrent(c->r,c->frame) && !memcmp(&c->lease,&c->r->lease,sizeof(c->lease));
+}
 /* Private stack output only. No script success before publication. */
 static int ActorPredictionPhysics(const C1GARecord *r,uint64_t frame,unsigned counter,
                                   const GscActorMethodRequest *q,void *context,C1PredictionStep *out) {
@@ -1103,7 +1123,7 @@ static int ActorPredictionPhysics(const C1GARecord *r,uint64_t frame,unsigned co
     const unsigned char *life=c.fields.image+0x10;
     float origin[3];
     int ok;
-    if(!out || !q || !context || !r || q->method!=GSC_ACTOR_PREDICT_ORIGIN_ANGLES ||
+    if(cod1PredictionWorld || !out || !q || !context || !r || q->method!=GSC_ACTOR_PREDICT_ORIGIN_ANGLES ||
        q->runtime_identity!=r->runtime || !ActorRefEqual(&q->entity,&r->lease.entity) ||
        q->now_ms!=level.time || !ActorPredictionPrepareMotion(r,frame,&next.motion))return 0;
     c.request=q;c.context=context;
@@ -1118,12 +1138,14 @@ static int ActorPredictionPhysics(const C1GARecord *r,uint64_t frame,unsigned co
     memcpy(origin,c.fields.image+0x144,12);
     if(!G_Cod1GamePredictionCurrent(q,frame,context) || !ActorPredictionReadCurrent(&c) || C1APU(life,0x3c)!=c.lease.entity.slot ||
        C1APU(life,0x48)!=50 || !ActorPredictionMask(life))return 0;
+    cod1PredictionWorld=&c;
     ok=ActorPredictionSolve(&next,life,origin,c.flags,c.gravity,counter,ActorPredictionTrace,&c,ActorPredictionBoundNodes,&c);
     if(ok)ok=ActorMovementContacts(&next,&c.fields,c.world);
     if(c.world) {
         if(ok && !next.move.result)ok=G_Cod1NavigationWorldCurrent(c.world);
         G_Cod1NavigationWorldEnd(c.world);
     }
+    cod1PredictionWorld=NULL;
     if(!ok || !G_Cod1GamePredictionLive(q,frame,context,next.move.result?NULL:&c.stamp) ||
        !ActorPredictionReadCurrent(&c) ||
        !ActorContactCurrent(C1APU(next.move.physics,0xf0),&next.contacts.hit) ||

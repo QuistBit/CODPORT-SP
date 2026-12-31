@@ -15,7 +15,7 @@ import tempfile
 import zipfile
 
 from run_campaign_prediction_reserve_test import actor, source as fixture
-from run_campaign_script_chain_test import CAMPAIGN, HOST, CHECK, stage
+from run_campaign_script_chain_test import CAMPAIGN, HOST, CHECK, WORLD, stage
 
 DRIVER = r"""
 static int command(void*u,const GscDamageRequest*q,GscDamageGate g,uintptr_t token){abort();return 0;}
@@ -62,7 +62,7 @@ static void *token;
 static const GscActorMethodRequest*active;
 static unsigned notes,checks;
 static unsigned char cod1ActorByEntity[MAX_GENTITIES];
-static int ActorLocomotionReady(uint64_t epoch){return epoch==77;}
+static int ActorLocomotionReady(uint64_t epoch){return cod1GenericEpoch==epoch&&cod1GenericReceipt!=0;}
 static int ActorDObjSummaryValid(const cod1DObjSummary_t*m,uint32_t count){
  return m->topologySerial==321&&m->modelCount==1&&count==1;
 }
@@ -80,7 +80,18 @@ int G_Cod1EntitySameAllocation(const GscEntityRef*e){
             g_entities[e->slot].s.number==(int)e->slot&&!cod1EntityRetired[e->slot]))&&
         e->generation==cod1EntityGeneration[e->slot];
 }
+static int ActorPredictionBodyRead(const GscEntityRef*);
 int G_Cod1NavigationWorldBegin(unsigned mask,uint64_t*receipt){
+ GscEntityRef body={77,142,3};
+ assert(ActorPredictionBodyRead(&body));
+ body.slot=46;assert(!ActorPredictionBodyRead(&body));
+ body.slot=142;++body.epoch;assert(!ActorPredictionBodyRead(&body));--body.epoch;
+#define STALE_SWEEP(field) do{++(field);assert(!ActorPredictionBodyRead(&body));--(field);}while(0)
+ STALE_SWEEP(cod1GenericMapOwner.program);STALE_SWEEP(cod1GenericMapOwner.early);
+ STALE_SWEEP(cod1LocoResources.revision);STALE_SWEEP(cod1LocoResources.epoch);
+ STALE_SWEEP(cod1ActorReserve.treeRevision);STALE_SWEEP(cod1ActorReserve.frame);
+ STALE_SWEEP(cod1ActorReserve.lease.serial);STALE_SWEEP(cod1ActorReserve.revoked);
+#undef STALE_SWEEP
  assert(!live&&mask==0x2820011);live=1;*receipt=31;return 1;
 }
 int G_Cod1NavigationWorldCurrent(uint64_t receipt){assert(live&&receipt==31);return 1;}
@@ -95,6 +106,7 @@ C1PredictionNodes G_Cod1GamePredictionNodes(const GscActorMethodRequest*q,uint64
  C1PredictionNodes unused={0};abort();return unused;
 }
 int G_Cod1GamePredictionLive(const GscActorMethodRequest*q,uint64_t fr,void*context,const C1PredictionStamp*stamp){
+ GscEntityRef body={77,142,3};assert(!ActorPredictionBodyRead(&body));
  assert(q==active&&fr==frame&&context==token&&checks==1&&!stamp);
  return witness(token);
 }
@@ -354,7 +366,7 @@ void prediction_start(GscRuntime*vm){
  root.flags=2;root.translationKeys=2;root.translationIndex[1]=4;
  root.translation[1][0]=16.f*prediction_move;
  root.magic=C1AR14_MAGIC;body.magic=C1AB14_MAGIC;root.bones=body.bones=1;
- cod1LocoResources.revision=41;
+ cod1LocoResources.revision=41;cod1LocoResources.epoch=77;
  cod1LocoResources.leaf[1].root=&root;cod1LocoResources.leaf[1].body=&body;
  cod1LocoResources.leaf[1].metadata=&metadata;cod1LocoResources.frequency[1]=frequency[1];
 }
@@ -479,11 +491,12 @@ static uint64_t bridge_runtime;
                         'typedef struct {uintptr_t lo,hi;} TurretClipExtent;\n' +
                         actor("locomotion_resources", "", "static void ActorLocomotionFree("))
     return "\n".join((
-        text, BRIDGE,
+        text, BRIDGE, '#include "../qcommon/cod1_world_contact.h"',
         actor("locomotion_resources", "static uint64_t ActorPredictionResources(", "static int ActorLocomotionKernel46("),
         actor("reserve", "static int ActorContactBind(", "static int ActorContactType("),
         actor("locomotion_resources", "static const c1ar14Root_t*ActorLocomotionRoot(",
               "static const c1ab14Clip_t*ActorLocomotionBody("),
+        "static const c1ar14Root_t*ActorMapMotionRoot(unsigned n){return n<C1GA_COUNT?cod1LocoResources.leaf[n].root:NULL;}",
         actor("locomotion_resources", '#include "../../qcommon/cod1_actor_general_root_interval14.h"',
               "static int MotionWireExitDistance("),
         actor("reserve", "static int ActorContactType(", "static void ActorReserveRetire("),
@@ -513,11 +526,12 @@ def main():
         stage(path)
         (path / "chain.c").write_text(driver(module is not None), encoding="utf-8")
         (path / "prediction.c").write_text(physical(), encoding="utf-8")
+        (path / "world.c").write_text(WORLD, encoding="utf-8")
         includes = [flag for src in (CAMPAIGN / "src/game", HOST.parent)
                     for sub in ("", "gsc_host", "cod1_gsc") for flag in ("/I", src / sub)]
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
                         "/DWIN32", "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
-                        *includes, "chain.c", "prediction.c", "src/game/cod1_gsc/gsc_fixture.c",
+                        *includes, "chain.c", "prediction.c", "world.c",
                         "src/game/cod1_gsc/gsc_session.c", "src/game/cod1_gsc/gsc_native_imports.c",
                         "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
         subprocess.run([path / "chain.exe"], cwd=path, input=module, check=True)

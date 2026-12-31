@@ -82,7 +82,9 @@ static int ActorBspLinkedOwner(const int*p){return *p;}
 /* membership */
 static struct {int busy,cancelled;} cod1ActorLookOperation,cod1GenericOperation;
 static int cod1MapReview,cod1DisplacedReview,cod1EntityActive=1,cod1EntityReady=1;
-#define G_Cod1ActorReserveSettled() 1
+static int reserveBusy,predicting;
+#define G_Cod1ActorReserveSettled() (!reserveBusy)
+#define ActorPredictionBodyRead(r) (predicting&&(r)->slot==2)
 #define G_Cod1ActorPlacedMapDataCurrent(b,n) ((b)->id==39&&(n)==C1GA_COUNT-1)
 #define BodyPoseUnattached(r) 1
 #define AmmoCandidateOwned(r) 0
@@ -312,6 +314,17 @@ static void physical(void){
    case 38:m->cancelled=1;break;
   }
   assert(G_Cod1MapBodyPhysical(&ref)==(i<3?18:0));
+  reserveBusy=1;
+  assert(!G_Cod1MapBodyPhysical(&ref));
+  predicting=1;
+  assert(G_Cod1MapBodyPhysical(&ref)==(i<3?18:0));
+  if(i==0){
+   C1BodyPoseKey k={cod1GenericMapOwner,100,99,61,77,18,109,ref,1,200};
+   assert(BodyPoseOwnerRead(&k,C1BODY_POSE_READY)&&!BodyPoseOwner(&k,C1BODY_POSE_READY));
+   cod1ActorLookOperation.busy=1;assert(!G_Cod1MapBodyPhysical(&ref));
+   cod1ActorLookOperation.busy=0;
+  }
+  reserveBusy=predicting=0;
   cod1ActorLookOperation.busy=1;
   assert(G_Cod1MapBodyPhysical(&ref)==(i<3?18:0));
   if(i==0){

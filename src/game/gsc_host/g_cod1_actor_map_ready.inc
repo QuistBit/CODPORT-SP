@@ -279,7 +279,7 @@ int G_Cod1ActorMapPredictionRead(const GscEntityRef*ref,const C1MCRequest*q,
     m->runtime!=q->binding.key.runtime||m->catalog!=q->binding.key.catalog||
     m->runtime!=f->runtime||m->catalog!=f->catalog||
     !ActorLocomotionControllerCurrent(a,lease.serial)||!ActorMapRouteGoal(&lease,a)||
-    !ActorLocomotionReady(ref->epoch))return 0;
+    !ActorPredictionResources())return 0;
  row->lease=lease;row->identity=f->identity;
  *selection=m->selectionSerial;*selected=m->lastSelectionFrame;
  return 1;

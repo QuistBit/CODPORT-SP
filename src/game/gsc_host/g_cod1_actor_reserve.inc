@@ -94,6 +94,7 @@ static void ActorReserveTransfer(C1ActorReserveFields *f,const C1GARecord *r,int
 typedef struct {
     C1ActorReserveFields fields;
     cod1ActorReadPhase_t phase;
+    cod1ActorBankOwner_t bank;
     uint64_t topology;
     int revoked;
     C1GARecord *record;
@@ -128,11 +129,21 @@ static int ActorReservePrivate(const void *p,size_t n) {
 static int ActorMapReserveBound(const C1GARecord*,const C1ActorXAnim*);
 static int ActorMapRowsCurrent(C1ActorXAnim*,const C1GARecord*);
 static void ActorMapFaceProject(unsigned);
+/* The training import and a placed map bank are mutually exclusive.
+ * A map has a program receipt and leaves both import stamps zero. */
+static uint64_t ActorReserveReceipt(uint64_t epoch) {
+    const cod1ActorBankOwner_t *b=&cod1GenericMapOwner;
+    if(!epoch)return 0;
+    if(cod1NativeAnimEnabled)
+        return !b->program && cod1GenericEpoch==epoch ? cod1GenericReceipt : 0;
+    return !cod1GenericEpoch && !cod1GenericReceipt && b->id && b->early &&
+           b->epoch==epoch ? b->program : 0;
+}
 static int ActorReserveReady(const C1GARecord *r,const C1ActorXAnim *o) {
     return r && r->used && r->nodes && r->notify && r->names &&
         r->lease.actorIndex<COD1_ACTOR_CAPACITY && r==cod1GenericActors+r->lease.actorIndex &&
         o==cod1ActorXAnim+r->lease.actorIndex && r->lease.serial && r->lease.entity.generation &&
-        r->lease.entity.epoch && r->lease.entity.epoch==cod1GenericEpoch && cod1GenericReceipt &&
+        ActorReserveReceipt(r->lease.entity.epoch) &&
         r->runtime && r->catalog && r->revision && r->revision!=UINT64_MAX &&
         o->identity && r->notify->ownerIdentity==o->identity &&
         !memcmp(&r->lease,&o->lease,sizeof(o->lease)) &&
@@ -177,7 +188,8 @@ static int ActorReservePhysical(const C1GARecord *r,uint64_t generation,
        r->lease.kind!=COD1_ACTOR_LEASE_ACTOR ||
        !G_Cod1GscReservePhase(r->runtime,generation,phase) ||
        phase->epoch!=r->lease.entity.epoch)return 0;
-    if(!cod1NativeAnimEnabled && (!phase->selection || !phase->selectedFrame ||
+    if(!cod1NativeAnimEnabled && (phase->session!=cod1GenericMapOwner.id ||
+       !phase->selection || !phase->selectedFrame ||
        phase->actorSerial!=r->lease.serial || !r->notify ||
        phase->treeIdentity!=r->notify->ownerIdentity || !ActorPredictionTree(r)))return 0;
     actor=cod1Actors+r->lease.actorIndex;
@@ -190,7 +202,9 @@ static int ActorReservePhysical(const C1GARecord *r,uint64_t generation,
 
 static int ActorReserveOwnerCurrent(const C1GARecord *r,uint64_t frame) {
     const C1ActorReserve *s=&cod1ActorReserve;
-    return !s->revoked && s->record && s->record==r && s->frame==frame && s->receipt==cod1GenericReceipt &&
+    return !s->revoked && s->record && s->record==r && s->frame==frame &&
+        s->receipt==ActorReserveReceipt(r->lease.entity.epoch) &&
+        !memcmp(&s->bank,&cod1GenericMapOwner,sizeof(s->bank)) &&
         ActorReserveReady(r,s->owner) && s->identity==s->owner->identity &&
         !memcmp(&r->lease,&s->lease,sizeof(s->lease)) && r->tick==s->tick &&
         r->runtime==s->runtime && r->catalog==s->catalog && r->revision==s->revision &&
@@ -283,7 +297,8 @@ static int ActorReserveBegin(C1GARecord *r,C1ActorXAnim *o,const cod1ActorReadPh
     s->phase=*phase;
     s->topology=topology;
     s->frame=phase->generation;
-    s->receipt=cod1GenericReceipt;
+    s->receipt=ActorReserveReceipt(r->lease.entity.epoch);
+    s->bank=cod1GenericMapOwner;
     s->runtime=r->runtime;
     s->catalog=r->catalog;
     s->tick=r->tick;
@@ -413,7 +428,8 @@ static const char *ActorLerpPosition(C1GARecord *r,const GscActorMethodRequest *
     cod1ActorRecord_t *a=cod1Actors+r->lease.actorIndex;
     gentity_t *ent=g_entities+r->lease.entity.slot;
     const float *origin=q->operand.lerp.origin,*angles=q->operand.lerp.angles;
-    uint64_t receipt=cod1GenericReceipt,identity=r->notify->ownerIdentity,serial=r->notify->serial,model;
+    const cod1ActorBankOwner_t bank=cod1GenericMapOwner;
+    uint64_t receipt=ActorReserveReceipt(q->entity.epoch),identity=r->notify->ownerIdentity,serial=r->notify->serial,model;
     int i,settled=G_Cod1ActorReserveSettled();
     float velocity[3],pitch,yaw;
     if(a->nativeMode264!=8)return "LerpPosition requires nophysics";
@@ -428,7 +444,8 @@ static const char *ActorLerpPosition(C1GARecord *r,const GscActorMethodRequest *
     }
     memcpy(&before,r,sizeof(before));
     if(!receipt || !identity || !G_Cod1GamePredictionCurrent(q,frame,context) ||
-       cod1GenericOperation.busy || receipt!=cod1GenericReceipt || memcmp(r,&before,sizeof(before)) ||
+       cod1GenericOperation.busy || receipt!=ActorReserveReceipt(q->entity.epoch) ||
+       memcmp(&bank,&cod1GenericMapOwner,sizeof(bank)) || memcmp(r,&before,sizeof(before)) ||
        r->notify->ownerIdentity!=identity || r->notify->serial!=serial ||
        !ActorReservePhysical(r,frame,&now,&model) || model!=topology || memcmp(&now,phase,sizeof(now)) ||
        a->nativeMode264!=8 || settled!=G_Cod1ActorReserveSettled() ||
@@ -550,6 +567,7 @@ const char *G_Cod1ActorPredictionInvoke(const GscActorMethodRequest *q,uint64_t 
     C1ActorXAnim *o;
     cod1ActorReadPhase_t first,after;
     uint64_t topology,topologyAfter,serial,receipt,identity;
+    cod1ActorBankOwner_t bank;
     unsigned slot,index;
     int begin,step;
     uint64_t resources;
@@ -558,7 +576,7 @@ const char *G_Cod1ActorPredictionInvoke(const GscActorMethodRequest *q,uint64_t 
     if(!resume || !q || !frame || !context || (!cod1NativeAnimEnabled && !cod1GenericMapOwner.program) || cod1GenericOperation.busy ||
        (q->method!=GSC_ACTOR_BEGIN_PREDICTION && q->method!=GSC_ACTOR_END_PREDICTION && q->method!=GSC_ACTOR_PREDICT_ANIM &&
         q->method!=GSC_ACTOR_LERP_POSITION && q->method!=GSC_ACTOR_PREDICT_ORIGIN_ANGLES) ||
-       q->now_ms!=level.time || !q->runtime_identity || q->entity.epoch!=cod1GenericEpoch ||
+       q->now_ms!=level.time || !q->runtime_identity || !(receipt=ActorReserveReceipt(q->entity.epoch)) ||
        (slot=q->entity.slot)>=MAX_GENTITIES || !(index=cod1ActorByEntity[slot]) ||
        index>COD1_ACTOR_CAPACITY)return "Actor prediction receiver unavailable";
     r=cod1GenericActors+(index-1);
@@ -578,13 +596,14 @@ const char *G_Cod1ActorPredictionInvoke(const GscActorMethodRequest *q,uint64_t 
     if(step && !G_Cod1ActorReserveSettled() && cod1ActorReserve.record!=r)return "PredictAnim foreign reserve";
     if(!step && !begin && cod1ActorReserve.record!=r)return "EndPrediction without matching BeginPrediction";
     memcpy(&before,r,sizeof(before));
-    receipt=cod1GenericReceipt;
+    bank=cod1GenericMapOwner;
     identity=r->notify->ownerIdentity;
     serial=r->notify->serial;
     /* Last external call before committing. Re-resolve the physical state
      * even if all VM task and Session checks were successful. */
     if(!receipt || !identity || !G_Cod1GamePredictionCurrent(q,frame,context) ||
-       cod1GenericOperation.busy || receipt!=cod1GenericReceipt ||
+       cod1GenericOperation.busy || receipt!=ActorReserveReceipt(q->entity.epoch) ||
+       memcmp(&bank,&cod1GenericMapOwner,sizeof(bank)) ||
        memcmp(r,&before,sizeof(before)) || r->notify->ownerIdentity!=identity ||
        r->notify->serial!=serial)return "Actor prediction owner changed";
     if(step) {

@@ -141,7 +141,8 @@ static void map_placement(void){
  assert(C1XAnimCommit(&tx));
  assert(o->tree.live==2&&C1XAnimPublish(&o->tree));
  cod1LocoResources.metadata[1]=&metadata;
- cod1GenericMapOwner.program=700;
+ cod1GenericEpoch=cod1GenericReceipt=0;
+ cod1GenericMapOwner=(cod1ActorBankOwner_t){supplied.epoch,103,supplied.session,700};
  C1FaceFrame*f=cod1FaceFrames;
  f->selected=f->scripted=1;f->identity=o->identity;f->lease=o->lease;f->tick=r->tick;
  f->runtime=r->runtime;f->catalog=r->catalog;
@@ -374,6 +375,8 @@ static void rollback(int map){
  STALE(stale);STALE(a->dobj.summary.topologySerial);STALE(r->lease.serial);STALE(r->tick);
  STALE(notify.ownerIdentity);STALE(notify.pending[2]);STALE(cod1GenericReceipt);
  if(map){
+  STALE(cod1GenericEpoch);STALE(cod1GenericMapOwner.epoch);STALE(cod1GenericMapOwner.id);
+  STALE(cod1GenericMapOwner.early);STALE(cod1GenericMapOwner.program);STALE(supplied.session);
   STALE(supplied.selection);STALE(supplied.selectedFrame);STALE(supplied.treeIdentity);
   STALE(cod1FaceFrames[0].poisoned);STALE(cod1MapTrees.projection[0].tree);
   STALE(cod1MapTrees.projection[0].record);STALE(o->importChecked);STALE(cod1MapTrees.moving);

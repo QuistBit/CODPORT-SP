@@ -2682,7 +2682,8 @@ static int BodyPoseOwnerRead(const C1BodyPoseKey*k,int phase){
     cod1GenericOperation.busy||level.spawning||level.restarted||
     (cod1ActorLookOperation.busy&&(cod1ActorLookOperation.cancelled||phase!=C1BODY_POSE_READY))||
     !cod1EntityActive||!cod1EntityReady||level.time!=k->now||k->bank.epoch!=ref->epoch||
-    !G_Cod1ActorReserveSettled()||!G_Cod1ActorPlacedMapDataCurrent(&k->bank,C1GA_COUNT-1)||
+    (!G_Cod1ActorReserveSettled()&&(phase!=C1BODY_POSE_READY||cod1ActorLookOperation.busy||
+     !ActorPredictionBodyRead(ref)))||!G_Cod1ActorPlacedMapDataCurrent(&k->bank,C1GA_COUNT-1)||
     !BodyMemberAt(i,ref)||!G_Cod1EntitySameAllocation(ref)||!BodyPoseUnattached(ref)||
     cod1ActorByEntity[ref->slot]||cod1SentientByEntity[ref->slot]||AmmoCandidateOwned(ref))return 0;
  p=cod1MapTrees.pose+i;r=cod1MapTrees.body+i;m=cod1MapTrees.models+i;t=cod1MapTrees.other+i+1;
@@ -2695,7 +2696,7 @@ static int BodyPoseOwnerRead(const C1BodyPoseKey*k,int phase){
     m->key.epoch==ref->epoch&&m->key.generation==ref->generation&&m->key.slot==ref->slot;
 }
 static int BodyPoseOwner(const C1BodyPoseKey*k,int phase){
- return !cod1ActorLookOperation.busy&&BodyPoseOwnerRead(k,phase);
+ return !cod1ActorLookOperation.busy&&G_Cod1ActorReserveSettled()&&BodyPoseOwnerRead(k,phase);
 }
 typedef struct {
  const C1BodyPoseKey*live;
