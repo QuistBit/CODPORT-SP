@@ -105,6 +105,7 @@ static cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const GscNodeRef*n){
 #define FreshBootstrapTarget(...) expectNode
 static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorMapQueuedSelection(const C1ControllerOperation*,const C1GARecord*);
+#define GSC_MAP_COMBAT 5
 #define GSC_MAP_REACQUIRE 6
 #define GSC_MAP_COVER_FIRST 7
 #define GSC_MAP_COVER_LAST 16

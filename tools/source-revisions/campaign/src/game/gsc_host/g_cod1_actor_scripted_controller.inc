@@ -541,12 +541,13 @@ static int ActorMapScriptedBase(const cod1ActorLease_t*l,const cod1ActorRecord_t
  if(base!=a->critical.stack[0])return 0;
  if(base==4)return !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch;
  if((base!=2&&base!=1)||a->combat.active!=1||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
-    /* ActorMapFirstGoal publishes the spawn position as assignment one.
-     * It has no explicit positionAssignment. Only the authenticated
-     * search MAIN or its still-current PUSH can retain this goal. */
+     /* The first assignment may have no explicit positionAssignment.
+      * Its search or stationary fire MAIN still has to prove the exact
+      * selection, tree and pending PUSH before entry. */
     !a->goal.assignment||(!a->goal.assigned&&a->positionAssignment!=a->goal.assignment&&
       (a->goal.assignment!=1||a->positionAssignment||a->initialGoalAssignment||
-       (base!=1&&a->scriptedController.currentSource!=GSC_MAP_REACQUIRE&&!a->mapPath.push.selection&&
+       (base!=1&&a->scriptedController.currentSource!=GSC_MAP_REACQUIRE&&
+         a->scriptedController.currentSource!=GSC_MAP_COMBAT&&!a->mapPath.push.selection&&
         !(a->mapPath.directInit&&a->mapPath.directTree&&
           a->scriptedController.currentSource>=1&&a->scriptedController.currentSource<=3))))||
     !ActorLeaseValid(l))return 0;
@@ -753,6 +754,7 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
 }
 static int ActorMapSelectedPath(const cod1ActorRecord_t*);
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
+static int ActorMapCombatStationary(const cod1ActorRecord_t*);
 static int ActorMapCoverFiring(const cod1ActorRecord_t*);
 static int ActorMapCombatSearching(const cod1ActorRecord_t*);
 static int ActorCustomScriptOwner(const cod1ActorRecord_t*,uint64_t);
@@ -774,7 +776,7 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
     m->actorSerial!=l->serial||!m->selectionSerial||m->selectionSerial==UINT64_MAX||
     !m->lastSelectionFrame||m->lastSelectionFrame>=frame||m->currentSource<1||
     (m->currentSource>3&&m->currentSource!=GSC_MAP_CUSTOM&&
-      (m->currentSource!=GSC_MAP_REACQUIRE||!a->combat.active)&&
+      ((m->currentSource!=GSC_MAP_REACQUIRE&&m->currentSource!=GSC_MAP_COMBAT)||!a->combat.active)&&
       !(a->turretMount.currentStack[0]==1&&m->currentSource>=GSC_MAP_COVER_FIRST&&
         m->currentSource<=GSC_MAP_COVER_LAST))||
     !ActorControllerMobileBase(a)||!ActorMapScriptedBase(l,a)||
@@ -814,7 +816,7 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
     /* A goal notification can resume a script before the last travel
      * action has popped. Replace 8 with 9 on that same arrival, keeping
      * the underlying 4 for RESUME after the scripted animation. */
-    if(a->turretMount.currentStack[0]!=1&&
+    if(a->turretMount.currentStack[0]!=1&&m->currentSource!=GSC_MAP_COMBAT&&
        (a->turretMount.currentStack[0]!=4||a->combat.active||a->turretMount.claimedNode40||
         a->rawGoalCell078f!=1||m->lastSelectionFrame!=frame-1||
         (m->currentSource!=2&&m->currentSource!=3)||a->mapPath.kind||
@@ -824,9 +826,14 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
  if(a->mapPath.frame!=m->lastSelectionFrame||
     a->mapPath.source!=m->currentSource||a->mapPath.kind!=m->nativeClass268||
     !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||
+    /* A stationary aiming MAIN can finish its blend after PUSH 9 or
+     * replacement of a retained 8. State 2 has no pending cover or path. */
+    (m->currentSource==GSC_MAP_COMBAT&&(a->turretMount.currentStack[0]!=2||
+     m->lastSelectionFrame!=frame-1||m->timer28!=200||
+     a->pathGraphReceipt||!ActorMapCombatStationary(a)))||
     /* OrdinaryStack would reject the prospective 9. Check the real
      * outgoing travel action against its own path and orientation. */
-    (m->currentSource!=GSC_MAP_CUSTOM&&
+    (m->currentSource!=GSC_MAP_CUSTOM&&m->currentSource!=GSC_MAP_COMBAT&&
      !(a->combat.active?(m->currentSource==GSC_MAP_REACQUIRE?ActorMapCombatSearching(a):
       (ActorMapCombatMoving(a)||ActorMapCombatStopped(a)||ActorMapCoverFiring(a))):ActorMapSelectedPath(a)))||
     (a->pathGraphReceipt&&!C1PFData((const unsigned char*)a->defaults.pathWords,
@@ -968,7 +975,7 @@ static int ActorMapRestartSelection(const C1ControllerOperation*o,const cod1Acto
     ActorMapQueuedSelection(o,cod1GenericActors+l->actorIndex);
 }
 static int ActorMapScriptedPredecessor(int source){
- return (source>=1&&source<=3)||source==GSC_MAP_REACQUIRE||source==GSC_MAP_CUSTOM||
+ return (source>=1&&source<=3)||source==GSC_MAP_REACQUIRE||source==GSC_MAP_COMBAT||source==GSC_MAP_CUSTOM||
         (source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST);
 }
 static int ActorControllerRecordDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
@@ -1309,7 +1316,10 @@ static int ActorControllerStateCallback(void*context,int phase,int state,int rel
   }
   if(phase==COD1_ACTOR_STATE_EXIT&&state==COD1_CRITICAL_STATE&&related==9&&
       a->turretMount.currentTop==1&&
-      (a->turretMount.currentStack[0]==1||a->turretMount.currentStack[0]==4)){*out=0;return 1;}
+      (a->turretMount.currentStack[0]==1||a->turretMount.currentStack[0]==4||
+       (a->turretMount.currentStack[0]==2&&a->scriptedController.currentSource==GSC_MAP_COMBAT))){
+    *out=0;return 1;
+   }
   if(phase==COD1_ACTOR_STATE_SUSPEND&&state==a->turretMount.currentStack[0]&&related==9){*out=0;return 1;}
   if(phase!=COD1_ACTOR_STATE_ENTER||state!=9||related!=a->turretMount.currentStack[1]||!ActorMapRouteEnter(o,a))return 0;
  }else if(a->turretMount.currentStack[0]==2||a->turretMount.currentStack[0]==1){
@@ -1357,7 +1367,8 @@ static int ActorControllerScriptStart(C1ControllerOperation*o,cod1ActorActualSta
  const int base=actual->stack[0];
  cod1ActorStateCallbacks_t cb={o,ActorControllerStateCallback};
  if(actual->top&&(actual->top!=1||actual->stack[1]!=COD1_CRITICAL_STATE||
-    (base!=1&&(base!=4||!ActorMapRouteScript(o,a)))))return 0;
+     (base!=1&&((base!=4&&(base!=2||a->scriptedController.currentSource!=GSC_MAP_COMBAT))||
+                !ActorMapRouteScript(o,a)))))return 0;
  if(queue->command_count!=1||queue->commands[0].operation!=(actual->top?1:2)||queue->commands[0].state!=9||
     queue->top!=1||queue->stack[0]!=base||queue->stack[1]!=9||
     a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY)return 0;

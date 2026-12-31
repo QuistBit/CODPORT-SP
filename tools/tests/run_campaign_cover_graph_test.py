@@ -21,6 +21,7 @@ static uint64_t cod1GraphReceipt=42,cod1NodeEpoch=3;
 static int calls,stale;
 static int Cod1PlacedGraphCurrent(void){return ++calls!=stale;}
 #include "g_cod1_actor_cover_graph.inc"
+#define GSC_MAP_COMBAT 5
 #define GSC_MAP_REACQUIRE 6
 typedef struct {uint64_t graph;unsigned slot;unsigned char valid,fallback;float origin[3];} C1SentientPosition;
 typedef struct {uint64_t receipt;unsigned slot[2];unsigned char refresh[2],replace[2],fallback[2];int visible;} C1EnemyNodeResult;

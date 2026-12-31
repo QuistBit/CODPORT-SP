@@ -17,6 +17,7 @@ CHECK = r"""
 #include <assert.h>
 #include <limits.h>
 #include <stdint.h>
+#define GSC_MAP_COMBAT 5
 #define GSC_MAP_REACQUIRE 6
 #include <stdio.h>
 #include <stdlib.h>
