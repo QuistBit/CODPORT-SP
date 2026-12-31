@@ -14,6 +14,7 @@ int G_Cod1TurretTrackedEntity(uint64_t,uint32_t,int,uint64_t,GscEntityRef*);
 int G_Cod1TurretPlacedSlotBusy(unsigned);
 int G_Cod1TurretPlacedOwner(const GscEntityRef*);
 int G_Cod1TurretFactoryOwns(const GscEntityRef*);
+int G_Cod1TurretFactoryDeleteStage(const GscEntityRef*,uint64_t,int);
 int G_Cod1TurretFactoryFiring(const GscEntityRef*,unsigned);
 int G_Cod1MapPlacedGunFiring(const GscEntityRef*);
 uint64_t G_Cod1TurretFactoryNavigation(const GscEntityRef*);

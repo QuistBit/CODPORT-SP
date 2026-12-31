@@ -22,9 +22,9 @@ static int DeleteTransactionOwnerCurrent(uint64_t epoch,const cod1ActorDeleteOwn
         !memcmp(owner,&cod1DeleteOwnerHooks,sizeof(*owner));
 }
 #include "g_cod1_entity_delete_item.inc"
-/* A bound brush is a structural child. GAME 46200 detaches it before
- * spatial unlink. Pin its owner, tag and the two sides of the splice
- * before notifying death, while trigger admission still has a linked body. */
+/* A bound brush is a structural child. A vehicle's spawned gun uses
+ * the same detach before spatial unlink. Pin the owner, tag and both
+ * sides of the splice while the original linked body is still live. */
 typedef struct {
     GscEntityRef first,prior,following;
     unsigned count;
@@ -33,6 +33,7 @@ typedef struct {
     C1EntityLink edge;
     C1LinkTag tag;
     Cod1TriggerSiblings siblings;
+    uint64_t factoryGun;
 } Cod1DeleteTriggerLink;
 /* Report the surviving list, omitting only this child. The predecessor
  * of edge->next (or the tail) is identical before and after the splice. */
@@ -63,9 +64,15 @@ static int DeleteTriggerCapture(const GscEntityRef *ref,Cod1DeleteTriggerLink *o
     C1EntityLink *edge=&out->edge;
     memset(out,0,sizeof(*out));
     if(!ref||ref->slot>=MAX_GENTITIES||cod1EntityLinkBusy||!G_Cod1EntitySameAllocation(ref))return 0;
+    if(G_Cod1TurretFactoryOwns(ref)){
+        out->factoryGun=G_Cod1TurretFactoryNavigation(ref);
+        if(!out->factoryGun||!EntityDeleteOwnerAllowed(ref)||cod1EntityLinkHeads[ref->slot]||
+           cod1EntityLinkParents[ref->slot].epoch)return 0;
+    }
     memcpy(edge,cod1EntityLinks+ref->slot,sizeof(*edge));
     if(!edge->owner.epoch)return !edge->parent.epoch&&!edge->triggerKind&&!edge->named&&!edge->next;
-    if(!G_Cod1TriggerLinkEnabled(ref)||edge->actorSerial||edge->brushIndex||
+    if((out->factoryGun?(!EntityLinkSame(ref,&edge->owner)||edge->triggerKind||edge->triggerDue):
+        !G_Cod1TriggerLinkEnabled(ref))||edge->actorSerial||edge->brushIndex||
        edge->placed||edge->suspendedHealth)return 0;
     if(!edge->parent.epoch)return !edge->named&&!edge->next;
     if(!EntityLinkCapable(ref)||!C1EL_Finite(edge->local,12)||
@@ -97,7 +104,7 @@ static struct {
     int active,checking,isActor,hostTime,runtimeActor,stage;
     int scriptItem,trigger,scriptHealth,placedWeapon;
     Cod1DeleteTriggerLink triggerLink;
-    uint64_t spawnerIntake;
+    uint64_t spawnerIntake,factoryGun;
     Cod1DeleteItem item;GscEntityRef entity;cod1ActorLease_t lease;
     gentity_t runtimeBody;cod1ActorRecord_t runtimeOwner;
     const GscDeleteTransactionRequest *input;const GscDeleteTransactionServices *services;
@@ -110,6 +117,7 @@ static struct {
 static void DeleteTriggerFence(const gentity_t *before,const Cod1DeleteTriggerLink *snap){
     gentity_t *expected=&cod1DeleteFreeFence.runtimeBody;
     cod1DeleteFreeFence.trigger=1;
+    cod1DeleteFreeFence.factoryGun=snap->factoryGun;
     cod1DeleteFreeFence.triggerLink=*snap;
     memcpy(expected,before,sizeof(*expected));
     if(snap->edge.parent.epoch)
@@ -146,7 +154,9 @@ static int DeleteTransactionOrdinaryCurrent(const GscEntityRef *entity) {
     memcpy(&expected,&cod1DeleteFreeFence.runtimeBody,sizeof(expected));
     expected.r.linked=qfalse;
     return !memcmp(&expected,&g_entities[entity->slot],sizeof(expected))&&
-        EntityDeleteTriggerEligible(entity,&cod1DeleteFreeFence.runtimeBody);
+        (cod1DeleteFreeFence.factoryGun?
+         G_Cod1TurretFactoryDeleteStage(entity,cod1DeleteFreeFence.factoryGun,cod1DeleteFreeFence.stage):
+         EntityDeleteTriggerEligible(entity,&cod1DeleteFreeFence.runtimeBody));
 }
 static int DeleteTransactionOrdinaryGuard(const GscEntityRef *entity,int commit){
     if(!DeleteTransactionOrdinaryCurrent(entity))return 0;
@@ -317,7 +327,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     cod1ActorLease_t actor;cod1ActorDeleteReceipt_t receipt;
     cod1ActorRecord_t beforeActor;gentity_t before;Cod1DeleteAttempt *attempt;
     Cod1DeleteItem item;int scriptItem=0,scriptHealth=0,placedWeapon=0;
-    Cod1DeleteTriggerLink triggerLink;int trigger=0;
+    Cod1DeleteTriggerLink triggerLink;int trigger=0,factoryGun=0;
     uint64_t spawnerIntake;
     const char *failure=NULL;
     cod1ActorDeleteOwnerHooks_t owner;
@@ -338,6 +348,10 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     spawnerIntake=G_Cod1SpawnerIntakeIdentity(&request.entity);
     if(spawnerIntake){
         if(!DeleteSpawnerCurrent(&request.entity,spawnerIntake)){failure="spawner owner";goto refuse;}
+    }else if(G_Cod1TurretFactoryOwns(&request.entity)){
+        if(G_Cod1ItemLifecycleOwns(&request.entity)||!DeleteTriggerCapture(&request.entity,&triggerLink)||
+           !triggerLink.factoryGun){failure="factory gun owner";goto refuse;}
+        factoryGun=trigger=1;
     }else if(!EntityDeleteEligible(&request.entity)) {
         if(jumperRetireHooks.candidate(&request.entity,&actor))owner=jumperRetireHooks;
         else if(factoryRetireHooks.candidate(&request.entity,&actor))owner=factoryRetireHooks;
@@ -347,15 +361,15 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         if(!DeleteActorEntry(&owner,&request.entity,&actor,&runtimeActor,&failure))goto refuse;
         isActor=1;beforeActor=cod1Actors[actor.actorIndex];
     }
-    if(!isActor&&!spawnerIntake&&G_Cod1ItemLifecycleOwns(&request.entity)){
+    if(!isActor&&!factoryGun&&!spawnerIntake&&G_Cod1ItemLifecycleOwns(&request.entity)){
         if(!DeleteItemCapture(&request.entity,&item))goto refuse;
         scriptItem=1;
-    }else if(!isActor&&!spawnerIntake){
+    }else if(!isActor&&!factoryGun&&!spawnerIntake){
         if(G_Cod1ScriptHealthOwner(&request.entity))scriptHealth=1;
         else if(g_entities[request.entity.slot].s.eType==ET_ITEM&&G_Cod1PathWeaponPickupCurrent(&request.entity))placedWeapon=1;
     }
     before=g_entities[request.entity.slot];hostTime=level.time;
-    if(!isActor&&!scriptItem&&!spawnerIntake&&EntityDeleteTriggerEligible(&request.entity,&before)){
+    if(!isActor&&!factoryGun&&!scriptItem&&!spawnerIntake&&EntityDeleteTriggerEligible(&request.entity,&before)){
         if(!DeleteTriggerCapture(&request.entity,&triggerLink)){failure="trigger link owner";goto refuse;}
         trigger=1;
     }
@@ -370,7 +384,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         admitted=1;
     }else if(spawnerIntake){
         if(!DeleteSpawnerCurrent(&request.entity,spawnerIntake)){failure="spawner before death";goto done;}
-    }else if(!EntityDeleteEligible(&request.entity))goto done;
+    }else if(!factoryGun&&!EntityDeleteEligible(&request.entity))goto done;
     if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;
     if(trigger&&!DeleteTriggerBefore(&request.entity,&triggerLink)){failure="trigger link changed";goto done;}
     memset(attempt,0,sizeof(*attempt));attempt->entity=request.entity;attempt->attempted=1;
@@ -385,7 +399,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
            memcmp(&beforeActor,&cod1Actors[actor.actorIndex],sizeof(beforeActor)))goto done;
     }else if(spawnerIntake){
         if(!DeleteSpawnerCurrent(&request.entity,spawnerIntake)){failure="spawner after death";goto done;}
-    }else if(!EntityDeleteEligible(&request.entity))goto done;
+    }else if(!factoryGun&&!EntityDeleteEligible(&request.entity))goto done;
     if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;
     if(trigger&&!DeleteTriggerBefore(&request.entity,&triggerLink)){failure="trigger link changed";goto done;}
     if(runtimeActor){

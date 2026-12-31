@@ -33,7 +33,8 @@ static gentity_t g_entities[MAX_GENTITIES];
 static cod1NativeDamageTrigger_t nativeDamageTriggers[MAX_GENTITIES];
 static int cod1DamageTriggerOwned[MAX_GENTITIES],allowed,live;
 static GscEntityRef cod1DamageTriggerRefs[MAX_GENTITIES];
-static struct { int trigger,stage,checking,active,hostTime,scriptHealth,placedWeapon;GscEntityRef entity;uint64_t spawnerIntake;gentity_t runtimeBody; } cod1DeleteFreeFence;
+static struct { int trigger,stage,checking,active,hostTime,scriptHealth,placedWeapon;GscEntityRef entity;uint64_t spawnerIntake,factoryGun;gentity_t runtimeBody; } cod1DeleteFreeFence;
+#define G_Cod1TurretFactoryDeleteStage(...) (assert(0),0)
 #define G_Cod1ScriptHealthUnlinked(r,b) (assert(0),0)
 #define G_Cod1PathWeaponPickupCurrent(r) 0
 #define G_Cod1PathWeaponUnlinked(r,b) (assert(0),0)

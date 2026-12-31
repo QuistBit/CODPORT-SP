@@ -36,11 +36,13 @@ void G_Cod1NativeDamageTriggerThink(gentity_t *e){abort();}
 #define EntityDeleteOwnerAllowed(q) G_Cod1EntitySameAllocation(q)
 #define DeleteSpawnerCurrent(...) (abort(),0)
 #define EntityDeleteEligible(...) (abort(),0)
+#define G_Cod1TurretFactoryNavigation(...) (abort(),0)
+#define G_Cod1TurretFactoryDeleteStage(...) (abort(),0)
 """
 DELETE_FENCE = r"""
 static struct {
  int trigger,stage,scriptHealth,placedWeapon;
- uint64_t spawnerIntake;
+ uint64_t spawnerIntake,factoryGun;
  Cod1DeleteTriggerLink triggerLink;
  gentity_t runtimeBody;
 } cod1DeleteFreeFence;

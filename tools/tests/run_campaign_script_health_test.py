@@ -22,9 +22,10 @@ CALLBACKS = r"""
 #define EntityDeleteTriggerEligible(r,e) 0
 #define DeleteSpawnerCurrent(...) (assert(0),0)
 #define DeleteTriggerDetached(...) (assert(0),0)
+#define G_Cod1TurretFactoryDeleteStage(...) (assert(0),0)
 static struct {
  int trigger,stage,scriptHealth,placedWeapon;
- uint64_t spawnerIntake;
+ uint64_t spawnerIntake,factoryGun;
  gentity_t runtimeBody;
 } cod1DeleteFreeFence;
 #define G_Cod1GscNativeCampaignActive() 1

@@ -1,5 +1,6 @@
 """Exercise placed guns, spawnTurret, linkto and .angles through both map VMs."""
 import argparse
+import run_campaign_trigger_link_test as trigger
 from pathlib import Path
 import subprocess
 import tempfile
@@ -259,6 +260,7 @@ static void setup(GscSession*s,uint64_t id){
   puts("PASS mounted turret splash, repeated and lethal damage, overkill, stale and mixed owners");
  }
 }
+static int deleteGun;
 static void trial(int stack,int bad){
  char error[1024]={0};uint64_t id,generation;int ok;
  GscEntityExecutionCertificate proof;
@@ -421,6 +423,36 @@ static void trial(int stack,int bad){
    MUST(G_Cod1EntityLinkRunEntity(e)&&updates==4&&reads==3);
    MUST(fabsf(e->r.currentOrigin[1]-24)<0.001f&&r->spawn.origin[1]==0);
    MUST(G_Cod1TurretFactoryNavigation(&dummy)==proof.serial);
+   if(deleteGun){
+    Cod1DeleteTriggerLink snap;
+    gentity_t before;
+    e->health-=77;
+    MUST(!DeleteTriggerCapture(&dummy,&snap));
+    MUST(GscTurretFactoryDamage(&dummy,e,77));
+    MUST(DeleteTriggerCapture(&dummy,&snap)&&snap.factoryGun==proof.serial);
+    MUST(snap.edge.named&&snap.edge.parent.slot==CAR&&DeleteTriggerBefore(&dummy,&snap));
+    ++r->serial;MUST(!DeleteTriggerBefore(&dummy,&snap));--r->serial;
+    ++car.generation;MUST(!DeleteTriggerBefore(&dummy,&snap));--car.generation;
+    ++cod1EntityLinks[DUMMY].local[0];MUST(!DeleteTriggerBefore(&dummy,&snap));
+    cod1EntityLinks[DUMMY]=snap.edge;
+    MUST(DeleteTriggerBefore(&dummy,&snap));
+    before=*e;memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
+    DeleteTriggerFence(&before,&snap);
+    MUST(!DeleteTransactionOrdinaryGuard(&dummy,0)&&G_Cod1EntityLinksBeforeFree(&dummy));
+    MUST(DeleteTriggerDetached(&dummy,&snap)&&!DeleteTransactionOrdinaryGuard(&dummy,0));
+    e->r.linked=qfalse;
+    MUST(!G_Cod1TurretFactoryDeleteStage(&dummy,proof.serial+1,0));
+    MUST(!G_Cod1TurretFactoryDeleteStage(&dummy,proof.serial,1));
+    ++e->health;MUST(!DeleteTransactionOrdinaryGuard(&dummy,1));--e->health;
+    ++r->apos.trTime;MUST(!DeleteTransactionOrdinaryGuard(&dummy,1));--r->apos.trTime;
+    MUST(DeleteTransactionOrdinaryGuard(&dummy,0)&&DeleteTransactionOrdinaryGuard(&dummy,1));
+    MUST(!DeleteTransactionOrdinaryGuard(&dummy,1)&&G_Cod1TurretFactoryBeforeFree(&dummy));
+    MUST(!G_Cod1TurretFactoryOwns(&dummy)&&!proof.current(&proof.owner,proof.serial));
+    ++e->s.pos.trTime;MUST(!DeleteTransactionOrdinaryGuard(&dummy,1));--e->s.pos.trTime;
+    MUST(DeleteTransactionOrdinaryGuard(&dummy,1)&&!DeleteTransactionOrdinaryGuard(&dummy,0));
+    MUST(cod1DeleteFreeFence.stage==2&&DeleteTriggerDetached(&dummy,&snap));
+    MUST(gsc_session_destroy(s,error,sizeof(error)));return;
+   }
    for(int i=0;i<2;i++){
     level.time+=50;level.framenum++;
     MUST(gsc_session_r237_frame_begin(s,id,level.time,&generation,error,sizeof(error)));
@@ -438,6 +470,9 @@ static void trial(int stack,int bad){
 }
 int main(void){
  for(int i=0;i<2;i++)for(int j=0;j<42;j++)trial(i,j);
+ deleteGun=1;
+ for(int i=0;i<2;i++)trial(i,0);
+ puts("PASS delete damaged factory gun on live vehicle tag, detach and two owner guards in both VMs");
  puts("PASS placed MG42 and misc_turret, link and unlink, gunner, muzzle, stale resources and leases, both VMs");
  puts("PASS factory origin field, implicit tag offset, relink faults and slot reuse in both VMs");
  puts("PASS turret owner, linkto, angles, moving vehicle tag, detach and stale state in two VMs");
@@ -449,6 +484,7 @@ def source():
         return span((GAME / name).read_text(encoding="utf-8"), start, end)
 
     host = "gsc_host/g_cod1_entity_host.c"
+    tx = GAME / "gsc_host/g_cod1_entity_delete_transaction.inc"
     links = (GAME / "gsc_host/g_cod1_entity_links.inc").read_text(encoding="utf-8")
     pre = player.PRE.split("void G_SetOrigin(")[0]
     pre = pre.replace("@MODEL@", section("g_cod1_entity_host.h", "typedef struct {\n    cod1SpatialActorKey_t", "/* This state belongs"))
@@ -484,7 +520,17 @@ def source():
         span(links, "static int EntityLinkDetachChecked(", "/* GAME 450C0"),
         span(links, "int G_Cod1TriggerLinkEnabled(", "/* Only a bound immediate item"),
         span(player.TEST, "static int lookup(", "static int script("),
-        placed, CHECK,
+        placed,
+        "#define EntityDeleteOwnerAllowed(q) G_Cod1EntitySameAllocation(q)",
+        "#define DeleteSpawnerCurrent(...) (abort(),0)",
+        "#define EntityDeleteEligible(...) (abort(),0)",
+        "#define EntityDeleteTriggerEligible(...) (abort(),0)",
+        span(tx.read_text(encoding="utf-8"), "/* A bound brush is a structural child.", "static struct {"),
+        trigger.DELETE_FENCE,
+        trigger.motion.routine(tx, "static void DeleteTriggerFence("),
+        trigger.motion.routine(tx, "static int DeleteTransactionOrdinaryCurrent("),
+        trigger.motion.routine(tx, "static int DeleteTransactionOrdinaryGuard("),
+        CHECK,
     ])
 
 

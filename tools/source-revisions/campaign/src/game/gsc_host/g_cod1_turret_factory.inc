@@ -39,18 +39,18 @@ static int GscTurretFactoryModelBody(const GscTurretFactoryRow*r,const gentity_t
   r->modelResource.scene&&r->modelResource.slot>0&&r->modelResource.slot<=COD1_PRECACHE_MODELS&&
   memchr(r->modelResource.name,0,sizeof(r->modelResource.name))&&!strcmp(r->modelResource.name,r->model);
 }
-static int GscTurretFactoryBodyAfter(const GscTurretFactoryRow*r,int take){const gentity_t*e;
+static int GscTurretFactoryBodyAfter(const GscTurretFactoryRow*r,int take,int linked){const gentity_t*e;
  if(!r||!r->present||r->broken||!r->registry||r->registry!=CW_RegistryRevision()||CW_Get(r->definition)!=r->resource||memcmp(r->resource,&r->definitionBytes,sizeof(*r->resource))||!G_Cod1EntitySameAllocation(&r->owner)||r->itemEpoch!=gscTestItem.epoch||r->itemIncarnation!=gscTestItem.incarnation||r->session!=gscTestItem.session||r->sessionId!=gscTestItem.id||gscTestItem.failed||!gscTestItem.registered[r->definition+1]||!gscTestItem.complete[r->definition+1])return 0;
  e=g_entities+r->owner.slot;
  return e->classname&&!strcmp(e->classname,"misc_turret")&&!e->client&&!e->aiCharacter&&!e->item&&GscTurretFactoryModelBody(r,e)&&!e->r.bmodel&&!e->neverFree&&!e->touch&&!e->use&&!e->die&&!e->think&&!e->nextthink&&
-  e->s.eType==ET_GENERAL&&e->r.linked&&e->r.contents==r->spawn.contents&&(e->r.svFlags&SVF_USE_CURRENT_ORIGIN)&&!(e->r.svFlags&SVF_NOCLIENT)&&e->takedamage&&e->damage==r->spawn.damage&&
+  e->s.eType==ET_GENERAL&&e->r.linked==linked&&e->r.contents==r->spawn.contents&&(e->r.svFlags&SVF_USE_CURRENT_ORIGIN)&&!(e->r.svFlags&SVF_NOCLIENT)&&e->takedamage&&e->damage==r->spawn.damage&&
   r->healthLost>=0&&(int64_t)e->health+take+r->healthLost==r->spawn.health&&
   !memcmp(&e->s.pos,&r->pos,sizeof(r->pos))&&!memcmp(&e->s.apos,&r->apos,sizeof(r->apos))&&
   e->s.loopSound==(r->shotSerial&&r->record.soundMsec>0)&&
   !memcmp(e->r.mins,r->spawn.mins,12)&&!memcmp(e->r.maxs,r->spawn.maxs,12)&&!memcmp(e->r.currentOrigin,r->pos.trBase,12)&&!memcmp(e->r.currentAngles,r->apos.trBase,12);
 }
 static int GscTurretFactoryBody(const GscTurretFactoryRow*r){
- return GscTurretFactoryBodyAfter(r,0);
+ return GscTurretFactoryBodyAfter(r,0,qtrue);
 }
 /* G_Damage already subtracted the adjusted integer. Account for that
  * exact change before notifying script waiters. The constructor and
@@ -61,7 +61,7 @@ static int GscTurretFactoryDamage(const GscEntityRef*ref,gentity_t*e,int take){
  if(!r)return 1;
  if(!r->committed||!r->serial||r->session!=gscTestSession||r->sessionId!=gscTestId||
     gscFactoryTurretBusy||ref->slot>=ENTITYNUM_WORLD||e!=g_entities+ref->slot||
-    take<=0||!GscTurretFactoryBodyAfter(r,take))return 0;
+    take<=0||!GscTurretFactoryBodyAfter(r,take,qtrue))return 0;
  /* Match the nonclient overkill limit applied in the death tail. */
  health=e->health < -999 ? -999 : e->health;
  if((int64_t)r->spawn.health-health>INT32_MAX)return 0;
@@ -83,6 +83,19 @@ int G_Cod1TurretFactoryThreadRead(const GscEntityRef*ref,GscEntityExecutionCerti
 int G_Cod1TurretFactoryBeforeFree(const GscEntityRef*ref){GscTurretFactoryRow*r=GscTurretFactoryFind(ref);if(r)memset(r,0,sizeof(*r));return 1;}
 int G_Cod1TurretFactoryOwns(const GscEntityRef*ref){
  return gscFactoryTurretSerial&&GscTurretFactoryFind(ref)!=NULL;
+}
+/* Free runs its two guards after spatial unlink, first with the live
+ * factory record and again after BeforeFree retired that record. */
+int G_Cod1TurretFactoryDeleteStage(const GscEntityRef*ref,uint64_t serial,int stage){
+ const GscTurretFactoryRow*r;
+ if(!serial||!ref||ref->slot>=ENTITYNUM_WORLD||!G_Cod1EntitySameAllocation(ref)||
+    g_entities[ref->slot].r.linked||gscFactoryTurretBusy||gscFactoryTurretCancelled||
+    !gscTestSession||!gscTestId||gscTestCompleted||gscTestStopRequested||
+    level.spawning||level.restarted||G_Cod1TurretPlacedOwner(ref))return 0;
+ r=GscTurretFactoryFind(ref);
+ if(stage==1)return !r;
+ return !stage&&r&&r->serial==serial&&r->committed&&r->session==gscTestSession&&
+    r->sessionId==gscTestId&&GscTurretFactoryBodyAfter(r,0,qfalse);
 }
 /* 31150 / 233D0 publishes the linked body before setmodel and the first
  * think. Movement reads that same allocation, including a pose already
