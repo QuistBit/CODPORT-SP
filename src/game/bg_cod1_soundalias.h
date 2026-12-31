@@ -192,7 +192,12 @@ static int CW_SoundAliasLoadSpecMatches(const char *spec,const char *mapName) {
         if(*p=='!'){neg=1;p++;while(*p==' '||*p=='\t')p++;if(!*p||*p=='!')return 0;}else havePositive=1;
         while(*p&&*p!=' '&&*p!='\t'){if(i+1<(int)sizeof(token))token[i++]=*p;p++;}token[i]=0;
         if(!token[0])continue;
-        if(CW_AliasEqual(token,map)){if(neg)return 0;matchedPositive=1;}
+        /* Global SP and MP rows may have identical alias and sequence. */
+        if(map[0] && (CW_AliasEqual(token,"all_sp") ||
+           (!CW_AliasEqual(token,"all_mp") && CW_AliasEqual(token,map)))){
+            if(neg)return 0;
+            matchedPositive=1;
+        }
     }
     return havePositive?matchedPositive:1;
 }

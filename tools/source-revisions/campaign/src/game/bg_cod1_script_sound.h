@@ -162,7 +162,12 @@ static int Cod1SS_Loadspec(const char *spec,const char *map) {
    * required following map token still passes the strict token validator. */
   if(neg){++p;while(*p==' '||*p=='\t')++p;}else positive=1;j=0;
   while(*p&&*p!=' '&&*p!='\t'){if(j+1>=sizeof(token))return -1;token[j++]=*p++;}token[j]=0;
-  if(!Cod1SS_Token(token,sizeof(token)))return -1;if(Cod1SS_Equal(token,normalized)){if(neg)excluded=1;else match=1;}
+  if(!Cod1SS_Token(token,sizeof(token)))return -1;
+  /* Match the campaign client before duplicate sequence validation. */
+  if(Cod1SS_Equal(token,"all_sp")||
+     (!Cod1SS_Equal(token,"all_mp")&&Cod1SS_Equal(token,normalized))){
+   if(neg)excluded=1;else match=1;
+  }
  }
  return !excluded&&(!positive||match);
 }
