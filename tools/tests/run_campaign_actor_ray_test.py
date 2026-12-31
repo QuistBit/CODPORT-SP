@@ -481,6 +481,22 @@ static int StrikeTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResul
   if(mode==112)out->part.topology++;
   if(mode==113)out->part.actor.slot++;
   if(mode==117)out->trace.fraction=1;
+   if(mode>=120){
+    const float low[]={-10,-10,-20},high[]={10,10,20},zero[3]={0};
+    trace_t overlap;
+    assert(C1PC_MovingBoxTrace(&overlap,q->start,q->end,zero,zero,low,high,zero,CONTENTS_BODY));
+    assert(overlap.startsolid&&!overlap.allsolid&&overlap.fraction==1);
+    out->trace.startsolid|=overlap.startsolid;
+    out->trace.plane.normal[0]=-1;
+    if(mode==120)out->part.kind=COD1_LOCATION_BOX;
+    if(mode==122)out->trace.startsolid=(qboolean)2;
+    if(mode==123)out->trace.allsolid=qtrue;
+    if(mode==124)out->trace.endpos[1]=.01f;
+    if(mode==125)out->trace.plane.normal[0]=0;
+    if(mode==126)out->trace.fraction=0;
+    if(mode==127)out->part.topology++;
+    if(mode==128)out->part.actor.slot++;
+   }
  }
  return COD1_SPATIAL_OK;
 }
@@ -564,12 +580,13 @@ static void strikes(void){
  puts("PASS 18 brush and area refusals, clipped misses, 5 damage-trigger contacts including stale owners");
  puts("PASS 5376 melee traces, player and world contacts, misses, stale owners, event and RNG");
  areaFault=0;
- for(mode=110;mode<=119;mode++)for(i=0;i<32;i++){
+ for(mode=110;mode<=128;mode++)for(i=0;i<32;i++){
   C1ALCall c={0};C1ActorAction s={0};GscActorLookReply out={0};
   cod1ActorRecord_t*a=cod1Actors;
   uint32_t before=738+i,seed=before;
   const int base=40,amount=base+(int)(C1TB_Draw(&seed)%5u),hp=i&1?40:112;
-  const int accepted=mode==110||mode==111||mode>=118,hit=mode==110||mode==119;
+  const int accepted=mode==110||mode==111||(mode>=118&&mode<=121);
+  const int hit=mode==110||(mode>=119&&mode<=121);
   *a=(cod1ActorRecord_t){0};
   a->nativeDataInitialized=a->alive=a->spatial.linked=a->dobj.present=1;
   a->nativeData.entity.takedamage=mode!=118;
@@ -587,7 +604,7 @@ static void strikes(void){
   assert(out.kind==GSC_ACTOR_LOOK_RESULT_VOID&&events==links+drops);
   if(links)assert(g_entities[73].s.otherEntityNum==71&&g_entities[73].s.otherEntityNum2==72);
  }
- puts("PASS 320 actor melee contacts with both body types, ally, immunity and six failed transactions");
+  puts("PASS 608 actor melee cases including overlaps, both body types, ally and immunity");
 }
 
 #undef trap_Cod1LocationTrace

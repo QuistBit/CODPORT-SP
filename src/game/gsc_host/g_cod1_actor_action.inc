@@ -297,7 +297,7 @@ static int ActorActionWorld(C1ALCall *c,const C1ActorAction *s,GscActorLookReply
        memcmp(&q,&sent,sizeof(q))||!ActorActionCurrent(c,s,s->asset)||
        result.version!=COD1_LOCATION_TRACE_VERSION||result.bytes!=sizeof(result)||
        !isfinite(tr->fraction)||tr->fraction<0||tr->fraction>1||
-       !isfinite(tr->plane.dist)||tr->startsolid||tr->allsolid||
+       !isfinite(tr->plane.dist)||tr->allsolid||
        (!result.part.kind&&memcmp(&none,&result.part,sizeof(none))))return 0;
     for(i=0;i<3;i++)if(!isfinite(tr->endpos[i])||!isfinite(tr->plane.normal[i]))return 0;
     if(result.part.kind){
@@ -305,7 +305,21 @@ static int ActorActionWorld(C1ALCall *c,const C1ActorAction *s,GscActorLookReply
            tr->entityNum>=ENTITYNUM_WORLD||tr->entityNum==q.owner||
            result.part.actor.slot!=(unsigned)tr->entityNum||
            (result.part.kind!=COD1_LOCATION_BOX&&result.part.kind!=COD1_LOCATION_SURFACE))return 0;
-    }else if(tr->fraction==1){
+        /* A losing box can set startsolid while a different bone wins
+         * the trace. Require the exact interpolated contact that the
+         * location provider published, followed by the usual body checks. */
+        if(tr->startsolid){
+            int normal=0;
+            if(tr->startsolid!=qtrue||tr->fraction<=0)return 0;
+            for(i=0;i<3;i++){
+                float point=(float)((double)q.start[i]+(double)tr->fraction*((double)q.end[i]-q.start[i]));
+                if(tr->endpos[i]!=point)return 0;
+                if(tr->plane.normal[i]!=0)normal=1;
+            }
+            if(!normal||!memcmp(q.start,tr->endpos,12))return 0;
+        }
+    }else if(tr->startsolid)return 0;
+    else if(tr->fraction==1){
         if(tr->entityNum!=ENTITYNUM_NONE||memcmp(tr->endpos,q.end,12))return 0;
     }else if(tr->entityNum!=ENTITYNUM_WORLD&&tr->entityNum!=0)return 0;
     if(!ActorActionArea(c,s,q.start,tr->endpos))return 0;
