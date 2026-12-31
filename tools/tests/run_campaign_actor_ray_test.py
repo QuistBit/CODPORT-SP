@@ -55,7 +55,7 @@ static cod1ActorRecord_t cod1Actors[1];
 static struct {struct {int team;}defaults;} cod1Sentients[2];
 static int calls,mode,rifle,valid,fence;
 static uint32_t pathSeed;
-static int factoryRay,droneTest;
+static int factoryRay,droneTest,paneTest;
 #define EMITTER (factoryRay?69:72)
 static int G_Cod1TurretFactoryFiring(const GscEntityRef*r,unsigned team){
  return factoryRay&&r->slot==69&&r->generation==11&&r->epoch==5&&team==1;
@@ -105,8 +105,9 @@ static int rayOwner=72;
 static int mountedFence(void*ctx){assert(ctx==&rayOwner&&rayOwner==69);return fence;}
 int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*out){
  int n=calls++;
+ memset(out,0,sizeof(*out));
  assert(q->version==COD1_LOCATION_TRACE_VERSION&&q->bytes==sizeof(*q));
- assert(q->owner==(n==0?rayOwner:n==1&&mode<80?71:0)&&q->mask==0x0280e031&&q->suppressedEntity==ENTITYNUM_NONE);
+ assert(q->owner==(n==0?rayOwner:paneTest?166:n==1&&mode<80?71:0)&&q->mask==0x0280e031&&q->suppressedEntity==ENTITYNUM_NONE);
  assert(q->start[0]==n*10&&q->end[0]==100);
  assert(q->priorities[0]==1&&q->priorities[1]==(rifle?9:3)&&q->priorities[10]==(rifle?5:3)&&
         q->priorities[17]==3&&!q->priorities[18]&&!q->priorities[19]);
@@ -114,6 +115,29 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  out->trace.fraction=0.1f;
  out->trace.entityNum=n==0?71:n==1?0:ENTITYNUM_WORLD;
  out->trace.endpos[0]=(float)((n+1)*10);
+ if(paneTest){
+  trace_t*t=&out->trace;
+  assert(n<=1);
+  if(n){
+   t->entityNum=ENTITYNUM_WORLD;t->contents=CONTENTS_SOLID;
+   if(paneTest==11)g_entities[166].r.linkcount++;
+   if(paneTest==12){t->entityNum=166;t->contents=0x08000010;}
+   return COD1_SPATIAL_OK;
+  }
+  t->entityNum=166;t->contents=0x08000010;t->plane.normal[0]=-1;
+  switch(paneTest){
+  case 2:t->contents=0x10;break;
+  case 3:t->contents=0x30010;break;
+  case 4:t->contents|=CONTENTS_BODY;break;
+  case 5:t->entityNum=ENTITYNUM_WORLD;break;
+  case 6:t->startsolid=qtrue;break;
+  case 7:t->fraction=0;break;
+  case 8:t->endpos[0]=-1;break;
+  case 9:out->part.actor.slot=71;break;
+  case 10:g_entities[166].takedamage=qtrue;break;
+  }
+  return COD1_SPATIAL_OK;
+ }
  if(mode>=100){
   static const float low[]={-10,-10,-20},high[]={10,10,20},zero[3]={0};
   trace_t overlap,*t=&out->trace;
@@ -568,6 +592,24 @@ static void strikes(void){
 
 #undef trap_Cod1LocationTrace
 #undef G_Cod1EntitySameAllocation
+static float forward[3]={1,0,0};
+static int playerSegments;
+static int G_Cod1PlayerDamageTriggers(const GscEntityRef*p,const vec3_t start,const vec3_t end,int amount,int piercing){
+ assert(!p->slot&&p->epoch==5&&start[0]==playerSegments*10&&amount==96&&piercing==rifle);
+ return ++playerSegments!=rejectSegment;
+}
+static int playerAllocation(const GscEntityRef*p){return ActorRefEqual(p,&player.entity);}
+#define G_Cod1EntitySameAllocation(p) playerAllocation(p)
+#define G_Cod1ActorShotActive() 1
+#define G_Cod1ActorShotDamage(...) (abort(),0)
+#define G_TempEntity(...) (abort(),(gentity_t*)0)
+#define CI_WriteEvent(...) abort()
+@PLAYER_RAY@
+#undef CI_WriteEvent
+#undef G_TempEntity
+#undef G_Cod1ActorShotDamage
+#undef G_Cod1ActorShotActive
+#undef G_Cod1EntitySameAllocation
 @TURRET@
 int main(void){
  level.num_entities=73;g_knockback.value=1000;
@@ -697,6 +739,48 @@ int main(void){
  }
  droneTest=0;
  puts("PASS 4 script_model drone hits and 20 stale or invalid contacts");
+ mode=0;
+ for(paneTest=1;paneTest<=12;paneTest++)for(rifle=0;rifle<=1;rifle++){
+  C1ALCall c={0};C1ActorBulletContact v={0};
+  cod1LocationTraceRequest_t q;trace_t trace={0};int stage=0;
+  float start[3]={0},end[3]={100,0,0},dir[3]={1,0,0};
+  gentity_t*b=solidBrush();
+  c.entity.slot=72;c.entity.epoch=5;c.mapEye=1;
+  C1B14TraceRequest(&q,72,rifle,start,end);valid=fence=1;segments=calls=0;
+  int ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed);
+  assert(ok==(paneTest<=3));
+  assert(!v.strikes&&!v.allies&&!v.damage&&!v.hull.serial&&!v.brush.owner.epoch);
+  if(!ok){
+   assert(calls==(paneTest>=11?2:1)&&segments==calls-1);
+   continue;
+  }
+  assert(segments==2&&calls==2&&incident[0]==125&&incident[1]==125);
+  assert(q.owner==166&&q.start[0]==10&&trace.entityNum==ENTITYNUM_WORLD);
+  assert(v.windows.count==1&&ActorBulletContactCurrent(&v));
+  b->r.currentOrigin[1]++;assert(!ActorBulletContactCurrent(&v));b->r.currentOrigin[1]--;
+  barrier.generation++;assert(!ActorBulletContactCurrent(&v));barrier.generation--;
+ }
+ paneTest=0;
+ puts("PASS inline glass continuation, same damage and one trigger pass per segment, stale or invalid hits refused");
+ rayOwner=0;
+ for(paneTest=1;paneTest<=12;paneTest++)for(rifle=0;rifle<=1;rifle++){
+  int damage=96;trace_t trace={0};
+  float start[3]={0},end[3]={100,0,0},segment[3]={0};
+  solidBrush();calls=playerSegments=0;
+  const int result=G_Cod1PlayerLocationShot(g_entities,start,end,rifle,&damage,segment,&trace);
+   const int stopped=paneTest>=5&&paneTest<=7;
+   assert(damage==96&&result==(paneTest<=3||stopped?1:-1));
+   if(stopped){
+    assert(calls==1&&playerSegments==1&&segment[0]==0&&trace.entityNum==(paneTest==5?ENTITYNUM_WORLD:166));
+   }else if(result==1){
+   assert(calls==2&&playerSegments==2&&segment[0]==10&&trace.entityNum==ENTITYNUM_WORLD);
+   calls=playerSegments=0;rejectSegment=1;
+   assert(G_Cod1PlayerLocationShot(g_entities,start,end,rifle,&damage,segment,&trace)==-1);
+   assert(calls==1&&playerSegments==1);rejectSegment=0;
+  }else assert(playerSegments==calls-1&&calls==(paneTest>=11?2:1));
+ }
+ rayOwner=72;paneTest=0;
+ puts("PASS player rifle and automatic through glass, solid stops, trigger refusal and stale pane");
  /* Real script movers use inline BSP handles even when the number
   * exceeds the configstring table. Neither temporary CM hull is legal. */
  static const int inlineId[]={1,14,255,256,378,509,0,-1,510,511};
@@ -1015,6 +1099,9 @@ def main():
     a = source.index("typedef struct {\n cod1ActorLease_t player;")
     b = source.index("static int ActorBulletTrace(")
     code = CHECK.replace("@RAY@", source[a:source.index("\n}", b) + 2])
+    weapon = (ROOT / "src/game/g_weapon.c").read_text(encoding="utf-8")
+    entry = weapon.index("static int G_Cod1PlayerLocationShot(")
+    code = code.replace("@PLAYER_RAY@", weapon[entry:weapon.index("\n}",entry)+2])
     host = (GAME / "gsc_host/g_cod1_vehicle_host.inc").read_text(encoding="utf-8")
     a = host.index("static int GscVehicleHitRead(")
     b = host.index("extern int MapSessionVehicleBullet(", a)

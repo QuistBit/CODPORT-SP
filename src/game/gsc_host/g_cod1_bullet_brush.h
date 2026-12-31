@@ -53,6 +53,44 @@ static int BulletBrushRead(C1BulletBrush *out,const GscEntityRef *ref,
  *out=b;return 1;
 }
 
+/* A breakable window has an inline collision model and a separate
+ * damage trigger. Its contents select the through-shot branch. Do
+ * not give a synthetic hull, a world brush or a body that behavior.
+ * The detail and clip flags on the pane are orthogonal to the ray. */
+static int BulletWindowTrace(const cod1LocationTraceRequest_t *q,const cod1LocationTraceResult_t *hit){
+ const trace_t *t=&hit->trace;
+ const int n=t->entityNum;
+ double progress=0;
+ if(!(q->mask&0x10u)||((unsigned)t->contents&~0x08030000u)!=0x10u||
+    n<MAX_CLIENTS||n>=ENTITYNUM_WORLD||n>=level.num_entities||n==q->owner||
+    n==q->suppressedEntity||t->startsolid||t->allsolid||hit->part.kind||
+    !(t->fraction>0&&t->fraction<1)||!isfinite(t->plane.dist)||
+    !R200BrushShape(g_entities+n))return 0;
+ for(int i=0;i<3;i++){
+  if(!isfinite(t->endpos[i])||!isfinite(t->plane.normal[i]))return 0;
+  progress+=((double)t->endpos[i]-q->start[i])*((double)q->end[i]-q->start[i]);
+ }
+ return isfinite(progress)&&progress>0;
+}
+
+/* Retain each displaced brush, independently of any terminal hit. */
+typedef struct {unsigned count;C1BulletBrush panes[13];} C1BulletWindows;
+static int BulletWindowsCurrent(const C1BulletWindows *w){
+ if(w->count>13)return 0;
+ for(unsigned i=0;i<w->count;i++)
+  if(w->panes[i].drone||!BulletBrushCurrent(w->panes+i))return 0;
+ return 1;
+}
+static int BulletWindowEnter(C1BulletWindows *w,const GscEntityRef *ref,
+                              const cod1LocationTraceRequest_t *q,const cod1LocationTraceResult_t *hit){
+ C1BulletBrush b;
+ if(w->count>=13||!BulletWindowTrace(q,hit)||!BulletBrushRead(&b,ref,hit,q->mask)||b.drone)return 0;
+ for(unsigned i=0;i<w->count;i++)
+  if(w->panes[i].owner.slot==ref->slot)return 0;
+ w->panes[w->count++]=b;
+ return 1;
+}
+
 /* Same moving-brush convention as Bullet_Fire_Extended. A decal in
  * fixed world coordinates would hang in midair when the brush moves. */
 static void BulletBrushEvent(entityState_t *event,const C1BulletBrush *b){

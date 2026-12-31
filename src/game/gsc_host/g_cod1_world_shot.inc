@@ -144,6 +144,7 @@ static int WorldRayTrace(const cod1WorldShot_t *shot,C1WorldRay *r,
     /* The paired SV pass list holds allocated owners only. WORLD has no
      * allocated body to exclude. Each continuation excludes its actual hit. */
     int owner=r->vehicle?(int)shot->request->vehicle.slot:ENTITYNUM_NONE;
+    C1BulletWindows windows={0};
     C1B14TraceRequest(&ray,owner,rifle,start,end);
     for(int depth=0;depth<=12;depth++){
         cod1LocationTraceRequest_t input=ray;
@@ -154,24 +155,28 @@ static int WorldRayTrace(const cod1WorldShot_t *shot,C1WorldRay *r,
         int struck=1;
         if(trap_Cod1LocationTrace(&input,&hit)!=COD1_SPATIAL_OK||
            memcmp(&input,&ray,sizeof(input))||!C1WSPost(shot,SH_CHECK,NULL,0)||
-           !ActorBulletLocation(&ray,&hit))return 0;
+           !BulletWindowsCurrent(&windows)||!ActorBulletLocation(&ray,&hit))return 0;
         if(hit.part.kind&&(t->fraction==1||t->entityNum>=level.num_entities||
            t->entityNum==ray.owner||hit.part.actor.slot!=(unsigned)t->entityNum||
            (hit.part.kind!=COD1_LOCATION_BOX&&hit.part.kind!=COD1_LOCATION_SURFACE)))return 0;
         if(t->fraction<1&&t->entityNum!=ENTITYNUM_WORLD&&
            (t->entityNum>=level.num_entities||t->entityNum==ray.owner||
             !G_Cod1EntityCapture(g_entities+t->entityNum,&ref)))return 0;
-        if(!hit.part.kind&&t->fraction<1&&t->entityNum>0&&t->entityNum<ENTITYNUM_WORLD&&
+        if(t->contents&0x10){
+            if(!BulletWindowEnter(&windows,&ref,&ray,&hit))return 0;
+        }else if(!hit.part.kind&&t->fraction<1&&t->entityNum>0&&t->entityNum<ENTITYNUM_WORLD&&
            (R200BrushShape(g_entities+t->entityNum)||C1SM_DroneShape(g_entities+t->entityNum))&&
            !BulletBrushRead(&brush,&ref,&hit,ray.mask))return 0;
         /* 44170 is per segment, including a miss. Damage notification
          * precedes threshold checks and the impact on the blocking body. */
         if(!G_Cod1WorldShotTriggers(shot,ray.start,t->endpos,damage,rifle)||
-           !C1WSPost(shot,SH_CHECK,NULL,0))return 0;
+           !C1WSPost(shot,SH_CHECK,NULL,0)||!BulletWindowsCurrent(&windows))return 0;
         if(t->fraction==1)return 1;
         if(t->entityNum==ENTITYNUM_WORLD)return WorldRayEvent(shot,r,t,&ray,rifle,NULL);
         if(!G_Cod1EntitySameAllocation(&ref))return 0;
-        if(hit.part.kind){
+        if(t->contents&0x10){
+            struck=0;
+        }else if(hit.part.kind){
             if(!ActorDirectHit(NULL,shot,&hit,dir,damage))return 0;
         }else if(!t->entityNum){
             if(!WorldRayPlayer(shot,t->endpos,dir,damage,&struck))return 0;

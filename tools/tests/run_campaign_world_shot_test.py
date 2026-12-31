@@ -135,6 +135,7 @@ static int G_Cod1EntityCapture(const gentity_t*t,GscEntityRef*r){
  return (g_entities+r->slot)==t;
 }
 @EQUAL@
+#include "gsc_host/g_cod1_bullet_brush.h"
 @LOCATION@
 static int weaponCurrent(uint64_t n){return n==CW_RegistryRevision()&&fault!=1;}
 static void weapon(const char*name,const char*type,int damage,int rifle){
@@ -307,7 +308,7 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  assert(q->version==COD1_LOCATION_TRACE_VERSION&&q->bytes==sizeof(*q));
  assert(q->mask==0x0280e031&&q->suppressedEntity==ENTITYNUM_NONE);
  if(!passes)assert(q->owner==(firing==2?649:firing?149:ENTITYNUM_NONE)&&q->start[0]==2);
- else assert(q->owner==(scenario==5?540+passes:scenario==3||scenario==4?0:541));
+ else assert(q->owner==(scenario==11?141:scenario==5?540+passes:scenario==3||scenario==4?0:541));
  if(scenario==6)assert(q->end[0]==2&&q->end[1]==3&&q->end[2]==4);
  else assert(fabsf(q->end[0]-4917.2f)<0.001f&&fabsf(q->end[1]-6556.6f)<0.001f&&q->end[2]==4);
  if(passes)assert(q->start[0]==2+passes*3);
@@ -361,6 +362,7 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  }
  else if(scenario==2)t->entityNum=143;
  else if(scenario==8){t->entityNum=141;t->contents=CONTENTS_SOLID;}
+ else if(scenario==11&&passes==1){t->entityNum=141;t->contents=0x08000010;t->plane.normal[0]=-1;}
  else if((scenario==3||scenario==4)&&passes==1)t->entityNum=0;
  else if(scenario==5||passes==1){
   t->entityNum=scenario==5?540+passes:541;
@@ -377,6 +379,7 @@ int G_Cod1WorldShotTriggers(const cod1WorldShot_t*w,const float*start,const floa
  if(scenario==0)assert(amount==(passes==1?125:62)&&rifle);
  if(scenario==5)assert(amount==(16384>>(passes-1)));
  if(scenario==7)assert(amount==85&&!rifle);
+ if(scenario==11)assert(amount==(rifle?125:85));
  ++triggered;record(BRUSH);
  if(fault==30)g_entities[141].r.currentAngles[0]++;
  if(fault==31)g_entities[141].r.contents=0;
@@ -471,7 +474,7 @@ static uint32_t seedAfter(int draws){
 }
 static void reset(int mode,int bad){
  created=freed=firing=0;scenario=mode;fault=bad;
- if(mode==8){
+ if(mode==8||mode==11){
   gentity_t*t=g_entities+141;memset(t,0,sizeof(*t));
   t->inuse=qtrue;t->s.number=141;t->classname="script_brushmodel";
   t->s.eType=ET_MOVER;t->s.modelindex=14;t->s.solid=SOLID_BMODEL;
@@ -625,6 +628,15 @@ void setup_world(GscSession*s){
   assert(cancelled==(n==32)&&events==cancelled);
  }
  puts("PASS WORLD brush rotation, collision removal and relink during dispatch");
+ for(int i=0;i<2;i++){
+  reset(11,0);
+  assert(run(i?"bar":"mp40",1,0,err)&&passes==2&&triggered==2&&!targets&&events==2&&links==2);
+  assert(used==6&&progress[0]==TRACE&&progress[1]==BRUSH&&progress[2]==TRACE&&
+      progress[3]==BRUSH&&progress[4]==IMPACT&&progress[5]==SHOT);
+  reset(11,30+i);
+  assert(!run(i?"bar":"mp40",1,0,err)&&passes==1&&triggered==1&&!links&&!targets);
+ }
+ puts("PASS WORLD glass, two trigger spans with unmodified damage, changed pane refused");
  reset(9,0);
  assert(run("bar",1,0,err)&&passes==1&&triggered==1&&!targets&&shotNotes==1&&events==2&&links==2);
  assert(used==4&&progress[0]==TRACE&&progress[1]==BRUSH&&progress[2]==IMPACT&&progress[3]==SHOT);

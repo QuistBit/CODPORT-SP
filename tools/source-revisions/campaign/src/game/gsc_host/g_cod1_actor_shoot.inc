@@ -270,6 +270,7 @@ typedef struct {
  cod1ActorLease_t player;
  cod1VehicleBullet_t hull;
  C1BulletBrush brush;
+ C1BulletWindows windows;
  gclient_t*client;
  playerState_t before;
  c1ab14Player_t after;
@@ -325,7 +326,8 @@ static int ActorBulletPlayerCurrent(const C1ActorBulletContact*v){
 }
 
 static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
- if((unsigned)v->allies>13u||v->strikes>13u||v->strikes+v->allies>13u||
+ if((unsigned)v->allies>13u||v->strikes>13u||!BulletWindowsCurrent(&v->windows)||
+    v->strikes+v->allies+v->windows.count>13u||
     (v->brush.owner.epoch&&(v->hull.serial||!BulletBrushCurrent(&v->brush)))||
     (v->hull.serial&&!G_Cod1VehicleBulletCurrent(&v->hull)))return 0;
  for(unsigned i=0;i<v->strikes;++i)
@@ -376,7 +378,7 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
   if(hit->version!=COD1_LOCATION_TRACE_VERSION||hit->bytes!=sizeof(*hit))return 0;
   if(trace->entityNum<0||trace->entityNum>=MAX_GENTITIES||!isfinite(trace->plane.dist)||
      !isfinite(trace->fraction)||trace->fraction<0||trace->fraction>1||
-     trace->allsolid||(trace->contents&0x10))return 0;
+     trace->allsolid||((trace->contents&0x10)&&!BulletWindowTrace(query,hit)))return 0;
   /* CS_QueryTrace ORs startsolid from losing candidates into the
    * nearest hit. World, capsule and vehicle hits have no DObj part.
    * A player still goes through the lease, width and team checks. */
@@ -517,10 +519,14 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
    if(!c->mapEye||trace->entityNum>=level.num_entities||trace->entityNum>=ENTITYNUM_WORLD||
       trace->entityNum==query->owner||trace->entityNum==c->entity.slot||v->hull.serial||
       v->brush.owner.epoch||!G_Cod1EntityCapture(g_entities+trace->entityNum,&ref))return 0;
-   if(R200BrushShape(g_entities+trace->entityNum)||C1SM_DroneShape(g_entities+trace->entityNum)){
-    if(!BulletBrushRead(&v->brush,&ref,&hit,query->mask))return 0;
-   }else if(!G_Cod1VehicleBulletRead(&ref,damage,&v->hull))return 0;
-   terminal=1;
+   if(trace->contents&0x10){
+    if(!BulletWindowEnter(&v->windows,&ref,query,&hit))return 0;
+   }else{
+    if(R200BrushShape(g_entities+trace->entityNum)||C1SM_DroneShape(g_entities+trace->entityNum)){
+     if(!BulletBrushRead(&v->brush,&ref,&hit,query->mask))return 0;
+    }else if(!G_Cod1VehicleBulletRead(&ref,damage,&v->hull))return 0;
+    terminal=1;
+   }
   }else{
    *stage=3;
    if(!c->mapEye||!ActorPlayerContactCapture(c->entity.epoch,v,trace->entityNum))return 0;

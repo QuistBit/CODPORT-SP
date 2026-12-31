@@ -44,6 +44,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "g_cod1_entity_host.h"
 #ifdef COD1_LOCATION_TRACE_H
 #include "gsc_host/g_cod1_actor_bullet.h"
+#include "gsc_host/g_cod1_bullet_brush.h"
 #include "bg_cod1_bullet_priority14.h"
 #define COD1_PLAYER_LOCATION_SHOTS 1
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
@@ -874,14 +875,16 @@ extern int G_Cod1PlayerDamageTriggers(const GscEntityRef*,const vec3_t,const vec
 static int G_Cod1PlayerLocationShot(gentity_t*attacker,const vec3_t start,const vec3_t end,
                                    int rifle,int*damage,vec3_t segment,trace_t*terminal){
     cod1LocationTraceRequest_t q;
-    cod1LocationTraceResult_t hit;
     GscEntityRef player;
     vec3_t direction;
     int depth,now=level.time,weapon=attacker->client->ps.weapon;
+    C1BulletWindows windows={0};
     if(!G_Cod1EntityCapture(attacker,&player))return -1;
     C1B14TraceRequest(&q,attacker->s.number,rifle,start,end);
     VectorCopy(forward,direction);
     for(depth=0;depth<=12;depth++){
+        cod1LocationTraceResult_t hit={0};
+        int through;
         int rc=trap_Cod1LocationTrace(&q,&hit);
         if(rc!=COD1_SPATIAL_OK||hit.version!=COD1_LOCATION_TRACE_VERSION||hit.bytes!=sizeof(hit)||
            hit.trace.entityNum<0||hit.trace.entityNum>=MAX_GENTITIES||
@@ -889,11 +892,26 @@ static int G_Cod1PlayerLocationShot(gentity_t*attacker,const vec3_t start,const 
             G_Printf("[player ray] refused tick=%d depth=%d status=%d\n",now,depth,rc);
             return -1;
         }
+        if(!BulletWindowsCurrent(&windows))return -1;
+        /* World geometry and contacts at the muzzle still terminate
+         * the ray. Only cross a pane after making forward progress. */
+        through=(hit.trace.contents&0x10)&&hit.trace.entityNum<ENTITYNUM_WORLD&&
+            !hit.trace.startsolid&&!hit.trace.allsolid&&hit.trace.fraction!=0;
+        if(through){
+            GscEntityRef pane;
+            if(!BulletWindowTrace(&q,&hit)||!G_Cod1EntityCapture(g_entities+hit.trace.entityNum,&pane)||
+               !BulletWindowEnter(&windows,&pane,&q,&hit))return -1;
+        }
         if(!G_Cod1PlayerDamageTriggers(&player,q.start,hit.trace.endpos,*damage,rifle))return -1;
-        if(!G_Cod1EntitySameAllocation(&player)||level.time!=now||!G_Cod1ActorShotActive())return -1;
+        if(!G_Cod1EntitySameAllocation(&player)||level.time!=now||!G_Cod1ActorShotActive()||
+           !BulletWindowsCurrent(&windows))return -1;
         if(g_debugMove.integer>1)
             G_Printf("[player ray] tick=%d depth=%d rifle=%d hit=%d model=%u bone=%u loc=%u damage=%d\n",
                 now,depth,rifle,hit.trace.entityNum,hit.part.model,hit.part.bone,hit.part.hitGroup,*damage);
+        if(through){
+            q.owner=hit.trace.entityNum;VectorCopy(hit.trace.endpos,q.start);
+            continue;
+        }
         if(!hit.part.kind){
             VectorCopy(q.start,segment);*terminal=hit.trace;return 1;
         }
