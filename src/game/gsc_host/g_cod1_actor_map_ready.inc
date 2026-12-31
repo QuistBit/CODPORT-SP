@@ -359,7 +359,9 @@ static int ActorMapPlacedGoalReady(const cod1ActorLease_t*l,const cod1ActorRecor
 }
 /* A spawn thread can queue the first scripted PUSH and set its
  * destination before the controller consumes that PUSH. The order owns
- * the INIT actor, not a running record or a first movement selection. */
+ * the INIT actor, not a running record or a first movement selection.
+ * A spawner can link the actor to its animation anchor in this window.
+ * Revalidate the live link at both goal reads, before any body entry. */
 static int ActorMapQueuedInitGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const unsigned i=l->actorIndex;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -369,7 +371,7 @@ static int ActorMapQueuedInitGoal(const cod1ActorLease_t*l,const cod1ActorRecord
     a->critical.command_count==1&&a->critical.commands[0].operation==2&&a->critical.commands[0].state==9&&
     a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.admitted==1&&
     a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
-    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
+    EntityLinkScripted(a)&&!cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
     !a->combat.active&&!a->combat.receipt&&!a->stationaryGoal&&!a->pathPlanning&&!a->pathGraphReceipt&&
     !a->motion.busy&&!a->motion.active&&!a->motion.model&&
     !a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&!a->mapPath.contact.serial&&

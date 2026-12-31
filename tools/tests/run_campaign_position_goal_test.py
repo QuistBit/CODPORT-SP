@@ -207,11 +207,11 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
 #define ActorLinkedBaseCurrent(a) 0
 #define ActorCustomResumeSelection(o,a) 0
 #define ActorCustomDomain(o,a) (assert(0),0)
-@FIRST@
 static int currentLink;
 static int EntityLinkScripted(const cod1ActorRecord_t*a){
  return a->scriptedAux.link==FRESH_LINK_UNATTACHED||(a->scriptedAux.link==FRESH_LINK_ATTACHED&&currentLink);
 }
+@FIRST@
 static int TrainingJumperLanding(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
 static int FoleyArrivedSelect(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
 static int FoleyArrivedBody(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
@@ -743,6 +743,14 @@ static void first_visit(void){
     FAIL(p->critical.commands[0].operation);FAIL(p->critical.commands[0].state);
     FAIL(p->critical.stack[1]);FAIL(p->scriptedAux.admitted);FAIL(p->scriptedAux.actorSerial);
     FAIL(p->mapPath.frame);FAIL(p->motion.busy);FAIL(p->spawnCompletion.serial);
+     p->scriptedAux.link=FRESH_LINK_ATTACHED;
+     assert(ActorMapInitialGoalOwner(&l,&current)==-1);
+     currentLink=1;
+     assert(ActorMapInitialGoalOwner(&l,&current)==3&&current.record!=first.record);
+     FAIL(p->scriptedAux.link);FAIL(p->scriptedAux.record);FAIL(p->scriptedAux.actorSerial);
+     FAIL(p->critical.command_count);FAIL(p->critical.commands[0].state);FAIL(p->mapPath.frame);
+     currentLink=0;
+     assert(ActorMapInitialGoalOwner(&l,&current)==-1);
     *p=original;
    }
    {
