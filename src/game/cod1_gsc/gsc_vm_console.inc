@@ -104,6 +104,12 @@ static int console_statement(GscRuntime *r,int kind,const Value *args,int argc,i
             event.phase=GSC_CONSOLE_ENTITY;
             event.entity=args[n].entity;
         } else if(r->console_int32_enabled&&r->state_enabled&&
+                  r->program->r232_source_float_selected&&args[n].kind==V_LEVEL) {
+            /* A wait helper may print its receiver before subscribing.
+             * The level object has no entity slot or allocation. */
+            event.length=sizeof("level")-1;
+            memcpy(event.text,"level",sizeof("level"));
+        } else if(r->console_int32_enabled&&r->state_enabled&&
                   r->program->r232_source_float_selected&&args[n].kind==V_UNDEFINED) {
             /* Debug output names the missing value. A script string cast
              * still fails for this type, and no placeholder entity is made. */

@@ -16,7 +16,7 @@ FIXTURE = r"""
 #include "gsc_session.h"
 #include <stdarg.h>
 #include "gsc_string_cast.inc"
-enum { V_UNDEFINED,V_NUMBER=1,V_VECTOR,V_STRING,V_LOCALIZED_STRING,V_ENTITY,TASK_DEAD=7 };
+enum { V_UNDEFINED,V_NUMBER=1,V_VECTOR,V_STRING,V_LOCALIZED_STRING,V_ENTITY,V_LEVEL,TASK_DEAD=7 };
 typedef struct { int kind,integer; float number;char str[128];float vector[3];GscEntityRef entity; } Value;
 struct GscProgram { int carbine_items_selected,r232_source_float_selected; };
 typedef struct { int status; } Task;
@@ -109,6 +109,27 @@ static void missing(void){
  assert(GscStringCast(&cast,&result,error,sizeof(error))==-1&&strstr(error,"undefined"));
  a[1].kind=99;assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);
  r.state_enabled=0;
+}
+static void levelReceiver(void){
+ Value a[3]={{0}},copy[3];
+ a[0].kind=V_LEVEL;a[0].entity=live;strcpy(a[0].str,"unused");
+ a[1].kind=a[2].kind=V_STRING;strcpy(a[1].str," waits for ");strcpy(a[2].str,"ready");
+ memcpy(copy,a,sizeof(a));
+ assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&!sinks);
+ r.state_enabled=1;r.program->r232_source_float_selected=0;
+ assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&!sinks);
+ r.program->r232_source_float_selected=1;
+ assert(issue(GSC_CONSOLE_PRINTLN,a,3)&&entry==1&&sinks==4&&
+        events[0].phase==GSC_CONSOLE_ARGUMENT&&!events[0].argument_index&&
+        !events[0].entity.epoch&&events[0].length==5&&!strcmp(events[0].text,"level")&&
+        !strcmp(events[1].text," waits for ")&&!strcmp(events[2].text,"ready")&&
+        events[3].phase==GSC_CONSOLE_NEWLINE);
+ assert(issue(GSC_CONSOLE_PRINT,a,1)&&!entry&&sinks==1&&!strcmp(events[0].text,"level"));
+ block=1;assert(issue(GSC_CONSOLE_PRINTLN,a,3)&&!sinks);block=0;
+ admitted=0;assert(issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1&&events[0].phase==GSC_CONSOLE_NEWLINE);
+ admitted=1;refuse=1;assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);refuse=0;
+ assert(!memcmp(copy,a,sizeof(a)));r.state_enabled=0;
+ puts("PASS level wait receiver, argument order, inactive gates and sink refusal");
 }
 static void refs(void){
  Value a[3]={{0}},copy[3];GscConsoleEvent bad={0};char error[80]={0};
@@ -209,7 +230,7 @@ int main(void){
  p.carbine_items_selected=0;p.r232_source_float_selected=1;
  { unsigned bits=0x7f800000u;memcpy(&a[1].number,&bits,4); }
  assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);
- missing();refs();
+ missing();levelReceiver();refs();
  puts("PASS console vector, float, localized display, ordering, gates, rounding, rejections and newline");
  return 0;
 }
