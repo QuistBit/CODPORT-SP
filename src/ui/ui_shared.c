@@ -32,6 +32,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "ui_shared.h"
 #ifndef CGAMEDLL
 #include "../game/bg_public.h"
+#include "../game/gsc_host/g_cod1_campaign_entry47.h"
 #endif
 
 #define SCROLL_TIME_START                   500
@@ -1219,16 +1220,31 @@ void Script_FadeOut( itemDef_t *item, char **args ) {
 
 
 #ifndef CGAMEDLL
+static qboolean CoD_LocalCampaignMenu(void) {
+#ifdef C1CP47_CAMPAIGN_ENTRIES
+    char map[MAX_QPATH];
+    const c1cp47Route *route;
+    if (DC->getCVarValue("sv_running") != 1 ||
+        DC->getCVarValue("g_gametype") != GT_SINGLE_PLAYER) return qfalse;
+    DC->getCVarString("mapname", map, sizeof(map));
+    /* Local map admission has already canonicalized the BSP name. */
+    route = C1CP47_FindMap(map);
+    return route && route->id != C1CP47_ACTOR_BENCHMARK;
+#else
+    return DC->getCVarValue("g_cod1GscNativeThreads") == 1;
+#endif
+}
+
 /* The death menu paints after main. Close it before opening the pause menu
  * or its restart prompt. Its retail onClose releases the pause. */
-static qboolean CoD_OpenFailedTrainingMain(itemDef_t *item) {
+static qboolean CoD_OpenFailedCampaignMain(itemDef_t *item) {
     menuDef_t *death = Menus_FindByName("deadscreen");
     if (!item || !death || item->parent != death ||
         !(death->window.flags & WINDOW_VISIBLE) ||
-        DC->getCVarValue("g_cod1GscNativeThreads") != 1 ||
+        !CoD_LocalCampaignMenu() ||
         DC->getCVarValue("g_reloading") != RELOAD_SAVEGAME) return qfalse;
     Menus_CloseByName("deadscreen");
-    DC->setCVar("cl_paused","1");
+    DC->Pause(qtrue);
     Menus_OpenByName("main");
     return qtrue;
 }
@@ -1237,7 +1253,7 @@ void Script_Open( itemDef_t *item, char **args ) {
 	const char *name;
 	if ( String_Parse( args, &name ) ) {
 #ifndef CGAMEDLL
-        if (!Q_stricmp(name,"main") && CoD_OpenFailedTrainingMain(item)) return;
+        if (!Q_stricmp(name,"main") && CoD_OpenFailedCampaignMain(item)) return;
 #endif
 		Menus_OpenByName( name );
 	}
@@ -1504,9 +1520,9 @@ void Script_Exec( itemDef_t *item, char **args ) {
         }
         if (!Q_stricmp(val,"loadgame_continue")) {
             char lastSave[MAX_QPATH];
-            /* Training's active Session cannot yet produce a restorable checkpoint.
-             * Ask explicitly before discarding the failed level, even if an older save exists. */
-            if (CoD_OpenFailedTrainingMain(item)) {
+            /* A legacy save cannot restore the live script session. Ask
+             * before restarting, even if a different level has a save. */
+            if (CoD_OpenFailedCampaignMain(item)) {
                 Menus_OpenByName("restart_popmenu");
                 return;
             }
@@ -1518,9 +1534,9 @@ void Script_Exec( itemDef_t *item, char **args ) {
         }
         if (!Q_stricmp(val,"loadgame_restart")) {
             char command[]="closeingame", *p=command;
-            char map[MAX_QPATH];
             const char *restart = "map_restart 0\n";
-
+#ifndef C1CP47_CAMPAIGN_ENTRIES
+            char map[MAX_QPATH];
             DC->getCVarString("mapname", map, sizeof(map));
             if (!Q_stricmp(map, "training") && DC->getCVarValue("sv_running") == 1 &&
                 DC->getCVarValue("g_gametype") == GT_SINGLE_PLAYER &&
@@ -1530,6 +1546,7 @@ void Script_Exec( itemDef_t *item, char **args ) {
                     ? "killserver\nwait 2\nspdevmap training\n"
                     : "killserver\nwait 2\nspmap training\n";
             }
+#endif
             DC->runScript(&p);
             DC->executeText(EXEC_APPEND, restart);
             return;

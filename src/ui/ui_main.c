@@ -6992,6 +6992,21 @@ uiMenuCommand_t _UI_GetActiveMenu( void ) {
 
 //----(SA)	end
 
+/* The map loadout chooses the victory art. Its menu path can include
+ * the original image suffix while the renderer resolves the DDS stem. */
+static void UI_Cod1VictoryBackdrop(void) {
+    char path[MAX_QPATH], stem[MAX_QPATH];
+    const char *name = "cg_victoryscreen_backdrop";
+    trap_Cvar_VariableStringBuffer(name, path, sizeof(path));
+    COM_StripExtension(path, stem);
+    if (!Q_stricmp(stem, "levelshots/victoryscreen/victory_british"))
+        trap_Cvar_Set(name, "levelshots/victoryscreen/victory_british");
+    else if (!Q_stricmp(stem, "levelshots/victoryscreen/victory_russian"))
+        trap_Cvar_Set(name, "levelshots/victoryscreen/victory_russian");
+    else
+        trap_Cvar_Set(name, "levelshots/victoryscreen/victory_american");
+}
+
 void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 	char buf[256];
 
@@ -7117,8 +7132,7 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
             }
             Menus_CloseAll();
             trap_Key_SetCatcher(KEYCATCH_UI);
-            /* Training belongs to the American campaign; winning native DDS exists. */
-            trap_Cvar_Set("cg_victoryscreen_backdrop","levelshots/victoryscreen/victory_american");
+            UI_Cod1VictoryBackdrop();
             /* Original onOpen/onClose own cl_paused. Next Level closes it. */
             Menus_ActivateByName("victoryscreen");
             return;
