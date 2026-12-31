@@ -29,8 +29,29 @@ static int Cod1ContactDamage(const C1NWRow*v){
 extern void multi_wait(gentity_t*);
 extern int G_Cod1MapActorTriggerOffer(const GscEntityRef*,uint64_t,int,
  const GscEntityRef*,int(*)(void*),void*);
+/* Inline rotating doors are solids. Their all-bits contents make them
+ * candidates in both masked lists even when only their box can touch.
+ * The navigation row and the paired door registry must agree. */
+static int Cod1ContactDoorSolid(const C1NWRow*v){
+ const gentity_t*e;
+ if(v->kind!=10||v->flags!=0x1000u||v->nativeContents!=0xffffffffu||
+    v->shape.contents!=-1||!v->shape.linked||!v->shape.bmodel||
+    v->state.modelindex<=0||!Cod1DoorCurrent(&v->ref))return 0;
+ e=g_entities+v->ref.slot;
+ return !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r));
+}
 static int Cod1ContactBrush(const C1NWRow*v){
  const gentity_t*e;
+ if(v&&v->kind==33){
+  /* The rotating door owns a separate team box, not an inline BSP
+   * brush. Cod1DoorCurrent pins both generations, the parent's pose
+   * and the exact callback. Its contact is a touch, never a request
+   * to activate a trigger_multiple or toggle the door on every frame. */
+  if(v->nativeContents!=0x1c0000u||!v->shape.linked||v->shape.bmodel||
+     v->shape.contents!=0x1c0000||v->state.modelindex||!Cod1DoorCurrent(&v->ref))return 0;
+  e=g_entities+v->ref.slot;
+  return !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r));
+ }
  if(v&&v->kind==36){
    if(v->nativeContents!=0x405c0008u||!G_Cod1PathTriggerHurtCurrent(&v->ref))return 0;
    e=g_entities+v->ref.slot;
@@ -127,7 +148,7 @@ static int Cod1ContactBrushesCurrent(const C1CWWorld*w){
  int i;
  for(i=0;i<w->used;i++){
   const C1NWRow*v=w->rows+i;
-  if((v->kind==25||v->kind==22||v->kind==36)&&(v->nativeContents&w->teamMask)&&!Cod1ContactBrush(v))return 0;
+  if((v->kind==25||v->kind==22||v->kind==36||v->kind==33)&&(v->nativeContents&w->teamMask)&&!Cod1ContactBrush(v))return 0;
  }
  return 1;
 }
@@ -150,7 +171,7 @@ static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNoti
   const C1NWRow*v;
   if(slot>=MAX_GENTITIES||!bySlot[slot])return 0;
   v=w->rows+bySlot[slot]-1;bySlot[slot]=0;
-  if((v->kind!=25&&v->kind!=22&&v->kind!=36)||!(v->nativeContents&w->teamMask))continue;
+  if((v->kind!=25&&v->kind!=22&&v->kind!=36&&v->kind!=33)||!(v->nativeContents&w->teamMask))continue;
   if(v->kind==22||v->kind==36){
    if(!Cod1ContactBrush(v))return 0;
    if(g_entities[slot].think==G_FreeEntity)continue;

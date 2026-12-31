@@ -263,23 +263,25 @@ static int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*curr
   expected.contentsMask=pass?0x800000u:w->teamMask;
   q=expected;n=-1;
   status=trap_Cod1SpatialArea(&q,slots,MAX_GENTITIES,&n);
-  /* Team-enabled multiples are real members of this physical list.
-   * Check every slot before the capsule pass. The independent secondary
-   * channel still requires an empty result. */
+  /* Verify both physical lists, including solid door leaves. Only the
+   * separately registered door box belongs to the touch pass. */
   if(memcmp(&q,&expected,sizeof(q))||current(ctx)!=1||!Cod1ContactSweep(w,0)||
-     status!=COD1_SPATIAL_OK||!Cod1ContactListed(w,n,slots,expected.contentsMask)||(pass&&n))goto done;
-  if(!pass){
-   for(i=0;i<w->used;i++){
-    const C1NWRow*v=w->rows+i;
-    if(v->nativeContents&0x800000u)goto done;
-    if(!(v->nativeContents&w->teamMask))continue;
-    /* Original 11E10 considers the item's handler and type, then
-     * skips its narrow phase for this non-player actor. The whole
-     * linked item remains in every unfiltered and ownership check. */
-    if(Cod1ContactPickup(v->kind)&&notify)continue;
-    if(!notify||(v->kind!=25&&v->kind!=22&&v->kind!=36))goto done;
-    ++brushes;
+     status!=COD1_SPATIAL_OK||!Cod1ContactListed(w,n,slots,expected.contentsMask))goto done;
+  for(i=0;i<w->used;i++){
+   const C1NWRow*v=w->rows+i;
+   if(v->nativeContents&0x800000u){
+    if(!Cod1ContactDoorSolid(v))goto done;
+    continue;
    }
+   if(pass||!(v->nativeContents&w->teamMask))continue;
+   /* Original 11E10 considers the item's handler and type, then
+    * skips its narrow phase for this non-player actor. The whole
+    * linked item remains in every unfiltered and ownership check. */
+   if(Cod1ContactPickup(v->kind)&&notify)continue;
+   if(!notify||(v->kind!=25&&v->kind!=22&&v->kind!=36&&v->kind!=33))goto done;
+   ++brushes;
+  }
+  if(!pass){
    if(brushes&&!(narrow=Cod1ContactBrushes(w,current,ctx,notify,order)))goto done;
   }else if(brushes&&!Cod1ContactBrushesCurrent(w))goto done;
  }

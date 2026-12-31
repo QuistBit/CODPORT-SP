@@ -25,7 +25,7 @@ void G_FreeEntity(gentity_t*e){e->r.linked=0;}
 uint32_t G_Cod1TriggerMultipleContents(int f){
  return ((f&8)?0u:0x40000000u)|((uint32_t)(f&7)<<18)|((f&16)?8u:0u);
 }
-typedef struct {GscEntityRef ref;int kind;unsigned nativeContents;Shape shape;State state;} C1NWRow;
+typedef struct {GscEntityRef ref;int kind;unsigned nativeContents,flags;Shape shape;State state;} C1NWRow;
 typedef int (*C1CWNotify)(void*,const GscEntityRef*,int(*)(void*),void*);
 typedef struct {GscEntityRef entity;uint64_t serial;int kind;} cod1ActorLease_t;
 typedef struct {int version,bytes;unsigned contentsMask;vec3_t mins,maxs;} cod1SpatialAreaQuery_t;
@@ -50,6 +50,12 @@ static int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*r){
 static int G_Cod1PathTriggerHurtCurrent(const GscEntityRef*r){
  return G_Cod1PathTriggerMultipleCurrent(r)&&g_entities[r->slot].r.contents==0x405c0008u&&
         g_entities[r->slot].classname&&!strcmp(g_entities[r->slot].classname,"trigger_hurt");
+}
+static int Cod1DoorCurrent(const GscEntityRef*r){
+ if(r->slot==5)return r->epoch==17&&r->generation==generation[5]&&
+    g_entities[5].classname&&!strcmp(g_entities[5].classname,"func_door_rotating")&&generation[1]==1;
+ return G_Cod1PathTriggerMultipleCurrent(r)&&g_entities[r->slot].classname&&
+        !strcmp(g_entities[r->slot].classname,"noclass")&&generation[5]==1;
 }
 static int authored[6];
 static int Cod1PathProjectionRecord(const GscEntityRef*r){
@@ -159,10 +165,13 @@ static int trap_Cod1SpatialArea(cod1SpatialAreaQuery_t*q,int*ids,int cap,int*n){
  *n=0;
  if(q->contentsMask==0x800000u){
   if(areaFault==6){ids[0]=1;*n=1;}
+  if(areaFault>=7&&areaFault!=9){ids[0]=5;*n=1;}
+  if(areaFault==10)generation[5]++;
   return COD1_SPATIAL_OK;
  }
  assert(q->contentsMask==0x80000u);
  ids[0]=1;*n=1;
+ if(areaFault>=7&&areaFault!=8){ids[1]=5;*n=2;}
  if(areaFault==2)*n=0;
  if(areaFault==3)ids[0]=2;
  if(areaFault==4)q->mins[0]++;
@@ -196,7 +205,55 @@ static void area(void){
  cod1ActorLease_t a=cod1ContactWorld.lease;
  a.kind=COD1_ACTOR_LEASE_ACTOR;
  assert(!G_Cod1MapEmptyContacts(&a,2,current,&clockOk)&&!offers&&!probes&&!queued);
- puts("PASS physical team area, exact capsule, separate secondary mask, stale or mismatched lists");
+ for(int bad=0;bad<=9;bad++){
+  reset(1,2,3);areaFault=0;maskedPasses=0;hit=bad==1?0:2;
+  cod1ActorLease_t a=cod1ContactWorld.lease;
+  C1NWRow*v=cod1ContactWorld.rows;
+  gentity_t*e=g_entities+1;
+  a.kind=COD1_ACTOR_LEASE_ACTOR;
+  e->classname="noclass";e->r.bmodel=0;e->s.modelindex=0;
+  e->r.contents=0x1c0000;v->nativeContents=e->r.contents;v->kind=33;
+  v->shape=e->r;v->state=e->s;
+  if(bad==2)generation[5]++;
+  if(bad==3)generation[1]++;
+  if(bad==4)e->r.currentOrigin[0]++;
+  if(bad==5)v->shape.bmodel=e->r.bmodel=1;
+  if(bad==6)v->state.modelindex=e->s.modelindex=2;
+  if(bad==7)v->nativeContents=v->shape.contents=e->r.contents=0x80000;
+  if(bad==8)fail=6;
+  if(bad==9)e->classname="trigger_multiple";
+  assert(G_Cod1MapActorContacts(&a,2,current,&clockOk,deliver)==(bad==0?2:bad==1?1:0));
+  assert(offers==(bad==0||bad==8)&&!queued&&!cod1ContactWorld.pending&&!cod1ContactWorld.busy);
+  if(bad<2)assert(probes==14&&maskedPasses==2);
+ }
+ for(int bad=0;bad<=12;bad++){
+  reset(1,2,3);areaFault=bad<4?7+bad:7;maskedPasses=0;hit=2;
+  cod1ActorLease_t a=cod1ContactWorld.lease;
+  C1NWRow*v=cod1ContactWorld.rows;
+  gentity_t*e=g_entities+1;
+  a.kind=COD1_ACTOR_LEASE_ACTOR;
+  e->classname="noclass";e->r.bmodel=0;e->s.modelindex=0;
+  e->r.contents=0x1c0000;v->nativeContents=e->r.contents;v->kind=33;
+  v->shape=e->r;v->state=e->s;
+  v+=4;e=g_entities+5;
+  e->classname="func_door_rotating";e->r.contents=-1;
+  v->kind=10;v->flags=0x1000u;v->nativeContents=0xffffffffu;
+  v->shape=e->r;v->state=e->s;
+  if(bad==4)v->kind=11;
+  if(bad==5)v->flags=0;
+  if(bad==6)v->nativeContents&=~1u;
+  if(bad==7)v->shape.contents=0;
+  if(bad==8)v->shape.bmodel=0;
+  if(bad==9)v->state.modelindex=0;
+  if(bad==10)e->r.currentAngles[0]++;
+  if(bad==11)e->classname="script_brushmodel";
+  if(bad==12)generation[5]++;
+  assert(G_Cod1MapActorContacts(&a,2,current,&clockOk,deliver)==(bad?0:2));
+  assert(!queued&&!cod1ContactWorld.pending&&!cod1ContactWorld.busy);
+  if(!bad)assert(offers==1&&recipient==1&&probes==14&&maskedPasses==2);
+ }
+ areaFault=0;
+ puts("PASS team area, exact capsule, secondary mask, rotating door solid and box, stale or mismatched lists");
 }
 static void hurt(int at){
  C1NWRow*v=cod1ContactWorld.rows+at;
