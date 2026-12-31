@@ -52,7 +52,12 @@ typedef struct {int invalid,currentSource,entered,initialized,initTask,force250,
 typedef struct {
  int alive,pathPlanning,stationaryGoal;
  uint64_t pathGraphReceipt,goalGraphReceipt;
- struct {int source,kind;uint64_t frame,goal,releasedQueueFrame;}mapPath;
+ uint64_t serial;
+ GscEntityRef owner;
+ struct {uint64_t selection;}customReturn;
+ struct {int source,kind;uint64_t frame,goal,releasedQueueFrame;
+     uint64_t releasedAux,releasedTree,releasedLeaf,releasedSlot,releasedSelection,releasedSerial;
+     uint64_t releasedFrame,directInit,directTree;GscEntityRef releasedParent;}mapPath;
  struct {uint64_t assignment;}goal;
  struct {uint32_t pathWords[C1PF_BYTES/4];}defaults;
  struct {int linked,busy;} spatial;
@@ -188,6 +193,7 @@ static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
  out->node=s->rawGoal.node0040;
  return s->claimGraph==100&&out->node==48&&cod1Actors[l->actorIndex].turretMount.claimedNode40;
 }
+static int ActorCustomLinked(const cod1ActorRecord_t*a){return 0;}
 @OWNERS@
 static int changedRoute(void*ctx){++cod1Actors[1].scriptedController.selectionSerial;return FactoryRetireCurrent(ctx);}
 static int current(void *context){return FactoryRetireCurrent(context);}
@@ -379,11 +385,52 @@ static void unlinkCase(unsigned index,int cause,int deleting){
  }
  cod1NormalRecords[1]=NULL;free(n);
 }
+static void passenger(unsigned index,int named){
+ const cod1ActorDeleteOwnerHooks_t*h=&factoryRetireHooks;
+ cod1ActorLease_t l;cod1ActorDeleteReceipt_t r;
+ cod1ActorRecord_t*a=cod1Actors+1;
+ C1EntityLink*e=cod1EntityLinks+index;
+ child.slot=index;start(index,named);
+ assert(h->candidate(&child,&l)&&h->admit(&child,&l,&r));
+ ActorNormalReleaseOwned(1,&a->scriptedAux);
+ assert(!h->current(&r)&&!cod1NormalRecords[1]&&a->scriptedAux.revision==14);
+ a->owner=child;a->serial=l.serial;
+ cod1FaceFrames[1]=(C1FaceFrame){0,1,700,0,0,28,5};
+ a->scriptedController.entered=a->scriptedController.initialized=a->scriptedController.initTask=1;
+ a->scriptedController.lastSelectionFrame=a->mapPath.frame=5;
+ a->mapPath.goal=a->goal.assignment=2;a->goalGraphReceipt=100;
+ a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_COMBAT;
+ a->scriptedController.selectionSerial=9;
+ a->mapPath.releasedAux=14;a->mapPath.releasedTree=28;a->mapPath.releasedLeaf=4;
+ a->mapPath.releasedSlot=71;a->mapPath.releasedSelection=5;a->mapPath.releasedSerial=92;
+ a->mapPath.releasedFrame=4;a->mapPath.releasedParent=parent;
+ assert(h->admit(&child,&l,&r)&&r.row==MAX_GENTITIES+1+parent.slot&&h->notified(&r));
+#define ALTER(field) do{++(field);assert(!h->current(&r));--(field);assert(h->current(&r));}while(0)
+ ALTER(a->scriptedAux.revision);ALTER(a->mapPath.releasedAux);ALTER(a->scriptedAux.record);
+ ALTER(a->mapPath.releasedParent.generation);ALTER(e->owner.generation);ALTER(e->actorSerial);
+ ALTER(cod1EntityLinkHeads[index]);ALTER(cod1EntityLinkParents[parent.slot].generation);
+ ALTER(cod1FaceFrames[1].count);ALTER(a->goal.assignment);ALTER(r.row);ALTER(r.transaction);
+ ALTER(a->customReturn.selection);ALTER(cod1MapTrees.projection[1].queued.selection);
+#undef ALTER
+ cod1EntityLinks[10].next=7;assert(!h->current(&r));cod1EntityLinks[10].next=0;
+ assert(!FactoryRetireQuiesce(&child,&l,changedRoute,&r)&&!poses&&EntityLinkOwner(&child));
+ --a->scriptedController.selectionSerial;
+ assert(FactoryRetireQuiesce(&child,&l,current,&r)&&!h->current(&r));
+ assert(poses==1&&!EntityLinkOwner(&child)&&!cod1LinkTags[index].model);
+ assert(a->scriptedAux.revision==15&&a->scriptedAux.link==FRESH_LINK_UNATTACHED);
+ unsigned cursor=cod1EntityLinkHeads[parent.slot];
+ for(unsigned i=6;i<=10;i++)if(i!=index){
+  assert(cursor==i+1&&EntityLinkSame(&cod1EntityLinks[i].parent,&parent));
+  cursor=cod1EntityLinks[i].next;
+ }
+ assert(!cursor&&!FactoryRetireQuiesce(&child,&l,current,&r));
+}
 int main(void){
  const cod1ActorDeleteOwnerHooks_t*h=&factoryRetireHooks;
  for(unsigned index=6;index<=10;index++)for(int named=0;named<=1;named++){
   cod1ActorLease_t l;cod1ActorDeleteReceipt_t r;
   child.slot=index;
+  passenger(index,named);
   start(index,named);
   cod1ActorRecord_t*a=cod1Actors+1;
   C1NormalRecord*n=cod1NormalRecords[1];C1EntityLink*e=cod1EntityLinks+index;
@@ -534,6 +581,7 @@ int main(void){
  puts("PASS current and later clock rows, drained notes, 190 invalidations, retired actor and reused index");
  puts("PASS 10 routed Actor retirements, stale selections, busy frames, stray links and cover ownership");
  puts("PASS 10 linked Actor retirements, stale records, parent lists and real release before detach");
+ puts("PASS 10 attached passengers after POP, parent revision and receipt changes, sibling preservation");
  puts("PASS 5 fatal queued replacements, 35 failed unlinks preserve the pending record");
  return 0;
 }
@@ -557,12 +605,13 @@ def main():
     host = ROOT / "src/game/gsc_host"
     mapping = (host / "g_cod1_actor_map_record.inc").read_text(encoding="utf-8")
     update = (host / "g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
+    custom = (host / "g_cod1_actor_custom_select.inc").read_text(encoding="utf-8")
     code = CHECK.replace("@RECORD@", record_type).replace("@EQUAL@", eq).replace("@OWNERS@", "\n".join([
         routine(links, "int EntityLinkDetachChecked"), routine(links, "int EntityLinkDetach"),
         routine(update, "int ActorMapLiveRecord"), routine(mapping, "int ActorMapUnlinkOwner"),
         routine(mapping, "int ActorMapUnlinkRecord"), routine(records, "void ActorNormalReleaseOwned"),
         routine(mapping, "int ActorMapReleaseRecordEdge"), routine(mapping, "int ActorMapRetireLinkedRecord"),
-        routine(mapping, "int ActorMapDetachDyingRecord"), owner]))
+        routine(mapping, "int ActorMapDetachDyingRecord"), routine(custom, "int ActorLinkedBaseCurrent"), owner]))
     ready = (host / "g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     code = code.replace("@ROUTE_OWNER@", routine(ready, "const char*ActorMapRunningGoalProblem"))
     header = (host / "g_cod1_map_clock.h").read_text(encoding="utf-8")

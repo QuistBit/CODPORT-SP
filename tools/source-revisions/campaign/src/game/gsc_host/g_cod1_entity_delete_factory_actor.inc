@@ -42,9 +42,16 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
  const int initial=!a->scriptedController.selectionSerial;
  if(!initial&&(!GscMapOrdinarySource(a->scriptedController.currentSource)||
     a->scriptedController.currentSource==GSC_MAP_DEATH))return "route MAIN";
- if(a->scriptedAux.record!=FRESH_AUX_EMPTY||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
-    cod1NormalRecords[i])return "route scripted record";
- if(edge->owner.epoch||edge->parent.epoch||edge->next||edge->actorSerial||edge->named)
+ if(a->scriptedAux.record!=FRESH_AUX_EMPTY||cod1NormalRecords[i])return "route scripted record";
+ /* A passenger can finish state 9, then run an ordinary combat MAIN
+  * while still attached. POP pinned this exact parent and aux revision.
+  * Validate the entire incoming list before retiring just this edge. */
+ if(a->scriptedAux.link==FRESH_LINK_ATTACHED){
+    if(initial||a->scriptedAux.revision==UINT64_MAX||!ActorLinkedBaseCurrent(a)||
+       !EntityLinkSame(ref,&edge->owner)||edge->actorSerial!=l->serial||
+       !FactoryRetireEdge(ref,&edge->parent))return "route passenger";
+ }else if(a->scriptedAux.link!=FRESH_LINK_UNATTACHED||edge->owner.epoch||
+          edge->parent.epoch||edge->next||edge->actorSerial||edge->named)
     return "route parent link";
  if(cod1EntityLinkHeads[ref->slot])return "route child links";
  if(initial){
@@ -125,7 +132,8 @@ static int FactoryRetireAdmit(const GscEntityRef *ref,const cod1ActorLease_t *l,
  }
  else{
   out->transaction=cod1Actors[l->actorIndex].scriptedController.selectionSerial;
-  out->row=ref->slot;
+  out->row=cod1Actors[l->actorIndex].scriptedAux.link==FRESH_LINK_ATTACHED?
+      MAX_GENTITIES+1+cod1EntityLinks[ref->slot].parent.slot:ref->slot;
  }
  return 1;
 }
@@ -137,13 +145,13 @@ static int FactoryRetireQuiesce(const GscEntityRef *ref,const cod1ActorLease_t *
                                 int(*current)(void*),void *context){
  cod1ActorScriptedAux_t *aux;
  if(!current||current(context)!=1||!FactoryRetireEntry(ref,l))return 0;
- /* A routed actor owns neither a heap record nor a link. Leave the
-  * active MAIN and its tree intact for the two-stage production free. */
- if(!cod1NormalRecords[l->actorIndex])return 1;
  aux=&cod1Actors[l->actorIndex].scriptedAux;
+ /* A routed passenger retains its link after releasing the heap record.
+  * Leave the active MAIN and tree intact for the two-stage free. */
+ if(!cod1NormalRecords[l->actorIndex]&&aux->link==FRESH_LINK_UNATTACHED)return 1;
  /* No callback between the last check and the two owner releases.
   * The generic free fence takes its before-image after the unlink. */
- ActorNormalReleaseOwned(l->actorIndex,aux);
+ if(cod1NormalRecords[l->actorIndex])ActorNormalReleaseOwned(l->actorIndex,aux);
  return EntityLinkDetach(ref,1)&&!EntityLinkOwner(ref)&&!cod1NormalRecords[l->actorIndex]&&
         aux->link==FRESH_LINK_UNATTACHED&&aux->record==FRESH_AUX_EMPTY;
 }
