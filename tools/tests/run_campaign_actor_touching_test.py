@@ -85,8 +85,22 @@ void CM_TransformedBoxTrace(trace_t*,const vec3_t,const vec3_t,const vec3_t,cons
 @CONTACT@
 static GscSpatialNativeRequest request;
 static GscSpatialNativeResult reply;
-static int calls,visits,fault,expectedShape,tests;
+static int calls,visits,fault,expectedShape,tests,modelQueries;
 static gclient_t client;
+int trap_Cod1InlineBrushModel(int model){
+ assert(!modelQueries++&&model==3&&!calls&&visits==1&&expectedShape==1);
+ switch(fault){
+  case 67:return 0;
+  case 68:return -1;
+  case 69:++cod1EntityGeneration[MODEL];break;
+  case 70:g_entities[MODEL].r.currentAngles[PITCH]+=1;break;
+  case 71:++g_entities[MODEL].s.modelindex;break;
+  case 72:++client.ps.origin[0];break;
+  case 73:++request.now_ms;break;
+  case 74:++cod1EntityGeneration[0];break;
+ }
+ return 1;
+}
 static int current(void*ctx){
  assert(ctx==&request);visits++;
  if(fault==1&&visits==1)return 0;
@@ -173,7 +187,7 @@ static void setup(int reverse,int capsule,int channels,float x,float y){
  gentity_t*e=g_entities+ACTOR,*b=g_entities+MODEL;
  C1PathEntityRecord*r=cod1PathEntities+MODEL;
  GscEntityRef body={19,ACTOR,6},model={19,MODEL,8};
- calls=visits=fault=0;expectedShape=capsule;
+  calls=visits=fault=modelQueries=0;expectedShape=capsule;
  memset(&reply,0xa5,sizeof(reply));memset(&request,0,sizeof(request));
  request.receiver=reverse?model:body;request.other=reverse?body:model;
  request.now_ms=3150;request.kind=GSC_SPATIAL_IS_TOUCHING;
@@ -213,7 +227,7 @@ static void expect(int value){
   if(ok||memcmp(&reply,&before,sizeof(reply))){fprintf(stderr,"unexpected publication, fault %d\n",fault);exit(3);}
  }else{
   expected.kind=GSC_SPATIAL_RESULT_INT;expected.value=value;
-  if(!ok||memcmp(&reply,&expected,sizeof(reply))||calls!=1||visits!=2){
+  if(!ok||memcmp(&reply,&expected,sizeof(reply))||calls!=1||visits!=2+modelQueries){
    fprintf(stderr,"case %d: wanted %d, got %d,%d, calls %d, leases %d\n",tests,value,ok,reply.value,calls,visits);exit(2);
   }
  }
@@ -232,6 +246,15 @@ static void spawnerPoint(int reverse,int channels,float offset){
  row->snapshot.entity=reverse?request.other:request.receiver;row->snapshot.team=1;
  VectorCopy(e->r.currentOrigin,row->snapshot.origin);
  assert(G_Cod1SpawnerIntakeIdentity(&row->snapshot.entity)==2);
+}
+static void playerTouch(int reverse,float pos,float pitch,float roll){
+ gentity_t*e=g_entities+ACTOR;
+ setup(reverse,1,0,pos,pos);
+ *g_entities=*e;g_entities->s.number=0;g_entities->client=&client;
+ cod1EntityGeneration[0]=6;
+ VectorCopy(e->r.currentOrigin,client.ps.origin);VectorClear(g_entities->r.currentOrigin);
+ (reverse?&request.other:&request.receiver)->slot=0;
+ VectorSet(g_entities[MODEL].r.currentAngles,pitch,0,roll);
 }
 int main(void){
  gentity_t*e=g_entities+ACTOR,*b=g_entities+MODEL;
@@ -264,11 +287,17 @@ int main(void){
   cod1ActorByEntity[ACTOR]=cod1SentientByEntity[ACTOR]=0;
   e->classname="script_origin";e->r.svFlags=0;
   VectorClear(e->r.mins);VectorClear(e->r.maxs);expect(1);
-  setup(reverse,1,0,-1,-1);
-  *g_entities=*e;g_entities->s.number=0;g_entities->client=&client;
-  cod1EntityGeneration[0]=6;
-  VectorCopy(e->r.currentOrigin,client.ps.origin);VectorClear(g_entities->r.currentOrigin);
-  (reverse?&request.other:&request.receiver)->slot=0;expect(1);
+  playerTouch(reverse,-1,0,0);expect(1);assert(!modelQueries);
+  playerTouch(reverse,-1,360,1.34e-12f);expect(1);assert(modelQueries==1);
+  playerTouch(reverse,120,-32,41);expect(0);assert(modelQueries==1);
+  playerTouch(reverse,-1,0,21);expect(1);assert(modelQueries==1);
+  for(int i=67;i<=74;i++){
+   playerTouch(reverse,-1,15,0);fault=i;expect(-1);assert(modelQueries==1&&!calls);
+  }
+  playerTouch(reverse,-1,15,0);fault=2;expect(-1);assert(modelQueries==1&&!calls);
+  playerTouch(reverse,-1,15,0);fault=11;expect(-1);assert(modelQueries==1&&calls==1);
+  playerTouch(reverse,-1,15,0);fault=75;g_entities->r.maxs[2]=0;expect(-1);assert(!modelQueries&&!calls);
+  playerTouch(reverse,-1,15,0);fault=76;b->r.currentAngles[ROLL]=NAN;expect(-1);assert(!modelQueries&&!calls);
  }
  for(int reverse=0;reverse<2;reverse++)for(int capsule=0;capsule<2;capsule++){
   for(int flags=0;flags<=31;flags++){

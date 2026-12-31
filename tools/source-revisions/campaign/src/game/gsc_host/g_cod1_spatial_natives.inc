@@ -18,7 +18,7 @@ static int SpatialNativeBrushOwner(const GscEntityRef *ref,int kind) {
     if(!ent->r.linked||!ent->r.bmodel||
        !SpatialNativeFinite3(ent->r.currentOrigin)||!SpatialNativeFinite3(ent->r.currentAngles)||
        !SpatialNativeFinite3(ent->r.mins)||!SpatialNativeFinite3(ent->r.maxs)||
-       ent->r.currentAngles[PITCH]!=0||ent->r.currentAngles[ROLL]!=0)return 0;
+       (kind!=C1_TOUCH_PLAYER&&(ent->r.currentAngles[PITCH]!=0||ent->r.currentAngles[ROLL]!=0)))return 0;
     for(i=0;i<3;++i)if(ent->r.maxs[i]<ent->r.mins[i])return 0;
     /* Actor reads use the current BSP constructor record. Trigger channels
      * govern automatic delivery, even a zero channel mask can own a brush. */
@@ -219,6 +219,16 @@ static int SpatialNativeInvoke(void *user,const GscSpatialNativeRequest *input,
        !SpatialNativeSnapshots(&player,&playerBefore,&psBefore,
             hasBrush?&brush:NULL,hasBrush?&brushBefore:NULL))goto busyRefuse;
     if(hasBrush) {
+        /* Linked damage triggers follow the vehicle's full transform.
+         * Only a brush-only model has a native tilted capsule solver.
+         * The extra import cannot authorize a different brush or body. */
+        if(brushBefore.r.currentAngles[PITCH]!=0||brushBefore.r.currentAngles[ROLL]!=0) {
+            if(!(maxs[0]>mins[0])||!(maxs[1]>mins[1])||!(maxs[2]>mins[2])||
+               trap_Cod1InlineBrushModel(brushBefore.s.modelindex)!=1||
+               !SpatialNativeLease(epoch,hostTime,current,lease)||
+               memcmp(input,&request,sizeof(request))||
+               !SpatialNativeSnapshots(&player,&playerBefore,&psBefore,&brush,&brushBefore))goto busyRefuse;
+        }
         contact=(int)trap_EntityContactCapsule(mins,maxs,&g_entities[brush.slot]);
         if(contact!=0&&contact!=1)goto busyRefuse;
         result.kind=GSC_SPATIAL_RESULT_INT;result.value=contact;

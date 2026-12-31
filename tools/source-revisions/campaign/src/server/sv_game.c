@@ -625,6 +625,10 @@ int SV_GameSystemCalls( int *args ) {
 		return SV_Cod1PathSight(VMA(1),VMA(2));
 	case G_COD1_PATH_WORLD_SIGHT:
 		return SV_Cod1PathWorldSight(VMA(1),VMA(2));
+	case G_COD1_INLINE_BRUSH_MODEL:
+		if (!gvm || !gvm->dllHandle || !gvm->entryPoint || currentVM != gvm)
+			return 0;
+		return CM_Cod1InlineBrushModel(args[1]);
 	case G_COD1_SPATIAL_POINT_SIGHT:
 		if (!gvm || !gvm->dllHandle || !gvm->entryPoint || currentVM != gvm)
 			return COD1_SPATIAL_UNAVAILABLE;

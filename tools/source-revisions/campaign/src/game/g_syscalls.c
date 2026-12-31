@@ -587,6 +587,7 @@ int trap_Cod1SpatialActorUnlink(const cod1SpatialActorUnlink_t *request) {
 
 int trap_Cod1PathSight(const cod1PathSightQuery_t*q,int*out){return syscall(G_COD1_PATH_SIGHT,q,out);}
 int trap_Cod1PathWorldSight(const cod1SpatialTraceQuery_t*q,int*out){return syscall(G_COD1_PATH_WORLD_SIGHT,q,out);}
+int trap_Cod1InlineBrushModel(int model){return syscall(G_COD1_INLINE_BRUSH_MODEL,model);}
 
 int trap_Cod1SpatialPointSight(const cod1SpatialTraceQuery_t *query, int previous, int *result) {
 	return syscall(G_COD1_SPATIAL_POINT_SIGHT, query, previous, result);

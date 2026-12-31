@@ -1307,6 +1307,7 @@ int trap_Cod1SpatialActorLink(const cod1SpatialActorLink_t *request);
 int trap_Cod1SpatialActorUnlink(const cod1SpatialActorUnlink_t *request);
 int trap_Cod1PathSight(const cod1PathSightQuery_t*,int*);
 int trap_Cod1PathWorldSight(const cod1SpatialTraceQuery_t*,int*);
+int trap_Cod1InlineBrushModel(int model);
 int trap_Cod1SpatialPointSight(const cod1SpatialTraceQuery_t *query, int previous, int *result);
 int trap_Cod1SpatialBoxSight(const cod1SpatialTraceQuery_t *query, int *blocked);
 int trap_Cod1SpatialActorContents(const cod1SpatialActorContents_t *request);

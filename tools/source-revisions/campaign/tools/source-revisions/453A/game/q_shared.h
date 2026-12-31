@@ -799,7 +799,7 @@ SAVE
 */
 
 #define SAVE_VERSION    25 /* R243: view-hands field changes raw saved client layout. */
-#define COD1_STATE_ABI 88 /* Paired gun recovery payload and placement-aware sampling. */
+#define COD1_STATE_ABI 89 /* Paired brush-only inline contact query. No snapshot change. */
 #define COD1_TURRET_RECOVERY 1
 #define COD1_STATE_PROTOCOL 61 /* Typed player view model slot on the snapshot wire. */
 #define SAVE_INFOSTRING_LENGTH  256

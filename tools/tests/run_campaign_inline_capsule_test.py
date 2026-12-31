@@ -290,6 +290,33 @@ static double first_hit(const brush*b,const trace_work*t,double bias){
  }
  return entry;
 }
+static void local_damage_trigger(void){
+ /* A rotating parent moves the trigger origin by thousands of units.
+  * Keep the tank pivot fixed and test the player at the pivot, then
+  * on the route back from the northeast attack. */
+ const vec3_t at[2]={{1335.51f,-16174.9f,5.55673f},{-763,-17535,36}};
+ sharedEntity_t e={0};
+ e.id=3;
+ assert(CM_Cod1InlineBrushModel(e.id));
+ assert(!CM_Cod1InlineBrushModel(0)&&!CM_Cod1InlineBrushModel(-1));
+ assert(!CM_Cod1InlineBrushModel(BOX_MODEL_HANDLE-1));
+ for(int i=0;i<=75;i+=5){
+  double a=i*(3.141592653589793/180.0),s=sin(a),c=cos(a);
+  VectorSet(e.r.currentAngles,360,i,1.34e-12f);
+  VectorSet(e.r.currentOrigin,(float)((1-c)*at[1][0]+s*at[1][1]),
+             (float)((1-c)*at[1][1]-s*at[1][0]),-0.0000610352f);
+  for(int j=0;j<2;j++){
+   vec3_t lo,hi;
+   VectorSet(lo,at[j][0]-15,at[j][1]-15,at[j][2]-24);
+   VectorSet(hi,at[j][0]+15,at[j][1]+15,at[j][2]+48);
+   int result=SV_EntityContact(lo,hi,&e,1);
+   assert(result==j&&v59_stationary(codContext));
+   assert(codContext->t.startsolid==j&&codContext->t.allsolid==j);
+   ++calls;
+  }
+ }
+ puts("Dawnville *3: player inside and outside moving tank damage volume at 16 angles");
+}
 static void local_sweep(unsigned n){
  char error[256];
  void*mem=malloc(n);
@@ -297,6 +324,7 @@ static void local_sweep(unsigned n){
  codWorld=v59_load(mem,n,error,sizeof(error));assert(codWorld);
  codContext=v59_context_create(codWorld);assert(codContext);
  int first,count,surfaces,hits=0,misses=0;
+ local_damage_trigger();
  assert(!v59_model_brush_range(codWorld,52,&first,&count,&surfaces)&&!surfaces&&count==2);
  const vec3_t origin={-.000854492f,0,-.0000610352f},angles={.00001f,0,-.00001f};
  const vec3_t lo={-15,-15,17},hi={15,15,72};
