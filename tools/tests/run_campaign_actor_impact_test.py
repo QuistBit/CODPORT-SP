@@ -151,7 +151,7 @@ static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t runtime,con
  return 1;
 }
 /* blast API */
-static int G_Cod1TurretFactoryFiring(const GscEntityRef*r,unsigned team){
+static int TurretUnmannedFiring(const GscEntityRef*r,unsigned team){
  return ActorRefEqual(r,&vehicle)&&team==1&&fault!=36;
 }
 /* typed strike */

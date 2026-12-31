@@ -15,6 +15,7 @@ int G_Cod1TurretPlacedSlotBusy(unsigned);
 int G_Cod1TurretPlacedOwner(const GscEntityRef*);
 int G_Cod1TurretFactoryOwns(const GscEntityRef*);
 int G_Cod1TurretFactoryFiring(const GscEntityRef*,unsigned);
+int G_Cod1MapPlacedGunFiring(const GscEntityRef*);
 uint64_t G_Cod1TurretFactoryNavigation(const GscEntityRef*);
 int G_Cod1TurretFactoryMovable(const GscEntityRef*);
 /* 38980 writes only position and relinks the already-linked body. */

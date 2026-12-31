@@ -59,8 +59,9 @@ static uint32_t pathSeed;
 static int factoryRay,droneTest,paneTest;
 #define EMITTER (factoryRay?69:72)
 static int G_Cod1TurretFactoryFiring(const GscEntityRef*r,unsigned team){
- return factoryRay&&r->slot==69&&r->generation==11&&r->epoch==5&&team==1;
+ return factoryRay==1&&r->slot==69&&r->generation==11&&r->epoch==5&&team==1;
 }
+static int TurretUnmannedFiring(const GscEntityRef*,unsigned);
 static int segments,incident[13],rejectSegment;
 int G_Cod1ActorShotTriggers(const cod1ActorShot_t*q,const float*start,const float*end,int amount,int piercing){
  assert(q->source.slot==EMITTER&&q->seed&&q->draw&&piercing==rifle);
@@ -350,7 +351,7 @@ static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
   h->gunPain.stop=1;h->gunPain.gun=(GscEntityRef){5,68,31};
  }
  return (mode==23||mode==24||mode==36||mode==40)&&(factoryRay?
-  (!h->source.serial&&G_Cod1TurretFactoryFiring(&h->turret,h->sourceTeam)):
+  (!h->source.serial&&TurretUnmannedFiring(&h->turret,h->sourceTeam)):
   (h->source.entity.slot==72&&h->source.serial==9))&&
   h->victim.entity.slot==71&&h->victim.serial==8&&h->incident==125&&
   !h->afterPlayer&&h->point[0]==10&&h->direction[0]==1&&h->part.topology==13;
@@ -981,25 +982,32 @@ PLACED = r"""
 #define G_Cod1PlayerLifetimeOwnsSentient(r,s) (!(r)->slot&&(s)==player.serial)
 typedef struct {int serial,lastFrame,loopRemaining,damage,rifle;}C1TSRecord;
 typedef struct {struct {struct {int fireMs;} weapon;} placed;
+ int used,team,poseTick;GscEntityRef owner,actor;
  struct {unsigned flags;}tracking;struct {float position[3];}flash;} C1TRecord;
 typedef struct {int inuse;unsigned generation;}C1TSSceneRow;
 typedef struct {
  uint64_t epoch;cod1ActorLease_t lease;int attackerTeam,sceneCount,hasVictim;C1BulletBrush brush;
  C1TSSceneRow scene[MAX_GENTITIES];GscTurretRequest request;
- C1TRecord gun;C1TSRecord state;c1tsRandom_t random;GscTurretReply*out;int factory;
+ C1TRecord gun;C1TSRecord state;c1tsRandom_t random;GscTurretReply*out;int factory,placedVacant;
 }C1TSTicket;
 static C1TSRecord cod1TurretShots[1];
 static C1TRecord cod1Turrets[1];
 static int rejected,dropOK,actions,notices,taken,phase,planned;
 static GscTurretRayHit batch[13];
-static C1TRecord*TurretFind(const GscEntityRef*e){assert(e->slot==69);return cod1Turrets;}
+static C1TRecord*TurretFind(const GscEntityRef*e){assert(e->slot==69);return ActorRefEqual(e,&cod1Turrets->owner)?cod1Turrets:NULL;}
 static int TurretMapGunSelected(void){return 1;}
+static uint64_t cod1TurretShotBusyEpoch;
+static int G_Cod1MapPlacedGunFiring(const GscEntityRef*ref){
+ return factoryRay==2&&ref->slot==69&&ref->generation==11&&ref->epoch==5;
+}
+@VACANT@
 static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return l->entity.slot==72&&l->serial==9;}
 static int TurretShotTicketCurrent(C1TSTicket*t,int check){
- assert(check&&t->request.entity.slot==69&&!!t->factory==factoryRay);
- if(factoryRay)return fence&&t->sceneCount==level.num_entities&&!t->lease.serial&&
+ assert(check&&t->request.entity.slot==69&&t->factory==(factoryRay==1)&&t->placedVacant==(factoryRay==2));
+ if(t->factory)return fence&&t->sceneCount==level.num_entities&&!t->lease.serial&&
   !memcmp(&t->random,&cod1TurretShotRandom,sizeof(t->random))&&!cod1TurretShots->serial;
- assert(t->lease.entity.slot==72);
+ if(t->placedVacant)assert(!t->lease.serial&&TurretVacantShot(&t->gun,t->attackerTeam));
+ else assert(t->lease.entity.slot==72);
  return fence&&t->sceneCount==level.num_entities&&!memcmp(&t->state,cod1TurretShots,sizeof(t->state))&&
         !memcmp(&t->random,&cod1TurretShotRandom,sizeof(t->random))&&
         !memcmp(&t->gun,cod1Turrets,sizeof(t->gun));
@@ -1040,7 +1048,7 @@ int G_Cod1NativeTurretHitActor(const GscEntityRef*v,const GscEntityRef*a,int n,i
  const GscTurretRayHit*r=batch+taken;
  assert(phase==2&&ActorRefEqual(v,&r->victim)&&a->slot==EMITTER&&n==r->take&&dead==r->killed);
  assert(!!gun==!!r->release.epoch&&(!gun||ActorRefEqual(gun,&r->release)));
- assert(cod1TurretShots->serial==!factoryRay&&g_entities[69].s.loopSound==!factoryRay);
+ assert(cod1TurretShots->serial==(factoryRay!=1)&&g_entities[69].s.loopSound==(factoryRay!=1));
  if(v->slot==71)assert(g_entities[71].health==15&&gun&&gun->slot==68&&n==100);
  if(!v->slot)assert(client.ps.stats[STAT_HEALTH]==g_entities[0].health);
  if(v->slot==70)assert(g_entities[70].health==140-n||(g_entities[70].health==20-n&&hullDeaths==1));
@@ -1077,11 +1085,24 @@ static void mountedRay(int kind,int god,int lethal,int hull,int immune,int fault
  cod1Actors->dobj.summary.topologySerial=13;cod1Actors->dobj.summary.modelCount=3;
  cod1Actors->dobj.summary.boneCount=10;cod1Actors->modelBusy=0;
  t.epoch=5;t.attackerTeam=1;t.lease.entity=(GscEntityRef){5,72,17};t.lease.serial=9;
- if(factoryRay){memset(&t.lease,0,sizeof(t.lease));t.factory=1;}
+ if(factoryRay){memset(&t.lease,0,sizeof(t.lease));t.factory=factoryRay==1;t.placedVacant=factoryRay==2;}
  t.request.entity=(GscEntityRef){5,69,11};t.request.now_ms=level.time;t.sceneCount=73;
+ t.gun.owner=t.request.entity;t.gun.used=t.gun.team=1;t.gun.poseTick=level.time;
+ cod1TurretShotBusyEpoch=5;
  t.gun.placed.weapon.fireMs=100;t.state.damage=125;t.state.rifle=1;
  t.out=&reply;plan.forward[0]=1;plan.end[0]=100;plan.nativeFlags=99;plan.random.crt=100;
  cod1Turrets[0]=t.gun;cod1TurretShots[0]=t.state;cod1TurretShotRandom=t.random;
+ if(t.placedVacant){
+  GscEntityRef stale=t.request.entity;stale.generation++;
+  assert(TurretUnmannedFiring(&t.request.entity,1)&&!TurretUnmannedFiring(&stale,1));
+  assert(!TurretUnmannedFiring(&t.request.entity,2));
+#define BAD_VACANCY(x) do{x;assert(!TurretUnmannedFiring(&t.request.entity,1));cod1Turrets[0]=t.gun;}while(0)
+  BAD_VACANCY(cod1Turrets->used=0);BAD_VACANCY(cod1Turrets->poseTick--);
+  BAD_VACANCY(cod1Turrets->actor.epoch=5);BAD_VACANCY(cod1Turrets->actor.slot=72);
+  BAD_VACANCY(cod1Turrets->actor.generation=17);BAD_VACANCY(cod1Turrets->team=0);
+  cod1TurretShotBusyEpoch=0;assert(!TurretUnmannedFiring(&t.request.entity,1));cod1TurretShotBusyEpoch=5;
+#undef BAD_VACANCY
+ }
  if(kind==41||kind==46){solidBrush()->s.modelindex=kind==41?378:509;level.num_entities=t.sceneCount=167;}
  int ok=TurretShotMapRay(&t,&plan,&next,&tr,&stage);
  if(fault){
@@ -1097,20 +1118,20 @@ static void mountedRay(int kind,int god,int lethal,int hull,int immune,int fault
  uint32_t seed=100;
  if(kind==41||kind==46)for(int j=0;j<calls;j++)C1TB_Draw(&seed);
  assert(next.serial==1&&next.lastFrame==7100&&next.loopRemaining==300&&t.random.crt==seed);
- assert(t.gun.tracking.flags==99&&g_entities[69].s.loopSound==!factoryRay&&reply.kind==GSC_TURRET_RESULT_VOID);
+ assert(t.gun.tracking.flags==99&&g_entities[69].s.loopSound==(factoryRay!=1)&&reply.kind==GSC_TURRET_RESULT_VOID);
  assert(actions==foe&&g_entities[71].health==115-first&&g_entities[0].health==hp-second);
  assert(died==!!(second&&lethal)&&level.num_entities==((kind==41||kind==46)?167:73)+died&&t.sceneCount==level.num_entities);
  assert(g_entities[70].health==armor-third&&hullDeaths==!!(armor<=third));
 }
 static void placed(void){
- for(factoryRay=0;factoryRay<=1;factoryRay++){
+ for(factoryRay=0;factoryRay<=2;factoryRay++){
  for(int i=0;i<3;i++)for(int g=0;g<2;g++)for(int l=0;l<2;l++)for(int h=0;h<2;h++)for(int x=0;x<2;x++)
   mountedRay(i==2?40:21+i,g,l,h,x,0);
  mountedRay(41,0,0,0,0,0);mountedRay(46,0,0,0,0,0);
  for(int k=1;k<=4;k++)mountedRay(40,0,1,1,0,k);
  }
  factoryRay=0;rayOwner=72;
- puts("PASS 48 placed and 48 unoccupied rays including 125/62/31, allies, god, weapon drop, gun release and 4 precommit refusals");
+ puts("PASS 48 mounted, 48 factory and 48 vacant placed rays including allies, god, drops, release and refusal before impact");
 }
 """
 
@@ -1142,6 +1163,7 @@ def main():
     a = turret.index("static void TurretShotAdvance(")
     b = turret.index("static int TurretShotInvokeCore(", a)
     code = code.replace("@TURRET@", PLACED.replace("@ADVANCE@", turret[a:b]))
+    code = code.replace("@VACANT@", turret[turret.index("static int TurretVacantShot("):turret.index("static int TurretShotTicketCurrent(")])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")

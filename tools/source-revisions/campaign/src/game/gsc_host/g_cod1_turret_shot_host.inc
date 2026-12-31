@@ -38,8 +38,22 @@ typedef struct {
  uint64_t epoch;cod1ActorLease_t lease;int attackerTeam,skipCount,victimTeam,victimHasSentient;cod1ActorLease_t skipped[13],victimLease;int skippedTeam[13];C1TRecord gun;cod1ActorTurretMount_t mount;C1TSRecord state;c1tsRandom_t random;
  C1BulletBrush brush;
  const cod1TurretFire_t*factory;
+ int placedVacant;
  int sceneCount,sceneReady,hasVictim;C1TSSceneRow scene[MAX_GENTITIES];GscEntityRef victim;int victimHealth,victimDamage;gclient_t*victimClient;
 } C1TSTicket;
+/* A released gun can finish a scripted burst before the next animation
+ * selection. An empty occupant is distinct from a stale Actor lease. */
+static int TurretVacantShot(const C1TRecord*r,unsigned team){
+ return r&&r->used&&!r->actor.epoch&&!r->actor.slot&&!r->actor.generation&&
+    team>=1&&team<=3&&team==(unsigned)r->team&&TurretMapGunSelected()&&
+    G_Cod1MapPlacedGunFiring(&r->owner);
+}
+static int TurretUnmannedFiring(const GscEntityRef*ref,unsigned team){
+ const C1TRecord*r;
+ if(G_Cod1TurretFactoryFiring(ref,team))return 1;
+ return ref&&ref->epoch&&ref->epoch==cod1TurretShotBusyEpoch&&
+    (r=TurretFind(ref))!=NULL&&r->poseTick==level.time&&TurretVacantShot(r,team);
+}
 static int TurretShotTicketCurrent(C1TSTicket*t,int callback){C1TRecord*r;GscEntityRef actor;C1TSSceneRow row;unsigned i;int pass;
  for(pass=0;pass<(callback?2:1);pass++){
   if(t->epoch!=cod1EntityEpoch||t->request.now_ms!=level.time||
@@ -47,15 +61,20 @@ static int TurretShotTicketCurrent(C1TSTicket*t,int callback){C1TRecord*r;GscEnt
      memcmp(t->input,&t->request,sizeof(t->request))||
      memcmp(&cod1TurretShotRandom,&t->random,sizeof(t->random)))return 0;
   if(t->factory){
-   if(t->lease.serial||TurretFind(&t->request.entity)||
+   if(t->placedVacant||t->lease.serial||TurretFind(&t->request.entity)||
       !ActorRefEqual(&t->factory->step.owner,&t->request.entity)||
       !G_Cod1TurretFactoryFiring(&t->request.entity,t->attackerTeam))return 0;
-  }else if(!ActorLeaseValid(&t->lease)||(r=TurretFind(&t->request.entity))==NULL||
-     memcmp(r,&t->gun,sizeof(*r))||!r->animated||r->poseTick!=level.time||
-     !TurretMountOwnerCurrent(r,level.time,&actor)||!ActorRefEqual(&actor,&t->lease.entity)||
-     memcmp(&cod1Actors[t->lease.actorIndex].turretMount,&t->mount,sizeof(t->mount))||
-     memcmp(&cod1TurretShots[r-cod1Turrets],&t->state,sizeof(t->state))||
-     cod1Sentients[t->lease.sentientIndex].defaults.team!=(unsigned)t->attackerTeam)return 0;
+  }else{
+   r=TurretFind(&t->request.entity);
+   if(!r||memcmp(r,&t->gun,sizeof(*r))||r->poseTick!=level.time||
+      memcmp(&cod1TurretShots[r-cod1Turrets],&t->state,sizeof(t->state)))return 0;
+   if(t->placedVacant){
+    if(t->lease.serial||!TurretVacantShot(r,t->attackerTeam))return 0;
+   }else if(!r->animated||!ActorLeaseValid(&t->lease)||
+      !TurretMountOwnerCurrent(r,level.time,&actor)||!ActorRefEqual(&actor,&t->lease.entity)||
+      memcmp(&cod1Actors[t->lease.actorIndex].turretMount,&t->mount,sizeof(t->mount))||
+      cod1Sentients[t->lease.sentientIndex].defaults.team!=(unsigned)t->attackerTeam)return 0;
+  }
   for(i=0;i<(unsigned)t->skipCount;i++)if(!ActorLeaseValid(&t->skipped[i])||cod1Sentients[t->skipped[i].sentientIndex].defaults.team!=(unsigned)t->skippedTeam[i])return 0;
   if(t->victimHasSentient&&(!ActorLeaseValid(&t->victimLease)||cod1Sentients[t->victimLease.sentientIndex].defaults.team!=(unsigned)t->victimTeam))return 0;
   if(t->sceneReady){if(level.num_entities!=t->sceneCount)return 0;for(i=0;i<(unsigned)t->sceneCount;i++){TurretShotSceneRow(i,&row);if(memcmp(&row,&t->scene[i],sizeof(row)))return 0;}}
@@ -94,8 +113,22 @@ static int TurretShotInvokeCore(const cod1TurretFire_t*factory,uint32_t*flags,co
   r=&t.gun;
   if(!TurretFactoryShotPrepare(&t)){refusalLine=__LINE__;goto done;}
  }else{
- if(t.request.kind!=GSC_TURRET_SHOOT||t.request.now_ms!=level.time||!(r=TurretFind(&t.request.entity))||!TurretMountOwnerCurrent(r,level.time,&actor)||!TurretMountLease(&actor,&t.lease)||!TurretPrepare(r,level.time)||!r->animated||r->poseTick!=level.time||cod1TurretShotEpoch!=t.epoch){G_Printf("[R234] MG42 early refusal line=%d time=%d\n",__LINE__,level.time);return 0;}
- index=(int)(r-cod1Turrets);t.state=cod1TurretShots[index];if(!t.state.used||!ActorRefEqual(&t.state.owner,&t.request.entity)||t.state.serial>=INT_MAX){G_Printf("[R234] MG42 early refusal line=%d time=%d\n",__LINE__,level.time);return 0;}t.attackerTeam=cod1Sentients[t.lease.sentientIndex].defaults.team;if(t.attackerTeam<1||t.attackerTeam>3){G_Printf("[R234] MG42 early refusal line=%d time=%d\n",__LINE__,level.time);return 0;}t.gun=*r;t.mount=cod1Actors[t.lease.actorIndex].turretMount;t.random=cod1TurretShotRandom;cod1TurretShotBusyEpoch=t.epoch;
+  if(t.request.kind!=GSC_TURRET_SHOOT||t.request.now_ms!=level.time||
+     !(r=TurretFind(&t.request.entity))||cod1TurretShotEpoch!=t.epoch)return 0;
+  if(!r->actor.epoch){
+   if(!TurretVacantShot(r,r->team))return 0;
+   t.placedVacant=1;t.attackerTeam=r->team;
+  }else{
+   if(!TurretMountOwnerCurrent(r,level.time,&actor)||!TurretMountLease(&actor,&t.lease))return 0;
+   t.attackerTeam=cod1Sentients[t.lease.sentientIndex].defaults.team;
+   if(t.attackerTeam<1||t.attackerTeam>3)return 0;
+  }
+  if(!TurretPrepare(r,level.time)||(!t.placedVacant&&!r->animated)||r->poseTick!=level.time)return 0;
+  index=(int)(r-cod1Turrets);t.state=cod1TurretShots[index];
+  if(!t.state.used||!ActorRefEqual(&t.state.owner,&t.request.entity)||t.state.serial>=INT_MAX)return 0;
+  t.gun=*r;
+  if(!t.placedVacant)t.mount=cod1Actors[t.lease.actorIndex].turretMount;
+  t.random=cod1TurretShotRandom;cod1TurretShotBusyEpoch=t.epoch;
  }
  if(!TurretShotTicketCurrent(&t,1)||!C1TP_Axis(r->pose.q[r->pose.flash],axis)){refusalLine=__LINE__;goto done;}
  for(i=0;i<3;i++)if(!C1NSO_Transform(zero,g_entities[r->owner.slot].r.currentAngles,axis[i],fx[i])){refusalLine=__LINE__;goto done;}
@@ -106,7 +139,7 @@ static int TurretShotInvokeCore(const cod1TurretFire_t*factory,uint32_t*flags,co
  if(level.num_entities<0||level.num_entities>MAX_GENTITIES){refusalLine=__LINE__;goto done;}t.sceneCount=level.num_entities;for(i=0;i<(unsigned)t.sceneCount;i++)TurretShotSceneRow(i,&t.scene[i]);t.sceneReady=1;
  /* Ordinary map guns and handheld weapons share 48BD0. Training keeps
   * its own raw world trace and single G_Damage ticket. */
- if(factory||TurretMapGunSelected()){
+ if(factory||t.placedVacant||TurretMapGunSelected()){
   if(!TurretShotMapRay(&t,&plan,&next,&trace,&status)){refusalLine=__LINE__;goto done;}
   if(factory)*flags=t.gun.tracking.flags;
   committed=1;goto publish;

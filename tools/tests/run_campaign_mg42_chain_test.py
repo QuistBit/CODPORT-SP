@@ -26,16 +26,27 @@ typedef struct GscCombatEventTicket GscCombatEventTicket;
 static int selectedShot(const GscEntityRef*e,int frame,int previous){
  return ActorRefEqual(e,&ref)&&frame==level.framenum&&previous==level.time-50;
 }
+#define GscMapEventPlaced selectedShot
+#define GscVehicleRef ActorRefEqual
+@PLACED_SHOOT@
+#undef GscVehicleRef
+#undef GscMapEventPlaced
 static void firstHit(const GscTurretRequest*q,const GscNativeTurretEvents*events){
  GscEntityRef emitter=unmanned?ref:owner;
  GameNativeTurretScope shot={0};
  shot.session=&bridge;shot.id=23;shot.epoch=51;shot.now=level.time;
  shot.services=shot.expected=*events;shot.request=q;shot.original=*q;
  shot.placed=selectedShot;shot.frame=level.framenum;shot.previous=level.time-50;
- assert(!gameNativeTurret&&events->release);gameNativeTurret=&shot;
+ assert(!gameNativeTurret&&events->release&&!G_Cod1MapPlacedGunFiring(&ref));gameNativeTurret=&shot;
+ assert(G_Cod1MapPlacedGunFiring(&ref)&&!G_Cod1MapPlacedGunFiring(&otherGun));
+ ++shot.frame;assert(!G_Cod1MapPlacedGunFiring(&ref));--shot.frame;
+ shot.factorySerial=1;assert(!G_Cod1MapPlacedGunFiring(&ref));shot.factorySerial=0;
+ shot.placed=NULL;assert(!G_Cod1MapPlacedGunFiring(&ref));shot.placed=selectedShot;
+ assert(G_Cod1MapPlacedGunFiring(&ref));
  assert(!events->release(events->context,events->token,&otherGun));
  assert(events->brush);
  GscEntityRef recycled=ref;++recycled.generation;
+ assert(!G_Cod1MapPlacedGunFiring(&recycled));
  assert(!events->brush(events->context,events->token,&recycled,&panel,SH_DAMAGE,51));
  assert(!events->brush(events->context,events->token+1,&emitter,&panel,SH_DAMAGE,51));
  assert(!events->brush(events->context,events->token,&emitter,&ref,SH_DAMAGE,51));
@@ -444,6 +455,8 @@ def main():
                         "return live&&(ActorRefEqual(x,&panel)||ActorRefEqual(x,&behind)||(!gone&&ActorRefEqual(x,&victim))||ActorRefEqual(x,&otherGun)||ActorRefEqual(x,&ref)")
     shot = GAME / "gsc_host/g_cod1_native_turret_events.inc"
     text = text.replace("@TURRET_HIT@", extract(shot, "typedef struct {", "static void GscNativeTurretCapture("))
+    text = text.replace("@PLACED_SHOOT@", extract(GAME / "gsc_host/g_cod1_gsc_test.c",
+                        "int G_Cod1MapPlacedGunFiring(", "static int GscMapEventCurrent("))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         stage(path)

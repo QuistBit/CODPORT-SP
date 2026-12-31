@@ -513,7 +513,7 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
     C1ActorBulletStrike*h;
     *stage=12;
     if(!c->mapEye||v->strikes>=13||
-        (c->unmanned?(c->lease.serial||!G_Cod1TurretFactoryFiring(&c->entity,team)):
+        (c->unmanned?(c->lease.serial||!TurretUnmannedFiring(&c->entity,team)):
          !ActorRefEqual(&c->entity,&c->lease.entity))||
        !ActorRefEqual(&ref,&other.entity))return 0;
     h=v->struck+v->strikes;

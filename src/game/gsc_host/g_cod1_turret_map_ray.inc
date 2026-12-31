@@ -1,6 +1,6 @@
 /* 33370 -> 20A20 -> 205B0 -> 48B70 -> 48BD0.
  * A placed gun supplies the physical muzzle and first exclusion. The
- * occupant remains the attacker throughout the ray. Keep a single list
+ * occupant, or the gun itself if vacant, owns the ray. Keep a single list
  * in trace order, including contacts which consume no health. */
 extern int G_Cod1MapDroppedWeapon(const GscEntityRef*);
 typedef struct {
@@ -10,8 +10,8 @@ typedef struct {
 } C1TMapHit;
 static int TurretRayCurrent(void*ctx){
  C1TSTicket*t=ctx;
- return TurretShotTicketCurrent(t,1)&&(t->factory?
-    (G_Cod1TurretFactoryFiring(&t->request.entity,t->attackerTeam)):
+ return TurretShotTicketCurrent(t,1)&&((t->factory||t->placedVacant)?
+    TurretUnmannedFiring(&t->request.entity,t->attackerTeam):
     (TurretMapGunSelected()&&ActorMapMountedPhysical(&t->lease)));
 }
 static int TurretRayTargets(const C1ActorBulletContact*v,C1TMapHit*contacts,
@@ -62,7 +62,7 @@ static int TurretRayDrop(C1TSTicket*t,const GscEntityRef*d){
  return t->scene[d->slot].inuse&&t->scene[d->slot].generation==d->generation;
 }
 static int TurretRayApply(C1TSTicket*t,const C1ActorBulletContact*v,const C1TMapHit*p){
- const GscEntityRef*source=t->factory?&t->request.entity:&t->lease.entity,*victim=&p->hit.victim;
+ const GscEntityRef*source=(t->factory||t->placedVacant)?&t->request.entity:&t->lease.entity,*victim=&p->hit.victim;
  int ok,armed=0,take=p->hit.take,killed=p->hit.killed;
  if(!TurretRayCurrent(t))return 0;
  if(take){
@@ -99,9 +99,10 @@ static int TurretRayApply(C1TSTicket*t,const C1ActorBulletContact*v,const C1TMap
 }
 static int TurretShotMapRay(C1TSTicket*t,const c1tsPlan_t*plan,C1TSRecord*next,trace_t*tr,int*stage){
  c1tsPlan_t committed=*plan;
- const GscEntityRef*source=t->factory?&t->request.entity:&t->lease.entity;
+ const int unmanned=t->factory||t->placedVacant;
+ const GscEntityRef*source=unmanned?&t->request.entity:&t->lease.entity;
  C1ActorRay ray={*source,t->lease,1,TurretRayCurrent,t,
-   {*source,t->request.now_ms,NULL,TurretRayCurrent,t,&committed.random.crt,C1TB_Draw},!!t->factory};
+   {*source,t->request.now_ms,NULL,TurretRayCurrent,t,&committed.random.crt,C1TB_Draw},unmanned};
  C1ActorBulletContact v={0};
  C1TMapHit contacts[GSC_TURRET_RAY_LIMIT]={0};
  GscTurretRayHit events[GSC_TURRET_RAY_LIMIT]={0};

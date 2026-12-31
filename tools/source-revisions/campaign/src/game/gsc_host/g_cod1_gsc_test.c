@@ -1857,6 +1857,12 @@ static int GscMapEventPlaced(const GscEntityRef*ref,int frame,int previous){
  return frame==level.framenum&&previous==level.previousTime&&
   G_Cod1TurretPlacedOwner(ref)&&!G_Cod1TurretFactoryOwns(ref)&&G_Cod1EntityHost()->validate(NULL,ref)==1;
 }
+int G_Cod1MapPlacedGunFiring(const GscEntityRef*ref){
+ const GameNativeTurretScope*op=gameNativeTurret;
+ return op&&ref&&op->placed==GscMapEventPlaced&&!op->factorySerial&&
+  op->original.kind==GSC_TURRET_SHOOT&&GscVehicleRef(ref,&op->original.entity)&&
+  GscNativeTurretScopeCurrent(gameNativeTurret);
+}
 static int GscMapEventCurrent(void*ctx){
  GameNativeTurretScope*l=ctx;
  if(!GscNativeTurretScopeCurrent(l)||(l->placed!=GscMapEventPlaced&&l->placed!=GscMapEventFactory)||l->checking)return 0;

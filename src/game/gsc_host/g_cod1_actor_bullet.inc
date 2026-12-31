@@ -60,7 +60,7 @@ static int ActorBulletStrikePredict(C1ActorBulletStrike*h,const C1ActorBulletStr
     const cod1ActorLease_t*v=&h->victim;
     const GscEntityRef*gun=h->turret.epoch?&h->turret:NULL;
     const cod1ActorLease_t*source=gun?NULL:&h->source;
-    if(h->incident<=0||(gun?(h->source.serial||!G_Cod1TurretFactoryFiring(gun,h->sourceTeam)):
+    if(h->incident<=0||(gun?(h->source.serial||!TurretUnmannedFiring(gun,h->sourceTeam)):
                          h->source.kind!=COD1_ACTOR_LEASE_ACTOR)||
        (h->part.kind!=COD1_LOCATION_BOX&&h->part.kind!=COD1_LOCATION_SURFACE)||
        !ActorLeaseValid(v)||v->kind!=COD1_ACTOR_LEASE_ACTOR)return 0;
