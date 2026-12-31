@@ -68,6 +68,19 @@ static void ActorNativeStaticInvalidateSource(const GscEntityRef*r){assert(Entit
 static int G_Cod1TurretFactorySetModel(const GscEntityRef*r,const char*path,char*error,size_t n){return -1;}
 #define EntityPlayerAngles(...) (abort(),0)
 static int ScriptModelFilePresent(const char *path){return !strcmp(path,"xmodel/probe");}
+static int starting,preparedModels,prepareFault;
+int G_Cod1MapModelStarting(uint64_t epoch){return starting&&epoch==cod1EntityEpoch;}
+int trap_Cod1ModelPrecache(const cod1ModelPrecache_t *request){
+ assert(starting&&request->version==COD1_PRECACHE_VERSION&&request->bytes==sizeof(*request));
+ assert(!strcmp(request->name,"xmodel/probe")&&scriptModelThreads[SLOT].loading);
+ ++preparedModels;
+ if(prepareFault==1)return 0;
+ if(prepareFault==2)return COD1_PRECACHE_MODELS+1;
+ if(prepareFault==3)starting=0;
+ if(prepareFault==4)level.time++;
+ if(prepareFault==5)cod1EntityGeneration[SLOT]++;
+ return COD1_PRECACHE_MODELS;
+}
 static int G_Cod1ScriptModelResolve(const char*path,const char**out){
  assert(!strcmp(path,"xmodel/probe"));*out="xmodel/probe";return 7;
 }
@@ -139,6 +152,7 @@ static void trial(int stack,int bad){
  int ok;
  gentity_t*e=g_entities+SLOT;
  ScriptModelThreadOwner*r=scriptModelThreads+SLOT;
+ starting=1;preparedModels=prepareFault=0;
  mode=bad;calls=linked=unlinked=freed=fault=warnings=warningFault=0;level.time=700;
  if(bad==4||bad==5)bspSpawn(bad-3);
  controls.setorigin=EntitySetOrigin;controls.setvisible=EntitySetVisible;
@@ -179,7 +193,7 @@ static void trial(int stack,int bad){
   MUST(ok&&C1SM_DroneShape(e)&&e->s.eFlags==(C1SM_LOCK_LIGHT_VIS|C1SM_FAKE_AI));
   MUST(!e->client&&!e->aiCharacter&&!e->takedamage&&G_Cod1RuntimeScriptContents(&r->owner)==0xa080);
   if(!bad){
-   MUST(warnings==1&&linked==4&&e->r.currentAngles[1]==53&&calls==2&&e->s.modelindex==7&&e->flags&FL_NODRAW);
+   MUST(preparedModels==1&&warnings==1&&linked==4&&e->r.currentAngles[1]==53&&calls==2&&e->s.modelindex==7&&e->flags&FL_NODRAW);
    MUST(G_Cod1ScriptTreeCurrent(&r->owner,&r->tree)&&e->r.currentOrigin[2]==4);
    level.time+=50;MUST(gsc_session_advance(s,id,level.time,error,sizeof(error)));
    MUST(e->inuse&&C1SM_DroneShape(e)&&e->s.eFlags==C1SM_FAKE_AI&&!(e->flags&FL_NODRAW));
@@ -189,6 +203,28 @@ static void trial(int stack,int bad){
   MUST(freed==1&&!e->inuse&&!EntityValidate(NULL,&r->owner));
  }
  MUST(gsc_session_destroy(s,error,sizeof(error)));
+ starting=0;
+}
+static void precacheGuards(void){
+ char why[256];
+ const float zero[3]={0};
+ gentity_t*e=g_entities+SLOT;
+ ScriptModelThreadOwner*r=scriptModelThreads+SLOT;
+ GscEntityRef q={0};
+ GscEntityWorldAction make=G_Cod1R200CollisionHost()->make_fake_ai;
+ for(prepareFault=0;prepareFault<=5;prepareFault++){
+  fault=linked=calls=preparedModels=0;
+  starting=prepareFault!=0;
+  assert(EntitySpawn(NULL,"script_model",zero,&q,why,sizeof(why)));
+  assert(make(NULL,&q,9,why,sizeof(why),lease,&active));
+  assert(EntitySetModel(NULL,&q,"xmodel/probe",why,sizeof(why))==!prepareFault);
+  assert(preparedModels==!!prepareFault&&!r->loading);
+  if(prepareFault)assert(!r->tree.key.lease&&!e->model&&!e->s.modelindex&&linked==1);
+  else assert(r->tree.key.lease&&e->model&&e->s.modelindex==7&&linked==2);
+  G_FreeEntity(e);
+ }
+ starting=prepareFault=preparedModels=0;
+ puts("PASS startup model bank, ordinary runtime model, failed acquisition, expired startup and changed owners");
 }
 static int change(void*p){
  GscEntityRef*ref=p;
@@ -340,7 +376,7 @@ int main(void){
   for(j=0;j<6;j++)trial(i,j);
   printf("PASS stack=%d linked spawn, flags, model, visibility, origin, waits, delete and refusal\n",i);
  }
- guards();
+ precacheGuards();guards();
  solidityGuards();
  vehicleVisibility();
  return 0;

@@ -1129,15 +1129,33 @@ static int ScriptTreeSetModel(const GscEntityRef *input,const char *model) {
     uint64_t lease=r->tree.key.lease,revision=r->tree.revision;
     if (!model || r->editing || !ScriptSetModelReady(&ref,r)) return 0;
     if (*model) {
-        int missing=0;
+        int missing=0,prepared=1;
         r->loading=1;
         index=G_Cod1ScriptModelResolve(model,&path);
         if(!lease&&!r->parts.count&&!ent->s.modelindex&&index>0&&index<MAX_MODELS&&path&&
            !ScriptModelFilePresent(path))missing=1;
+        /* Script precache creates a temporary model during map main,
+         * calls setmodel, then deletes it. A later Actor attachment
+         * needs the server resource as well as the model string. */
+        if(!missing&&!lease&&r->born&&index>0&&index<MAX_MODELS&&path&&
+           r->loading&&!memcmp(&r->owner,&ref,sizeof(ref))&&
+           G_Cod1MapModelStarting(ref.epoch)){
+            cod1ModelPrecache_t request;
+            int slot;
+            memset(&request,0,sizeof(request));
+            request.version=COD1_PRECACHE_VERSION;request.bytes=sizeof(request);
+            prepared=0;
+            if(strlen(path)<sizeof(request.name)&&G_Cod1EntitySameAllocation(&ref)){
+                strcpy(request.name,path);
+                slot=trap_Cod1ModelPrecache(&request);
+                prepared=slot>0&&slot<=COD1_PRECACHE_MODELS&&
+                    G_Cod1MapModelStarting(ref.epoch)&&!strcmp(request.name,path);
+            }
+        }
         if (!r->loading || lease!=r->tree.key.lease ||
             memcmp(&r->owner,&ref,sizeof(ref))) return 0;
         r->loading=0;
-        if (index<=0 || index>=MAX_MODELS || !path || strlen(path)>=sizeof(((cod1ScriptModelRequest_t*)0)->path) ||
+        if (!prepared || index<=0 || index>=MAX_MODELS || !path || strlen(path)>=sizeof(((cod1ScriptModelRequest_t*)0)->path) ||
             level.time!=now || level.framenum!=frame || r->tree.revision!=revision ||
             !ScriptSetModelReady(&ref,r)) return 0;
         if(missing){
