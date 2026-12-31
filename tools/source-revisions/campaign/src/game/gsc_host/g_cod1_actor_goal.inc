@@ -178,6 +178,7 @@ typedef struct {
     cod1ActorScriptedController_t controller;
 } C1MapGoalOwner;
 static int ActorMapGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
+static int ActorMapNodeGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 /* Diagnose a refused command from its copy. A callback can change the
  * request, retire the actor or supply a more precise node error. */
 static int ActorGoalFailure(const GscActorGoalRequest*q,char*error,size_t size,const char*reason){
@@ -376,7 +377,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     placed=G_Cod1TrainingPlacedGoal(&q.entity,old.assignment+1,&q.node);
     if(placed.status<0)return ActorGoalFailure(&q,error,size,"placed goal");
     if(!placed.status){
-        mapped=ActorMapGoalCapture(&lease,&owner);
+        mapped=ActorMapNodeGoalCapture(&lease,&owner);
         if(mapped<0)return ActorGoalFailure(&q,error,size,"controller or animation owner");
         if(mapped&&q.now_ms!=now)return ActorGoalFailure(&q,error,size,"controller clock");
         if(mapped){
@@ -429,7 +430,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     yaw=applyPosition?placed.yaw:-1.0f;
     if(!placed.status){
         failure="controller or animation owner changed";
-        if(ActorMapGoalCapture(&lease,&verified)!=mapped||memcmp(&owner,&verified,sizeof(owner)))goto done;
+        if(ActorMapNodeGoalCapture(&lease,&verified)!=mapped||memcmp(&owner,&verified,sizeof(owner)))goto done;
         if(mapped){
             failure="path node changed";
             currentNode=G_Cod1NodeActorGoalSource(&goal.node);

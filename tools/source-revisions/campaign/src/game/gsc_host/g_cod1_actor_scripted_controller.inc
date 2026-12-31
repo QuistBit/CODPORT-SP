@@ -767,15 +767,36 @@ static int ActorMapClearPath(cod1ActorRecord_t*,const float*);
 static int ActorMapDirectInitOwner(const cod1ActorRecord_t*,const cod1ActorLease_t*,uint64_t);
 static int ActorMapPainSource(const cod1ActorRecord_t*);
 static int ActorPainRelay(const cod1ActorLease_t*,int);
+static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*);
+static int ActorMapCombatTravel(const cod1ActorRecord_t*);
+/* A goal notification can start a clip and immediately assign the next
+ * node. The outgoing travel MAIN owns the old path up to the write.
+ * After it, only the one recorded replacement can reach ENTER 9. */
+static int ActorMapTravelPushNode(const cod1ActorRecord_t*a,uint64_t frame,int changed){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!frame||!m->lastSelectionFrame||m->lastSelectionFrame!=frame-1||
+    a->turretMount.currentTop||a->turretMount.currentStack[0]!=2||
+    a->critical.stack[0]!=2||a->critical.top!=1||a->critical.stack[1]!=9||
+    a->critical.command_count!=1||a->critical.commands[0].operation!=2||
+    a->critical.commands[0].state!=9||!ActorMapCombatTravel(a)||
+    a->turretMount.claimedNode40||a->combat.coverRoot||a->mapPath.push.selection||
+    a->scriptedAux.link!=FRESH_LINK_UNATTACHED||a->goal.assigned!=1||a->positionAssignment||
+    a->initialGoalAssignment||a->mapPath.category!=1||a->mapPath.kind||
+    (a->mapPath.source!=2&&a->mapPath.source!=3))return 0;
+ if(!changed)return a->rawGoalCell078f==1&&ActorMapCombatMoving(a);
+ return a->mapPath.replacement==a->goal.assignment&&a->goal.assignment-1==a->mapPath.goal&&
+        ActorMapChangedTravelOwner(a);
+}
 /* A motion MAIN still owns its instructions between the animscripted PUSH
  * and the controller service which sends killanimscript. Check the same
  * movement, planned stack, graph and tree at both boundaries. Only SELECT
  * has a saved input for ENTER and may observe the post-ENTER witness. */
 static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
- const cod1ActorRecord_t*before,uint64_t frame,uint64_t tree,uint64_t program){
+ const cod1ActorRecord_t*before,uint64_t frame,uint64_t tree,uint64_t program,int writing){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int custom=!before&&ActorCustomGroundPush(a);
  const int pain=m->currentSource==GSC_MAP_PAIN;
+ const int retarget=a->mapPath.goal!=a->goal.assignment;
  const C1GARecord*r;
  if(l->actorIndex>=COD1_ACTOR_CAPACITY||!frame||!tree||!program||cod1NormalRecords[l->actorIndex]||
     !l->serial||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||
@@ -790,7 +811,8 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
         m->currentSource<=GSC_MAP_COVER_LAST))||
     !ActorControllerMobileBase(a)||!ActorMapScriptedBase(l,a)||
     a->stationaryGoal||a->pathPlanning||a->motion.busy||a->motion.model||
-    a->mapPath.contact.serial||cod1ActorGoalBusy||!a->goal.assignment||!a->goalGraphReceipt||
+    a->mapPath.contact.serial||!!cod1ActorGoalBusy!=writing||!a->goal.assignment||!a->goalGraphReceipt||
+    (writing&&(before||cod1ActorGoalCancelled||!ActorMapTravelPushNode(a,frame,0)))||
     (before&&(a->goalGraphReceipt!=before->goalGraphReceipt||
       a->initialGoalAssignment!=before->initialGoalAssignment||
       memcmp(&a->goal,&before->goal,sizeof(a->goal))))||!ActorMapStoredGoal(l,a)||
@@ -839,7 +861,7 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
   }
  if(a->mapPath.frame!=m->lastSelectionFrame||
     a->mapPath.source!=m->currentSource||a->mapPath.kind!=m->nativeClass268||
-    !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||
+    !a->mapPath.goal||(retarget&&!ActorMapTravelPushNode(a,frame,1))||
     /* A stationary aiming MAIN can finish its blend after PUSH 9 or
      * replacement of a retained 8. State 2 has no pending cover or path. */
     (m->currentSource==GSC_MAP_COMBAT&&(a->turretMount.currentStack[0]!=2||
@@ -847,7 +869,7 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
      a->pathGraphReceipt||!ActorMapCombatStationary(a)))||
     /* OrdinaryStack would reject the prospective 9. Check the real
      * outgoing travel action against its own path and orientation. */
-    (!pain&&m->currentSource!=GSC_MAP_CUSTOM&&m->currentSource!=GSC_MAP_COMBAT&&
+    (!retarget&&!pain&&m->currentSource!=GSC_MAP_CUSTOM&&m->currentSource!=GSC_MAP_COMBAT&&
      !(a->combat.active?(m->currentSource==GSC_MAP_REACQUIRE?ActorMapCombatSearching(a):
       (ActorMapCombatMoving(a)||ActorMapCombatStopped(a)||ActorMapCoverFiring(a))):ActorMapSelectedPath(a)))||
     (a->pathGraphReceipt&&!C1PFData((const unsigned char*)a->defaults.pathWords,
@@ -873,7 +895,7 @@ static int ActorMapMovementBeforePush(const cod1ActorLease_t*l,const cod1ActorRe
          (a->scriptedController.currentSource==GSC_MAP_CUSTOM&&
           a->turretMount.currentStack[0]==4))&&
         selected&&frame>selected&&frame-selected==1&&
-        ActorMapRouteScriptOwner(l,a,NULL,frame,tree,program);
+        ActorMapRouteScriptOwner(l,a,NULL,frame,tree,program,0);
 }
 /* 36E05 can queue a PUSH over a movement visit. A completed
  * scripted POP is not required. Validate the outgoing MAIN and the
@@ -885,7 +907,7 @@ static int ActorMapRouteScript(const C1ControllerOperation*o,const cod1ActorReco
     l->entity.epoch!=o->epoch||l->actorIndex>=COD1_ACTOR_CAPACITY||!frame||
     o->q.step.locomotion_source||o->map.queued.selection||o->replacing9||!o->before||
     o->recordPointerBefore)return 0;
- return ActorMapRouteScriptOwner(l,a,o->before,frame,o->treeOwnerIdentity,o->map.bank.program);
+ return ActorMapRouteScriptOwner(l,a,o->before,frame,o->treeOwnerIdentity,o->map.bank.program,0);
 }
 /* Work on the private state consumer copy. 5F2E0 carries the traversed
  * area before 52A30 clears the route count. The destination survives. */
@@ -909,6 +931,7 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
  a->mapPath.push.tree=o->treeOwnerIdentity;
  a->mapPath.push.registration=cod1GenericActors[l->actorIndex].notify->serial;
  a->mapPath.frame=a->mapPath.goal=0;
+ a->mapPath.replacement=0;
  a->mapPath.source=a->mapPath.kind=a->mapPath.category=0;
  a->mapPath.directInit=a->mapPath.directTree=0;
  a->mapPath.releasedFrame=a->mapPath.releasedTree=a->mapPath.releasedSlot=0;

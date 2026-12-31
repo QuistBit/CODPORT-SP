@@ -65,7 +65,7 @@ typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoal
 static int valid=1,bound=1,unrouted=1,ordinary=1,cod1ActorGoalBusy,cod1NormalRecords[1];
 typedef struct {uint64_t selection,aux;} C1MapQueued;
 static struct {struct {C1MapQueued queued;} projection[1];} cod1MapTrees;
-typedef struct {uint64_t identity;int count,nextNote,tick;uint64_t frame;} C1FaceFrame;
+typedef struct {uint64_t identity;int count,nextNote,tick;uint64_t frame;int done,open;} C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[1];
 static cod1SentientRecord_t cod1Sentients[1];
 enum { FRESH_AUX_EMPTY=0,FRESH_AUX_OWNED=1,FRESH_LINK_UNATTACHED=0,FRESH_LINK_ATTACHED=2,FRESH_PREFIX_UNUSED=0,FRESH_PREFIX_QUEUE_COMMITTED=1,COD1_ACTOR_CAPACITY=1 };
@@ -174,7 +174,9 @@ static struct {struct {uint64_t revision;}tree;} cod1ActorXAnim[1];
 static struct {uint64_t revision,epoch;int busy;} cod1LocoResources={39};
 static int cod1ActorGoalCancelled;
 static uint64_t cod1GenericMapPeer=4;
-static struct {int time;}level={1200};
+static struct {int time,previousTime;}level={1200,1150};
+static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){return 0;}
+#define G_Cod1GscMapPathPartial(l,t,f) 0
 static struct {struct {int linked;float currentOrigin[3];}r;} g_entities[32];
 static int ActorGenericMapMatches(const void*p){return p&&bound;}
 static struct {uint64_t program,epoch,id,early;} cod1GenericMapOwner={701,64,87,27};
@@ -298,6 +300,51 @@ static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_
  currentLink=0;assert(!ActorMapPathCommandCurrent(&cmd,1));
  a->scriptedAux.link=FRESH_LINK_UNATTACHED;
  assert(!memcmp(a,owner,sizeof(*a)));cod1FaceFrames[0]=f;*a=saved;
+}
+static int pushNodeCount;
+static void push_node(const cod1ActorLease_t*l,const cod1ActorRecord_t*selected,
+                      C1ControllerOperation op,cod1ActorActualState_t actual,cod1ActorCriticalState_t queue){
+ cod1ActorRecord_t*a=cod1Actors,saved=*a,before;
+ C1MapGoalOwner first={0},current={0};
+ C1FaceFrame*f=cod1FaceFrames,previous=*f;
+ cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ unsigned char*path=(unsigned char*)a->defaults.pathWords;
+ *a=*selected;op.before=&before;op.stage=a;
+ a->goal.assignment=a->mapPath.goal=27;a->initialGoalAssignment=0;
+ a->rawGoalCell078f=1;a->defaults.allocation.cell025c=1;
+ *f=(C1FaceFrame){op.treeOwnerIdentity,0,0,level.previousTime,70,1,0};
+ assert(ActorMapNodeGoalCapture(l,&first)==2&&first.tree==f->identity);
+#define BAD_NODE(x) do{++(x);assert(ActorMapNodeGoalCapture(l,&current)<0);--(x);}while(0)
+ BAD_NODE(a->rawGoalCell078f);BAD_NODE(a->critical.commands[0].operation);
+ BAD_NODE(a->mapPath.source);BAD_NODE(a->goal.node.generation);BAD_NODE(a->turretMount.currentTop);
+ BAD_NODE(a->combat.coverRoot);BAD_NODE(a->pathGraphReceipt);BAD_NODE(a->scriptedAux.link);
+ BAD_NODE(f->frame);BAD_NODE(f->tick);BAD_NODE(f->count);BAD_NODE(f->identity);
+ BAD_NODE(cod1MapTrees.projection[0].queued.selection);
+ cod1ActorGoalBusy=1;BAD_NODE(cod1ActorGoalCancelled);BAD_NODE(a->mapPath.frame);
+ assert(ActorMapNodeGoalCapture(l,&current)==2&&!memcmp(&current,&first,sizeof(first)));
+ ++a->scriptedAux.revision;
+ assert(ActorMapNodeGoalCapture(l,&current)==2&&memcmp(&current,&first,sizeof(first)));
+ --a->scriptedAux.revision;cod1ActorGoalBusy=0;
+#undef BAD_NODE
+ /* Model the successful node write and retirement of the old route. */
+ a->goal.assignment=a->mapPath.replacement=28;a->goal.changed=1;a->rawGoalCell078f=0;
+ a->goal.position[0]=s->rawGoal.position[0]=++publication.position[0];
+ C1PFSetWord(path,0x380,0);a->pathGraphReceipt=0;before=*a;
+ assert(ActorMapNodeGoalCapture(l,&current)<0);
+ assert(ActorMapMovementBeforePush(l,a,71,f->identity,op.map.bank.program));
+ assert(ActorControllerRecordDomain(&op,a));
+#define BAD_RETIRED(x) do{++(x);assert(!ActorControllerRecordDomain(&op,a));--(x);}while(0)
+ BAD_RETIRED(a->mapPath.replacement);BAD_RETIRED(a->mapPath.category);BAD_RETIRED(a->pathGraphReceipt);
+ BAD_RETIRED(a->mapPath.goal);BAD_RETIRED(a->mapPath.frame);BAD_RETIRED(a->defaults.allocation.cell0120);
+ BAD_RETIRED(a->goal.node.generation);BAD_RETIRED(a->critical.commands[0].operation);
+ BAD_RETIRED(a->combat.receipt);BAD_RETIRED(a->mapPath.contact.serial);
+ BAD_RETIRED(op.q.step.frame_generation);BAD_RETIRED(cod1ActorGoalBusy);
+ C1PFSetWord(path,0x380,1);assert(!ActorControllerRecordDomain(&op,a));C1PFSetWord(path,0x380,0);
+#undef BAD_RETIRED
+ assert(ActorControllerScriptStart(&op,&actual,&queue)&&actual.top==1&&actual.stack[1]==9);
+ assert(!a->mapPath.goal&&!a->mapPath.replacement&&a->mapPath.push.frame==71);
+ assert(a->goal.assignment==28&&a->goal.position[0]==publication.position[0]);
+ s->rawGoal.position[0]=--publication.position[0];*f=previous;*a=saved;++pushNodeCount;
 }
 static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,int source,int direct,int base,int arrived){
  cod1ActorRecord_t a=*owner,before;
@@ -431,6 +478,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  before=a;
  assert(ActorControllerRecordDomain(&op,&a));
  if(base==2&&!search&&!aim)moving_commands(&op,&a);
+ if(base==2&&pathMove&&!direct&&a.goal.assigned)push_node(l,&a,op,actual,queue);
  if(aim)assert(ActorMapMovementBeforePush(l,&a,f.frame,op.treeOwnerIdentity,op.map.bank.program));
 #define BAD_PUSH(x) do{ ++x;assert(!ActorControllerRecordDomain(&op,&a));--x; }while(0)
  BAD_PUSH(a.goal.assignment);BAD_PUSH(a.initialGoalAssignment);BAD_PUSH(a.goalGraphReceipt);
@@ -1076,6 +1124,8 @@ static void first_visit(void){
  }
  assert(tracked==accepted);
  puts("PASS 256 first and repeated held SELECT owners with an outgoing assignment");
+ assert(pushNodeCount==256);
+ puts("PASS 256 arrived combat routes reassigned between a scripted PUSH and ENTER 9");
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
  printf("PASS 768 goal and 768 combat PUSH transitions, 512 arrival replacements, area carry, record retargeting and POP to the same base\n");
  printf("PASS 2176 placed node dispatches, 128 first and retained run selections, stale identities\n");
@@ -1356,9 +1406,11 @@ def main():
     code = code.replace("@SCRIPTED@", "\n".join(clear) + "\n" + "\n".join(function(controller, name) for name in (
         "ActorMapScriptedBase", "ActorMapScriptedStack", "ActorMapScriptedClockOwner",
         "ActorControllerFreshDomain", "ActorMapScriptedGoal", "ActorMapScriptedStartDomain",
-        "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorCustomGroundPush", "ActorCustomCoverPush", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
+        "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorCustomGroundPush", "ActorCustomCoverPush", "ActorMapTravelPushNode", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
         "ActorMapRouteEnter", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
-        "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback", "ActorControllerScriptStart")) + "\n" + function(route, "ActorMapScriptedResumeOwner"))
+        "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback", "ActorControllerScriptStart")) + "\n" +
+        function(ready, "ActorMapRunningGoalSnapshot") + "\n" + function(ready, "ActorMapNodeGoalCapture") + "\n" +
+        function(route, "ActorMapScriptedResumeOwner"))
     code = code.replace("@COMMAND@", function(route, "ActorMapPathCommandCurrent"))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

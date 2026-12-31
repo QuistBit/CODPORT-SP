@@ -87,6 +87,7 @@ static cod1PlacedGoal_t G_Cod1TrainingPlacedGoal(const GscEntityRef*r,uint64_t s
  if(cod1ActorGoalBusy&&fault==6)p.status=1;
  return p;
 }
+#define ActorMapNodeGoalCapture ActorMapGoalCapture
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*o){
  memset(o,0,sizeof(*o));o->tree=1;o->revision=26;
  if(cod1ActorGoalBusy&&fault==7)++o->tree;

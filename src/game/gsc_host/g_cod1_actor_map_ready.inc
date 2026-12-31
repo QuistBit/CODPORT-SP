@@ -38,12 +38,44 @@ static const char*ActorMapRunningGoalProblem(const cod1ActorLease_t*l,int writin
     !C1PFData(p,g_entities[l->entity.slot].r.currentOrigin)):a->pathGraphReceipt!=0)return "goal path";
  return NULL;
 }
+static int ActorMapRunningGoalSnapshot(const cod1ActorLease_t*l,C1MapGoalOwner*out){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const C1GARecord*r=cod1GenericActors+i;
+ memset(out,0,sizeof(*out));
+ out->controller=a->scriptedController;out->aux=a->scriptedAux.revision;
+ out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;
+ out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;
+ out->resources=cod1LocoResources.revision;out->revision=r->revision;out->tree=cod1FaceFrames[i].identity;
+ out->slot=cod1ActorXAnim[i].tree.revision;out->registration=r->notify->serial;
+ return 2;
+}
+/* A setgoalnode following animscripted in the same wake runs before the
+ * queued PUSH is consumed. Keep this admission local to the node setter,
+ * separate from ordinary movement, stance, deletion and follow checks. */
+static int ActorMapNodeGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const int writing=!!cod1ActorGoalBusy;
+ uint64_t frame;
+ if(!a->mapPath.frame||a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED)
+  return ActorMapGoalCapture(l,out);
+ if(!a->alive||!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
+    !ActorMapFaceBound(i)||cod1MapTrees.projection[i].queued.selection||
+    f->count||f->nextNote||!f->frame||f->frame==UINT64_MAX)return -1;
+ if(f->tick==level.previousTime&&f->done&&!f->open)frame=f->frame+1;
+ else if(f->tick==level.time&&((f->done&&!f->open)||
+         (!f->done&&f->open&&G_Cod1GscMapPathPartial(l,f->identity,f->frame))))frame=f->frame;
+ else return -1;
+ if(!ActorMapTravelPushNode(a,frame,0)||
+    !ActorMapRouteScriptOwner(l,a,NULL,frame,f->identity,cod1GenericMapOwner.program,writing))return -1;
+ return ActorMapRunningGoalSnapshot(l,out);
+}
 static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int writing){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- const C1GARecord*r=cod1GenericActors+i;
- const C1FaceFrame*f=cod1FaceFrames+i;
  const char*problem=ActorMapRunningGoalProblem(l,writing);
  if(problem){
   if(g_debugMove.integer||(!writing&&a->mapPath.goal<a->goal.assignment))
@@ -53,12 +85,7 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
     a->goal.assignment,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
   return -1;
  }
- out->controller=*m;out->aux=a->scriptedAux.revision;
- out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;
- out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;
- out->resources=cod1LocoResources.revision;out->revision=r->revision;out->tree=f->identity;
- out->slot=cod1ActorXAnim[i].tree.revision;out->registration=r->notify->serial;
- return 2;
+ return ActorMapRunningGoalSnapshot(l,out);
 }
 /* ActorDamageFinish has already popped state 9 and freed its record.
  * Do not treat this as a completed clip or grant a live actor a resume. */

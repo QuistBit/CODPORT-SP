@@ -105,7 +105,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
      memcmp(&r->lease,l,sizeof(*l)))goto done;
  }else if(push){
   gate="stationary owner";
-  if(!ActorMapRouteScriptOwner(l,a,NULL,q->generation,row->identity,fn.program)||
+  if(!ActorMapRouteScriptOwner(l,a,NULL,q->generation,row->identity,fn.program,0)||
      !ActorControllerUnrouted(a)||a->pathGraphReceipt||a->goal.assigned||
      a->mapPath.directInit||a->mapPath.directTree||a->mapPath.push.heldNode||
      a->mapPath.push.lower||a->mapPath.push.selection||!a->mapPath.releasedSerial)goto done;
