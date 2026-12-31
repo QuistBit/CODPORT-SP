@@ -56,10 +56,10 @@ typedef struct {U runtime,catalog,revision;int tick;Notify*notify;Clock*nodes;ch
 typedef struct {int firstUpdate;unsigned clip;} Record;
 typedef struct {int present,created,updated;U revision,mapSlot,mapRegistration,mapSelection,mapIdentity,resources,runtime,catalog;
  U endOrdinal,endFrame,endSlot,endSelection,endTree,endRegistration,clockSelection;
- unsigned clipNative;Record value;cod1ActorLease_t lease;} C1NormalRecord;
+ unsigned clipNative;Record value;cod1ActorLease_t lease;GscEntityRef parent;} C1NormalRecord;
 typedef struct {U identity,frame,runtime,catalog;int selected,scripted,poisoned,count,nextNote,tick,gameFrame,open,done;cod1ActorLease_t lease;} C1FaceFrame;
 typedef struct {int now,previousTime,gameFrame;U epoch,session,generation;} cod1ActorReadPhase_t;
-typedef struct {U lease,identity,frame,selection,registration,slot,record,aux;unsigned ordinal;} C1MapQueued;
+typedef struct {U lease,identity,frame,selection,registration,slot,record,aux;unsigned ordinal,detached;} C1MapQueued;
 typedef struct {U identity;C1MapQueued queued;} C1MapStartSeal;
 typedef struct {cod1ActorLease_t lease;const C1NormalRecord*previousRecord;U previousRevision,scriptedRevision,treeIdentity;unsigned previousClip;} FreshPrefixCall;
 typedef struct {unsigned ordinal;int present,created;c1XAnimRow_t row;} c1XAnimChange_t;
@@ -336,6 +336,22 @@ int main(void){
  DENY(ActorMapQueuedRebind(&lease,a,r,&rec),aux->revision);
  DENY(ActorMapQueuedRebind(&lease,a,r,&rec),a->critical.commands[0].operation);
  DENY(ActorMapQueuedRebind(&lease,a,r,&rec),f->frame);
+ {
+  cod1ActorRecord_t detached=*a;
+  C1MapQueued*pending=&cod1MapTrees.projection[0].queued;
+  detached.goal.assignment=detached.initialGoalAssignment=detached.positionAssignment=detached.goalGraphReceipt=0;
+#define NODE() ActorMapDetachedNode(&lease,&detached,r,&rec)
+  assert(!NODE());pending->detached=1;assert(NODE());
+  DENY(NODE(),pending->detached);DENY(NODE(),pending->record);DENY(NODE(),pending->aux);
+  DENY(NODE(),rec.parent.slot);DENY(NODE(),rec.parent.generation);DENY(NODE(),rec.parent.epoch);
+  DENY(NODE(),detached.goal.assigned);DENY(NODE(),detached.positionAssignment);
+  DENY(NODE(),detached.spawnCompletion.operation);DENY(NODE(),detached.goalGraphReceipt);
+  DENY(NODE(),detached.scriptedAux.link);DENY(NODE(),detached.mapPath.push.selection);
+  DENY(NODE(),detached.combat.active);DENY(NODE(),detached.critical.commands[0].state);
+  DENY(NODE(),expiredLink);DENY(NODE(),rec.revision);DENY(NODE(),f->frame);
+  assert(NODE());pending->detached=0;assert(!NODE());
+#undef NODE
+ }
  {cod1ActorRecord_t fresh=*a;
   fresh.positionAssignment=0;
   assert(ActorControllerFreshDomain(&fresh)&&ActorControllerRecordDomain(&o,&fresh));
@@ -411,7 +427,7 @@ def source():
         ("map_update", "ActorMapRecordTracks"),
         ("map_previous", "ActorMapPrefixFrame"),
         ("map_queued", "ActorMapDisarmedLeaf ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
-        ("map_record", "ActorMapQueuedRebind"),
+        ("map_record", "ActorMapQueuedRebind ActorMapDetachedNode"),
         ("map_previous", "ActorMapPreviousOwner ActorMapPreviousCommit"),
         ("scripted_controller", "ActorControllerRouteEmptyEnter ActorControllerExitNine ActorControllerStateCallback"),
         ("map_record", "ActorMapStartPredecessor"),

@@ -24,7 +24,7 @@ typedef struct {
  cod1ActorNativeData_t nativeData;
  struct {int active;} combat;
  struct {int currentStack[4],currentTop,mounted;} turretMount;
- struct {struct {uint64_t serial;} contact;uint64_t goal;int category,kind,source;} mapPath;
+ struct {struct {uint64_t serial;} contact;uint64_t goal,replacement;int category,kind,source;} mapPath;
  cod1ActorGoalSnapshot_t goal;
  cod1ActorMotion_t motion;
  struct {uint32_t pathWords[246],cell0774;} defaults;
@@ -91,6 +91,7 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*o){
  memset(o,0,sizeof(*o));o->tree=1;o->revision=26;
  if(cod1ActorGoalBusy&&fault==7)++o->tree;
  if(cod1ActorGoalBusy&&fault==8)return -1;
+ if(mode==4&&cod1Actors->goal.assignment)return -1;
  return mode;
 }
 static cod1NodeGoalSource_t source;
@@ -495,6 +496,18 @@ int main(void){
    rejected++;
   }
  }
+ /* After a passenger unlinks from a pending replacement, only the first
+  * node is an initial goal. Other commands need a new controller owner. */
+ mode=4;
+ for(int kind=1;kind<=17;kind++){
+  cod1Nodes[731].type=kind;reset(1);
+  assert(invoke()&&cod1Actors->goal.assigned&&cod1Actors->initialGoalAssignment==1);
+  assert(cod1Actors->goalGraphReceipt==source.receipt&&!invoke()&&cod1Actors->goal.assignment==1);
+  reset(1);fault=7;
+  assert(!invoke()&&!cod1Actors->goal.assignment&&!cod1Actors->initialGoalAssignment);
+  reset(1);request.positional=1;assert(!vectorInvoke()&&!cod1Actors->goal.assignment);
+ }
+ puts("PASS 17 detached node orders, expired receipts, duplicate assignments and vector exclusions");
  /* Even a repeated explicit order needs a live publication. Invalid
   * authored classes cannot replace the Actor or Sentient destination. */
  for(mode=1;mode<=3;mode++)for(int kind=0;kind<=18;kind++){

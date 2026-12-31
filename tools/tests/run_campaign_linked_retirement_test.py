@@ -75,7 +75,7 @@ static int cod1EntityDeleteBusy=1,cod1EntityLinkBusy,cod1FaceFrameOperation,reti
 static uint64_t cod1EntityEpoch=1;
 static struct {int busy;} cod1NormalOperation,cod1NormalUpdate,actorStop,cod1ControllerOperation,cod1ControllerAnimation,cod1GenericOperation;
 static int cod1EntityLinkCancelled,cod1MapActorCall,fault,explicitUnlink;
-typedef struct {uint64_t aux,record,selection,frame;} C1MapQueued;
+typedef struct {uint64_t aux,record,selection,frame;unsigned detached;} C1MapQueued;
 static struct {int poseBusy,moving,closing;struct {int used;}deferred[2];struct {uint64_t tree,record;C1MapQueued queued;}projection[2];} cod1MapTrees;
 #define ActorMapQueuedRebind(l,a,r,n) ((a)->scriptedAux.prefix==1&&cod1MapTrees.projection[(l)->actorIndex].queued.selection==7)
 typedef struct {uint64_t program,epoch;} MapOwner;
@@ -283,7 +283,7 @@ static void unlinkCase(unsigned index,int cause,int deleting){
  }
  before=n->value;
  assert(!EntityLinkDetach(&child,1));
- if(deleting==4||deleting==5){
+ if(deleting==4||deleting==5||deleting==6){
   a->scriptedAux.prefix=1;
   cod1MapTrees.projection[1].queued=(C1MapQueued){13,17,7,23};
  }
@@ -296,7 +296,7 @@ static void unlinkCase(unsigned index,int cause,int deleting){
    strcpy(q.tag,"seat");
   }
   input=q;
- }else if(deleting){
+ }else if(deleting&&deleting!=6){
   cod1ActorLease_t lease=n->lease;lease.serial=a->scriptedAux.actorSerial;
   assert(!ActorMapRetireLinkedRecord(&lease,0));
   cod1EntityLinkBusy=0;
@@ -350,6 +350,12 @@ static void unlinkCase(unsigned index,int cause,int deleting){
  }
  assert(ActorMapUnlinkRecord(&input,&q,review,&input)==!cause);
  assert(a->scriptedAux.record==FRESH_AUX_OWNED);
+ if(deleting==6){
+  C1MapQueued*pending=&cod1MapTrees.projection[1].queued;
+  assert(pending->record==(cause?17:18)&&pending->aux==(cause?13:14));
+  assert(pending->selection==7&&pending->frame==23&&a->scriptedAux.prefix==1);
+  assert(pending->detached==!cause);
+ }
  if(cause){
   assert(!poses&&EntityLinkOwner(&child)&&a->scriptedAux.link==FRESH_LINK_ATTACHED);
   assert(!memcmp(&before,&n->value,sizeof(before))&&EntityLinkSame(&cod1EntityLinks[index].parent,&parent));
@@ -357,7 +363,7 @@ static void unlinkCase(unsigned index,int cause,int deleting){
   if(deleting==3||deleting==4){
    if(deleting==4){
     C1MapQueued*pending=&cod1MapTrees.projection[1].queued;
-    assert(pending->record==18&&pending->aux==15&&pending->selection==7);
+    assert(pending->record==18&&pending->aux==15&&pending->selection==7&&!pending->detached);
     memset(pending,0,sizeof(*pending));
    }
    assert(poses==1&&EntityLinkOwner(&child)&&cod1LinkTags[index].model==2);
@@ -571,6 +577,7 @@ int main(void){
  }
  for(unsigned i=6;i<=10;i++)for(int cause=0;cause<=32;cause++){
    unlinkCase(i,cause,0);unlinkCase(i,cause,3);if(!cause)unlinkCase(i,cause,4);
+   if(cause<14||cause==17||cause==23||cause==24||cause==27||cause==29)unlinkCase(i,cause,6);
    if(!cause||cause==17||cause==21||cause==23||cause==24||cause==26||cause==27||cause==29)
     unlinkCase(i,cause,5);
    if(!cause||(cause>=14&&cause!=22)){
@@ -583,6 +590,7 @@ int main(void){
  puts("PASS 10 linked Actor retirements, stale records, parent lists and real release before detach");
  puts("PASS 10 attached passengers after POP, parent revision and receipt changes, sibling preservation");
  puts("PASS 5 fatal queued replacements, 35 failed unlinks preserve the pending record");
+ puts("PASS 5 explicit queued unlinks, 90 failed unlinks preserve both revisions");
  return 0;
 }
 """

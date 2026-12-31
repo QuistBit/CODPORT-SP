@@ -599,16 +599,20 @@ static int ActorMapScriptedClockOwner(const cod1ActorLease_t*l,const cod1ActorRe
 /* A waittill can issue consecutive node commands inside the current
  * animation notification. No new controller selection has happened yet.
  * 0 is unrelated, -1 invalid, 1 owns a live record, 2 owns the ordinary
- * MAIN and 3 belongs to a completed placed or dynamic INIT awaiting SELECT. */
+ * MAIN, 3 belongs to a completed INIT awaiting SELECT, and 4 pins the
+ * first node of a placed passenger after unlink but before REPLACE 9. */
 static int ActorMapInitialGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*);
 static int ActorMapRunningGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*,int);
 static int ActorMapRecordTracks(const C1GARecord*,unsigned,uint64_t,int);
+static int ActorMapDetachedNode(const cod1ActorLease_t*,const cod1ActorRecord_t*,
+ const C1GARecord*,const C1NormalRecord*);
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const C1NormalRecord*p=cod1NormalRecords[i];
  const C1GARecord*r=cod1GenericActors+i;
+ const int queued=cod1MapTrees.projection[i].queued.selection!=0;
  memset(out,0,sizeof(*out));
  if(cod1GenericMapOwner.program&&!p&&m->entered&&!m->currentSource&&!m->selectionSerial&&
     !a->mapPath.frame&&(a->spawnCompletion.operation?a->dynamicTargetApplied:a->placedTargetApplied))
@@ -618,17 +622,17 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  if(!cod1GenericMapOwner.program||(!(p&&p->mapSlot)&&
     !(m->entered&&m->currentSource==4&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9)))return 0;
  if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
-    cod1MapTrees.projection[i].queued.selection||
     a->motion.busy||a->motion.model||a->stationaryGoal||
     !m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||m->currentSource!=4||
     m->force250||m->resumed4||!m->selectionSerial||!m->lastSelectionFrame||
     a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.record!=FRESH_AUX_OWNED||
-    a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+    a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     !r->used||!r->notify||!p||!p->present||!p->revision||!p->mapSlot||!p->mapRegistration||
     p->mapSelection!=m->selectionSerial||!p->mapIdentity||p->mapIdentity!=r->notify->ownerIdentity||
-    !ActorMapScriptedStack(l,a,p->mapIdentity,p->mapRegistration)||
+    (queued?!ActorMapDetachedNode(l,a,r,p):
+       (a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||!ActorMapScriptedStack(l,a,p->mapIdentity,p->mapRegistration)||
+        !ActorMapRecordTracks(r,p->value.clip?p->value.clip:p->endOrdinal,p->mapRegistration,p->value.clip!=0)))||
     !ActorMapScriptedGoalPath(a,p->mapIdentity,p->mapRegistration)||
-    !ActorMapRecordTracks(r,p->value.clip?p->value.clip:p->endOrdinal,p->mapRegistration,p->value.clip!=0)||
     memcmp(&p->lease,l,sizeof(*l))||
     p->resources!=cod1ScriptedResources.revision||p->runtime!=m->runtime||p->catalog!=m->catalog)return -1;
  out->record=p;out->controller=*m;out->aux=a->scriptedAux.revision;
@@ -636,7 +640,7 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;
  out->resources=p->resources;out->revision=p->revision;out->tree=p->mapIdentity;
  out->slot=p->mapSlot;out->registration=p->mapRegistration;
- return 1;
+ return queued?4:1;
 }
 static int ActorMapRawGoalCurrent(const cod1ActorLease_t*l,const float position[3]){
  const float*raw;

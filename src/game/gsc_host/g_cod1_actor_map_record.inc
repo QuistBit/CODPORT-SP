@@ -298,6 +298,21 @@ static int ActorMapQueuedRebind(const cod1ActorLease_t*l,const cod1ActorRecord_t
     !n->endSlot&&!n->endSelection&&!n->endTree&&!n->endRegistration&&
     ActorMapQueuedTree(q,l,r,n->mapIdentity,ActorMapPrefixFrame(cod1FaceFrames+l->actorIndex));
 }
+/* An unlinked passenger may be given its first destination before the
+ * queued replacement enters. Re-read the same cleared leaf, command and
+ * record revisions on each side of the path node callbacks. */
+static int ActorMapDetachedNode(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const C1GARecord*r,const C1NormalRecord*n){
+ const C1MapQueued*q=&cod1MapTrees.projection[l->actorIndex].queued;
+ return q->detached==1&&!n->parent.epoch&&!n->parent.slot&&!n->parent.generation&&
+    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&EntityLinkScripted(a)&&
+    a->placedTargetApplied&&!a->dynamicTargetApplied&&!a->spawnCompletion.operation&&
+    !a->goal.assignment&&!a->goal.assigned&&!a->positionAssignment&&!a->initialGoalAssignment&&
+    !a->goalGraphReceipt&&!a->pathGraphReceipt&&!a->pathPlanning&&!a->motion.active&&
+    !a->mapPath.push.selection&&!a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&
+    a->turretMount.currentStack[0]==4&&ActorMapScriptedBase(l,a)&&
+    ActorMapQueuedRebind(l,a,r,n);
+}
 static int ActorMapUnlinkOwner(const cod1ActorLease_t*l,const C1EntityLink*edge,
  const C1NormalRecord*n){
  const unsigned i=l->actorIndex;
@@ -356,7 +371,7 @@ static int ActorMapUnlinkRecord(const GscEntityLinkRequest*input,const GscEntity
  if(!ActorMapUnlinkOwner(&l,&edge,n))return 0;
  aux=&cod1Actors[l.actorIndex].scriptedAux;revision=aux->revision;
  pending=cod1MapTrees.projection[l.actorIndex].queued;
- if(pending.selection&&!rebind)return 0;
+ if(!!pending.selection!=(aux->prefix==FRESH_PREFIX_QUEUE_COMMITTED))return 0;
  memcpy(&before,n,sizeof(before));memcpy(&after,n,sizeof(after));
  childBefore=g_entities[child->slot];parentBefore=g_entities[edge.parent.slot];
  if(edge.named)memcpy(&tag,cod1LinkTags+child->slot,sizeof(tag));
@@ -394,10 +409,13 @@ static int ActorMapUnlinkRecord(const GscEntityLinkRequest*input,const GscEntity
   cod1LinkTags[child->slot]=replacement;
   cod1EntityLinkHeads[edge.parent.slot]=child->slot+1;
   aux->link=FRESH_LINK_ATTACHED;++aux->revision;
-  if(pending.selection){
-   pending.aux=aux->revision;pending.record=after.revision;
-   cod1MapTrees.projection[l.actorIndex].queued=pending;
-  }
+ }
+ /* The queued clip survives either kind of link edit. Its current
+  * record is now in the new parent frame or in world space. */
+ if(pending.selection){
+  pending.aux=aux->revision;pending.record=after.revision;
+  pending.detached=!rebind;
+  cod1MapTrees.projection[l.actorIndex].queued=pending;
  }
  memcpy(n,&after,sizeof(*n));
  if(g_debugMove.integer>1)

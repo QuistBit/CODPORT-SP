@@ -125,7 +125,7 @@ typedef struct {
  * The registration number belongs to the tree, not the selector. */
 typedef struct {
  uint64_t lease,identity,frame,selection,registration,slot,record,aux;
- unsigned ordinal;
+ unsigned ordinal,detached;
 } C1MapQueued;
 static struct {
  c1XAnimTree_t other[C1MAP_OTHER_COUNT];

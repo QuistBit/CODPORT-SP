@@ -470,7 +470,9 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
             cod1Actors[lease.actorIndex].mapPath.goal=goal.assignment;
         cod1Actors[lease.actorIndex].goalGraphReceipt=node.receipt;
         cod1Actors[lease.actorIndex].positionAssignment=0;
-        cod1Actors[lease.actorIndex].initialGoalAssignment=mapped==3&&applyPosition?goal.assignment:0;
+        /* A detached placed passenger can receive its first node in
+         * the interval between a queued REPLACE 9 and its SELECT. */
+        cod1Actors[lease.actorIndex].initialGoalAssignment=(mapped==3||mapped==4)&&applyPosition?goal.assignment:0;
         cod1Actors[lease.actorIndex].stationaryGoal=0;
         cod1Actors[lease.actorIndex].goal=goal;
     }
