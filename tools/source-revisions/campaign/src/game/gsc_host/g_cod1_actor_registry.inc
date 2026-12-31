@@ -182,7 +182,7 @@ typedef struct {
     GscEntityRef grenade1164;
     struct {
         vec3_t launch, offset, velocity;
-        int mode, busy;
+        int mode, busy, inventoryPrepared;
     } grenadePreparation;
     GscEntityRef favoriteEnemy10f8;
     uint32_t nativeVisibilityQueriesF0,nativeThreatCount7c8;

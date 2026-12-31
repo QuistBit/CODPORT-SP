@@ -103,7 +103,11 @@ int G_Cod1NativeGrenadeRelease(const GscEntityRef *ref,const GscEntityRef *actor
     vec3_t hand,point,delta;
     int accepted=0;
 
-    if (!launch || !velocity || !NativeGrenadeVector(launch) || !NativeGrenadeVector(velocity))
+    /* Observers share a missile reference. Only a completed pickup
+     * authorizes detaching it and changing its trajectory. */
+    record=NativeGrenadeForecastOwner(ref);
+    if (!record || !record->held || !actor || !NativeGrenadeRefEqual(&record->launcher,actor) ||
+        !launch || !velocity || !NativeGrenadeVector(launch) || !NativeGrenadeVector(velocity))
         return 0;
     VectorCopy(launch,point);
     VectorCopy(velocity,delta);

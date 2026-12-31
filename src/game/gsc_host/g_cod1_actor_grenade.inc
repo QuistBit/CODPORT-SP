@@ -1,5 +1,6 @@
 /* GAME 200685A0 and 2005D190. The receiver's existing nativeInteraction1170
- * is the shared readiness cell. Missile ownership remains grenade1164. */
+ * is the shared readiness cell. grenade1164 is an observation until
+ * pickup transfers the missile. A new throw can already be in progress. */
 #include "../g_cod1_actor_grenade.h"
 #include "g_cod1_actor_point_blocked.h"
 #include "../g_cod1_native_grenade.h"
@@ -13,7 +14,7 @@ typedef struct {
     cod1ActorLease_t actor, target;
     GscEntityRef held;
     vec3_t actorOrigin, targetPosition;
-    int now, ammo, throwing, health, manual;
+    int now, ammo, throwing, health, manual, inventoryPrepared;
     unsigned team, weaponIndex, weaponRevision;
     uint32_t previousReady;
     float gravity;
@@ -189,8 +190,10 @@ cod1ActorGrenadeResult_t G_Cod1ActorGrenadePickup(const GscEntityRef *ref,
     actor->grenadePreparation.busy=1;
     accepted=G_Cod1NativeGrenadePickup(&call.missile,&call.lease.entity,ActorGrenadePickupCurrent,&call);
     if (ActorLeaseValid(&call.lease)) {
-        if (accepted)
+        if (accepted) {
+            actor->grenadePreparation.inventoryPrepared=0;
             actor->defaults.allocation.cell0120=3;
+        }
         actor->grenadePreparation.busy=0;
     }
     return accepted ? COD1_ACTOR_GRENADE_READY : COD1_ACTOR_GRENADE_UNAVAILABLE;
@@ -243,6 +246,7 @@ static int ActorGrenadeBegin(const GscEntityRef *ref, cod1ActorGrenadeCall_t *ca
     call->team = sentient->defaults.team;
     call->held = actor->grenade1164;
     call->previousReady = actor->nativeInteraction1170;
+    call->inventoryPrepared = actor->grenadePreparation.inventoryPrepared;
     VectorCopy(g_entities[ref->slot].r.currentOrigin, call->actorOrigin);
     return 1;
 }
@@ -267,6 +271,7 @@ static int ActorGrenadeCurrentLocal(const cod1ActorGrenadeCall_t *call) {
             actor->trainingFields.grenadeWeaponIndex==call->weaponIndex;
     if (!actor->grenadePreparation.busy || !actor->nativeDataInitialized ||
         actor->nativeInteraction1170 != call->previousReady ||
+        actor->grenadePreparation.inventoryPrepared != call->inventoryPrepared ||
         actor->trainingFields.grenadeAmmo != call->ammo || actor->trainingFields.grenadeWeaponIndex != call->weaponIndex ||
         !ActorRefEqual(&actor->grenade1164, &call->held) || !sentient->enemyKnown ||
         sentient->defaults.team != call->team ||
@@ -473,6 +478,7 @@ static cod1ActorGrenadeResult_t ActorGrenadeCheck(const GscEntityRef *ref, const
         if (status != COD1_ACTOR_GRENADE_UNAVAILABLE && ActorGrenadeCurrent(&call)) {
             cod1ActorRecord_t *actor = cod1Actors + call.actor.actorIndex;
             actor->nativeInteraction1170 = status == COD1_ACTOR_GRENADE_READY;
+            actor->grenadePreparation.inventoryPrepared = actor->nativeInteraction1170;
             if (solution.hasLaunch)
                 VectorCopy(solution.launch, actor->grenadePreparation.launch);
             if (solution.hasVelocity)
@@ -535,7 +541,7 @@ static cod1ActorGrenadeResult_t ActorGrenadeThrowOwned(const GscEntityRef *ref,G
     cod1NativeGrenadeRequest_t request = {0};
     cod1ActorRecord_t *actor;
     const cwDef_t *weapon;
-    int index;
+    int index, fromInventory;
     vec3_t offset;
 
     if (!ref || !out || G_Cod1EntityStorageProtected(out, sizeof(*out)) ||
@@ -550,13 +556,18 @@ static cod1ActorGrenadeResult_t ActorGrenadeThrowOwned(const GscEntityRef *ref,G
         goto done;
     if (call.health <= 0) {
         actor->nativeInteraction1170 = 0;
+        actor->grenadePreparation.inventoryPrepared = 0;
         actor->grenadePreparation.mode = COD1_ARC_MIN_ENERGY;
         status = COD1_ACTOR_GRENADE_UNDEFINED;
         goto done;
     }
-    if (call.held.epoch && !allowHeld)
+    /* A nearby missile can be reported during the wind-up. Keep that
+     * observation intact and spend the prepared inventory round. A
+     * pickup or bounce retask clears this provenance. */
+    fromInventory = call.previousReady && call.inventoryPrepared;
+    if (!fromInventory && call.held.epoch && !allowHeld)
         goto done;
-    if (!call.held.epoch && !call.previousReady) {
+    if (!fromInventory && !call.held.epoch) {
         status = COD1_ACTOR_GRENADE_UNPREPARED;
         goto done;
     }
@@ -569,7 +580,7 @@ static cod1ActorGrenadeResult_t ActorGrenadeThrowOwned(const GscEntityRef *ref,G
         if (status == COD1_ACTOR_GRENADE_UNAVAILABLE)
             goto done;
     }
-    if (call.held.epoch) {
+    if (!fromInventory) {
         const float *launch=status==COD1_ACTOR_GRENADE_READY ? solution.launch : actor->grenadePreparation.launch;
         const float *velocity=status==COD1_ACTOR_GRENADE_READY ? solution.velocity : actor->grenadePreparation.velocity;
 
@@ -610,6 +621,7 @@ static cod1ActorGrenadeResult_t ActorGrenadeThrowOwned(const GscEntityRef *ref,G
         --actor->trainingFields.grenadeAmmo;
 published:
     actor->nativeInteraction1170 = 0;
+    actor->grenadePreparation.inventoryPrepared = 0;
     actor->grenadePreparation.mode = COD1_ARC_MIN_ENERGY;
     status = COD1_ACTOR_GRENADE_READY;
 done:
@@ -1047,6 +1059,7 @@ static int ActorGrenadePublishBounceRetask(ActorGrenadeRetask *call,
         !G_Cod1NativeGrenadeBounceClaim(call->bounce,actorRef,&call->secondary))
         return 0;
     actor->nativeInteraction1170=1;
+    actor->grenadePreparation.inventoryPrepared=0;
     actor->grenadePreparation.mode=COD1_ARC_MIN_TIME;
     VectorCopy(plan->launch,actor->grenadePreparation.launch);
     VectorCopy(offset,actor->grenadePreparation.offset);
