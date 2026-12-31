@@ -554,6 +554,11 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
    return 0;
   }
   mapCommand=&scope;
+  if(cod1ControllerAnimation.busy&&input->method==GSC_ACTOR_ANIMATION_SET){
+    /* A gaze update weights the four directional leaves and their
+     * neutral sibling. Timed expressions below it keep their own clock. */
+    return ActorMapFacialPose(input)&&ActorMapBlendCommand(mapCommand,1,NULL);
+  }
   if(input->method==GSC_ACTOR_ANIMATION_SET_TURRET)return ActorMapSelectTurret(mapCommand);
   if(input->method==GSC_ACTOR_INTERRUPT_POINT&&cod1Actors[scope.lease.actorIndex].combat.active)
    return ActorMapCombatInterrupt(mapCommand);

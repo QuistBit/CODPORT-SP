@@ -56,6 +56,11 @@ typedef struct {int count,nextNote,done,open,frame,tick,gameFrame,identity;} C1F
 static cod1ActorRecord_t cod1Actors[1];
 static C1FaceFrame cod1FaceFrames[1]={{0,0,1,0,5,500,10,7}};
 static struct {int time,framenum;} level={500,10};
+static struct {int busy;}cod1ControllerAnimation;
+static int wake;
+static int ActorMapLookWake(const Lease*l,uint64_t identity,uint64_t frame,int shot,uint64_t serial){
+ return wake&&l->actorIndex==0&&identity==7&&frame==5&&!shot&&!serial;
+}
 static int wave,valid;
 static int ActorMapFaceBound(unsigned i){return !i&&live;}
 /* No manually suppressed clock in this fixture. */
@@ -387,6 +392,24 @@ int main(void){
  q.method=GSC_ACTOR_ANIMATION_SET;assert(!ActorMapFacialCurrent(&m,&save,0));
  selected=0;name="";notes.generation[n]=0;assert(!ActorMapFacialCurrent(&m,&save,0));
  clip=(C1MapClipRead){1,0,0,0,7};assert(ActorMapFacialCurrent(&m,&save,0));
+ {
+  C1FaceFrame savedFrame=cod1FaceFrames[0];
+  cod1ControllerAnimation.busy=1;
+  cod1FaceFrames[0]=(C1FaceFrame){0,0,0,1,5,level.time,level.framenum,7};
+  assert(!ActorMapFacialCurrent(&m,&save,0));wake=1;
+  assert(ActorMapFacialCurrent(&m,&save,0)&&ActorMapFacialCurrent(&m,&save,1));
+  ++cod1FaceFrames[0].identity;assert(!ActorMapFacialCurrent(&m,&save,1));--cod1FaceFrames[0].identity;
+  ++cod1FaceFrames[0].gameFrame;assert(!ActorMapFacialCurrent(&m,&save,1));--cod1FaceFrames[0].gameFrame;
+  cod1GenericDefinitions[n].children=1;assert(!ActorMapFacialCurrent(&m,&save,0));
+  q.animation[0].ordinal=5;
+  assert(!ActorMapFacialCurrent(&m,&save,0));
+  strcpy(cod1GenericNames[5].name,"eyes_straight");
+  assert(ActorMapFacialCurrent(&m,&save,0)&&ActorMapFacialCurrent(&m,&save,1));
+  notes.pendingTick[5]=7;assert(!ActorMapFacialCurrent(&m,&save,1));notes.pendingTick[5]=0;
+  q.animation[0].ordinal=n;cod1GenericDefinitions[n].children=0;
+  wake=0;assert(!ActorMapFacialCurrent(&m,&save,1));
+  cod1ControllerAnimation.busy=0;cod1FaceFrames[0]=savedFrame;
+ }
  cod1GenericDefinitions[n].children=1;assert(ActorMapFacialCurrent(&m,&save,0));
  assert(!ActorMapFacialPose(NULL));
  q.animation[0].ordinal=C1GA_COUNT;assert(!ActorMapFacialPose(&q));

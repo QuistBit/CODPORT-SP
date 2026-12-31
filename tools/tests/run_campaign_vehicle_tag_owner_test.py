@@ -23,6 +23,7 @@ def source():
     look = read("gsc_host/g_cod1_actor_look_host.inc")
     session = read("cod1_gsc/gsc_session_map_actor_look.inc")
     vm = read("cod1_gsc/gsc_vm_r232_actor_look.inc")
+    driver = read("cod1_gsc/gsc_vm_r243_controller_driver.inc")
     parts = {
         "ROW": part(vehicle, "typedef struct {", "/* BSP owners are allocated"),
         "MODEL": part(read("g_cod1_entity_host.h"), "typedef struct {\n    cod1SpatialActorKey_t", "/* This state belongs"),
@@ -31,7 +32,8 @@ def source():
                        + part(vehicle, "static int GscVehiclePreparedHull(", "/* GAME 3EEB0.")),
         "SNAPSHOT": (part(methods, "int G_Cod1VehicleScriptSnapshot(", "/* Native entity fields")
                      + part(methods, "int G_Cod1VehicleScriptTree(", "static int GscVehicleWheelOffset(")),
-        "VM": (part(vm, "typedef struct {\n    GscRuntime *runtime;Task *task;", "static int actor_look_current(")
+        "VM": (part(driver, "static int r243_controller_look_current(", "static int r243_controller_step_current(")
+               + part(vm, "typedef struct {\n    GscRuntime *runtime;Task *task;", "static int actor_look_current(")
                + part(vm, "static int map_look_nodes_current(", "/* A late spawn")
                + part(vm, "int R232MapTagOwner(", "GscActorCatalogView R232MapLookData(")),
         "SESSION": (part(session, "typedef struct {\n GscSession*s;GscRuntime*r;", "extern int R232MapPendingLookReceiver(")
@@ -57,6 +59,7 @@ DRIVER = r"""
 #include "g_local.h"
 #include "gsc_fixture.h"
 #include "gsc_session.h"
+#include "gsc_map_ordinary_source.h"
 #include "bg_cod1_entity_link_math.h"
 #include "bg_cod1_vehicle_frame14.h"
 #include "bg_cod1_script_entity.h"
@@ -124,6 +127,9 @@ enum {TASK_DEAD=7,MAX_FRAMES=4};
 typedef struct {int context_retired,status,depth;uint64_t serial;struct {int fn,pc;}frames[MAX_FRAMES];} Task;
 struct GscRuntime {
  int map_actor_look_enabled,map_actor_animations_enabled,r243_source_step_active;
+ int r243_source_failed,r243_source_dispatch,r402_source_dispatch,r243_actor_script_scope,advancing,execution_budget;
+ const void *r243_source_step_owner,*r243_source_step_lease;
+ size_t r243_source_step_owner_bytes,r243_source_step_lease_bytes;
  int animation_namespace_busy,entity_method_busy,actor_look_enabled,now_ms;
  char error[2];
  uint64_t array_token,program;
@@ -143,6 +149,10 @@ static int actor_look_current(void*);
 #define gsc_runtime_program_identity(r) ((r)->program)
 #define actor_look_tag(m) ((m)==GSC_ACTOR_LOOK_TAG_ORIGIN||(m)==GSC_ACTOR_LOOK_TAG_ANGLES)
 #define animation_namespace_scope(r) ((r)->animation_namespace.identity==66)
+typedef struct {GscRuntime*r;int checking,cancelled;GscActorControllerRequest q;} R243ControllerLease;
+typedef struct {R243ControllerLease*lease;} R243ControllerStep;
+static int r243_controller_scope(const R243ControllerLease*l){return !l->cancelled;}
+static int state_ref_equal(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 @VM@
 static R232ActorLookLease look;
 static int actor_look_current(void*ctx){return ctx==&look&&actor_look_scope(&look);}
@@ -368,6 +378,25 @@ int main(void){
   assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,0,2));
   assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,1,1));
   assert(!val.serial);
+  {
+   R243ControllerLease controller={0};
+   R243ControllerStep step={&controller},other={&controller};
+   controller.r=&vm;controller.q.locomotion_source=GSC_MAP_COMBAT;controller.q.entity=car;
+   vm.r243_source_step_active=vm.advancing=vm.execution_budget=vm.r243_actor_script_scope=1;
+   vm.r243_source_step_owner=&step;vm.r243_source_step_owner_bytes=sizeof(step);
+   vm.r243_source_step_lease=&controller;vm.r243_source_step_lease_bytes=sizeof(controller);
+#define METHOD() R232MapLookMethod(&vm,&car,val.current,&look,NULL)
+   assert(!METHOD());look.tagStep=&step;assert(METHOD()==method);
+#define STALE(field) do{++(field);assert(!METHOD());--(field);assert(METHOD()==method);}while(0)
+   STALE(controller.q.entity.generation);STALE(controller.q.locomotion_source);
+   STALE(controller.cancelled);STALE(controller.checking);STALE(vm.r243_source_failed);
+   STALE(vm.r243_source_dispatch);STALE(vm.r402_source_dispatch);STALE(vm.r243_source_step_lease_bytes);
+   STALE(vm.r243_source_step_owner_bytes);STALE(task.frames[0].pc);
+   vm.r243_source_step_owner=&other;assert(!METHOD());vm.r243_source_step_owner=&step;
+   vm.r243_source_step_active=0;assert(!METHOD());look.tagStep=NULL;assert(METHOD()==method);
+#undef STALE
+#undef METHOD
+  }
  }
  puts("PASS tag angles and origin, initial, detached, selected and playback, 176 stale and mismatched calls");
  return 0;

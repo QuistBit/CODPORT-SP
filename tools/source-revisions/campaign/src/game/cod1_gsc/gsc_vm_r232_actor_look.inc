@@ -32,6 +32,7 @@ int gsc_runtime_select_map_actor_look(GscRuntime*r,const GscActorLookHost*input)
 typedef struct {
     GscRuntime *runtime;Task *task;uint64_t serial,instance,catalog;int now,checking;
     GscActorLookHost host;GscEntityRef entity,argument;int has_argument;uint64_t tagTopology,tagRevision;
+    const void*tagStep;
     const GscActorLookRequest *melee,*shot,*expected,*move,*stop;
     GscEntityRef hull;
     int hullDamage,hullLethal;
@@ -263,6 +264,7 @@ static int map_look_nodes_current(void*ctx){
 int R232MapLookCaller(int(*current)(void*)){
  return current==map_look_nodes_current;
 }
+static int r243_controller_look_current(const GscRuntime*,const GscEntityRef*);
 /* The immutable VM request selects the receiver class before validation.
  * A slot can retain a prior class receipt through many allocations.
  * Method identity alone grants neither an Actor nor a model. */
@@ -276,7 +278,10 @@ int R232MapLookMethod(const GscRuntime*r,const GscEntityRef*input,
     (request->method!=GSC_ACTOR_LOOK_NODES&&request->method!=GSC_ACTOR_LOOK_AIM_AT_POS&&!actor_look_tag(request->method)))return 0;
  l=ctx;
  if(l->runtime!=r||!r->map_actor_look_enabled||!r->map_actor_animations_enabled||
-    r->r243_source_step_active||l->checking||!actor_look_scope(l)||l->task->context_retired||
+    !!r->r243_source_step_active!=!!l->tagStep||
+    (l->tagStep&&(!actor_look_tag(request->method)||l->tagStep!=r->r243_source_step_owner||
+       !r243_controller_look_current(r,input)))||
+    l->checking||!actor_look_scope(l)||l->task->context_retired||
     m->depth<=0||m->depth>MAX_FRAMES||l->task->depth!=m->depth||
     l->task->frames[m->depth-1].fn!=m->fn||l->task->frames[m->depth-1].pc!=m->pc||
     !m->program||gsc_runtime_program_identity(r)!=m->program||
@@ -411,7 +416,9 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
     if(mapNodes||mapTag){
         Task*t=l.task;
         m.lookExpected=&original;
-        if(mapValidationInput||!t||t->depth<=0||t->depth>MAX_FRAMES||r->r243_source_step_active)goto retired;
+        if(mapValidationInput||!t||t->depth<=0||t->depth>MAX_FRAMES||
+           (r->r243_source_step_active&&(!mapTag||!r243_controller_look_current(r,&q.entity))))goto retired;
+        if(r->r243_source_step_active)l.tagStep=r->r243_source_step_owner;
         m.borrowed=&borrowed;m.current=map_look_nodes_current;m.context=&l;
         m.program=gsc_runtime_program_identity(r);m.depth=t->depth;
         m.fn=t->frames[m.depth-1].fn;m.pc=t->frames[m.depth-1].pc;

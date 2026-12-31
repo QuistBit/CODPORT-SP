@@ -47,7 +47,9 @@ int gsc_runtime_select_map_actor_animations(GscRuntime*r,const GscActorAnimation
 typedef struct {
     GscRuntime *runtime;Task *task;uint64_t serial,instance,catalog;int now,checking,flagged_all;
     GscActorAnimationHost host;GscEntityRef entity;
+    const void*faceStep;
 } R232ActorAnimationLease;
+static int r243_controller_look_current(const GscRuntime*,const GscEntityRef*);
 static int actor_animation_scope(const R232ActorAnimationLease *l) {
     GscRuntime *r=l->runtime;
     return r&&!r->error[0]&&r->actor_animations_enabled&&(!l->flagged_all||(l->flagged_all==2?r->flagged_all_enabled:r->flagged_all_restart_enabled))&&r->entity_method_busy&&
@@ -297,7 +299,10 @@ GscActorCatalogView R232MapValidationData(const GscRuntime*r,const GscAnimationC
  if(q&&(q->runtime_identity!=l->instance||q->catalog_identity!=l->catalog||
     q->now_ms!=l->now||(q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL?
        !R243MapPathFlagged(q,current,ctx):m->current!=actor_animation_current||m->context!=l)))return none;
- if(l->runtime!=r||!r->map_actor_animations_enabled||r->r243_source_step_active||
+ if(l->runtime!=r||!r->map_actor_animations_enabled||
+    !!r->r243_source_step_active!=!!l->faceStep||
+    (l->faceStep&&(l->faceStep!=r->r243_source_step_owner||
+       !r243_controller_look_current(r,input)||(q&&(q->method!=GSC_ACTOR_ANIMATION_SET||q->notify[0]))))||
     l->checking||!actor_animation_scope(l)||memcmp(input,&l->entity,sizeof(*input))||
     l->task->context_retired||l->task->depth!=m->depth||
     l->task->frames[m->depth-1].fn!=m->fn||l->task->frames[m->depth-1].pc!=m->pc)return none;
@@ -594,6 +599,10 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
     if(r->map_actor_animations_enabled){
         Task*t=l.task;
         if(mapValidationInput||!t||t->depth<=0||t->depth>MAX_FRAMES)goto retired;
+        /* Gaze is an independent map command. Preserve the controller
+         * across validation and invoke. GAME checks the facial leaf. */
+        if(r->r243_source_step_active&&kind==GSC_ACTOR_ANIMATION_SET&&!q.notify[0]&&
+           r243_controller_look_current(r,&q.entity))l.faceStep=r->r243_source_step_owner;
         m.lease=&l;m.borrowed=&borrowed;m.current=call_current;m.context=call_context;
         m.program=gsc_runtime_program_identity(r);m.depth=t->depth;
         m.fn=t->frames[m.depth-1].fn;m.pc=t->frames[m.depth-1].pc;
@@ -637,7 +646,7 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
             original=q;
         }
     }
-    source=r->r243_source_step_active;
+    source=r->r243_source_step_active&&!l.faceStep;
     if(source&&r243CommandActive){r->entity_method_busy=0;return rfail(r,line,"source animation conflicts with an outstanding ordinary command");}
     if(source&&!r243_source_begin(r,&l,&q,&dispatch))goto retired;
     if(kind==GSC_ACTOR_ANIMATION_ANIM_MODE && r->map_actor_animations_enabled && !source &&

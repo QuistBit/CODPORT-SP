@@ -1,4 +1,5 @@
 #include "../state9_result.h"
+#include "gsc_map_ordinary_source.h"
 /* Additive selected-frontdoor buffer guard; old public storage ABI stays
  * untouched. All owned separately allocated VM/IR banks are covered. */
 int gsc_runtime_r243_controller_storage_separate(const GscRuntime*r,const void*p,size_t n){
@@ -119,6 +120,18 @@ typedef struct {
  R243ControllerLease*lease;int(*run_current)(void*);void*run_context;
  R243MapMethod method;
 } R243ControllerStep;
+/* A combat note can wake the actor's look thread. Pin its tag reads
+ * and gaze weights to the step while that task is executing. */
+static int r243_controller_look_current(const GscRuntime*r,const GscEntityRef*owner){
+ const R243ControllerStep*s=r->r243_source_step_owner;
+ const R243ControllerLease*l=r->r243_source_step_lease;
+ return r->r243_source_step_active&&s&&r->r243_source_step_owner_bytes==sizeof(*s)&&
+    l&&r->r243_source_step_lease_bytes==sizeof(*l)&&s->lease==l&&l->r==r&&
+    !l->checking&&!r->r243_source_failed&&!r->r243_source_dispatch&&!r->r402_source_dispatch&&
+    r->r243_actor_script_scope&&r->advancing&&r->executing_task&&r->execution_budget&&
+    l->q.locomotion_source==GSC_MAP_COMBAT&&state_ref_equal(owner,&l->q.entity)&&
+    r243_controller_scope(l);
+}
 static int r243_controller_step_current(void*context){
  R243ControllerStep*s=context;
  return s&&r243_controller_current(s->lease)&&s->lease->r->r243_actor_script_scope&&
