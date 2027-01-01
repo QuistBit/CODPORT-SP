@@ -127,16 +127,22 @@ static qboolean CM_TraceV59Internal(trace_t *out, const vec3_t start, const vec3
     const vec3_t mins, const vec3_t maxs, int model, int mask,
     int capsule, const sphere_t *sphere, qboolean diagnosticClip) {
     v59_hit hit;
-    int i,box=0,status,tilted,brushCapsule=0;
+    int i,box=0,status,tilted,point,brushCapsule=0;
     if (!codWorld || model >= BOX_MODEL_HANDLE - 1) return qfalse;
     tilted=sphere && (sphere->offset[0]!=0 || sphere->offset[1]!=0 || sphere->offset[2]<0);
-    if (capsule && model>0 && sphere && sphere->use &&
+    /* A prone clearance query can end with a point on the capsule
+     * channel. Its segment is already in model space. A stationary
+     * point also belongs to the point kernel, which needs no axis. */
+    point=mins[0]==0 && mins[1]==0 && mins[2]==0 &&
+        maxs[0]==0 && maxs[1]==0 && maxs[2]==0 &&
+        (!model || (!diagnosticClip && capsule && sphere && sphere->use &&
+         sphere->radius==0 && sphere->halfheight==0 && sphere->offset[0]==0 &&
+         sphere->offset[1]==0 && sphere->offset[2]==0 && CM_Cod1InlineBrushModel(model)));
+    if (!point && capsule && model>0 && sphere && sphere->use &&
         (tilted ||
          (start[0]==end[0] && start[1]==end[1] && start[2]==end[2])))
         brushCapsule=CM_Cod1InlineBrushModel(model);
     {
-        qboolean point=!model && mins[0]==0 && mins[1]==0 && mins[2]==0 &&
-            maxs[0]==0 && maxs[1]==0 && maxs[2]==0;
         box=!model&&!capsule&&!point&&!diagnosticClip;
         if (!point && ((!capsule&&!box) || maxs[0] <= mins[0] || maxs[1] <= mins[1] ||
             maxs[2] <= mins[2] || (!box&&!brushCapsule&&maxs[0]-mins[0] != maxs[1]-mins[1]))) {

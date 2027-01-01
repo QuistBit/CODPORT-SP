@@ -95,14 +95,17 @@ int main(void){
  assert(CS_TargetTrace(&hit,0,&ent,a,b,lo,hi,1,0,1,1)==COD1_SPATIAL_OK);
  ent.r.bmodel=1;ent.s.modelindex=1;ent.r.currentAngles[2]=1;
  assert(CS_TargetTrace(&hit,0,&ent,a,b,lo,hi,1,1,1,0)==COD1_SPATIAL_UNAVAILABLE);
- ent.s.modelindex=2;
  assert(CS_TargetTrace(&hit,0,&ent,a,b,center,center,1,1,1,0)==COD1_SPATIAL_UNAVAILABLE);
+ ent.s.modelindex=2;
+ assert(CS_TargetTrace(&hit,0,&ent,a,b,hi,hi,1,1,1,0)==COD1_SPATIAL_UNAVAILABLE);
  for(int j=0;j<3;j++){
   float flat[3]={hi[0],hi[1],hi[2]};
   flat[j]=lo[j];
   assert(CS_TargetTrace(&hit,0,&ent,a,b,lo,flat,1,1,1,0)==COD1_SPATIAL_UNAVAILABLE);
  }
  assert(!transformed&&CS_TargetTrace(&hit,0,&ent,a,b,lo,hi,1,1,1,0)==COD1_SPATIAL_OK&&transformed==1);
+ assert(CS_TargetTrace(&hit,0,&ent,a,b,center,center,0x820011,1,1,0)==COD1_SPATIAL_OK&&transformed==2);
+ assert(CS_TargetTrace(&hit,0,&ent,a,a,center,center,0x820011,1,1,0)==COD1_SPATIAL_OK&&transformed==3);
  ent.r.bmodel=ent.s.modelindex=0;ent.r.currentAngles[2]=0;
  for(int j=0;j<8000;j++){
   for(int k=0;k<3;k++){

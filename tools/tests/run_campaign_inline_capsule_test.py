@@ -186,6 +186,42 @@ static void synthetic(void){
  {
   const vec3_t a={90,0,0},o={100,20,0},from={100,20,20},to={100,20,-20},inside={100,20,2};
   assert(!CM_Cod1InlineBrushModel(0)&&!CM_Cod1InlineBrushModel(2)&&!CM_Cod1InlineBrushModel(510));
+  {
+   const vec3_t u={100,14,20},v={100,14,-20},m={100,14,0},zero={0};
+   /* Trace through the box on the inside of its sloping face. */
+   b.n=7;
+   tr=sweep(1,o,a,u,v,zero,zero,1);
+   assert(codContext->t.point&&!codContext->t.capsule&&codContext->t.radius==0);
+   assert(!tr.startsolid&&!tr.allsolid&&fabsf(tr.fraction-(10-.125f)/40)<.00001f);
+   assert(tr.contents==1&&tr.plane.normal[2]>.9999f);
+   tr=sweep(1,o,a,v,u,zero,zero,1);
+   assert(fabsf(tr.fraction-(10-.125f)/40)<.00001f&&tr.plane.normal[2]<-.9999f);
+   tr=sweep(1,o,a,u,v,zero,zero,2);
+   assert(tr.fraction==1&&!tr.startsolid&&!tr.allsolid);
+   tr=sweep(1,o,a,from,to,zero,zero,1);
+   assert(tr.fraction==1&&!tr.startsolid&&!tr.allsolid);
+   CM_Cod1NativeTransformedBoxTrace(&tr,m,m,zero,zero,1,1,o,a,1);
+   assert(codContext->t.point&&v59_stationary(codContext)&&tr.startsolid&&tr.allsolid);++calls;
+   CM_Cod1NativeTransformedBoxTrace(&tr,u,u,zero,zero,1,1,o,a,1);
+   assert(codContext->t.point&&v59_stationary(codContext)&&!tr.startsolid&&!tr.allsolid);++calls;
+   /* Only a native capsule with an actual point shape on a brush-only
+    * submodel may take this path. Preserve the existing fallback for
+    * mixed geometry, diagnostic traces and inconsistent hulls. */
+   const sphere_t point={1,0,0,{0,0,0}};
+   const sphere_t invalid[]={
+    {0,0,0,{0,0,0}}, {1,1,0,{0,0,0}}, {1,0,1,{0,0,0}},
+    {1,0,0,{1,0,0}}, {1,0,0,{0,-1,0}}, {1,0,0,{0,0,1}}
+   };
+   unsigned before=nativeQueries;
+   assert(!CM_TraceV59Internal(&tr,u,v,zero,zero,2,1,1,&point,0));
+   assert(!CM_TraceV59Internal(&tr,u,v,zero,zero,1,1,1,&point,1));
+   assert(!CM_TraceV59Internal(&tr,u,v,zero,zero,1,1,0,&point,0));
+   assert(!CM_TraceV59Internal(&tr,u,v,zero,zero,1,1,1,NULL,0));
+   for(unsigned i=0;i<sizeof(invalid)/sizeof(*invalid);++i)
+    assert(!CM_TraceV59Internal(&tr,u,v,zero,zero,1,1,1,invalid+i,0));
+   assert(nativeQueries==before&&shapeFallbacks==10&&fallbackQueries==12);
+   b.n=6;
+  }
   assert(v59_inline_capsule_trace(codContext,from,NULL,lo,hi,axis,1,5,1,1)<0);
   assert(v59_inline_capsule_trace(codContext,from,to,lo,hi,axis,1,5,1,2)<0);
   tr=sweep(1,o,a,from,to,lo,hi,1);
@@ -327,6 +363,28 @@ static void local_sweep(unsigned n){
  local_damage_trigger();
  assert(!v59_model_brush_range(codWorld,52,&first,&count,&surfaces)&&!surfaces&&count==2);
  const vec3_t origin={-.000854492f,0,-.0000610352f},angles={.00001f,0,-.00001f};
+ {
+  const vec3_t zero={0},pivot={-17332.3f,-12117.4f,-.0000610352f},rot={360,74.998161f,-1.3080888e-12f};
+  const vec3_t p={308,-17111,37.7729f},q={296.929f,-17132.3f,40.0104f};
+  trace_t clearance=sweep(52,pivot,rot,p,q,zero,zero,0x820011);
+  assert(codContext->t.point&&clearance.fraction==1&&!clearance.startsolid&&!clearance.allsolid);
+  int blocked=0;
+  for(int d=-1;d<=1;d+=2)for(int j=-7;j<=7;++j)for(int i=-12;i<=12;++i){
+   vec3_t s={-766+400*d,-17540+24*i,56+25*j},e={-766-400*d,s[1],s[2]};
+   trace_t r=sweep(52,pivot,rot,s,e,zero,zero,0x820011);
+   const trace_work *t=&codContext->t;
+   double hit=1;
+   assert(t->point&&!t->capsule&&!t->radius);
+   for(int k=first;k<first+count;k++){
+    const brush*b=codWorld->brushes+k;
+    if(b->contents&0x820011)hit=fmin(hit,first_hit(b,t,.125));
+   }
+   assert(!r.startsolid&&!r.allsolid&&fabs(hit-r.fraction)<.0001);
+   if(hit<1)++blocked;
+  }
+  assert(blocked>20&&blocked<730);
+  printf("Dawnville *52: prone clearance and 750 point probes, %d blocked\n",blocked);
+ }
  const vec3_t lo={-15,-15,17},hi={15,15,72};
  const vec3_t from={167.18f,-15738.2f,15.5942f},to={177,-15782,21.3011f};
  trace_t tr=sweep(52,origin,angles,from,to,lo,hi,0x820011);
@@ -370,7 +428,7 @@ int main(void){
  if(n)local_map(n);
  assert(fread(&n,4,1,stdin)==1);
  if(n)local_sweep(n);
- assert(!shapeFallbacks&&tiltedFallbacks==2&&fallbackQueries==2&&nativeQueries==(unsigned)(calls+sweeps));
+ assert(shapeFallbacks==10&&tiltedFallbacks==2&&fallbackQueries==12&&nativeQueries==(unsigned)(calls+sweeps));
  printf("PASS %d rotated sweeps plus signed sloping clips, overlaps and mask filtering\n",sweeps);
  printf("PASS %d stationary v59 queries, mask, signed axis, invalid input and unsupported shapes\n",calls);
  return 0;
