@@ -24,6 +24,10 @@ struct C1VFire14Rocket;
 struct C1VFire14Muzzle;
 int G_Cod1VehicleFireEvent(const cod1WorldShot_t *,int,int,const struct C1VFire14Muzzle *,int);
 int G_Cod1VehicleProjectile(const cod1WorldShot_t *,int,const struct C1VFire14Rocket *);
+/* The gun owns the physical round. The seated player and item are
+ * checked across launch. No call to current is retained for flight. */
+int G_Cod1TurretPlayerProjectile(const GscEntityRef *player,const GscEntityRef *gun,int item,
+                                  const struct C1VFire14Rocket *launch,int (*current)(void *),void *context);
 int G_Cod1VehicleDirectImpact(const GscEntityRef *,const GscEntityRef *,const GscEntityRef *,
                               const float *,const float *,int);
 int G_Cod1VehicleExplosion(const GscEntityRef *,const GscEntityRef *,const float *,int,int,int,

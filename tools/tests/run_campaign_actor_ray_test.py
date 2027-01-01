@@ -1297,7 +1297,24 @@ int main(void){
     assert(hullDeaths==(enabled&&hullAmount>=370));
    }
   }
-  t->flags=0;hullAmount=105;
+  /* The mounted rifle is a physical launcher without a vehicle record.
+   * Its direct projectile damage must not use the bullet or grenade mask. */
+  assert(!GscVehicleFind(&launcher));
+  t->flags=0;t->health=1000;hullAmount=300;hullDeaths=0;
+  gscVehicleBank.definitions[1].bulletDamage=0;
+  gscVehicleBank.definitions[1].grenadeDamage=0;
+  gscVehicleBank.definitions[1].projectileDamage=1;
+  assert(G_Cod1VehicleBulletRead(&truckRef,hullAmount,&v)&&!v.damage);
+  assert(GscVehicleHitRead(&truckRef,hullAmount,3,&v)&&!v.damage);
+  for(int shot=1;shot<=4;shot++){
+   hullNotices=0;
+   assert(G_Cod1VehicleProjectileHit(&launcher,&truckRef,hullAmount,0)==1);
+   assert(t->health==1000-300*shot&&hullNotices==1+(shot==4)&&hullDeaths==(shot==4));
+  }
+  puts("PASS mounted rifle on projectile-only hull, four damage notifications and one death");
+  gscVehicleBank.definitions[1].bulletDamage=1;
+  gscVehicleBank.definitions[1].grenadeDamage=1;
+  hullAmount=105;
   for(hullFault=1;hullFault<=5;hullFault++){
    t->health=97;hullNotices=0;
    assert(G_Cod1VehicleProjectileHit(&launcher,&truckRef,105,0)==-1);
