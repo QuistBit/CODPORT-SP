@@ -30,16 +30,17 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Area | Status |
 | --- | --- |
 | Training (Camp Toccoa) | In an automated run from spawn, the player picked up the grenades and hit three distinct targets in three throws. The game completed objectives 9, 10 and 11. The run used no invulnerability, teleportation or weapon grants |
-| Training → us_intro | The victory screen led to the US briefing and its script started. A repeat with the game and client game DLLs from `ffcf2065` confirmed all three hits and the transition |
+| Training → us_intro | The victory screen led to the US briefing and its script started. A repeat with the game and client game DLLs from `a7ef6554` confirmed all three hits and the transition |
+| Player grenades | A test on `a7ef6554` automatically clicked Start and used a console grant to throw one grenade on each of 21 on-foot combat maps. All 21 recorded the explosion and continued running. In a separate Training run, an early blast near the instructor was followed by three target hits and the briefing |
 | Briefings | All six transitions into playable missions verified with both full and skipped briefings |
 | Pathfinder → Burnville | All five objectives completed in a Windows test build. Inventory and health carried into Burnville and survived a mission restart |
 | Burnville → Dawnville | With invulnerability enabled, the player destroyed all three flak guns, completed both objectives and entered Dawnville with player and script state carried over |
-| Dawnville | With invulnerability enabled, the player destroyed two tanks and defended the church. Allies destroyed the western tank. The game completed objective six and activated the mortar objective |
+| Dawnville | With invulnerability enabled, the player destroyed two tanks and defended the church. Allies destroyed the western tank. The game completed objective 7 after both mortar crews were killed. Foley did not reach Parker in this run, so objective 8 remained locked |
 | CarRide → Brecourt | A separate run without invulnerability completed all four objectives. Brecourt started after the victory screen |
 | Brecourt → Chateau | With invulnerability enabled, the player completed all five objectives, including covering the evacuation, destroying three flak guns and recovering the documents. Chateau started after the victory screen |
 | Chateau | With invulnerability enabled, the player opened the secret passage and destroyed the radios. The game marked the first five objectives complete |
 | POW Camp → uk_6ab | With invulnerability enabled, the player completed all three objectives and entered the British campaign briefing |
-| Pegasus Night | With invulnerability enabled, the squad took the bunker and reached the bridge. The game completed objectives 2 and 3 and activated objective 4 |
+| Pegasus Night | With invulnerability enabled, the squad took the bunker and reached the bridge. Mills repaired the gun after the player pressed F to give the order. The game completed objective 4 and activated objective 5 |
 | Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
 | Remaining campaign | Unresolved blockers; not yet fully investigated or playable |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
