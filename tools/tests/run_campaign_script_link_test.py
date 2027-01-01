@@ -206,13 +206,20 @@ int main(void){
      * motion frame never consumes the angular trajectory before deletion. */
     GscEntityRef former=child;--former.generation;
     cod1EntityGeneration[child.slot]=former.generation;
+    model->owner=former;model->born=1;model->kind=2;
+    scriptModelThreads[parent.slot].owner=parent;
+    scriptModelThreads[parent.slot].born=1;
     scriptMotion[child.slot][1].owner=scriptLaunch[child.slot].owner=former;
     scriptMotion[parent.slot][0].owner=parent;
     refuseBirth=1;G_Cod1EntityBorn(self);
     assert(!nameBirth&&failedBirth==1&&cod1EntityGeneration[child.slot]==former.generation);
+    assert(model->born&&model->kind==2&&EntityLinkSame(&former,&model->owner));
     assert(EntityLinkSame(&former,&scriptMotion[child.slot][1].owner));
     refuseBirth=0;G_Cod1EntityBorn(self);
     assert(nameBirth==child.generation&&failedBirth==1&&cod1EntityGeneration[child.slot]==child.generation);
+    assert(!model->born&&!model->kind&&!model->owner.epoch);
+    assert(scriptModelThreads[parent.slot].born&&EntityLinkSame(&parent,&scriptModelThreads[parent.slot].owner));
+    memset(&scriptModelThreads[parent.slot],0,sizeof(scriptModelThreads[parent.slot]));
     assert(EntityLinkSame(&parent,&scriptMotion[parent.slot][0].owner));
     assert(!scriptMotion[child.slot][1].owner.epoch&&!scriptLaunch[child.slot].owner.epoch);
     scriptMotion[child.slot][0].owner=former;

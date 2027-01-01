@@ -416,6 +416,12 @@ void G_Cod1EntityBorn( gentity_t *ent ) {
     AmmoCandidateRetire( &previous );
     NativeStaticDetachAndRetire(&previous);
     ScriptMotionRetireAllocation(&previous);
+    /* A spawned origin or precache model can have a birth receipt even
+     * without a tree. Retire that allocation after the free guards so
+     * a later vehicle in this slot selects its own model host. */
+    if (!scriptModelThreads[slot].tree.key.lease &&
+        !memcmp(&scriptModelThreads[slot].owner,&previous,sizeof(previous)))
+        memset(&scriptModelThreads[slot],0,sizeof(scriptModelThreads[slot]));
     if(cod1ScriptReservation[slot]){
         cod1EntityGeneration[slot]=cod1ScriptReservation[slot];
         cod1ScriptReservation[slot]=0;
