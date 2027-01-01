@@ -56,6 +56,14 @@ enum {ACTOR=MAX_CLIENTS+1, MODEL=ACTOR+1, INDEX=3, MIND=7};
 static int ActorMapAvailable(void){return cod1EntityActive;}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static int G_Cod1VehicleBodyPublished(const GscEntityRef*r){return 0;}
+enum { COD1_CRITICAL_STATE=8 };
+static GscTreeModel vehicle;
+static int G_Cod1VehicleScriptSnapshot(const GscEntityRef*r,GscTreeModel*out,float*speed){
+ assert(!speed);
+ if(!vehicle.key.lease||r->epoch!=vehicle.key.epoch||
+    r->slot!=vehicle.key.slot||r->generation!=vehicle.key.generation)return 0;
+ *out=vehicle;return 1;
+}
 qboolean G_Cod1MapEntities(void){return g_cod1MapEntities;}
 void Q_strncpyz(char*d,const char*s,int n){assert(n>0&&strlen(s)<(size_t)n);strcpy_s(d,n,s);}
 uint64_t G_Cod1EntityMapEpoch(void){return cod1EntityEpoch;}
@@ -174,6 +182,10 @@ static int query(const vec3_t lo,const vec3_t hi,const gentity_t*e,int capsule){
  case 63:++cod1Spawners[ACTOR].snapshot.entity.generation;break;
  case 64:actor->r.linked=qtrue;break;
  case 65:cod1ActorByEntity[ACTOR]=INDEX+1;break;
+ case 80:++vehicle.key.lease;break;
+ case 81:++vehicle.topology;break;
+ case 82:++vehicle.revision;break;
+ case 83:vehicle.key.lease=0;break;
  }
  return hit;
 }
@@ -236,6 +248,15 @@ static void expect(int value){
  }
  assert(!cod1SpatialNativeBusy);
 }
+static void vehicleHull(int reverse,int channels,float offset){
+ gentity_t*e=g_entities+ACTOR;
+ setup(reverse,0,channels,offset,offset);
+ cod1ActorByEntity[ACTOR]=cod1SentientByEntity[ACTOR]=0;
+ e->classname="script_vehicle";e->r.contents=0x2080;e->r.svFlags=0;
+ VectorSet(e->r.mins,-42,-26,-12);VectorSet(e->r.maxs,42,26,48);
+ vehicle.key.epoch=19;vehicle.key.slot=ACTOR;vehicle.key.generation=6;
+ vehicle.key.lease=341;vehicle.topology=13;vehicle.revision=7;
+}
 static void spawnerPoint(int reverse,int channels,float offset){
  gentity_t*e=g_entities+ACTOR;
  cod1SpawnerRecord_t*row=cod1Spawners+ACTOR;
@@ -285,6 +306,28 @@ int main(void){
 #undef BAD_SPAWNER
  }
  memset(cod1Spawners+ACTOR,0,sizeof(cod1Spawners[ACTOR]));
+ for(int reverse=0;reverse<2;reverse++){
+  const int faults[]={5,6,9,10,11,12,13,14,15,16,17,18,19,20,24,26,27,28,29,30,80,81,82,83};
+  for(int channels=0;channels<=31;channels++){
+   vehicleHull(reverse,channels,8);expect(1);
+   vehicleHull(reverse,channels,100);expect(0);
+  }
+  for(unsigned i=0;i<sizeof(faults)/sizeof(*faults);i++){
+   vehicleHull(reverse,16,8);fault=faults[i];expect(-1);assert(calls==1);
+  }
+#define BAD_VEHICLE(edit) do{vehicleHull(reverse,16,8);edit;expect(-1);assert(!calls);}while(0)
+  BAD_VEHICLE(vehicle.key.lease=0);
+  BAD_VEHICLE(++vehicle.key.generation);
+  BAD_VEHICLE(e->classname="script_vehicle_corpse");
+  BAD_VEHICLE(e->r.svFlags=SVF_CAPSULE);
+  BAD_VEHICLE(e->r.linked=qfalse);
+  BAD_VEHICLE(e->r.maxs[2]=e->r.mins[2]);
+  BAD_VEHICLE(e->r.currentOrigin[1]=NAN);
+  BAD_VEHICLE(cod1SentientByEntity[ACTOR]=MIND+1);
+  BAD_VEHICLE(r->present=0);
+#undef BAD_VEHICLE
+ }
+ memset(&vehicle,0,sizeof(vehicle));
  for(int reverse=0;reverse<2;reverse++){
   setup(reverse,0,0,-1,-1);
   cod1ActorByEntity[ACTOR]=cod1SentientByEntity[ACTOR]=0;

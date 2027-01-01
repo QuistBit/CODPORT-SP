@@ -10,7 +10,7 @@ static int SpatialNativeOverlap(const void *a,size_t na,const void *b,size_t nb)
 static int SpatialNativeFinite3(const float value[3]) {
     return isfinite(value[0])&&isfinite(value[1])&&isfinite(value[2]);
 }
-enum { C1_TOUCH_PLAYER=1, C1_TOUCH_POINT, C1_TOUCH_ACTOR, C1_TOUCH_SPAWNER };
+enum { C1_TOUCH_PLAYER=1, C1_TOUCH_POINT, C1_TOUCH_ACTOR, C1_TOUCH_SPAWNER, C1_TOUCH_VEHICLE };
 static int SpatialNativeBrushOwner(const GscEntityRef *ref,int kind) {
     const gentity_t *ent;int i;
     if(!ref||!EntityValidate(NULL,ref)||!ActorOwnerAllowed(ref,0))return 0;
@@ -20,13 +20,13 @@ static int SpatialNativeBrushOwner(const GscEntityRef *ref,int kind) {
        !SpatialNativeFinite3(ent->r.mins)||!SpatialNativeFinite3(ent->r.maxs)||
        (kind!=C1_TOUCH_PLAYER&&(ent->r.currentAngles[PITCH]!=0||ent->r.currentAngles[ROLL]!=0)))return 0;
     for(i=0;i<3;++i)if(ent->r.maxs[i]<ent->r.mins[i])return 0;
-    /* Actor reads use the current BSP constructor record. Trigger channels
+    /* Body reads use the current BSP constructor record. Trigger channels
      * govern automatic delivery, even a zero channel mask can own a brush. */
-    if((kind==C1_TOUCH_ACTOR||kind==C1_TOUCH_SPAWNER)&&
+    if((kind==C1_TOUCH_ACTOR||kind==C1_TOUCH_SPAWNER||kind==C1_TOUCH_VEHICLE)&&
        EntityControlInlineModel(ent)&&G_Cod1PathTriggerRole(ref))return 1;
     if(!ent->r.contents)return 0;
     if(ent->classname&&!strcmp(ent->classname,"script_brushmodel"))return EntityVisibilityEligible(ent);
-    return kind!=C1_TOUCH_ACTOR&&kind!=C1_TOUCH_SPAWNER&&(EntityTriggerOriginEligible(ent)||
+    return (kind==C1_TOUCH_PLAYER||kind==C1_TOUCH_POINT)&&(EntityTriggerOriginEligible(ent)||
         (kind==C1_TOUCH_POINT&&EntityControlInlineModel(ent)&&
          G_Cod1DamageTriggerThreadCurrent(ref,ref->generation)));
 }
@@ -87,6 +87,7 @@ static int SpatialNativeOriginPoint(const GscEntityRef *ref) {
 typedef struct {
     cod1ActorLease_t lease;
     uint64_t spawner;
+    GscTreeModel vehicle;
     uint32_t serverFlags,contents,team;
     int alive;
     float standingTop;
@@ -111,11 +112,19 @@ static int SpatialNativeBodyOwner(const GscEntityRef *ref,C1TouchOwner *owner) {
         owner->team=spawner.team;
         return C1_TOUCH_SPAWNER;
     }
+    if(!EntityValidate(NULL,ref)||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL)return 0;
+    e=g_entities+ref->slot;
+    /* A delayed trigger check uses the live hull at its current origin.
+     * Pin the controller and model across CM, even if the slot is reused. */
+    if(e->classname&&!strcmp(e->classname,"script_vehicle")){
+        if(!ActorOwnerAllowed(ref,0)||!e->r.linked||e->r.bmodel||(e->r.svFlags&SVF_CAPSULE)||
+           !G_Cod1VehicleScriptSnapshot(ref,&owner->vehicle,NULL))return 0;
+        return C1_TOUCH_VEHICLE;
+    }
     /* A pending SET 6 can still belong to getaiarray. ActorClockLease checks
      * both reverse indices and requires a real death lifetime in that case. */
-    if(!EntityValidate(NULL,ref)||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL||
-       !ActorClockLease(ref,&owner->lease))return 0;
-    a=cod1Actors+owner->lease.actorIndex;body=&a->nativeData.entity;e=g_entities+ref->slot;
+    if(!ActorClockLease(ref,&owner->lease))return 0;
+    a=cod1Actors+owner->lease.actorIndex;body=&a->nativeData.entity;
     if(!a->spatial.linked||!e->r.linked||e->r.bmodel||e->client||body->nativeKind!=11||
        e->health!=body->health||!!a->alive!=(e->health>0)||
        !VectorCompare(body->origin,e->r.currentOrigin)||!VectorCompare(body->mins,e->r.mins)||
@@ -154,7 +163,7 @@ static int SpatialNativeBodyContact(const GscSpatialNativeRequest *input,
         mins[i]=expectedMin[i]=before.r.currentOrigin[i]+before.r.mins[i];
         maxs[i]=expectedMax[i]=before.r.currentOrigin[i]+before.r.maxs[i];
         if(!isfinite(mins[i])||!isfinite(maxs[i])||
-           (kind==C1_TOUCH_ACTOR&&(!(mins[i]<maxs[i])||!isfinite(mins[i]+maxs[i])||
+           ((kind==C1_TOUCH_ACTOR||kind==C1_TOUCH_VEHICLE)&&(!(mins[i]<maxs[i])||!isfinite(mins[i]+maxs[i])||
             !isfinite(before.r.maxs[i]-before.r.mins[i]))))return 0;
     }
     if(capsule&&before.r.maxs[0]-before.r.mins[0]!=before.r.maxs[1]-before.r.mins[1])return 0;
@@ -205,7 +214,7 @@ static int SpatialNativeInvoke(void *user,const GscSpatialNativeRequest *input,
             player=request.other;brush=request.receiver;
         } else {
             if(SpatialNativeBodyContact(input,&request,output,current,lease))return 1;
-            EntityError(error,size,"isTouching requires a current actor, spawner, point or player and a linked inline brush");return 0;
+            EntityError(error,size,"isTouching requires a current actor, vehicle, spawner, point or player and a linked inline brush");return 0;
         }
         hasBrush=1;brushBefore=g_entities[brush.slot];
     } else goto refuse;
