@@ -72,11 +72,11 @@ typedef struct {
   uint64_t directInit,directTree,releasedSerial,releasedTree,releasedSlot,releasedLeaf,releasedFrame;
   uint64_t releasedSelection,releasedAux,releasedQueueFrame,replacement;
   int timeout,singleWait;struct {uint64_t serial;}contact;
-  struct {uint64_t tree,selection,frame,registration;unsigned lower,heldNode;}push;
+  struct {uint64_t tree,selection,frame,registration,leftFrame;unsigned lower,heldNode;}push;
  } mapPath;
  struct {uint64_t program,runtime;int module,function;}custom244;
  char customLabel248[9];
- struct {uint64_t selection,frame,arrivalTree,arrivalGoal,gunTree;}customReturn;
+ struct {uint64_t selection,frame,arrivalTree,arrivalGoal,gunTree,leftFrame;}customReturn;
  struct {uint64_t actorSerial,revision;int prefix,record,link;}scriptedAux;
  struct {uint64_t serial;}mapTraverse;
  struct {int busy,active,model;}motion;
@@ -500,8 +500,9 @@ int main(void){
  }
  puts("PASS goal replacement before lethal SET 6, six outgoing selections and stale route refusals");
   /* A lethal hit has popped state 10. Its outgoing selection at the
-   * original node still owns the frame until SET 6 replaces the MAIN. */
-  for(j=0;j<=1;j++){
+   * original node still owns the frame until SET 6 replaces the MAIN.
+   * Include a transition that moved beyond the arrival radius. */
+  for(int outside=0;outside<=1;outside++)for(j=0;j<=1;j++){
    cod1ActorScriptedController_t*m=&a->scriptedController;
    C1MCPrepared row={0};
    memset(a,0,sizeof(*a));released=traces=0;
@@ -564,6 +565,13 @@ int main(void){
    BAD_CUSTOM(a->mapPath.deathSelection=105);BAD_CUSTOM(a->mapPath.deathFrom=GSC_MAP_CUSTOM);
    BAD_CUSTOM(a->mapPath.contact.serial=2);BAD_CUSTOM(a->mapTraverse.serial=1);
    BAD_CUSTOM(a->mapPath.category=7);BAD_CUSTOM(m->timer28=215);
+   BAD_CUSTOM(a->mapPath.push.leftFrame=53);
+   if(outside){
+    a->rawGoalCell078f=0;a->mapPath.push.leftFrame=53;
+    assert(ActorMapGoalDeath(a)&&DeathReady(&row,55)&&SEE_CUSTOM());
+    BAD_CUSTOM(a->mapPath.push.leftFrame=50);BAD_CUSTOM(a->mapPath.push.leftFrame=55);
+    BAD_CUSTOM(a->customReturn.leftFrame=53);BAD_CUSTOM(a->mapPath.push.frame=54);
+   }
 #undef BAD_CUSTOM
 #undef SEE_CUSTOM
    saved=*a;assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&!released);
@@ -579,11 +587,12 @@ int main(void){
    assert(!ActorMapDeathSource(a));
    memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
    assert(ActorMapDeathSource(a)&&ActorMapMovementState(a));
+   a->mapPath.push.leftFrame=53;assert(!ActorMapDeathSource(a));a->mapPath.push.leftFrame=0;
    ++a->mapPath.deathSelection;assert(!ActorMapDeathSource(a));--a->mapPath.deathSelection;
    ++a->mapPath.deathGoal;assert(!ActorMapDeathSource(a));--a->mapPath.deathGoal;
    assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&a->mapPath.category==4);
   }
-  puts("PASS interrupted custom arrival, exact outgoing frame, SET 6 and death selection, 72 stale owners");
+  puts("PASS interrupted custom arrival inside and outside the radius, SET 6, death selection and stale owners");
   /* Two successive pain selections over the same base can leave only
   * the latest receipt when damage pops the overlay and queues SET 6. */
  for(j=0;j<=1;++j){

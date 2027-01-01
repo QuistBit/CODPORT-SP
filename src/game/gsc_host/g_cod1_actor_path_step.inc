@@ -1675,6 +1675,23 @@ fail:
  return ActorMapMotionFailure(l,stage,error,cap);
 }
 
+/* A custom transition can carry the Actor beyond its small arrival
+ * radius. Keep the actual range for notifications and remember the
+ * first crossing only on the already selected 4/10/8 at its INIT node. */
+static void ActorCustomGoalRange(cod1ActorRecord_t*a,uint64_t frame,int inRange){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!frame||m->currentSource!=GSC_MAP_CUSTOM||m->lastSelectionFrame!=frame||
+    a->mapPath.frame!=frame||!a->mapPath.directInit||!a->mapPath.push.selection)return;
+ if(inRange){
+  a->mapPath.push.leftFrame=0;
+ }else if(a->rawGoalCell078f==1&&a->turretMount.currentStack[0]==4&&
+          a->turretMount.currentTop==2&&a->turretMount.currentStack[2]==COD1_CRITICAL_STATE&&
+          m->criticalEnteredMs>=m->base_entered_ms&&m->timer28==500&&
+          a->mapPath.category==4&&ActorCustomCurrent(a)){
+  a->mapPath.push.leftFrame=frame;
+ }
+}
+
 /* 4E2D0 on a completed movement frame. 078F tracks range even while
  * the actor is still turning. The notification is level-triggered, so
  * a waiter can join after arrival. There is no objective write here. */
@@ -1694,6 +1711,7 @@ static int ActorMapDeliverGoal(C1MapPoseCall*p){
  if(inRange&&!s->rawGoal.node0040&&!a->defaults.allocation.cell0134&&a->defaults.allocation.cell0120==5)
   notify=ActorMapGoalYaw(s->defaults.cell0020,e->r.currentAngles[YAW],s->defaults.goalangletolerance);
  if(notify<0)return 0;
+ ActorCustomGoalRange(a,q->generation,inRange);
  a->rawGoalCell078f=(unsigned char)inRange;
  if(g_debugMove.integer>1&&before!=inRange)
   G_Printf("[map arrival] owner=%u tick=%d count=%d range=%d radius=%.3f yaw=%.2f want=%.2f notify=%d\n",

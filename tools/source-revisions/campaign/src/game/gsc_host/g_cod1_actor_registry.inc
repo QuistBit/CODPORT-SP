@@ -178,7 +178,9 @@ typedef struct {
         struct {uint64_t selection,frame;unsigned mode;int source;} motionReturn;
         /* Outgoing ordinary MAIN at PUSH 9. The next scripted MAIN
          * replaces its real selection and cancels its own XAnim notes. */
-        struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;} push;
+        /* leftFrame records a checked departure from the INIT goal
+         * during the root motion of the selected custom transition. */
+        struct {uint64_t selection,frame,tree,registration,leftFrame;unsigned lower,heldNode;} push;
     } mapPath;
     C1ContactPair contacts;
     GscEntityRef grenade1164;
@@ -218,7 +220,7 @@ typedef struct {
         uint64_t selection,frame,aux;
         GscEntityRef parent;
         GscActorCallable function;
-        uint64_t gunTree,arrivalTree,arrivalGoal;
+        uint64_t gunTree,arrivalTree,arrivalGoal,leftFrame;
         GscEntityRef gun;
         int gunSource;
     } customReturn;

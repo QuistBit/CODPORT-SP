@@ -152,8 +152,25 @@ static int ActorCustomArrival(const cod1ActorRecord_t*a){
       a->combat.enemy.slot==a->owner.slot)return 0;
   }else if(m->currentSource!=GSC_MAP_CUSTOM||a->combat.enemy.slot||a->combat.enemy.generation)return 0;
  }else if(a->turretMount.currentStack[0]!=4)return 0;
- return a->rawGoalCell078f==1&&
-   a->goal.assigned==1&&a->goal.assignment&&a->initialGoalAssignment==a->goal.assignment&&
+ /* 4E2D0 updates the live range after root motion. Only a crossing
+  * recorded during this custom selection can outlive that bit. It
+  * belongs to the original PUSH until POP transfers it to RESUME. */
+ if(!a->rawGoalCell078f){
+  if(a->turretMount.currentStack[0]!=4||!m->lastSelectionFrame||
+     a->mapPath.goal!=a->goal.assignment)return 0;
+  if(a->mapPath.push.selection){
+   const uint64_t left=a->mapPath.push.leftFrame;
+   if(!left||!a->mapPath.push.frame||left<a->mapPath.push.frame||left>m->lastSelectionFrame||
+      a->mapPath.push.tree!=a->mapPath.directTree||a->mapPath.push.selection>=m->selectionSerial||
+      a->customReturn.selection||a->customReturn.leftFrame||m->timer28!=500||
+      m->currentSource!=GSC_MAP_CUSTOM||m->nativeClass268!=1||
+      a->mapPath.source!=GSC_MAP_CUSTOM||a->mapPath.kind!=1)return 0;
+  }else if(!a->customReturn.selection||!a->customReturn.leftFrame||a->mapPath.push.leftFrame||
+     a->customReturn.leftFrame>a->customReturn.frame||a->customReturn.frame!=m->lastSelectionFrame||
+     a->mapPath.frame!=a->customReturn.frame||a->customReturn.arrivalTree!=a->mapPath.directTree||
+     a->customReturn.arrivalGoal!=a->goal.assignment)return 0;
+ }else if(a->rawGoalCell078f!=1||a->mapPath.push.leftFrame)return 0;
+ return a->goal.assigned==1&&a->goal.assignment&&a->initialGoalAssignment==a->goal.assignment&&
    !a->positionAssignment&&!a->mapPath.replacement&&!a->mapPath.singleWait&&
    !a->mapPath.timeout&&m->initTask&&a->mapPath.directInit==m->initTask&&
    a->mapPath.directTree&&!a->mapPath.releasedSerial&&!a->mapPath.releasedTree&&
@@ -174,14 +191,14 @@ static int ActorCustomDeathPath(const cod1ActorRecord_t*a){
     !a->mapPath.directTree||!m->initTask||m->initTask!=a->mapPath.directInit||
     a->mapPath.goal!=a->goal.assignment||a->goal.assigned!=1||a->positionAssignment||
     a->initialGoalAssignment!=a->goal.assignment||a->mapPath.replacement||
-    m->force250||m->resumed4||a->customReturn.selection||a->customReturn.frame||
+    m->force250||m->resumed4||a->customReturn.selection||a->customReturn.frame||a->customReturn.leftFrame||
     a->customReturn.arrivalTree||a->customReturn.arrivalGoal||a->customReturn.gunTree||
     a->scriptedAux.actorSerial!=a->serial||!a->scriptedAux.revision||
     a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
  if(base==6&&m->currentSource==GSC_MAP_DEATH)
   return !a->mapPath.push.selection&&!a->mapPath.push.frame&&!a->mapPath.push.tree&&
-     !a->mapPath.push.registration&&!a->mapPath.push.lower&&!a->mapPath.push.heldNode;
+     !a->mapPath.push.registration&&!a->mapPath.push.lower&&!a->mapPath.push.heldNode&&!a->mapPath.push.leftFrame;
  if(m->currentSource!=GSC_MAP_CUSTOM||!m->runtime||m->runtime!=a->custom244.runtime||
     !a->custom244.program||a->custom244.program!=cod1GenericMapOwner.program||
     a->custom244.module<0||a->custom244.function<0||
@@ -202,6 +219,7 @@ static int ActorCustomDeathPath(const cod1ActorRecord_t*a){
 static int ActorCustomArrivalEntry(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const unsigned counts=a->defaults.pathWords[(0x6f4-0x374)/4];
+ if(a->rawGoalCell078f!=1||a->mapPath.push.leftFrame)return 0;
  if(m->currentSource==1)
   return a->turretMount.currentStack[0]==4&&m->timer28==500&&
      a->defaults.allocation.cell025c==7&&!a->pathGraphReceipt&&!counts;
@@ -394,7 +412,7 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
     (!gunner&&!arrival&&(!a->mapPath.releasedFrame||a->mapPath.releasedFrame>=a->customReturn.frame||
      !a->mapPath.releasedSlot||!a->mapPath.releasedLeaf))||
     a->mapPath.push.selection||a->mapPath.push.frame||a->mapPath.push.tree||
-    a->mapPath.push.registration||a->mapPath.push.heldNode||a->mapPath.push.lower||
+    a->mapPath.push.registration||a->mapPath.push.heldNode||a->mapPath.push.lower||a->mapPath.push.leftFrame||
     a->mapPath.frame!=a->customReturn.frame||m->lastSelectionFrame!=a->customReturn.frame))return 0;
  if(m->currentSource==GSC_MAP_CUSTOM)
   return m->resumed4==1&&m->selectionSerial==a->customReturn.selection&&

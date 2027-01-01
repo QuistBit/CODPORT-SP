@@ -224,7 +224,7 @@ STAGE = r"""
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
 typedef struct {
- int criticalEnteredMs,painEnteredMs,force250,timer28,entered,invalid,currentSource,nativeClass268;
+ int criticalEnteredMs,base_entered_ms,painEnteredMs,force250,timer28,entered,invalid,currentSource,nativeClass268;
  int requestedClass269,requestedCategory260,lastCategory258;
  uint16_t painHeldNode;
  uint64_t lastSelectionFrame,selectionSerial,actorSerial;
@@ -247,7 +247,7 @@ typedef struct {
  struct {struct {uint64_t serial;}contact;uint64_t frame,goal,replacement,deathSelection,deathGoal;
   int deathFrom,kind,category,source,timeout,singleWait;
   uint64_t directInit,directTree;
-  struct {uint64_t selection,frame,tree,registration;} push;
+  struct {uint64_t selection,frame,tree,registration,leftFrame;} push;
  } mapPath;
  struct {uint64_t operation,serial;} spawnCompletion;
  struct {uint64_t revision;int link;} scriptedAux;
@@ -412,6 +412,35 @@ static void rootArrival(const cod1ActorRecord_t*owner){
   ++a->mapPath.timeout;assert(!ActorMapGoalFrame(&c));--a->mapPath.timeout;
   ++a->mapPath.contact.serial;assert(!ActorMapGoalFrame(&c));--a->mapPath.contact.serial;
   a->scriptedController.currentSource=3;assert(!ActorMapGoalFrame(&c)&&notified==3+reaction);
+ }
+ /* A selected transition can step outside the node radius. Only the
+  * first completed crossing is recorded. Notifications keep their
+  * usual range and resume when the feet return to the goal. */
+ {
+  const int count=notified;
+  const gentity_t oldEntity=g_entities[0];
+  const uint64_t frame=q.generation=3375;
+  memset(a,0,sizeof(*a));memset(cod1Sentients,0,sizeof(cod1Sentients));
+  a->alive=a->goal.assigned=a->goal.assignment=a->mapPath.goal=1;
+  a->mapPath.directInit=10;a->mapPath.directTree=50;
+  a->mapPath.push.frame=3369;a->mapPath.push.selection=5;
+  a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_CUSTOM;
+  a->mapPath.frame=a->scriptedController.lastSelectionFrame=frame;
+  a->scriptedController.timer28=500;a->scriptedController.selectionSerial=6;
+  a->turretMount.currentTop=2;a->turretMount.currentStack[0]=4;
+  a->turretMount.currentStack[1]=10;a->turretMount.currentStack[2]=COD1_CRITICAL_STATE;
+  a->mapPath.category=4;cod1Sentients[0].defaults.goalradius=8;
+  a->nativeData.entity.origin[1]=7;
+  memcpy(g_entities[0].r.currentOrigin,a->nativeData.entity.origin,12);
+  assert(ActorMapGoalFrame(&c)&&notified==count+1&&a->rawGoalCell078f&&!a->mapPath.push.leftFrame);
+  a->nativeData.entity.origin[1]=g_entities[0].r.currentOrigin[1]=9;
+  changed=1;assert(!ActorMapGoalFrame(&c)&&a->rawGoalCell078f&&!a->mapPath.push.leftFrame);changed=0;
+  assert(ActorMapGoalFrame(&c)&&notified==count+1&&!a->rawGoalCell078f&&a->mapPath.push.leftFrame==frame);
+  a->mapPath.frame=a->scriptedController.lastSelectionFrame=++q.generation;
+  assert(ActorMapGoalFrame(&c)&&notified==count+1&&!a->rawGoalCell078f&&a->mapPath.push.leftFrame==frame);
+  a->nativeData.entity.origin[1]=g_entities[0].r.currentOrigin[1]=7;
+  assert(ActorMapGoalFrame(&c)&&notified==count+2&&a->rawGoalCell078f&&!a->mapPath.push.leftFrame);
+  notified=count;g_entities[0]=oldEntity;
  }
  *a=save;cod1Sentients[0]=old;
 }
@@ -2546,6 +2575,8 @@ def stop_guard():
     start = select.index("static int ActorMapTraverseActive(")
     arrival += select[start:select.index("\n}", start) + 2] + "\n"
     start = step.index("static int ActorMapStepObstacles(")
+    arrival += step[start:step.index("\n}", start) + 2] + "\n"
+    start = step.index("static void ActorCustomGoalRange(")
     arrival += step[start:step.index("\n}", start) + 2] + "\n"
     start = step.index("static int ActorMapDeliverGoal(")
     arrival += step[start:step.index("\n}", start) + 2] + "\n"

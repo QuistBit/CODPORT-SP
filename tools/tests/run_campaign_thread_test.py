@@ -32,7 +32,7 @@ typedef struct {
  GscActorCallable custom244;
  char customLabel248[9];
  struct {uint64_t selection,frame,aux;GscEntityRef parent;GscActorCallable function;
-         uint64_t gunTree,arrivalTree,arrivalGoal;GscEntityRef gun;int gunSource;}customReturn;
+         uint64_t gunTree,arrivalTree,arrivalGoal,leftFrame;GscEntityRef gun;int gunSource;}customReturn;
  struct {unsigned lifeWords[32],pathWords[246],cell0774;
   struct {unsigned cell0120,cell0134,cell025c;}allocation;
  }defaults;
@@ -47,7 +47,7 @@ typedef struct {
  struct {int kind,source,category;uint64_t goal,replacement,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
          uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux,releasedQueueFrame;
          int singleWait,timeout;GscEntityRef releasedParent;
-          struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;}push;}mapPath;
+          struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration,leftFrame;unsigned lower,heldNode;}push;}mapPath;
  struct {uint64_t serial;}mapTraverse;
  struct {int source;GscEntityRef gun;uint64_t program;}mapTurret;
  struct {uint64_t actorSerial,revision;int prefix,record,link;}scriptedAux;
@@ -529,6 +529,59 @@ int main(void){
   c->currentSource=GSC_MAP_CUSTOM;c->nativeClass268=1;c->lastSelectionFrame=51;
   c->selectionSerial++;c->force250=0;
   assert(ActorCustomCurrent(&x));
+  if(replace){
+   /* The selected root moves out of range after ENTER 8. Range is
+    * live state. The proof applies only to this path, goal and MAIN. */
+   cod1ActorRecord_t moved=x;
+   moved.turretMount.currentTop=moved.critical.top=2;
+   moved.turretMount.currentStack[2]=moved.critical.stack[2]=COD1_CRITICAL_STATE;
+   moved.mapPath.frame=moved.scriptedController.lastSelectionFrame=57;
+   moved.scriptedController.criticalEnteredMs=2750;
+   assert(ActorCustomCurrent(&moved));
+#define NO_CROSS(edit) do{invalid=moved;edit;ActorCustomGoalRange(&invalid,57,0);assert(!invalid.mapPath.push.leftFrame);}while(0)
+   NO_CROSS(invalid.rawGoalCell078f=0);NO_CROSS(invalid.mapPath.frame++);
+   NO_CROSS(invalid.turretMount.currentTop=1);NO_CROSS(invalid.turretMount.currentStack[2]=9);
+   NO_CROSS(invalid.critical.top=1);NO_CROSS(invalid.critical.stack[2]=9);
+   NO_CROSS(invalid.scriptedController.criticalEnteredMs=c->base_entered_ms-1);
+   NO_CROSS(invalid.mapPath.category=3);NO_CROSS(invalid.scriptedController.timer28=215);
+   NO_CROSS(invalid.mapPath.directInit++);NO_CROSS(invalid.mapPath.directTree++);
+   NO_CROSS(invalid.mapPath.push.selection=0);NO_CROSS(invalid.mapPath.goal++);
+   NO_CROSS(invalid.scriptedController.lastSelectionFrame++);NO_CROSS(invalid.critical.command_count=2);
+#undef NO_CROSS
+   ActorCustomGoalRange(&moved,57,0);moved.rawGoalCell078f=0;
+   assert(moved.mapPath.push.leftFrame==57&&ActorCustomCurrent(&moved));
+   moved.mapPath.frame=moved.scriptedController.lastSelectionFrame=58;
+   ActorCustomGoalRange(&moved,58,0);assert(moved.mapPath.push.leftFrame==57&&ActorCustomCurrent(&moved));
+#define BAD_CROSS(edit) do{invalid=moved;edit;assert(!ActorCustomCurrent(&invalid));}while(0)
+   BAD_CROSS(invalid.mapPath.push.leftFrame=0);BAD_CROSS(invalid.mapPath.push.leftFrame=50);
+   BAD_CROSS(invalid.mapPath.push.leftFrame=59);BAD_CROSS(invalid.rawGoalCell078f=2);
+   BAD_CROSS(invalid.mapPath.push.frame=58);BAD_CROSS(invalid.mapPath.push.tree++);
+   BAD_CROSS(invalid.customReturn.selection++);BAD_CROSS(invalid.mapPath.directInit++);
+   BAD_CROSS(invalid.initialGoalAssignment++);BAD_CROSS(invalid.positionAssignment++);
+   BAD_CROSS(invalid.customReturn.leftFrame++);BAD_CROSS(invalid.mapPath.replacement++);
+#undef BAD_CROSS
+   invalid=moved;ActorCustomGoalRange(&invalid,58,1);invalid.rawGoalCell078f=1;
+   assert(!invalid.mapPath.push.leftFrame&&ActorCustomCurrent(&invalid));
+   invalid.rawGoalCell078f=0;assert(!ActorCustomCurrent(&invalid));
+   /* POP 8 and restart of 10 continue on the same initial tree. */
+   moved.turretMount.currentTop=moved.critical.top=1;
+   moved.scriptedController.selectionSerial++;
+   assert(ActorCustomCurrent(&moved)&&ActorCustomPop(&moved,2950));
+   assert(!moved.mapPath.push.leftFrame&&moved.customReturn.leftFrame==57&&
+      ActorCustomReturned(&moved,58)&&resumes==count+1);
+   invalid=moved;invalid.customReturn.leftFrame=0;assert(!ActorCustomReturned(&invalid,58));
+   invalid=moved;invalid.customReturn.leftFrame=59;assert(!ActorCustomReturned(&invalid,58));
+   invalid=moved;invalid.customReturn.arrivalGoal++;assert(!ActorCustomReturned(&invalid,58));
+   invalid=moved;invalid.customReturn.arrivalTree++;assert(!ActorCustomReturned(&invalid,58));
+   moved.mapPath.source=moved.scriptedController.currentSource=gait;
+   moved.mapPath.kind=moved.scriptedController.nativeClass268=0;
+   moved.scriptedController.selectionSerial++;moved.scriptedController.resumed4=0;
+   assert(ActorCustomResumeOwner(&moved));
+   moved.mapPath.source=moved.scriptedController.currentSource=1;
+   assert(ActorCustomResumeOwner(&moved)&&!ActorCustomArrivalEntry(&moved));
+   ++moved.mapPath.frame;++moved.scriptedController.lastSelectionFrame;
+   assert(!ActorCustomResumeOwner(&moved));resumes=count;
+  }
   for(unsigned mode=0;mode<5;mode++){
    x.defaults.allocation.cell0134=mode;
    assert(ActorCustomGroundFacing(&x)==(mode==1||(replace&&mode==3)));
@@ -542,6 +595,7 @@ int main(void){
   assert(ActorCustomReturned(&x,51)&&!ActorCustomReturned(&x,32));resumes=count;
   cod1EntityLinks[1].parent=parent;
  }
+ puts("PASS four custom transitions leaving the arrival radius, reentry, resume and stale ranges");
  puts("PASS direct node STOP PUSH10 and critical SET10, eight POP returns and stale owner refusals");
  puts("PASS ordinary and combat walk/run arrival PUSH10 path retirement, fixed angle, tree identity, POP10 mode 3 travel/STOP and stale markers");
  /* StopUseTurret followed by animcustom in the same VM wave. There
@@ -2181,6 +2235,7 @@ def main():
         imported += [read_function(select, "static int " + name + "(") for name in
                      ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomPassengerNode", "ActorCustomBase", "ActorCustomScriptQueue", "ActorCustomGroundDomain", "ActorCustomScriptOwner", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomSelectionOwner", "ActorCustomCurrent", "ActorCustomGroundFacing",
                       "ActorCustomResumeOwner", "ActorCustomArrivalMotion", "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
+        imported.append(read_function(actor / "g_cod1_actor_path_step.inc", "static void ActorCustomGoalRange("))
         imported += [read_function(visit, "static int " + name + "(") for name in
                      ("ActorCustomPopState", "ActorCustomPop")]
         (path / "pop.c").write_text(POP.replace("/* imported POP */", "\n".join(imported)), encoding="utf-8")

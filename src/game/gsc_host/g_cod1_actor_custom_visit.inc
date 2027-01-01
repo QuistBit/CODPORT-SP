@@ -22,9 +22,10 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
  cod1ActorActualState_t actual;
  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
  cod1ActorStateCallbacks_t cb={a,ActorCustomPopState};
+ const int arrival=ActorCustomArrival(a);
  if(!ActorCustomCurrent(a)||queue.command_count||queue.top!=1||queue.stack[1]!=10||
     a->scriptedController.revision>=UINT64_MAX-3||a->scriptedController.selectionSerial==UINT64_MAX||
-    !a->scriptedAux.revision||(a->turretMount.currentStack[0]!=3&&!ActorCustomArrival(a)&&
+    !a->scriptedAux.revision||(a->turretMount.currentStack[0]!=3&&!arrival&&
      (!a->mapPath.releasedSelection||a->mapPath.releasedSelection>=a->scriptedController.selectionSerial))||
     !Cod1ActorCriticalAppend(&queue,3,0))return 0;
  --queue.top;
@@ -43,7 +44,8 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
   a->customReturn.gunTree=a->mapPath.push.tree;
   a->customReturn.gunSource=a->mapTurret.source;
   a->customReturn.gun=a->mapTurret.gun;
- }else if(ActorCustomArrival(a)){
+ }else if(arrival){
+  a->customReturn.leftFrame=a->mapPath.push.leftFrame;
   a->customReturn.arrivalTree=a->mapPath.push.tree;
   a->customReturn.arrivalGoal=a->mapPath.goal;
  }
