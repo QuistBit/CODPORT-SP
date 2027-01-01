@@ -832,6 +832,36 @@ static int ActorMapApproachWait(const cod1ActorRecord_t*a,int now){
      now==level.time&&now>=0&&a->mapPath.timeout>now&&
      a->defaults.allocation.cell0120==4&&ActorMapRetainedStop(a);
 }
+/* The goal can be reached during STOP while state 8 still owns the
+ * animation. If the direct yield expires before POP, 215 must retire
+ * the route on RESUME without extending the wait or changing its peer.
+ * Bind the actual queued transition, then verify it in the same visit. */
+static int ActorMapApproachPop(C1MapPathOperation*op,const cod1ActorRecord_t*a,int now,int resumed){
+ const uint64_t frame=op->frame.request.generation;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ if(!a->alive||!a->combat.active||a->turretMount.currentStack[0]!=2||
+    a->critical.stack[0]!=2||a->critical.top||a->rawGoalCell078f!=1||
+    now!=level.time||now<0||a->mapPath.timeout<=0||a->mapPath.timeout>now||
+    a->mapPath.singleWait||m->timer28!=215||m->currentSource!=1||a->mapPath.source!=1||
+    a->mapPath.kind||a->mapPath.category!=7||a->defaults.allocation.cell025c!=7||
+    a->defaults.allocation.cell0120!=4||!frame||!m->selectionSerial||
+    m->lastSelectionFrame!=frame-1||a->mapPath.frame!=m->lastSelectionFrame||
+    a->mapPath.goal!=a->goal.assignment||a->pathGraphReceipt!=a->goalGraphReceipt||
+    a->combat.receipt!=a->goalGraphReceipt||ActorMapYieldState(a)!=1||
+    C1PFShort(p,0x38a)!=(int)a->avoidance77c.owner.slot)return 0;
+ if(resumed)return !a->turretMount.currentTop&&!a->critical.command_count&&
+    op->approachPop.selection==m->selectionSerial&&op->approachPop.goal==a->goal.assignment&&
+    op->approachPop.graph==a->pathGraphReceipt&&op->approachPop.until==a->mapPath.timeout&&
+    op->approachPop.counts==C1PFWord(p,0x380)&&op->approachPop.peer.serial==a->avoidance77c.serial&&
+    ActorRefEqual(&op->approachPop.peer.owner,&a->avoidance77c.owner);
+ if(op->approachPop.selection||a->critical.command_count!=1||a->critical.commands[0].operation!=3||
+    a->critical.commands[0].state||!ActorMapCriticalStopOwner(a)||!ActorMapRetainedStop(a))return 0;
+ op->approachPop.selection=m->selectionSerial;op->approachPop.goal=a->goal.assignment;
+ op->approachPop.graph=a->pathGraphReceipt;op->approachPop.until=a->mapPath.timeout;
+ op->approachPop.counts=C1PFWord(p,0x380);op->approachPop.peer=a->avoidance77c;
+ return 1;
+}
 static int ActorMapCoverThink(C1MapEngagement*c){
  cod1ActorRecord_t*a=c->actor;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -1061,7 +1091,11 @@ coverVisit:
  }
  if(m->timer28==214||m->timer28==215){
   stage=7;
-  if(!ActorMapApproachWait(a,now))goto fail;
+  if(operation->approachPop.selection){
+   if(!ActorMapApproachPop(operation,a,now,1))goto fail;
+  }else{
+   if(!ActorMapApproachWait(a,now))goto fail;
+  }
   if(m->timer28==215&&!a->rawGoalCell078f&&!C1PFShort(path,0x380)&&
      !ActorMapCombatGoalPath(&c,&enemy))goto fail;
   if(!a->rawGoalCell078f&&C1PFShort(path,0x380)>0){

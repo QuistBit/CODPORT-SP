@@ -8,6 +8,7 @@
 typedef struct {
  C1MapPoseCall frame;
  uint64_t firstInit,releasedTurret,traverseSelection,customSelection;
+ struct {uint64_t selection,goal,graph;int until;unsigned counts;Cod1ObservationTarget peer;} approachPop;
  int traverseSource;
  struct {uint64_t selection;int key,previous;} mount;
  const GscActorControllerPrefixRun*returned;
@@ -1003,7 +1004,12 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   }else if(ActorMapCoverExitQueued(a)){
    C1MapEngagement leave={l,a,cod1Sentients+l->sentientIndex,q->now,c,s,id};
    if(!ActorMapChangeCover(&leave,2))goto done;
-  }else if(!ActorMapConsumeState(a,q->now,0))goto done;
+  }else{
+   /* Only the actual queued POP may carry a completed approach through
+    * RESUME. The same operation rechecks the pair after observation. */
+   ActorMapApproachPop(c,a,q->now,0);
+   if(!ActorMapConsumeState(a,q->now,0))goto done;
+  }
  }
  if(!run&&a->turretMount.currentTop){
   int limit=ActorMapCriticalLimit(q->now,m->criticalEnteredMs);

@@ -68,6 +68,7 @@ typedef struct {
  struct {struct {struct {cod1ActorLease_t lease;}owner;}clock;
   struct {struct {struct {int program;}bank;}binding;uint64_t generation;}request;}frame;
  uint64_t traverseSelection;int traverseSource;
+ struct {uint64_t selection,goal,graph;int until;unsigned counts;Cod1ObservationTarget peer;} approachPop;
  cod1ActorRecord_t actor;cod1SentientRecord_t sentient;
  int firstInit,returned,interrupt,cover;
 } C1MapPathOperation;
@@ -319,6 +320,52 @@ static void releaseDuringTransition(void){
   n++;
  }
  printf("PASS %d yield releases at, before and after the selected stop delay, no cursor or timer changes\n",n);
+}
+static void arriveDuringStop(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ for(int dt=0;dt<=500;dt+=50){
+  enter(215,0);
+  a->mapPath.source=a->scriptedController.currentSource=1;
+  a->scriptedController.selectionSerial=17;
+  a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+  op.frame.request.generation=a->mapPath.frame+1;
+  a->rawGoalCell078f=1;a->defaults.allocation.cell0120=4;
+  a->turretMount.currentTop=a->critical.top=1;
+  a->critical.stack[0]=2;
+  a->turretMount.currentStack[1]=a->critical.stack[1]=COD1_CRITICAL_STATE;
+  assert(Cod1ActorCriticalEnd(&a->critical,0)==COD1_CRITICAL_LEFT);
+  level.time=a->mapPath.timeout+dt;
+  assert(ActorMapRetainedStop(a)&&!ActorMapApproachWait(a,level.time));
+  assert(!ActorMapApproachPop(&op,a,level.time,1));
+#define BAD_POP(x) do{++(x);assert(!ActorMapApproachPop(&op,a,level.time,0));--(x);}while(0)
+  BAD_POP(a->critical.commands[0].operation);BAD_POP(a->critical.commands[0].state);
+  BAD_POP(a->critical.command_count);BAD_POP(a->turretMount.currentStack[1]);
+  BAD_POP(a->avoidance778.serial);BAD_POP(a->avoidance77c.serial);BAD_POP(a->mapPath.singleWait);
+  BAD_POP(a->mapPath.frame);BAD_POP(op.frame.request.generation);
+  BAD_POP(a->defaults.allocation.cell025c);BAD_POP(a->defaults.allocation.cell0120);
+  BAD_POP(a->scriptedController.timer28);BAD_POP(a->mapPath.category);
+  BAD_POP(a->rawGoalCell078f);BAD_POP(a->combat.receipt);
+#undef BAD_POP
+  assert(!op.approachPop.selection);
+  cod1ActorRecord_t saved=*a;
+  assert(ActorMapApproachPop(&op,a,level.time,0)&&!memcmp(a,&saved,sizeof(saved)));
+  assert(!ActorMapApproachPop(&op,a,level.time,0)&&!ActorMapApproachPop(&op,a,level.time,1));
+  a->turretMount.currentTop=a->critical.command_count=0;saved=*a;
+  assert(!!ActorMapRetainedStop(a)==(dt==0)&&!ActorMapApproachWait(a,level.time));
+  assert(ActorMapApproachPop(&op,a,level.time,1)&&!memcmp(a,&saved,sizeof(saved)));
+#define BAD_RESUME(x) do{++(x);assert(!ActorMapApproachPop(&op,a,level.time,1));--(x);}while(0)
+  BAD_RESUME(a->avoidance778.serial);BAD_RESUME(a->avoidance77c.serial);
+  BAD_RESUME(a->critical.command_count);BAD_RESUME(a->turretMount.currentTop);
+  BAD_RESUME(a->scriptedController.selectionSerial);BAD_RESUME(a->rawGoalCell078f);
+  BAD_RESUME(a->pathGraphReceipt);BAD_RESUME(a->mapPath.goal);BAD_RESUME(a->mapPath.frame);
+  BAD_RESUME(op.approachPop.selection);BAD_RESUME(op.approachPop.graph);
+  BAD_RESUME(op.approachPop.until);BAD_RESUME(op.approachPop.counts);BAD_RESUME(op.approachPop.goal);
+  BAD_RESUME(op.approachPop.peer.serial);BAD_RESUME(op.approachPop.peer.owner.generation);
+#undef BAD_RESUME
+  C1PFSetShort(a->defaults.pathWords,0x38a,2047);
+  assert(!ActorMapApproachPop(&op,a,level.time,1));
+ }
+ puts("PASS arrival during STOP with an expired direct yield, actual POP and same-visit peer checks");
 }
 static void waitDuringSearch(void){
  const int categories[]={1,2,3,4,7},waits[]={1,50,100,150,200,250,300,350,400,450,499,500};
@@ -1094,6 +1141,7 @@ int main(void){
  }
  puts("PASS first touching neighbour, independent target, two moving gaits and five stale reads");
  releaseDuringTransition();
+ arriveDuringStop();
  waitDuringSearch();
  crossing();
  relay();
