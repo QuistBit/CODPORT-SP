@@ -214,8 +214,38 @@ static void differential(void){
     assert(!state_fields_reserve_free(&vm,1,1)&&vm.error[0]);
     chains();state_fields_release(&vm);
 }
+static void respawn(void){
+    Value a={0},neighbor,other,future,level={0};
+    fresh();
+    a.kind=V_ENTITY;a.entity.epoch=8;a.entity.slot=375;a.entity.generation=1;
+    neighbor=other=future=a;
+    neighbor.entity.slot++;
+    other.entity.epoch++;
+    future.entity.generation=UINT32_MAX;
+    level.kind=V_LEVEL;
+    publish(0,neighbor,"ally",1);publish(1,other,"ally",1);publish(2,future,"ally",1);
+    publish(3,level,"ally",1);vm.state_fields[3].value=a;
+    for(unsigned i=1;i<=2048;++i){
+        Value previous=a;
+        a.entity.generation=i;
+        int base=(i&1)?4:12;
+        for(int j=0;j<8;++j){
+            char key[24];
+            snprintf(key,sizeof(key),"property%d",j);
+            publish(base+j,a,key,1);
+        }
+        state_fields_retire_predecessors(&vm,&a.entity);
+        assert(check(&a,"property0")==base&&check(&a,"property7")==base+7);
+        if(i>1)assert(check(&previous,"property0")==-1&&check(&previous,"property7")==-1);
+        assert(state_fields_used(&vm)==12&&check(&level,"ally")==3);
+        assert(vm.state_fields[3].value.entity.generation==1);
+        assert(check(&neighbor,"ally")==0&&check(&other,"ally")==1&&check(&future,"ally")==2);
+        if(!(i%128))chains();
+    }
+    state_fields_release(&vm);
+}
 int main(void){
-    result_size();arena();collect();differential();
+    result_size();arena();collect();differential();respawn();
     assert(hits>0&&checks>hits);
     printf("PASS state index checks=%u hits=%u misses=%u slot limit=%d\n",
            checks,hits,checks-hits,GSC_STATE_FIELD_OWNED_LIMIT);

@@ -208,6 +208,11 @@ static int execute_inherited_entity_entry(GscRuntime *r,const GscInheritedEntity
     if(!inherit_entity_fields(r,&request.inheritance,&result.copied,host.validate_copy,host.user)) {
         inherited_entry_error(error,size,r->error[0]?r->error:"inherited field copy refused");goto done;
     }
+    /* Only the coordinated actor spawn commits a native slot rollover.
+     * The inheritance guard has checked both live allocations and their
+     * identities. Leave arbitrary inheritance and caller entries alone. */
+    if(spawning&&request.inheritance.source.slot!=request.entry.entity.slot)
+        state_fields_retire_predecessors(r,&request.entry.entity);
     result.stage=GSC_INHERITED_ENTRY_FIELDS;
     memset(&produced,0,sizeof(produced));memset(why,0,sizeof(why));borrowed=request.inheritance;
     r->advancing=1;r->entity_prepare_busy=1;

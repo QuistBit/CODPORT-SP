@@ -296,6 +296,20 @@ static void state_fields_retire_entity(GscRuntime *r,const GscEntityRef *owner) 
             state_field_erase(r,n);
     }
 }
+/* A native corpse can leave GAME without a script delete transaction.
+ * A validated new spawn proves that lower generations of this slot in
+ * the same map have retired. Never follow or clear values held by other
+ * owners, including level aliases to the previous allocation. */
+static void state_fields_retire_predecessors(GscRuntime *r,const GscEntityRef *current) {
+    int n,end=state_fields_scan_end(r);
+    if(current->generation<=1)return;
+    for(n=0;n<end;++n){
+        const StateField *field=r->state_fields+n;
+        if(field->used&&field->owner_kind==V_ENTITY&&field->owner.epoch==current->epoch&&
+           field->owner.slot==current->slot&&field->owner.generation<current->generation)
+            state_field_erase(r,n);
+    }
+}
 /* Unregistered HUD properties belong to the script allocation. Retire
  * its array roots on destruction, even if a stale script alias survives. */
 static void state_fields_retire_hud(GscRuntime *r,const GscHudElemRef *owner){
