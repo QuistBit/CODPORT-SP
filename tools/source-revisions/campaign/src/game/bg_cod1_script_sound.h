@@ -269,7 +269,21 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
   if(!Cod1SS_PlaybackPath(values[FILEPATH],v.path,
       v.streamed&&(loopMode==1||(!loopMode&&Cod1SS_Equal(values[CHANNEL],"local")))))
       return Cod1SS_Fail(diag,COD1_SS_REASON_PATH,line);
-  if(!Cod1SS_Sequence(values[SEQUENCE],&v.sequence)||!Cod1SS_Number(values[VMIN],1,&v.volume_min)||!Cod1SS_Number(values[VMAX],v.volume_min,&v.volume_max)||!Cod1SS_Number(values[PMIN],1,&v.pitch_min)||!Cod1SS_Number(values[PMAX],v.pitch_min,&v.pitch_max)||!Cod1SS_Number(values[DMIN],120,&v.dist_min)||!Cod1SS_Number(values[DMAX],0,&v.dist_max)||!Cod1SS_Number(values[PROB],1,&v.probability)||v.volume_max<v.volume_min||v.pitch_max<v.pitch_min||v.pitch_min<=0)return Cod1SS_Fail(diag,COD1_SS_REASON_NUMBER,line);
+  if(!Cod1SS_Sequence(values[SEQUENCE],&v.sequence)||
+     !Cod1SS_Number(values[VMIN],1,&v.volume_min)||!Cod1SS_Number(values[VMAX],v.volume_min,&v.volume_max)||
+     !Cod1SS_Number(values[PMIN],1,&v.pitch_min)||!Cod1SS_Number(values[PMAX],v.pitch_min,&v.pitch_max)||
+     !Cod1SS_Number(values[DMIN],120,&v.dist_min)||!Cod1SS_Number(values[DMAX],0,&v.dist_max)||
+     !Cod1SS_Number(values[PROB],1,&v.probability)||v.pitch_max<v.pitch_min||v.pitch_min<=0)
+    return Cod1SS_Fail(diag,COD1_SS_REASON_NUMBER,line);
+  if(v.volume_max<v.volume_min){
+   /* Some loaded effects supply the two gain endpoints in descending
+    * order. Normalize the interval before the mixer checks its maximum.
+    * Keep stream, loop and missing endpoint validation unchanged. */
+   const float high=v.volume_min;
+   if(loopMode||v.streamed||values[CHANNEL][0]||
+      !values[VMIN][strspn(values[VMIN]," \t")])return Cod1SS_Fail(diag,COD1_SS_REASON_NUMBER,line);
+   v.volume_min=v.volume_max;v.volume_max=high;
+  }
   if(!values[CHANNEL][0])strcpy(v.channel,"auto");else {
    static const char *allowed[]={"auto","body","weapon","voice","item","local"};int found=0;for(k=0;k<6;++k)if(Cod1SS_Equal(values[CHANNEL],allowed[k])){strcpy(v.channel,allowed[k]);found=1;break;}
    if(!found)return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);

@@ -37,6 +37,8 @@ static void table(const char *csv,size_t bytes,const char *alias,const char *map
         assert(a.count==n&&b.count==n);
         for(unsigned j=0;j<n;j++){
             assert(a.variants[j].sequence==b.variants[j].sequence);
+            assert(a.variants[j].volume_min==b.variants[j].volume_min);
+            assert(a.variants[j].volume_max==b.variants[j].volume_max);
             assert(!strcmp(a.variants[j].path,b.variants[j].path));
         }
     }
@@ -50,7 +52,30 @@ static void table(const char *csv,size_t bytes,const char *alias,const char *map
     assert(selected==n);
     Cod1SS_AbsentReset56(&cache);
 }
+static void descending(void){
+    const char csv[]="name,file,vol_min,vol_max,pitch_min,pitch_max,channel,type,loop,loadspec\n"
+        "lever,fx/lever.wav,1.2,.92,,,,loaded,,alpha\n"
+        "stream,fx/lever.wav,1.2,.92,,,,streamed,,alpha\n"
+        "pitch,fx/lever.wav,.92,1.2,1.2,.92,,,,alpha\n"
+        "voice,fx/lever.wav,1.2,.92,,,voice,,,alpha\n"
+        "negative,fx/lever.wav,1,-1,,,,,,alpha\n"
+        "missing,fx/lever.wav,  ,.92,,,,,,alpha\n"
+        "loop,fx/lever.wav,1.2,.92,,,,,looping,alpha\n";
+    const char *invalid[]={"stream","pitch","voice","negative","missing","loop"};
+    Cod1SSPlan a={0};Cod1SSDiagnostic d={0};
+    table(csv,sizeof(csv)-1,"lever","alpha",1);
+    assert(Cod1ScriptSoundParseTable(csv,sizeof(csv)-1,"lever","alpha",&a,&d)==COD1_SS_RESOURCE_READY);
+    assert(a.count==1&&a.variants[0].volume_min==.92f&&a.variants[0].volume_max==1.2f);
+    for(unsigned i=0;i<sizeof(invalid)/sizeof(*invalid);i++){
+        assert(Cod1ScriptSoundParseTableMode(csv,sizeof(csv)-1,invalid[i],"alpha",&a,&d,
+                                            COD1_SS_CAMPAIGN_VOICE_PROFILE,i==5)
+               ==COD1_SS_RESOURCE_HELD);
+        assert(d.reason==COD1_SS_REASON_NUMBER&&d.line==3+i);
+        assert(a.count==1&&a.variants[0].volume_max==1.2f);
+    }
+}
 int main(int argc,char **argv){
+    descending();
     const char map[]="maps\\Alpha.BSP";
     const char csv[]="name,sequence,file,dist_min,dist_max,loadspec\n"
         "fx,1,fx/m.wav,180,1400,all_mp\n"
@@ -80,6 +105,9 @@ int main(int argc,char **argv){
         assert(bytes&&bytes<sizeof(data)&&feof(stdin)&&!ferror(stdin));
         table(data,bytes,"bullet_small_flesh","maps/brecourt.bsp",8);
         table(data,bytes,"bullet_large_flesh","brecourt",9);
+        table(data,bytes,"misc_bust","chateau",1);
+        table(data,bytes,"misc_noise","chateau",1);
+        table(data,bytes,"misc_turn","chateau",1);
         puts("PASS 17 campaign impact variants on the installed sound table");
     }
     return 0;
