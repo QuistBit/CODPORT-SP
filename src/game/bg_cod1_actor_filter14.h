@@ -137,6 +137,24 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
     return 1;
 }
 
+/* At the minimum turn budget 61AE0 has discarded the long lookahead.
+ * A positive cursor marks an active bend. Once past a stationary peer
+ * or the player, a second bend would turn the actor back. Require
+ * separation on the actual stride, the current leg and the next tangent.
+ * Keep paired waits, close contact and crossing traffic on the normal
+ * detour path, including any turn back toward the obstacle. */
+static int C1AF14PassedAlly(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
+    float a,float b,float squared,int held){
+    const float x=(float)((double)v->delta[0]*20),y=(float)((double)v->delta[1]*20);
+    return !held&&v->category==1&&C1PFShort(p,0x384)>0&&squared>=1406.25f&&
+        r->team==v->members[v->owner].team&&!r->enemy&&
+        (r->player||(r->kind==C1AF14_ACTOR&&!r->link.driver&&!r->delta[0]&&!r->delta[1]))&&
+        (double)x*x+(double)y*y>=1.0&&
+        (double)a*x+(double)b*y<0&&
+        (double)a*C1PFFloat(p,0x398)+(double)b*C1PFFloat(p,0x39c)<0&&
+        (double)a*C1PFFloat(p,0x3a4)+(double)b*C1PFFloat(p,0x3a8)<0;
+}
+
 /* GAME 53A56 through 53DBC. The client is projected against
  * the Actor motion before the route tangent. A candidate in either
  * corridor can still require the second pass. Only admit a proven skip.
@@ -145,7 +163,8 @@ static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C
     float a,float b,float x,float y,float speed,float projection,float squared,int held){
     float t,lateralX,lateralY,d,dx,dy;
     int first;
-    if(C1PFFloat(p,0x3b0)<=.001f)return 0;
+    float budget=C1PFFloat(p,0x3b0);
+    if(budget<=.001f)return budget==.001f&&C1AF14PassedAlly(p,v,r,a,b,squared,held);
     t=(float)((double)projection*(float)(1.0/speed));
     lateralX=(float)((double)a-(double)t*x);
     lateralY=(float)((double)b-(double)t*y);

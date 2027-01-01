@@ -14,7 +14,7 @@ CHECK = r"""
 #include <stdint.h>
 #include <math.h>
 #include <string.h>
-#include "bg_cod1_actor_filter14.h"
+#include "bg_cod1_actor_detour14.h"
 static int check(int count,int flags,float x,float y,float nx,float ny,float look,int team,int tail){
  C1AF14Frame v={0},before;
  C1AF14Stage step={0};
@@ -325,6 +325,69 @@ static void retainedPlayer(void){
  assert(C1AF14Scan(p,&v,&step)&&step.store770&&!C1AF14KeepsPath(&v,&step));
  puts("PASS delay and cleared-peer pauses keep the route, pending actor contact excluded");
 }
+/* A short lookahead can keep selecting a peer that both segments
+ * and the current stride are moving away from. Keep the two sides of
+ * each encounter symmetric. Crossing and near peers still need a bend. */
+static void passedAlly(void){
+ const float samples[][4]={{51.97f,-130.31f,.012f,1.f},{-21.19f,-62.53f,-.31f,.95f},
+    {-90.86f,-2.29f,.83f,.55f},{-76.89f,-2.05f,.86f,.51f}};
+ int released=0,kept=0;
+ for(unsigned row=0;row<sizeof(samples)/sizeof(samples[0]);row++)
+ for(int client=0;client<2;client++)for(int swap=0;swap<2;swap++)for(int axis=0;axis<4;axis++){
+  unsigned char p[C1PF_BYTES]={0},old[C1PF_BYTES];
+  C1AF14Frame v={0},before;
+  C1AF14Member *r=v.members+1;
+  C1AF14Stage step;
+  float tx=(axis&1?-1:1)*samples[row][swap],ty=(axis&2?-1:1)*samples[row][1-swap];
+  float x=(axis&1?-1:1)*samples[row][2+swap],y=(axis&2?-1:1)*samples[row][3-swap];
+  for(int i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+  v.members[0].kind=C1AF14_ACTOR;v.members[0].team=2;v.members[0].slot=304;
+  r->kind=client?C1AF14_OTHER:C1AF14_ACTOR;r->player=client;
+  r->team=2;r->slot=client?0:307;r->motionKnown=r->goalKnown=1;r->hit=2047;
+  r->trBase[0]=tx;r->trBase[1]=ty;
+  v.empty778=1;v.now=127250;v.mask=0x2820011;v.interval=128;v.category=1;
+  v.delta[0]=x*9;v.delta[1]=y*9;v.velocity[0]=v.delta[0]*20;v.velocity[1]=v.delta[1]*20;
+  C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x38a,2047);
+  C1PFSetFloat(p,0x398,x);C1PFSetFloat(p,0x39c,y);C1PFSetFloat(p,0x3a4,x);C1PFSetFloat(p,0x3a8,y);
+  C1PFSetShort(p,0x384,1);
+  C1PFSetFloat(p,0x3ac,row==0?25.34f:row==1?.97f:74.84f);
+  C1PFSetWord(p,0x3b8,0x12);C1PFSetFloat(p,0x3b0,32768);
+  for(int n=0;n<20;++n)assert(C1PFFeedback(p,p,0));
+  assert(C1PFFloat(p,0x3b0)==.001f);
+  before=v;memcpy(old,p,sizeof(p));
+  assert(C1AF14Scan(p,&v,&step)&&!step.nearKind&&step.classified==0);
+  assert(!memcmp(p,old,sizeof(p))&&!memcmp(&before,&v,sizeof(v)));released++;
+#define KEEP(edit) do{v=before;memcpy(p,old,sizeof(p));edit; \
+ assert(C1AF14Scan(p,&v,&step)&&step.classified==-1&&step.nearIndex==1);kept++;}while(0)
+  KEEP(r->trBase[0]=-tx;r->trBase[1]=-ty);
+  KEEP(r->trBase[0]=tx*.2f;r->trBase[1]=ty*.2f);
+  KEEP(v.delta[0]=v.delta[1]=0);
+  KEEP(v.delta[0]=-x*9;v.delta[1]=-y*9);
+  KEEP(C1PFSetFloat(p,0x398,-x);C1PFSetFloat(p,0x39c,-y));
+  KEEP(C1PFSetFloat(p,0x3a4,-x);C1PFSetFloat(p,0x3a8,-y));
+  KEEP(v.category=7);KEEP(v.inRange=1);
+  KEEP(C1PFSetShort(p,0x384,0));KEEP(C1PFSetShort(p,0x384,-1));
+  if(!client)KEEP(r->delta[0]=-x*.08f;r->delta[1]=-y*.08f;v.members[0].slot=318;v.interval=160);
+#undef KEEP
+  v=before;memcpy(p,old,sizeof(p));
+  /* A carried tail still runs its own 60-unit release check.
+   * Neither branch may start a fresh turn or consume the cursor. */
+  for(int near=0;near<2;near++){
+   unsigned char out[C1PF_BYTES];
+   C1PFSetShort(p,0x38a,r->slot);
+   if(near){r->trBase[0]=-x*53;r->trBase[1]=-y*53;}
+   assert(C1AF14Scan(p,&v,&step)&&!step.nearKind&&step.classified==-1);
+   assert(C1AD14Try(out,p,&v,&step,r->trBase,500,NULL,NULL,NULL));
+   assert(step.classified==0&&C1PFShort(out,0x384)==1&&C1PFShort(out,0x38a)==(near?r->slot:2047));
+  }
+  v=before;memcpy(p,old,sizeof(p));
+  /* A farther obstacle ahead of this actor must win the scan. */
+  v.members[2]=v.members[1];v.members[2].kind=C1AF14_ACTOR;v.members[2].slot=309;
+  v.members[2].player=0;v.members[2].trBase[0]=160*x;v.members[2].trBase[1]=160*y;
+  assert(C1AF14Scan(p,&v,&step)&&step.classified==-1&&step.nearIndex==2);
+ }
+ printf("PASS %d receding allies with a farther blocker and %d retained corridor checks\n",released,kept);
+}
 static void alliedPlayer(void){
  C1AF14Frame v={0};C1AF14Stage step={0};
  unsigned char path[C1PF_BYTES]={0};
@@ -364,7 +427,7 @@ static void alliedPlayer(void){
  puts("PASS allied and neutral player corridors, first selection, start, retry, and untyped peers");
 }
 int main(void){
- alliedPlayer();detached();movingActor();retainedPlayer();oncoming();opposingRelay();firstPath();
+ passedAlly();alliedPlayer();detached();movingActor();retainedPlayer();oncoming();opposingRelay();firstPath();
  int n=0;
  for(int i=-5000;i<=5000;i++){
   float y=(float)i/100;
