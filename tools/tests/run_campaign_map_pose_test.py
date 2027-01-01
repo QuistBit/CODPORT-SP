@@ -11,10 +11,10 @@ FIXTURE = r"""
 #include <stdio.h>
 #include <string.h>
 typedef struct {int epoch;} GscEntityRef;
-typedef struct {union {int index,actorIndex;};} cod1ActorLease_t;
+typedef struct {union {int index,actorIndex;};GscEntityRef entity;} cod1ActorLease_t;
 typedef struct {int gameTime,topology,modelCount,boneCount;} cod1DObjPoseRequest_t;
 typedef struct {const cod1DObjPoseRequest_t*borrowed;cod1DObjPoseRequest_t request;} C1PhysicalDObjPose;
-typedef struct {int tick,partial,bank,record,identity,frame,gameFrame;} C1MapEyeRead;
+typedef struct {int tick,partial,bank,record,identity,frame,gameFrame,shotSelection,shotRevision;} C1MapEyeRead;
 typedef struct {
  struct {int tick;} header;
  int frame,gameFrame,identity,scripted,pendingMuzzle;
@@ -46,11 +46,39 @@ static int step(void){
  if(stage==expire)clockPose.bank++;
  return stage!=refuse;
 }
-static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify){
- if(!step()||l->index!=11)return 0;
- if(verify)return !memcmp(&clockPose,out,sizeof(*out));
- *out=clockPose;
+enum {COD1_ACTOR_CAPACITY=12};
+typedef struct {int selectionSerial,revision;} cod1ActorScriptedController_t;
+typedef struct {struct {int mounted,currentStack[2];}turretMount;int alive;cod1ActorScriptedController_t scriptedController;} cod1ActorRecord_t;
+static cod1ActorRecord_t cod1Actors[COD1_ACTOR_CAPACITY];
+static struct {int suppressed;} cod1FaceFrames[COD1_ACTOR_CAPACITY];
+static int hitReadFault,hitReads;
+static int ActorMapCurrentHitLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ if(e->epoch!=9||cod1Actors[11].alive||cod1Actors[11].turretMount.currentStack[0]!=6)return 0;
+ ++hitReads;l->index=11;l->entity=*e;
+ if(hitReadFault==1)l->entity.epoch++;
+ if(hitReads>1){
+  if(hitReadFault==2)return 0;
+  if(hitReadFault==3)cod1Actors[11].scriptedController.selectionSerial++;
+  if(hitReadFault==4)cod1Actors[11].scriptedController.revision++;
+  if(hitReadFault==5)cod1FaceFrames[11].suppressed=0;
+ }
  return 1;
+}
+static int ActorMapEyeReadScoped(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify,
+ int allowed,const cod1ActorScriptedController_t*shot){
+ C1MapEyeRead copy;
+ if(!step()||l->index!=11||allowed||!!shot!=!!cod1FaceFrames[11].suppressed)return 0;
+ copy=clockPose;
+ if(shot){
+  if(shot!=&cod1Actors[11].scriptedController||now!=clockPose.tick||clockPose.partial)return 0;
+  copy.shotSelection=shot->selectionSerial;copy.shotRevision=shot->revision;
+ }
+ if(verify)return !memcmp(&copy,out,sizeof(*out));
+ *out=copy;
+ return 1;
+}
+static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify){
+ return ActorMapEyeReadScoped(l,now,out,verify,0,NULL);
 }
 static int ActorMapDropCurrent(void*p){return p==&storage;}
 static int ActorMapDropTagOwned(const C1FActorTagCall*c,uint64_t*r){
@@ -100,8 +128,6 @@ static int ActorFacePhysicalPose(C1MapCollisionRead*v,const GscEntityRef*actor){
  published++;return 1;
 }
 enum {C1_POSE_DEATH_HIT=4};
-typedef struct {struct {int mounted,currentStack[2];}turretMount;int alive;} cod1ActorRecord_t;
-static cod1ActorRecord_t cod1Actors[12];
 static int mode,selected,mountedPhysical;
 static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return l&&mountedPhysical&&mode==2;}
 static int ActorGoalLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==0;}
@@ -135,13 +161,17 @@ static void attempt(int fault,int change,int op,int expected){
  cod1DObjPoseRequest_t req={1500,104,4,113};
  C1PhysicalDObjPose call={&req,req};
  GscEntityRef actor={9};
- cod1ActorLease_t lease={11};
+ cod1ActorLease_t lease={11,{9}};
  cod1NativeDObjEnabled=stage=published=acquired=released=0;
  cod1GenericMapOwner.program=1;cod1GenericEpoch=otherCalls=0;
  refuse=fault;expire=change;
  clockPose=(C1MapEyeRead){1500,0,13,91,92,47,304};
- previousStage=readFault=0;cod1Actors[11].alive=(op!=22&&op!=31);
- cod1Actors[11].turretMount.currentStack[0]=op==31?6:2;
+ previousStage=readFault=hitReads=0;hitReadFault=op>=32?op-32:0;
+ cod1Actors[11].alive=(op!=22&&op<31)||op==38;
+ cod1Actors[11].turretMount.currentStack[0]=op>=31?6:2;
+ cod1Actors[11].scriptedController=(cod1ActorScriptedController_t){30,323};
+ cod1FaceFrames[11].suppressed=op>=32;
+ if(op==39)clockPose.tick=1450;
  model.topology=(Topology){104,4,113};
  memset(&storage,0,sizeof(storage));
  storage.scripted=1;storage.lease=lease;storage.genericBefore.revision=91;
@@ -173,7 +203,12 @@ static void attempt(int fault,int change,int op,int expected){
  case 30:clockPose.frame=0;break; /* published INIT, first advance pending */
   case 25:case 26:case 27:case 28:case 29:clockPose.tick=1450;readFault=op-24;break;
  }
- assert(ActorMapPhysicalPose(&call,&actor,&lease)==expected);
+ {
+  int result=ActorMapPhysicalPose(&call,&actor,&lease);
+  if(result!=expected)fprintf(stderr,"pose op=%d fault=%d change=%d hits=%d step=%d got=%d\n",
+                               op,fault,change,hitReads,stage,result);
+  assert(result==expected);
+ }
  assert(!cod1FaceTagBusy&&!cod1FaceTagOperation&&acquired==released);
  assert(otherCalls==(op>=17&&op<=20));
  if(expected)assert(previousStage==(op==21||op==22||op==31));
@@ -186,8 +221,8 @@ int main(void){
  storage.sourcePose=3;assert(ActorMapLocalPoseOwned(&storage));
  storage.context=NULL;assert(!ActorMapLocalPoseOwned(&storage));
  int count,i;
- for(int t=0;t<3;t++){
-  int open=t==2?30:t;
+ for(int t=0;t<4;t++){
+  int open=t==3?32:t==2?30:t;
   attempt(0,0,open,1);
   count=stage;
   for(i=1;i<=count;i++)attempt(i,0,open,0);
@@ -203,6 +238,10 @@ int main(void){
   for(i=2;i<=total;i++)attempt(0,i,prior,0);
  }
  for(i=23;i<=29;i++)attempt(0,0,i,0);
+ attempt(0,0,32,1);
+ assert(hitReads>1&&!previousStage);
+ for(i=33;i<=39;i++)attempt(0,0,i,0);
+ puts("PASS suppressed collision revalidates the physical owner and death selection at every pose fence");
  printf("PASS physical map pose INIT/open/closed, previous live and pending, %d refusals, %d invalidations and 17 mismatched owners, separate ordinary provider\n",2*count,2*(count-1));
  return 0;
 }

@@ -9,6 +9,16 @@ static int ActorMapCollisionCurrent(void*context){
  const C1MapCollisionRead*read=context;
  return read&&ActorPhysicalPoseRequestCurrent(read->call);
 }
+/* A ray can meet a falling actor independently of the shooter's
+ * opponent. Pin its physical lease and retained death MAIN again at
+ * each pose fence. A sight lease alone cannot lend a collision pose. */
+static int ActorMapCollisionPoseRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify){
+ cod1ActorLease_t checked;
+ if(!l||l->actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+ if(!cod1FaceFrames[l->actorIndex].suppressed)return ActorMapEyeRead(l,now,out,verify);
+ return ActorMapCurrentHitLease(&l->entity,&checked)&&!memcmp(l,&checked,sizeof(*l))&&
+    ActorMapEyeReadScoped(l,now,out,verify,0,&cod1Actors[l->actorIndex].scriptedController);
+}
 static int ActorMapLocalPoseOwned(const C1FActorTagCall*c){
  C1MapCollisionRead*read;
 #ifdef G_COD1_ACTOR_TAG_FX_H
@@ -27,7 +37,7 @@ static int ActorMapLocalPoseOwned(const C1FActorTagCall*c){
  return c->sourcePose==3&&c->scripted&&!c->jumper&&
     !memcmp(&c->lease,read->lease,sizeof(c->lease))&&c->sourceRevision==read->pose.bank&&
     c->genericBefore.revision==read->pose.record&&c->treeOwnerIdentity==read->pose.identity&&
-    ActorMapEyeRead(&c->lease,c->now,&read->pose,1);
+    ActorMapCollisionPoseRead(&c->lease,c->now,&read->pose,1);
 }
 /* This is a local server pose. The source-pose packet has a finite
  * resource vocabulary for its consumer. A map UPDATE can have another
@@ -331,7 +341,7 @@ static int ActorMapPhysicalPose(C1PhysicalDObjPose*call,const GscEntityRef*actor
   * can borrow the preceding closed tree, just as for the muzzle. */
  if(cod1GenericEpoch||!cod1GenericMapOwner.program)return ActorFacePhysicalPose(&read,actor);
  if(cod1NativeDObjEnabled)return 0;
- if(!ActorMapEyeRead(lease,q->gameTime,&read.pose,0))return 0;
+ if(!ActorMapCollisionPoseRead(lease,q->gameTime,&read.pose,0))return 0;
  if(read.pose.tick!=q->gameTime){
   const cod1ActorRecord_t*a=cod1Actors+lease->actorIndex;
   int mode=a->alive?0:a->turretMount.currentStack[0]==6?C1_POSE_DEATH_HIT:1;

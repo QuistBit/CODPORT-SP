@@ -60,6 +60,7 @@ static int ActorMapCollisionCurrent(void*);
 static int ActorLookFence(void*);
 static int ActorMapDeathPoseLease(const GscEntityRef*,cod1ActorLease_t*);
 static int ActorMapDeathSightLease(const GscEntityRef*,cod1ActorLease_t*);
+static int ActorMapSuppressedDeath(const cod1ActorRecord_t*,const C1FaceFrame*);
 static int ActorMapDeathHeadLease(C1FActorTagCall*);
 static int ActorMapPendingTagLease(const GscEntityRef*,cod1ActorLease_t*);
 /* A round can be traced by GSC before the next Actor visit. In that
@@ -100,9 +101,12 @@ static int ActorMapCurrentHitLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return !a->alive&&a->turretMount.currentStack[0]==6&&a->spatial.linked&&!a->spatial.busy&&
         a->nativeData.entity.nativeContents==COD1_SPATIAL_ACTOR_CONTENTS&&
         f->tick==level.time&&f->gameFrame==level.framenum&&f->frame>a->mapPath.frame&&
-        f->frame-a->mapPath.frame==1&&!f->poisoned&&!f->suppressed&&!f->count&&
+        f->frame-a->mapPath.frame==1&&!f->poisoned&&!f->count&&
         !f->nextNote&&!memcmp(&f->lease,l,sizeof(*l))&&
-        (f->open?(!f->done&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)):f->done);
+        /* A manually stepped death tree still owns the body until
+         * its contents change. It has no open or completed pass. */
+        (f->suppressed?ActorMapSuppressedDeath(a,f):
+         f->open?(!f->done&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)):f->done);
 }
 static int ActorMapDeathHitLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return ActorMapDeathPoseLease(ref,l)||ActorMapCurrentHitLease(ref,l)||ActorMapPriorHitLease(ref,l,NULL);

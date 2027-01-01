@@ -67,14 +67,24 @@ typedef struct {
 /* selected pose type */
 static struct {int time,framenum;} level={650,13};
 static uint64_t cod1EntityEpoch=19;
-enum {COD1_SPATIAL_ACTOR_CONTENTS=0x2000000,COD1_ACTOR_CAPACITY=1};
+enum {COD1_SPATIAL_ACTOR_CONTENTS=0x4000,COD1_ACTOR_CAPACITY=1,GSC_MAP_DEATH=17};
+typedef struct {
+ uint64_t runtime,catalog,actorSerial,selectionSerial,lastSelectionFrame;
+ int entered,invalid,force250,resumed4,currentSource;
+}cod1ActorScriptedController_t;
 typedef struct {
  int alive;
  struct {int mounted,currentStack[2];GscEntityRef occupiedGun;}turretMount;
  struct {uint64_t frame;}mapPath;
  struct {int linked,busy;}spatial;
  struct {struct {uint32_t nativeContents;}entity;}nativeData;
+ uint64_t serial;
+ GscEntityRef owner;
+ cod1ActorScriptedController_t scriptedController;
 }cod1ActorRecord_t;
+static int ActorMapDeathSource(const cod1ActorRecord_t*a){
+ return !a->alive&&a->turretMount.currentStack[0]==6&&a->scriptedController.currentSource==GSC_MAP_DEATH;
+}
 static cod1ActorRecord_t cod1Actors[1];
 static int physical;
 static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return l&&l->serial==33&&physical;}
@@ -400,6 +410,25 @@ int main(void){
      FAIL(cod1Actors->nativeData.entity.nativeContents,0x4000000,HIT());
      collisionBucket=0;f->done=1;f->open=0;
      puts("PASS exact pending face bucket permits collision without granting script write");
+     {
+      cod1ActorScriptedController_t*m=&cod1Actors->scriptedController;
+      f->suppressed=1;f->done=0;
+      assert(!HIT()); /* A flag alone grants no pose. */
+      m->actorSerial=cod1Actors->serial=f->lease.serial;cod1Actors->owner=f->lease.entity;
+      m->runtime=f->runtime;m->catalog=f->catalog;m->entered=1;
+      m->selectionSerial=30;m->lastSelectionFrame=cod1Actors->mapPath.frame;m->currentSource=GSC_MAP_DEATH;
+      assert(HIT()&&!BODY()&&!ActorMapDeathPoseLease(&ref,&checked));
+      FAIL(body,0,HIT());FAIL(cod1Actors->alive,1,HIT());FAIL(cod1Actors->spatial.linked,0,HIT());
+      FAIL(cod1Actors->spatial.busy,1,HIT());FAIL(cod1Actors->nativeData.entity.nativeContents,0x4000000,HIT());
+      FAIL(f->gameFrame,12,HIT());FAIL(f->tick,550,HIT());FAIL(f->frame,11,HIT());FAIL(f->frame,9,HIT());
+      FAIL(f->done,1,HIT());FAIL(f->open,1,HIT());FAIL(f->suppressed,0,HIT());FAIL(f->poisoned,1,HIT());
+      FAIL(f->nextNote,1,HIT());FAIL(f->count,1,HIT());FAIL(f->selected,0,HIT());FAIL(f->scripted,0,HIT());
+      FAIL(f->lease.serial,34,HIT());FAIL(cod1Actors->owner.generation,5,HIT());FAIL(m->actorSerial,34,HIT());
+      FAIL(m->currentSource,2,HIT());FAIL(m->runtime,124,HIT());FAIL(m->catalog,23,HIT());
+      FAIL(m->invalid,1,HIT());FAIL(m->selectionSerial,0,HIT());FAIL(m->lastSelectionFrame,8,HIT());
+      assert(g->revision==68&&g->tick==650&&f->frame==10&&!f->open&&!f->done&&f->suppressed);
+      puts("PASS collision on the suppressed death MAIN before the next Actor visit, 26 stale owners rejected");
+     }
      g->tick=600;
      *cod1Actors=saved;*f=frame;death=1;
      assert(PREPARE()&&read.pendingMuzzle==C1_POSE_DEATH_SIGHT&&CURRENT());
@@ -485,7 +514,9 @@ def main():
     placed = (GAME / "gsc_host/g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     code = code.replace("/* face restart */", function(placed, "static int ActorMapFacePrior("))
     tags = (GAME / "gsc_host/g_cod1_actor_face_tags.inc").read_text(encoding="utf-8")
-    code = code.replace("/* damage pose */", function(tags, "static int ActorMapPriorHitLease(") +
+    select = (GAME / "gsc_host/g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
+    code = code.replace("/* damage pose */", function(select, "static int ActorMapSuppressedDeath(") +
+                        "\n" + function(tags, "static int ActorMapPriorHitLease(") +
                         "\n" + function(tags, "static int ActorMapCurrentHitLease(") +
                         "\n" + function(tags, "static int ActorMapDeathHitLease("))
     turn = (ROOT / "src/game/gsc_host/g_cod1_turret_map_think.inc").read_text(encoding="utf-8")
