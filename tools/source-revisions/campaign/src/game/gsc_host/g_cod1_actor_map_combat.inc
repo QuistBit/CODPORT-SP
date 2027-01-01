@@ -825,12 +825,24 @@ static int ActorMapCoverWait(const cod1ActorRecord_t*a,int now,const float*origi
  * The 215 decision falls through to the ordinary path retirement. Keep
  * the existing half-second delay and its two owners for the next scan. */
 static int ActorMapApproachWait(const cod1ActorRecord_t*a,int now){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int pair=ActorMapYieldState(a);
  if(pair<0)return 0;
  if(!pair||!a->rawGoalCell078f)return 1;
- return a->alive&&a->turretMount.currentStack[0]==2&&a->scriptedController.timer28==215&&
-     now==level.time&&now>=0&&a->mapPath.timeout>now&&
-     a->defaults.allocation.cell0120==4&&ActorMapRetainedStop(a);
+ if(!a->alive||a->turretMount.currentStack[0]!=2||m->timer28!=215||
+    now!=level.time||now<0||a->mapPath.timeout<=now||a->defaults.allocation.cell0120!=4)return 0;
+ if(ActorMapRetainedStop(a))return 1;
+ /* A blocked bend can retire the entire path in the scan that selects
+  * WALK. If arrival and contact release follow, the selected frame and
+  * direct yield still own the 215 decision until the original deadline. */
+ return pair==1&&a->rawGoalCell078f==1&&!a->pathPlanning&&a->combat.active&&
+     a->combat.receipt==a->goalGraphReceipt&&!a->turretMount.currentTop&&
+     a->critical.stack[0]==2&&!a->critical.top&&!a->critical.command_count&&
+     !a->mapPath.singleWait&&!a->mapPath.contact.serial&&a->mapPath.timeout-now<=500&&
+     !a->defaults.cell0774&&a->defaults.allocation.cell025c==7&&
+     m->actorSerial==a->serial&&m->currentSource==3&&a->mapPath.source==3&&
+     a->mapPath.goal==a->goal.assignment&&ActorMapStopShape(a)&&
+     C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)==(int)a->avoidance77c.owner.slot;
 }
 /* The goal can be reached during STOP while state 8 still owns the
  * animation. If the direct yield expires before POP, 215 must retire

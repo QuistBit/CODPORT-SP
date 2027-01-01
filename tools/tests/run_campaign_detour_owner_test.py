@@ -37,7 +37,7 @@ typedef struct {
 typedef struct {
  int timer28,timer2c,timer34,currentSource,requestedCategory260,initTask,base_entered_ms,nativeClass268;
  unsigned lastCategory258;
- uint64_t selectionSerial,lastSelectionFrame;
+ uint64_t selectionSerial,lastSelectionFrame,actorSerial;
 } cod1ActorScriptedController_t;
 typedef struct {
  uint64_t serial,goalGraphReceipt,pathGraphReceipt;
@@ -320,6 +320,47 @@ static void releaseDuringTransition(void){
   n++;
  }
  printf("PASS %d yield releases at, before and after the selected stop delay, no cursor or timer changes\n",n);
+}
+static void arriveAfterBend(void){
+ cod1ActorRecord_t*a=cod1Actors,*b=a+1,copy;
+ unsigned char*p=a->defaults.pathWords;
+ enter(215,0);level.time=38000;
+ a->defaults.allocation.cell025c=1;b->scriptedController.timer28=215;
+ b->turretMount.currentStack[0]=2;
+ C1PFSetShort(p,0x384,1);a->defaults.cell0774=37999;
+ a->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
+ policy=0;beside=1;
+ assert(choose()&&legs&&stopped==1&&a->mapPath.timeout==38500);
+ beside=0;
+ assert(!a->pathGraphReceipt&&!C1PFWord(p,0x380)&&!a->defaults.cell0774);
+ assert(ActorMapYieldState(a)==1&&C1PFShort(p,0x38a)==81);
+ assert(a->mapPath.source==3&&a->mapPath.category==7&&a->mapPath.contact.serial==ally.serial);
+ a->critical.stack[0]=2;a->rawGoalCell078f=1;a->defaults.allocation.cell025c=7;
+ a->scriptedController.currentSource=3;a->scriptedController.selectionSerial=9;
+ a->scriptedController.lastSelectionFrame=a->mapPath.frame;a->scriptedController.actorSerial=a->serial;
+ level.time+=50;g_entities[81].r.currentOrigin[0]=40;
+ assert(ActorMapContactDispatch(&owner,a,level.time)&&!a->mapPath.contact.serial);
+ assert(ActorMapStopShape(a)&&!ActorMapRetainedStop(a));
+ for(;level.time<38500;level.time+=50){
+  copy=*a;
+  assert(ActorMapApproachWait(a,level.time)&&!memcmp(a,&copy,sizeof(copy)));
+#define BAD_BEND(expr) do{copy=*a;expr;assert(!ActorMapApproachWait(&copy,level.time));}while(0)
+  BAD_BEND(copy.avoidance778.serial++);BAD_BEND(copy.avoidance77c.owner.generation++);
+  BAD_BEND(copy.scriptedController.timer28=214);BAD_BEND(copy.scriptedController.actorSerial++);
+  BAD_BEND(copy.scriptedController.selectionSerial=0);BAD_BEND(copy.scriptedController.lastSelectionFrame++);
+  BAD_BEND(copy.critical.stack[0]++);BAD_BEND(copy.critical.command_count++);
+  BAD_BEND(copy.turretMount.currentTop++);BAD_BEND(copy.mapPath.frame++);
+  BAD_BEND(copy.combat.receipt++);BAD_BEND(copy.goal.assignment++);
+  BAD_BEND(copy.mapPath.category=1);BAD_BEND(copy.defaults.allocation.cell025c=1);
+  BAD_BEND(copy.mapPath.source=1);BAD_BEND(copy.mapPath.contact=ally);BAD_BEND(copy.mapPath.singleWait=1);
+  BAD_BEND(copy.mapPath.timeout=level.time);BAD_BEND(copy.mapPath.timeout=level.time+501);
+  BAD_BEND(copy.defaults.cell0774=38300);BAD_BEND(copy.pathGraphReceipt=9);
+  BAD_BEND(C1PFSetShort(copy.defaults.pathWords,0x382,3));
+  BAD_BEND(C1PFSetShort(copy.defaults.pathWords,0x38a,2047));
+#undef BAD_BEND
+ }
+ assert(!ActorMapApproachWait(a,level.time));
+ puts("PASS 215 arrived after a retired bend and released walk contact, direct pair and 207 stale reads");
 }
 static void arriveDuringStop(void){
  cod1ActorRecord_t*a=cod1Actors;
@@ -1141,6 +1182,7 @@ int main(void){
  }
  puts("PASS first touching neighbour, independent target, two moving gaits and five stale reads");
  releaseDuringTransition();
+ arriveAfterBend();
  arriveDuringStop();
  waitDuringSearch();
  crossing();
