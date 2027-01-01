@@ -1270,9 +1270,9 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const int aiming=combat&&!moving&&(!stopped||searching);
  const int returning=(moving||(!combat&&!dying&&!pain&&!traversal&&!custom&&!stopped))&&
                      a->defaults.allocation.cell025c!=1;
- const int arrivalReturn=returning&&!combat&&ActorCustomArrivalMotion(a);
+ const int arrivalReturn=!combat&&(returning||stopped)&&ActorCustomArrivalMotion(a);
  const int stopReturn=held&&!aiming&&a->defaults.allocation.cell025c!=7;
- const int rootMotion=aiming||dying||pain||traversal||custom||returning||stopReturn;
+ const int rootMotion=aiming||dying||pain||traversal||custom||returning||stopReturn||arrivalReturn;
  const int category=traversal?ActorMapTraverseMotionCategory(a):
     arrivalReturn?3:returning?ActorMapTravelReturnCategory(a):
      stopReturn?ActorMapStopReturnCategory(a):
@@ -1381,6 +1381,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   memcpy(f.alternate,a->orientAngles138,12);memcpy(f.look,c.look,8);
   f.body=linked?linkPose.yaw:e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
   f.duration=c.turn[2];f.now=q->now;f.from=position;f.enemy=c.enemy;
+  if(arrivalReturn&&stopped&&!c.overrideMode&&orientation==5&&
+     !ActorMapStopFacing(cod1Sentients[l->sentientIndex].defaults.cell0020,f.base,&plan.heading))goto fail;
   f.useAlternate=c.overrideMode!=0;
   if(c.releasedFacing&&c.overrideMode!=1){
    /* Resolve the point before the x87 calculation. The angle producer

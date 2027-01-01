@@ -396,6 +396,29 @@ int main(void){
   assert(ActorCustomResumeOwner(&x)&&!ActorCustomLinked(&x));
   if(combat){
    assert(!ActorCustomArrivalMotion(&x));
+   /* The lost opponent sends RESUME2 straight to STOP on base 4.
+    * The old custom mode lasts only for this first stationary frame. */
+   x.combat.active=0;x.combat.receipt=0;x.combat.enemy=(GscEntityRef){0};
+   x.turretMount.currentStack[0]=x.critical.stack[0]=4;
+   c->timer28=500;x.nativeMode264=3;x.mapPath.category=7;
+   x.defaults.allocation.cell0120=5;x.defaults.allocation.cell0134=0;
+   ActorSelectCategory(&x,7,0,0);
+   assert(!ActorCustomArrivalMotion(&x));
+   x.nativeMode264=0;ActorFinishCategory(&x);
+   assert(ActorCustomArrivalMotion(&x));
+#define BAD_STOP(edit) do{invalid=x;edit;assert(!ActorCustomArrivalMotion(&invalid));}while(0)
+   BAD_STOP(invalid.customReturn.frame++);BAD_STOP(invalid.customReturn.arrivalGoal++);
+   BAD_STOP(invalid.mapPath.directTree++);BAD_STOP(invalid.mapPath.category=1);
+   BAD_STOP(invalid.mapPath.source++);BAD_STOP(invalid.scriptedController.currentSource++);
+   BAD_STOP(invalid.pathGraphReceipt=invalid.goalGraphReceipt);
+   BAD_STOP(invalid.defaults.pathWords[(0x6f4-0x374)/4]=1);
+   BAD_STOP(invalid.defaults.pathWords[(0x6f4-0x374)/4]=0x10000);
+   BAD_STOP(invalid.combat.active=1);BAD_STOP(invalid.critical.command_count++);
+   BAD_STOP(invalid.critical.stack[0]=2);BAD_STOP(invalid.turretMount.currentStack[0]=2);
+   BAD_STOP(invalid.nativeMode264=3);BAD_STOP(invalid.scriptedController.timer28=215);
+#undef BAD_STOP
+   ActorSelectCategory(&x,7,0,0);ActorFinishCategory(&x);
+   assert(x.defaults.allocation.cell025c==7&&!ActorCustomArrivalMotion(&x));
    ++c->lastSelectionFrame;++x.mapPath.frame;assert(!ActorCustomResumeOwner(&x));
    cod1EntityLinks[1].parent=parent;
    continue;
@@ -430,7 +453,7 @@ int main(void){
   assert(!ActorCustomResumeOwner(&x));
   cod1EntityLinks[1].parent=parent;
  }
- puts("PASS ordinary and combat walk/run arrival PUSH10 path retirement, fixed angle, tree identity, POP10 mode 3 and stale markers");
+ puts("PASS ordinary and combat walk/run arrival PUSH10 path retirement, fixed angle, tree identity, POP10 mode 3 travel/STOP and stale markers");
  /* StopUseTurret followed by animcustom in the same VM wave. There
   * has never been a scripted clip. The actual base stays 3 to POP. */
  {

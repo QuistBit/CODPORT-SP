@@ -357,16 +357,20 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
 }
 /* POP10 already pins the outgoing function, tree, goal and selection.
  * On the very next selection 570D0 can choose mode 3 before +264 is
- * cleared. Keep that rotation-only interval off the new travel cursor. */
+ * cleared. This rotation-only frame can resume travel or STOP at the
+ * original node after combat releases its last opponent. */
 static int ActorCustomArrivalMotion(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return a->customReturn.arrivalTree&&a->defaults.allocation.cell025c==3&&
    m->lastCategory258==3&&!m->requestedCategory260&&!a->nativeMode264&&
    !m->nativeClass268&&!m->force250&&m->timer28==500&&
-   (m->currentSource==2||m->currentSource==3)&&m->currentSource==a->mapPath.source&&
-   !a->mapPath.kind&&a->mapPath.category==1&&!a->turretMount.currentTop&&
+   m->currentSource==a->mapPath.source&&!a->mapPath.kind&&!a->turretMount.currentTop&&
    !a->critical.top&&!a->critical.command_count&&a->critical.stack[0]==4&&
-   !a->combat.active&&a->pathGraphReceipt==a->goalGraphReceipt&&ActorCustomResumeOwner(a);
+   a->turretMount.currentStack[0]==4&&!a->combat.active&&
+   (m->currentSource==1?
+     (a->mapPath.category==7&&!a->pathGraphReceipt&&!a->defaults.pathWords[(0x6f4-0x374)/4]):
+     ((m->currentSource==2||m->currentSource==3)&&a->mapPath.category==1&&
+      a->pathGraphReceipt==a->goalGraphReceipt))&&ActorCustomResumeOwner(a);
 }
 static int ActorCustomLinked(const cod1ActorRecord_t*a){
  return a->scriptedAux.link==FRESH_LINK_ATTACHED&&ActorCustomResumeOwner(a);
