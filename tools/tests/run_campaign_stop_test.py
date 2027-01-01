@@ -240,7 +240,7 @@ typedef struct {
  uint32_t nativeMode264;
  unsigned sentientIndex;
  cod1ActorScriptedController_t scriptedController;
- struct {int active,coverRoot;uint64_t receipt;struct {uint64_t epoch;} enemy;} combat;
+ struct {int active,coverRoot,attempt;uint64_t receipt;struct {uint64_t epoch;} enemy;} combat;
  struct {int currentTop,currentStack[6],claimedNode40,mounted;struct {uint64_t epoch;} occupiedGun,requestedGun;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120,cell0134,cell025c;} allocation;} defaults;
@@ -2140,7 +2140,33 @@ static void validateStop(void){
     BAD_PAIN_WAIT(bad.turretMount.claimedNode40=0);BAD_PAIN_WAIT(bad.turretMount.currentTop=1);
     BAD_PAIN_WAIT(bad.mapPath.singleWait=1);BAD_PAIN_WAIT(bad.avoidance77c.owner.slot=1);
     BAD_PAIN_WAIT(C1PFSetShort(bad.defaults.pathWords,0x380,0));
+    /* A hit during a stop cleared the path. On POP 7 no new
+     * cover was found, leaving the same separation deadline. */
+    q.pathGraphReceipt=0;C1PFSetWord(q.defaults.pathWords,0x380,0);
+    C1PFSetShort(q.defaults.pathWords,0x38a,355);
+    q.turretMount.currentStack[0]=q.critical.stack[0]=2;
+    q.turretMount.claimedNode40=0;q.combat.coverRoot=0;
+    q.scriptedController.painEnteredMs=32250;q.combat.attempt=32300;
+    for(int action=200;action<=202;action+=2)for(int pair=0;pair<=2;pair++){
+     q.pair=pair;q.mapPath.singleWait=!pair;
+     q.scriptedController.timer28=action;prior=q;
+     assert(ActorMapCombatWait(&q,32300)&&!ActorMapCombatWait(&q,32301));
+     assert(!ActorMapSelectedPath(&q)&&!ActorMapCombatRoot(&q)&&!memcmp(&q,&prior,sizeof(q)));
+     BAD_PAIN_WAIT(--bad.combat.attempt);BAD_PAIN_WAIT(++bad.combat.attempt);
+     BAD_PAIN_WAIT(bad.combat.active=0);BAD_PAIN_WAIT(++bad.combat.receipt);
+     BAD_PAIN_WAIT(bad.scriptedController.painEnteredMs=32300);
+     BAD_PAIN_WAIT(bad.scriptedController.timer28=215);
+     BAD_PAIN_WAIT(bad.scriptedController.force250=1);
+     BAD_PAIN_WAIT(bad.scriptedController.painHeldNode=3);
+     BAD_PAIN_WAIT(bad.combat.coverRoot=3);BAD_PAIN_WAIT(++bad.pathGraphReceipt);
+     BAD_PAIN_WAIT(bad.turretMount.claimedNode40=1);BAD_PAIN_WAIT(bad.critical.top=1);
+     BAD_PAIN_WAIT(++bad.mapPath.goal);BAD_PAIN_WAIT(++bad.mapPath.frame);
+     BAD_PAIN_WAIT(bad.pair=-1);BAD_PAIN_WAIT(bad.mapPath.singleWait^=1);
+     BAD_PAIN_WAIT(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+     BAD_PAIN_WAIT(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+    }
 #undef BAD_PAIN_WAIT
+    puts("PASS six open combat waits after pain and 108 refused transitions");
     puts("PASS 500 post-pain cover waits and 20 stale selections, claims or obstacles");
    }
    /* Physical cover + critical travel. A new node retires the route

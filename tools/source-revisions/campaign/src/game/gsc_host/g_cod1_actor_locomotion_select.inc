@@ -798,21 +798,27 @@ static int ActorMapSearchContact(const cod1ActorRecord_t*a){
  * success 5A670 can select the search MAIN and install a new route
  * within that interval. Only the next 5AEFE travel decision consumes
  * the delay via 53500. The intervening MAIN still runs root motion. */
-/* RESUME1 may claim a fresh path inside POP7. The travel decision still
- * sees the half-second separation delay, while the completed pain MAIN
- * owns the previous selection. This is not a selected travel pose. */
-static int ActorMapPainCoverDelay(const cod1ActorRecord_t*a){
+/* On POP 7 the previous selection still belongs to the pain MAIN.
+ * Cover can acquire a fresh path. If no cover was found, open combat
+ * can only observe the old deadline on this decision and without a
+ * route. Neither case publishes a travel pose. */
+static int ActorMapPainResumeDelay(const cod1ActorRecord_t*a,int now){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- return a->alive&&a->serial&&m->actorSerial==a->serial&&m->selectionSerial&&
-    m->entered&&!m->invalid&&!m->force250&&!m->painHeldNode&&
-    m->currentSource==GSC_MAP_PAIN&&m->lastSelectionFrame&&m->lastSelectionFrame==a->mapPath.frame&&
-    a->mapPath.source==GSC_MAP_PAIN&&a->mapPath.category==4&&!a->mapPath.kind&&
-    a->defaults.allocation.cell0120==1&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
-    !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
-    a->critical.stack[0]==1&&ActorMapCoverTravel(a)&&!a->pathPlanning&&
+ if(!a->alive||!a->serial||m->actorSerial!=a->serial||!m->selectionSerial||
+    !m->entered||m->invalid||m->force250||m->painHeldNode||
+    m->currentSource!=GSC_MAP_PAIN||!m->lastSelectionFrame||m->lastSelectionFrame!=a->mapPath.frame||
+    a->mapPath.source!=GSC_MAP_PAIN||a->mapPath.category!=4||a->mapPath.kind||
+    a->defaults.allocation.cell0120!=1||!a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||
+    a->turretMount.currentTop||a->critical.top||a->critical.command_count||a->pathPlanning)return 0;
+ if(a->critical.stack[0]==2)
+  return a->turretMount.currentStack[0]==2&&a->combat.active&&a->combat.attempt==now&&
+     m->painEnteredMs>=0&&m->painEnteredMs<now&&(m->timer28==200||m->timer28==202)&&
+     !a->turretMount.claimedNode40&&!a->combat.coverRoot&&!a->pathGraphReceipt&&
+     !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
+ return a->critical.stack[0]==1&&ActorMapCoverTravel(a)&&
     a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0;
 }
-static int ActorMapRootDelay(const cod1ActorRecord_t*a){
+static int ActorMapRootDelay(const cod1ActorRecord_t*a,int now){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const int count=C1PFShort(p,0x380),tail=C1PFShort(p,0x38a);
  int pair;
@@ -820,7 +826,7 @@ static int ActorMapRootDelay(const cod1ActorRecord_t*a){
   * The same combat or search MAIN keeps its bounded +770 wait until
   * the next decision. Never promote this to a selected route. */
  if(!ActorMapCombatRoot(a)&&!(a->alive&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt&&
-      (ActorMapPainCoverDelay(a)||ActorMapDisplacedSearch(a)||(a->scriptedController.currentSource==GSC_MAP_COMBAT&&
+      (ActorMapPainResumeDelay(a,now)||ActorMapDisplacedSearch(a)||(a->scriptedController.currentSource==GSC_MAP_COMBAT&&
       ActorMapCombatStationary(a)&&ActorMapGoalReplaced(a)&&ActorMapOrdinaryStack(a)))))return 0;
  if(a->mapPath.contact.serial&&!ActorMapRootPeerCurrent(a))return 0;
  pair=ActorMapYieldState(a);
@@ -839,7 +845,7 @@ static int ActorMapRootDelay(const cod1ActorRecord_t*a){
 static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){
  return now>=0&&a->mapPath.timeout>now&&a->mapPath.timeout-now<=500&&
     (a->mapPath.goal==a->goal.assignment||ActorMapGoalReplaced(a))&&
-    (ActorMapCombatStopped(a)||ActorMapRootDelay(a));
+    (ActorMapCombatStopped(a)||ActorMapRootDelay(a,now));
 }
 /* 51F90 returns without a search if +770 is still in the future
  * and the previous route has been retired. A stationary decision is
