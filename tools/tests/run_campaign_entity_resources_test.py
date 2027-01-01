@@ -26,7 +26,19 @@ PREFIX = r"""
 #define Z_Free free
 typedef struct {uint64_t epoch; unsigned slot,generation; uint64_t lease;} cod1SpatialActorKey_t;
 typedef struct cdAssets_s cdAssets_t;
-typedef struct {cdAssets_t *assets;} cdTree_t;
+#include "qcommon/cod1_actor_sparse_tree14.h"
+typedef struct {struct {c1atl14Node_t nodes[32];} state;} cdPlayback_t;
+typedef struct {cdAssets_t *assets;cdPlayback_t *playback;unsigned nodes;} cdTree_t;
+typedef struct {
+    struct {const int *top;} views[1];
+    c1ast14Bank_t bank;
+    unsigned char byNode[32];
+} cdScriptPose_t;
+static int CDS_Map(const int *top,const c1ab14Clip_t *body,unsigned char *map){
+    assert(top && body->bones==1 && !strcmp(body->bone[0].name,"tag_origin"));
+    map[0]=0;
+    return 1;
+}
 static uint64_t cod1DObjMutation=23;
 static int CD_Path(const char *s,size_t n){return *s && memchr(s,0,n)!=NULL;}
 """
@@ -53,6 +65,64 @@ static void FS_FreeFile(void *p){
 """
 
 CHECK = r"""
+static void projection(cdTree_t *tree){
+    cdPlayback_t play={0};
+    cdScriptPose_t pose={0};
+    cdAssets_t *a=tree->assets;
+    const c1ar14Root_t *delta=a->clips[2];
+    const c1ab14Clip_t *body=a->body[1];
+    const c1anm14Metadata_t *meta=a->meta[2];
+    c1ast14Node_t active[32];
+    c1ab14Accumulator_t out;
+    unsigned char lane[128]={1};
+    unsigned n;
+    int topology;
+    pose.bank.bones=1;pose.views[0].top=&topology;
+    tree->nodes=3;tree->playback=&play;
+    play.state.nodes[2].phase=0.5f;
+    play.state.nodes[2].currentWeight=1;
+    /* A valid delta clip updates world placement only. Its local
+     * bone query takes the existing no-channel (bind pose) path. */
+    assert(CDS_ActiveNodes(&pose,tree,active,&n) && n==1);
+    assert(!pose.bank.count && !pose.byNode[2]);
+    assert(!CDS_ActiveNodes(NULL,tree,active,&n));
+    play.state.nodes[1].currentWeight=0.25f;
+    play.state.nodes[2].currentWeight=0.75f;
+    assert(CDS_ActiveNodes(&pose,tree,active,&n) && n==3);
+    assert(active[1].leaf==0 && active[2].leaf==-1 && active[2].ordinal==2);
+    assert(active[2].currentWeight==0.75f && active[2].phase==0.5f);
+    assert(pose.bank.count==1 && pose.byNode[1]==1 && !pose.byNode[2]);
+    assert(C1AST14_SampleBonesMode(&pose.bank,active,n,lane,1,&out,1,1));
+    assert(out.weight==0.25f && out.q[3]==1 && out.t[0]==6 && out.t[1]==-4 && out.t[2]==2);
+    assert(!CDS_ActiveNodes(NULL,tree,active,&n));
+    play.state.nodes[2].currentWeight=0;
+    assert(CDS_ActiveNodes(NULL,tree,active,&n) && n==2 && active[1].leaf==1);
+    /* A missing body on a skeletal clip is still an error. */
+    a->body[1]=NULL;
+    assert(!CDS_ActiveNodes(&pose,tree,active,&n));
+    a->body[1]=body;
+    play.state.nodes[1].currentWeight=0;
+    play.state.nodes[2].currentWeight=1;
+    assert(CDS_ActiveNodes(&pose,tree,active,&n) && n==1 && pose.bank.count==1);
+    a->clips[2]=NULL;
+    assert(!CDS_ActiveNodes(&pose,tree,active,&n));
+    a->clips[2]=a->clips[1];
+    assert(!CDS_ActiveNodes(&pose,tree,active,&n));
+    a->clips[2]=delta;
+    a->meta[2]=NULL;
+    assert(!CDS_ActiveNodes(&pose,tree,active,&n));
+    a->meta[2]=meta;
+    pose.byNode[2]=1;
+    assert(!CDS_ActiveNodes(&pose,tree,active,&n));
+    pose.byNode[2]=0;
+    play.state.nodes[2].phase=2;
+    assert(!CDS_ActiveNodes(&pose,tree,active,&n));
+    play.state.nodes[2].phase=0;
+    assert(CDS_ActiveNodes(&pose,tree,active,&n) && n==1);
+    tree->nodes=0;tree->playback=NULL;
+    puts("PASS delta-only and mixed tag poses, unchanged snapshots, stale channels and missing resources");
+}
+
 static void synchronization(void){
     cdTree_t first={0},second={0};
     cod1PlayLayout_t layout={0},bad;
@@ -165,6 +235,7 @@ int main(void){
     assert(a->meta[2]->notes[0].phase==0.5f && !strcmp(a->meta[2]->payload[1],"end"));
     assert(C1AR14_SampleRaw(a->clips[2],0.5f,&half));
     assert(half.translation[0]==2 && half.translation[1]==2 && half.translation[2]==2.5f);
+    projection(&one);
     assert(CDPA_Load(&one,&request,&layout,11) && a->refs==1);
     assert(CDPA_Load(&two,&request,&layout,11) && two.assets==a && a->refs==2);
     assert(reads==8 && releases==reads);
@@ -192,6 +263,7 @@ def source(files, check):
         routine(api, "static int CDPA_Decode("),
         routine(api, "static int CDPA_CompileLayout("),
         routine(api, "static int CDPA_Load("),
+        routine(api, "static int CDS_ActiveNodes("),
         check,
     ])
 
@@ -203,8 +275,9 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     delta = (struct.pack("<HHHBHHhHBB6fB", 14, 19, 0, 2, 25, 1, 0, 2, 0, 18,
                          0, 3, 1, 4, 1, 4, 1) + b"mark\0" + struct.pack("<H", 9))
+    body = sample(0)[:-10] + b"\x01tag_origin\0" + struct.pack("<HH3fB", 0, 1, 6, -4, 2, 0)
     files = "".join("static unsigned char %sBytes[]={%s};\n" % (name, ",".join(map(str, data)))
-                    for name, data in [("body", sample(0)), ("delta", delta), ("loop", sample(1))])
+                    for name, data in [("body", body), ("delta", delta), ("loop", sample(1))])
     for profile in (ROOT / "src/qcommon", GAME.parent / "qcommon"):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)

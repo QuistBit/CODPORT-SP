@@ -204,8 +204,8 @@ static int CDPA_Decode(cdAssets_t *a,unsigned i,const cod1PlayRequest_t *q,uint6
     n=FS_ReadFile(path,&bytes);
     ok=n>0 && n<=C1AR14_CLIP_LIMIT && bytes && CDPA_Still(q,mutation,frame) &&
         C1AR14_DecodeMetadata(bytes,(size_t)n,&clip);
-    /* Keep the same winning bytes. Absent channels deny a fresh pose,
-     * without weakening or narrowing existing clock-only admission. */
+    /* Keep the same winning bytes. A skeletal clip with a failed body
+     * decode remains clock-only. A true delta clip has no body to decode. */
     if (ok && clip->bones && C1AB14_DecodeBody(bytes,(size_t)n,clip,&body)) a->body[i]=body;
     if (bytes) FS_FreeFile(bytes);
     if (!ok) return 0;
@@ -564,6 +564,7 @@ static int CDS_ActiveNodes(cdScriptPose_t *pose,const cdTree_t *tree,
     const cdAssets_t *a=tree->assets;
     const cdPlayback_t *play=tree->playback;
     unsigned i,n=1;
+    int delta=0,skeletal=0;
     unsigned char ordinal[32]={0};
     nodes[0].ordinal=0;
     nodes[0].parent=nodes[0].leaf=-1;
@@ -578,11 +579,21 @@ static int CDS_ActiveNodes(cdScriptPose_t *pose,const cdTree_t *tree,
         if (!ordinal[parent] || !src->currentWeight) continue;
         if (!a->def[i].children) {
             const c1ab14Clip_t *body=a->body[i];
-            if (!body) return 0;
-            /* Snapshot projection needs only the closure and compiled
-             * leaf ordinal. It must not allocate or update the tag bank. */
-            if (!pose) leaf = (int)i;
+            /* A decoded root-only clip drives world placement without any
+             * local bone channels. Keep its weight in mixed blends as an
+             * empty branch. Snapshots still require renderable body data. */
+            if (!body) {
+                const c1ar14Root_t *root=a->clips[i];
+                if (!pose || pose->byNode[i] || !root || root->magic!=C1AR14_MAGIC ||
+                    root->bones || !(root->flags&2u) || (!root->rotationKeys && !root->translationKeys) ||
+                    !C1AR14_ValidTrack(root->rotationIndex,root->rotationKeys,root->intervals) ||
+                    !C1AR14_ValidTrack(root->translationIndex,root->translationKeys,root->intervals) ||
+                    !C1AGM14_Valid(a->meta[i]) || a->meta[i]->frequency!=a->hz[i] ||
+                    !(src->phase>=0 && src->phase<=1)) return 0;
+                delta=1;
+            } else if (!pose) leaf = (int)i;
             else {
+                skeletal=1;
                 if (!pose->byNode[i]) {
                     unsigned next=pose->bank.count;
                     if (next>=C1AST14_LEAVES ||
@@ -603,7 +614,9 @@ static int CDS_ActiveNodes(cdScriptPose_t *pose,const cdTree_t *tree,
         nodes[n].phase=src->phase;
         ++n;
     }
-    *count=n;
+    /* No local channels means bind pose, even with cached mappings
+     * from an earlier playback on this same model. */
+    *count=delta && !skeletal ? 1 : n;
     return 1;
 }
 
