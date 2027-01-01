@@ -25,7 +25,12 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->slot==b->slot&&a->generation==b->generation&&a->epoch==b->epoch;
 }
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
-typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[6]; } GscActorAnimationRequest;
+typedef struct {unsigned ordinal;} GscAnimationLengthRequest;
+typedef struct { unsigned method,scalar_bits[3];char notify[64];GscAnimationLengthRequest animation[6];
+ uint64_t runtime_identity,catalog_identity; } GscActorAnimationRequest;
+enum { GSC_ACTOR_ANIMATION_ANIM_MODE=20,GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART,
+ GSC_ACTOR_ANIMATION_PRONE_NODES,GSC_ACTOR_ANIMATION_ENTER_PRONE,
+ GSC_ACTOR_ANIMATION_EXIT_PRONE,GSC_ACTOR_ANIMATION_UPDATE_PRONE };
 typedef struct { int method; } GscActorLookRequest;
 enum { GSC_ACTOR_ANIMATION_AIM_NODES=18,GSC_ACTOR_LOOK_AIM_AT_POS=1 };
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
@@ -45,7 +50,12 @@ static c1XAnimRow_t* C1XAnimGet(int*tree,unsigned n){assert(tree==&cod1ActorXAni
 typedef struct { unsigned actorIndex,sentientIndex; GscEntityRef entity;uint64_t serial; } cod1ActorLease_t;
 typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
 enum { FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0,FRESH_LINK_UNATTACHED=0 };
-static struct {uint64_t identity;} cod1FaceFrames[1];
+typedef struct {uint64_t identity,frame;int tick,done,open,count,nextNote;} C1FaceFrame;
+static C1FaceFrame cod1FaceFrames[1];
+static struct { C1GARecord*record;struct {uint64_t actorSerial;}phase;uint64_t frame; } cod1ActorReserve;
+#define G_Cod1ActorReserveSettled() (!cod1ActorReserve.record)
+#define ActorReserveOwnerCurrent(r,f) 0
+#define ActorMapFacialPose(q) 0
 typedef struct { struct { cod1ActorLease_t lease; } owner; const void*q; } Clock;
 typedef struct {
  Clock clock;struct { int now;uint64_t generation; } request;void*borrowed;
@@ -101,7 +111,7 @@ static struct { struct { unsigned node0040; float position[3]; } rawGoal;struct 
 static cod1ActorRecord_t cod1Actors[1];
 static int cod1EntityReady=1;
 static uint64_t cod1ActorEngineSceneBusyEpoch;
-static struct {int spawning,restarted;}level;
+static struct {int spawning,restarted,time,previousTime;}level;
 static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*l){
  if(!r||!ActorRefEqual(r,&cod1Actors->owner))return 0;
  memset(l,0,sizeof(*l));l->entity=*r;l->serial=cod1Actors->serial;return 1;
@@ -530,6 +540,36 @@ int main(void){
    a->spatial.linked=1;a->owner.slot=490;a->owner.generation=4;
    row.lease.entity=a->owner;cod1Sentients->defaults.team=1;
 #define SEE_CUSTOM() ActorMapDeathSightLease(&row.lease.entity,&peer)
+   /* A separate tracking thread can wake in the trigger wave with
+    * this exact SET 6 pending. Validation has no request. The command
+    * must then prove its own payload against the same closed frame. */
+   GscActorAnimationRequest angle={0};
+   GscActorLookRequest look={GSC_ACTOR_LOOK_AIM_AT_POS};
+   angle.method=GSC_ACTOR_ANIMATION_ORIENT_MODE;strcpy(angle.notify,"face angle");
+   angle.scalar_bits[0]=0x43070000;angle.runtime_identity=m->runtime;angle.catalog_identity=m->catalog=52;
+   level.previousTime=cod1FaceFrames->tick=178400;level.time=178450;
+   cod1FaceFrames->done=1;cod1FaceFrames->frame=54;
+#define MAY_FACE(q) ActorMapAnimationLease(&row.lease.entity,&peer,(q),NULL)
+   assert(MAY_FACE(NULL)&&MAY_FACE(&angle)&&!ActorMapPendingCommand(a,&angle));
+   assert(!ActorMapAnimationLease(&row.lease.entity,&peer,NULL,&look));
+#define WRONG_ANGLE(edit) do{GscActorAnimationRequest bad=angle;edit;assert(!MAY_FACE(&bad));}while(0)
+   WRONG_ANGLE(bad.method=GSC_ACTOR_ANIMATION_CLEAR);
+   WRONG_ANGLE(bad.method=GSC_ACTOR_ANIMATION_AIM_NODES);
+   WRONG_ANGLE(strcpy(bad.notify,"face default"));WRONG_ANGLE(strcpy(bad.notify,"face direction"));
+   WRONG_ANGLE(strcpy(bad.notify,"face anglex"));WRONG_ANGLE(bad.notify[0]=0);
+   WRONG_ANGLE(bad.animation[0].ordinal=14);WRONG_ANGLE(bad.animation[5].ordinal=14);
+   WRONG_ANGLE(bad.scalar_bits[1]=1);WRONG_ANGLE(bad.scalar_bits[2]=1);
+   WRONG_ANGLE(++bad.runtime_identity);WRONG_ANGLE(++bad.catalog_identity);
+#undef WRONG_ANGLE
+#define NO_FRAME(edit) do{C1FaceFrame keep=*cod1FaceFrames;edit;assert(!MAY_FACE(NULL)&&!MAY_FACE(&angle));*cod1FaceFrames=keep;}while(0)
+   NO_FRAME(cod1FaceFrames->open=1);NO_FRAME(cod1FaceFrames->done=0);
+   NO_FRAME(cod1FaceFrames->count=1);NO_FRAME(cod1FaceFrames->nextNote=1);
+   NO_FRAME(++cod1FaceFrames->identity);NO_FRAME(--cod1FaceFrames->frame);NO_FRAME(++cod1FaceFrames->frame);
+   NO_FRAME(cod1FaceFrames->tick=level.time);NO_FRAME(--cod1FaceFrames->tick);
+#undef NO_FRAME
+   cod1ActorReserve.record=cod1GenericActors;assert(!MAY_FACE(NULL)&&!MAY_FACE(&angle));cod1ActorReserve.record=NULL;
+   for(failure=14;failure<=16;failure++)assert(!MAY_FACE(NULL)&&!MAY_FACE(&angle));failure=0;
+   ++row.lease.entity.generation;assert(!MAY_FACE(NULL)&&!MAY_FACE(&angle));--row.lease.entity.generation;
    saved=*a;
    assert(SEE_CUSTOM()&&!memcmp(&peer,&row.lease,sizeof(peer))&&!memcmp(&saved,a,sizeof(saved)));
    assert(!ActorMapPendingTagLease(&row.lease.entity,&peer)&&!ActorMapFallingLease(&row.lease.entity,&peer,1));
@@ -549,7 +589,7 @@ int main(void){
    ++cod1FaceFrames[0].identity;assert(!DeathReady(&row,55));--cod1FaceFrames[0].identity;
    ++row.lease.serial;assert(!DeathReady(&row,55));--row.lease.serial;
 #define BAD_CUSTOM(edit) do{cod1ActorRecord_t before=*a;edit;saved=*a; \
-   assert(!ActorMapGoalDeath(a)&&!DeathReady(&row,55)&&!SEE_CUSTOM()); \
+   assert(!ActorMapGoalDeath(a)&&!DeathReady(&row,55)&&!SEE_CUSTOM()&&!MAY_FACE(&angle)); \
    assert(!ActorMapDeathStep(&c)&&!memcmp(a,&saved,sizeof(saved)));*a=before;}while(0)
    BAD_CUSTOM(a->mapPath.kind=0);BAD_CUSTOM(m->nativeClass268=0);BAD_CUSTOM(m->currentSource=3);
    BAD_CUSTOM(a->mapPath.source=1);BAD_CUSTOM(a->mapPath.frame--);BAD_CUSTOM(a->mapPath.goal++);
@@ -568,12 +608,13 @@ int main(void){
    BAD_CUSTOM(a->mapPath.push.leftFrame=53);
    if(outside){
     a->rawGoalCell078f=0;a->mapPath.push.leftFrame=53;
-    assert(ActorMapGoalDeath(a)&&DeathReady(&row,55)&&SEE_CUSTOM());
+    assert(ActorMapGoalDeath(a)&&DeathReady(&row,55)&&SEE_CUSTOM()&&MAY_FACE(NULL)&&MAY_FACE(&angle));
     BAD_CUSTOM(a->mapPath.push.leftFrame=50);BAD_CUSTOM(a->mapPath.push.leftFrame=55);
     BAD_CUSTOM(a->customReturn.leftFrame=53);BAD_CUSTOM(a->mapPath.push.frame=54);
    }
 #undef BAD_CUSTOM
 #undef SEE_CUSTOM
+#undef MAY_FACE
    saved=*a;assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&!released);
    assert(a->mapPath.deathFrom==GSC_MAP_CUSTOM&&a->mapPath.deathSelection==105&&a->mapPath.deathGoal==1);
    assert(!memcmp(&saved.goal,&a->goal,sizeof(a->goal))&&a->goalGraphReceipt==9);
@@ -592,6 +633,7 @@ int main(void){
    ++a->mapPath.deathGoal;assert(!ActorMapDeathSource(a));--a->mapPath.deathGoal;
    assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&a->mapPath.category==4);
   }
+  puts("PASS pending custom angle, receiver preflight, exact closed frame, stale payloads and reserve refusals");
   puts("PASS interrupted custom arrival inside and outside the radius, SET 6, death selection and stale owners");
   /* Two successive pain selections over the same base can leave only
   * the latest receipt when damage pops the overlay and queues SET 6. */
@@ -1181,6 +1223,8 @@ def main():
               function(selection, "ActorMapGunnerDeath"),
               function(selection, "ActorMapDeathSource"),
               function(ready, "ActorMapCustomDeathPose"),
+              function(placed, "ActorMapPendingAnimation"), function(placed, "ActorMapDeathFacing"),
+              placed[placed.index("static int ActorMapAnimationLease("):placed.index("\n}", placed.index("static int ActorMapAnimationLease("))+2],
               function(ready, "ActorMapDeathReady").replace("ActorMapDeathReady(", "DeathReady("),
               function(ready, "ActorMapPendingTagLease"),function(ready, "ActorMapFallingLease"),
               function(ready, "ActorMapDeathSightLease"),

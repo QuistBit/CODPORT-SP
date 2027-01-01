@@ -24,7 +24,7 @@ static int ActorImmediateLease(const GscActorAnimationRequest*q,C1ActorMapComman
  if(ActorGoalLease(&q->entity,l))return !map||ActorMapCommandCurrent(map,q,l,current,ctx);
  return map&&map->q==q&&q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
   ActorClockLease(&q->entity,l)&&
-  (ActorMapPendingCommand(cod1Actors+l->actorIndex,q)||ActorMapDeathFacing(cod1Actors+l->actorIndex,q))&&
+  (ActorMapPendingCommand(cod1Actors+l->actorIndex,q)||ActorMapDeathFacing(l,q))&&
   ActorMapCommandCurrent(map,q,l,current,ctx);
 }
 static int ActorImmediateScope(C1AICall*c){cod1ActorLease_t after;

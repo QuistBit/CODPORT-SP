@@ -66,20 +66,23 @@ typedef struct {struct {struct {uint32_t cell0134;} allocation;} defaults;
  int desiredAngleUnavailable; uint32_t desiredAngle148,orientAngles138[3];} cod1ActorRecord_t;
 typedef struct {int state;} gentity_t;
 typedef struct {int used,nodes,notify,names;uint64_t runtime,catalog;cod1ActorLease_t lease;} C1GARecord;
-static struct {int time,spawning,restarted;} level;
+static struct {int time,spawning,restarted,previousTime;} level;
+typedef struct {uint64_t frame;int tick,done,open,count,nextNote;} C1FaceFrame;
+static C1FaceFrame cod1FaceFrames[1];
 static struct {int busy,cancelled;} cod1GenericOperation;
 static int cod1EntityReady=1;
 static uint64_t cod1EntityEpoch=51,cod1GenericEpoch=51;
 static gentity_t g_entities[18];
 static cod1ActorRecord_t cod1Actors[1];
 static C1GARecord cod1GenericActors[1];
-static int deathCase,deathOwned;
+static int deathCase,deathOwned,pendingCustom;
 static int ActorClockLease(const GscEntityRef*e,cod1ActorLease_t*out){
  memset(out,0,sizeof(*out));out->entity=*e;out->serial=99;
  return valid(NULL,e);
 }
 #define ActorGoalLease(e,l) (!deathCase&&ActorClockLease(e,l))
-#define ActorMapDeathSource(a) ((a)==cod1Actors&&deathOwned)
+#define ActorMapDeathSource(a) ((a)==cod1Actors&&deathOwned&&!pendingCustom)
+#define ActorMapCustomDeathPose(l,a) ((a)==cod1Actors&&deathOwned&&pendingCustom&&(l)->serial==(a)->serial)
 #define G_Cod1ActorReserveSettled() (deathCase!=4)
 #define ActorMapPendingCommand(a,q) 0
 #define ActorGoalBuffers(...) 1
@@ -153,6 +156,10 @@ static int actorEdit(void*u,const GscActorAnimationRequest*q,char*err,size_t cap
   a->serial=m.lease.serial;a->mapPath.frame=1618;
   a->scriptedController=(cod1ActorScriptedController_t){1,0,GSC_MAP_DEATH,a->serial,1618,32,
       q->runtime_identity,q->catalog_identity};
+  if(pendingCustom){
+   a->scriptedController.currentSource=GSC_MAP_CUSTOM;
+   cod1FaceFrames->frame=1618;cod1FaceFrames->done=1;
+  }
   deathOwned=deathCase!=2;
   if(deathCase==5)++a->scriptedController.actorSerial;
   if(deathCase==6)++a->mapPath.frame;
@@ -223,7 +230,10 @@ static void run(int stack,int scenario){
   MUST(!a->orientAngles138[0]&&a->orientAngles138[1]==0x42b40000&&!a->orientAngles138[2]);
  }else if(scenario>=10){
   const int modes[]={0,1,1,3,2,1};
-  MUST(a->defaults.allocation.cell0134==(deathCase?0:modes[scenario-10])&&record->known144&&!record->cell0144);
+  /* Pending SET 6 keeps the outgoing override until the locomotion
+   * switch clears it. Once death is selected it never turns back on. */
+  MUST(a->defaults.allocation.cell0134==((deathCase&&!pendingCustom)?0:modes[scenario-10])&&
+       record->known144&&!record->cell0144);
   if(scenario==15){
    MUST(!ok&&!record->knownAngle&&strstr(gsc_runtime_error(testRuntime),"GetFloat(1)"));
   }else{
@@ -284,11 +294,12 @@ int main(void){
  for(int stack=0;stack<2;++stack)for(int j=0;j<16;j++)run(stack,j);
  for(bankCase=1;bankCase<=15;bankCase++)for(int stack=0;stack<2;stack++)run(stack,11);
  bankCase=1;
+ for(pendingCustom=0;pendingCustom<2;pendingCustom++)
  for(deathCase=1;deathCase<=6;deathCase++)for(int stack=0;stack<2;stack++){
   run(stack,12);
-  if(deathCase==1)run(stack,11);
+  if(deathCase==1)for(int mode=10;mode<15;mode++)if(mode!=12)run(stack,mode);
  }
- puts("PASS 32 OrientMode VM calls, 4 placed face current commands, 26 stale refusals, 14 retained death commands");
+ puts("PASS 32 OrientMode VM calls, 4 placed face current commands, 26 stale refusals, 40 pending and selected death commands");
  return 0;
 }
 """

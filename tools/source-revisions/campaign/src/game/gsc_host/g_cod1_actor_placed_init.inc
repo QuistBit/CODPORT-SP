@@ -1081,18 +1081,26 @@ static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimat
 static int ActorMapPendingAnimation(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
  return ActorMapPendingCommand(a,q)||(q&&ActorMapPendingCommand(a,NULL)&&ActorMapFacialPose(q));
 }
-/* A side thread which did not end on killanimscript can still set a
- * facing angle after the death MAIN has taken over. Only the stored
- * override changes. Death motion uses its own heading throughout. */
-static int ActorMapDeathFacing(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
+static int ActorMapCustomDeathPose(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+/* A tracking thread can wake between a lethal hit and killanimscript,
+ * or survive the switch to the death MAIN. Only the stored override
+ * changes. Death motion uses its own heading throughout. */
+static int ActorMapDeathFacing(const cod1ActorLease_t*l,const GscActorAnimationRequest*q){
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  static const GscAnimationLengthRequest empty[6]={{0}};
+ if(!G_Cod1ActorReserveSettled())return 0;
+ if(m->currentSource==GSC_MAP_CUSTOM){
+  const C1FaceFrame*f=cod1FaceFrames+l->actorIndex;
+  if(f->frame!=m->lastSelectionFrame||f->tick!=level.previousTime||
+     f->done!=1||f->open||f->count||f->nextNote||!ActorMapCustomDeathPose(l,a))return 0;
+  if(!q)return 1; /* identity validation before command dispatch */
+ }else if(m->currentSource!=GSC_MAP_DEATH||!ActorMapDeathSource(a))return 0;
  return q&&q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
     !memcmp(q->notify,"face angle",sizeof("face angle"))&&!q->scalar_bits[1]&&!q->scalar_bits[2]&&
-    !memcmp(q->animation,empty,sizeof(empty))&&G_Cod1ActorReserveSettled()&&
-    m->entered&&!m->invalid&&m->currentSource==GSC_MAP_DEATH&&m->selectionSerial&&
+    !memcmp(q->animation,empty,sizeof(empty))&&m->entered&&!m->invalid&&m->selectionSerial&&
     m->actorSerial==a->serial&&m->lastSelectionFrame==a->mapPath.frame&&
-    m->runtime==q->runtime_identity&&m->catalog==q->catalog_identity&&ActorMapDeathSource(a);
+    m->runtime==q->runtime_identity&&m->catalog==q->catalog_identity;
 }
 static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  const GscActorAnimationRequest*q,const GscActorLookRequest*lookNodes){
@@ -1103,7 +1111,8 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  if(ActorMapPendingAim(a,q,lookNodes))return 1;
  if(lookNodes)return 0;
  if(a->turretMount.currentStack[0]!=6){
-  const int valid=ActorMapPendingAnimation(a,q);
+  const int valid=a->scriptedController.currentSource==GSC_MAP_CUSTOM?
+      ActorMapDeathFacing(l,q):ActorMapPendingAnimation(a,q);
   if(!valid&&q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART){
    const unsigned n=q->animation[0].ordinal;
    const c1XAnimRow_t*row=n&&n<C1GA_COUNT?C1XAnimGet(&cod1ActorXAnim[l->actorIndex].tree,n):NULL;
@@ -1117,7 +1126,7 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  if(!q)return 1; /* identity validation only */
  switch(q->method){
   case GSC_ACTOR_ANIMATION_ORIENT_MODE:
-   if(!cod1ActorReserve.record)return ActorMapDeathFacing(a,q);
+   if(!cod1ActorReserve.record)return ActorMapDeathFacing(l,q);
    return cod1ActorReserve.record==cod1GenericActors+l->actorIndex&&
       cod1ActorReserve.phase.actorSerial==l->serial&&ActorReserveOwnerCurrent(cod1ActorReserve.record,cod1ActorReserve.frame);
   case GSC_ACTOR_ANIMATION_ANIM_MODE:
