@@ -410,6 +410,10 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
   G_Printf("[voice/body] owner=%u generation=%u tick=%d voice=%llu body=%s\n",owner->slot,owner->generation,level.time,(unsigned long long)side->pending.identity.sequence,alias);
  if(v->streamed && request)
   G_Printf("[voice start] owner=%u tick=%d seq=%llu alias=%s channel=%d\n",owner->slot,level.time,(unsigned long long)packet.sequence,alias,channel);
+ if(!v->streamed && v->mix_mode && g_debugMove.integer)
+  G_Printf("[loaded play] owner=%u tick=%d seq=%llu alias=%s channel=%d role=%u gain=%.3f pitch=%.3f range=%.1f/%.1f\n",
+    owner->slot,level.time,(unsigned long long)packet.sequence,alias,channel,v->mix_mode,
+    packet.gain,packet.pitch,packet.dist_min,packet.dist_max);
  G_DPrintf("[R194] SOUND_SENT alias=%s path=%s owner=%u\n",alias,packet.path,owner->slot);
  return GscSoundCurrent(&c);
 refuse:

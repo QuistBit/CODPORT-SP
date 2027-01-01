@@ -29,6 +29,9 @@ static GscTestQuakeScene gscTestQuake={17,48,1};
 static struct {int time;}level;
 static struct {int integer;}g_debugMove;
 static unsigned generation=25,count,stops,native,sent;
+static unsigned loadedCount;
+static Cod1SoundPacket loaded;
+static C1NPacket notified;
 static char error[256],args[C1D_ARGC][32];
 static C1NIdentity stopped[128];
 static C1VPacket packet[256];
@@ -53,7 +56,9 @@ static void trap_SendServerCommand(int n,const char*b){
   assert(stops<128&&C1V_ControlDecode(k,a,&r,'x')&&!r.duration);
   stopped[stops++]=r.identity;
  }else if(!strcmp(a[0],"c1s")){
-  Cod1SoundPacket p;assert(C1S_Decode(k,a,&p));
+  assert(C1S_Decode(k,a,&loaded));loadedCount++;
+ }else if(!strcmp(a[0],"c1n")){
+  assert(C1N_DecodePacket(k,a,&notified));loadedCount++;
  }else{
   assert(sent<256&&C1V_DecodePacket(k,a,packet+sent));sent++;
  }
@@ -67,11 +72,15 @@ static void trap_Cvar_VariableStringBuffer(const char*name,char*b,int n){
 static int trap_FS_GetFileList(const char*dir,const char*ext,char*b,int n){
  assert(!strcmp(dir,"soundaliases")&&!strcmp(ext,".csv")&&n>12);strcpy(b,"test.csv");return 1;
 }
-static const char table[]="name,file,channel,type\n"
+static const char table[]="name,file,channel,type,masterslave,vol_min,vol_max,dist_min,dist_max,pitch_min,pitch_max\n"
  "implicit,fx/one.wav,,streamed\n"
  "effect,fx/two.wav,auto,streamed\n"
  "spoken,fx/three.wav,voice,streamed\n"
  "weapon,fx/four.wav,weapon,loaded\n"
+ "heavy,fx/blast.wav,auto,,master,1.5,1.5,5000\n"
+ "cool,fx/cool.wav,weapon,loaded,master,1.25,1.25,1250,5000,.9,1.1\n"
+ "pump,fx/pump.wav,,,slave,1.25,,800,2500\n"
+ "invalid,fx/error.wav,auto,,other,1,1,100\n"
  "bad,fx/missing.wav,item,streamed\n";
 static int trap_FS_FOpenFile(const char*s,int*f,int mode){
  assert(mode==FS_READ);
@@ -118,7 +127,7 @@ static void reset(void){
  gscSoundStreamedSelected=COD1_SS_CAMPAIGN_VOICE_PROFILE;
  generation=owner.generation=25;level.time=1000;
  g_entities[0].client=&client;g_entities[2].takedamage=1;g_entities[2].health=80;
- stops=sent=native=count=0;
+ stops=sent=native=count=loadedCount=0;
 }
 static C1NIdentity play(const char*alias,int mode){
  int before=sent;
@@ -134,6 +143,30 @@ static C1NIdentity play(const char*alias,int mode){
  return id;
 }
 int main(void){
+ reset();
+ g_debugMove.integer=1;
+ g_entities[2].r.currentOrigin[1]=80;
+ uint64_t before=gscTestQuake.sequence;
+ assert(GscSoundInvoke(NULL,&owner,"heavy",1,error,sizeof(error)));
+ assert(loadedCount==1&&loaded.entity==owner.slot&&loaded.origin[1]==80&&loaded.sequence==before+1);
+ assert(!strcmp(loaded.path,"sound/fx/blast.wav")&&!loaded.channel&&loaded.gain==1.5f*C1S_ALIAS_GAIN);
+ assert(loaded.pitch==1&&loaded.dist_min==5000&&!loaded.dist_max);
+ assert(GscSoundInvoke(NULL,&owner,"cool",1,error,sizeof(error)));
+ assert(loadedCount==2&&loaded.sequence==before+2&&loaded.channel==2&&loaded.gain==1);
+ assert(loaded.pitch>=.9f&&loaded.pitch<=1.1f&&loaded.dist_min==1250&&loaded.dist_max==5000);
+ assert(GscSoundInvoke(NULL,&owner,"pump",1,error,sizeof(error)));
+ assert(loadedCount==3&&loaded.sequence==before+3&&!loaded.channel&&loaded.gain==1);
+ assert(loaded.pitch==1&&loaded.dist_min==800&&loaded.dist_max==2500);
+ assert(!GscSoundInvoke(NULL,&owner,"invalid",1,error,sizeof(error))&&strstr(error,"alias=invalid"));
+ assert(loadedCount==3&&gscTestQuake.sequence==before+3&&!sent&&!stops&&!s->pending.pending);
+ GscSoundNotifyRequest r={owner,"heavy","finished",2,1,1,0};
+ assert(GscSoundNotifyInvoke(NULL,&r,error,sizeof(error))&&loadedCount==4&&s->pending.pending);
+ assert(notified.sound.sequence==before+4&&!notified.sound.channel&&notified.sound.dist_min==5000);
+ report(C1N_PacketIdentity(&notified),0,350);
+ assert(frame(1349)&&!count&&frame(1350)&&count==1&&frame(1500)&&count==1);
+ g_debugMove.integer=0;
+ g_entities[2].r.currentOrigin[1]=0;
+ puts("PASS loaded C1S parameters and one C1N completion at the reported sample deadline");
  const char*fx[]={"implicit","effect","spoken"};
  for(int a=0;a<3;a++)for(int b=0;b<3;b++){
   reset();

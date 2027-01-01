@@ -254,15 +254,18 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
      return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
     v.mix_mode=1;
    }
-  }else if(loopMode&&values[MASTER][0]){
-   /* Plain loops preserve the authored mix role on both transports.
-    * A textual slave supplies no positive ceiling. */
-   if(Cod1SS_LoopChannel(values[CHANNEL])<0)
+  }else if(values[MASTER][0]&&(loopMode||!v.streamed)){
+   /* Plain loops and loaded spatial effects share textual roles. A
+    * textual slave supplies no positive ceiling. C1S/C1N playback
+    * retains the mix role in the plan only. */
+   const int channel=Cod1SS_LoopChannel(values[CHANNEL]);
+   if(loopMode?channel<0:allowVoice!=COD1_SS_CAMPAIGN_VOICE_PROFILE||
+      (channel!=0&&!Cod1SS_Equal(values[CHANNEL],"weapon")))
     return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
    if(Cod1SS_Equal(values[MASTER],"master"))v.mix_mode=1;
    else if(Cod1SS_Equal(values[MASTER],"slave"))v.mix_mode=2;
    else return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
-  }else if(values[MASTER][0]){if(!v.streamed)return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
+  }else if(values[MASTER][0]){
    if(Cod1SS_Equal(values[MASTER],"master"))v.mix_mode=1;
    else {v.mix_mode=2;if(!Cod1SS_Number(values[MASTER],0,&v.slave_cap))return Cod1SS_Fail(diag,COD1_SS_REASON_NUMBER,line);}
   }
@@ -276,11 +279,12 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
      !Cod1SS_Number(values[PROB],1,&v.probability)||v.pitch_max<v.pitch_min||v.pitch_min<=0)
     return Cod1SS_Fail(diag,COD1_SS_REASON_NUMBER,line);
   if(v.volume_max<v.volume_min){
-   /* Some loaded effects supply the two gain endpoints in descending
-    * order. Normalize the interval before the mixer checks its maximum.
-    * Keep stream, loop and missing endpoint validation unchanged. */
+   /* Loaded one-shot effects on auto and item may list gain endpoints
+    * in either order. Match CW_SoundAliasVariants before the mixer
+    * checks the upper bound. Variant order and weights stay intact. */
    const float high=v.volume_min;
-   if(loopMode||v.streamed||values[CHANNEL][0]||
+   if(loopMode||v.streamed||
+      (values[CHANNEL][0]&&!Cod1SS_Equal(values[CHANNEL],"auto")&&!Cod1SS_Equal(values[CHANNEL],"item"))||
       !values[VMIN][strspn(values[VMIN]," \t")])return Cod1SS_Fail(diag,COD1_SS_REASON_NUMBER,line);
    v.volume_min=v.volume_max;v.volume_max=high;
   }
