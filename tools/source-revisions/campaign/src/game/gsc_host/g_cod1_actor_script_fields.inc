@@ -262,6 +262,15 @@ static int ActorScriptFieldReadSelected(int runtime,void *user,const GscEntityRe
            ActorOverlap(error,size,cod1EntityNativeStatic,sizeof(cod1EntityNativeStatic)))return 0;
         return NativeStaticReadTextField(input,out,error,size,!Q_stricmp(name,"export"));
     }
+    /* Read the Actor's own entity cell, including during movement. A
+     * factory copy has already lost its source's spawner selector. */
+    if(!Q_stricmp(name,"spawnflags")){
+        if(ScriptSentientProtected(out,sizeof(*out))||ScriptSentientProtected(error,size)||
+           !ActorPoseLease(input,&lease))return 0;
+        memset(&copy,0,sizeof(copy));copy.type=5;
+        copy.integer=g_entities[lease.entity.slot].spawnflags;
+        *out=copy;return 1;
+    }
     /* GAME 4001 returns the signed bits of the sentient cell at +28. */
     if(!Q_stricmp(name,"threatbias")){
         const cod1SentientRecord_t *s;

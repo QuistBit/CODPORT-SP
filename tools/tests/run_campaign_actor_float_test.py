@@ -1,4 +1,4 @@
-"""Verify lossless typed int32 writes through both campaign Actor field setters."""
+"""Verify typed Actor flag reads and lossless int32 writes through both field setters."""
 import argparse
 from pathlib import Path
 import re
@@ -42,35 +42,41 @@ typedef struct {
 typedef struct { char name[128],weapon[128]; int namePresent,weaponPresent; } cod1ActorScriptStrings_t;
 typedef struct { int health,maxhealth; } cod1ActorNativeEntityDefaults_t;
 typedef struct {
- uint64_t serial;
- unsigned sentientIndex;
- int alive,initialized,nativeDataInitialized,modelBusy,modelMethodBusy,allowDeathCC;
- struct { int linked,busy; } spatial;
- struct { int busy,active; } motion;
- struct { int busy; } dobj;
- struct { struct {
-  float maxsightdistsqrd,grenadeawareness,walkdist,interval;
-  int suppressionwait,followmin,followmax;
- } allocation; } defaults;
- struct {
   cod1ActorNativeEntityDefaults_t entity;
+  struct { float lookforward[3],lookright[3],lookup[3]; } orientation;
   struct {
    float accuracy,accuracystationarymod;
    int pacifist,dropweapon,dontavoidplayer,drawoncompass;
    uint8_t useable;
    uint16_t chainfallback;
   } actor;
- } nativeData;
+} cod1ActorNativeData_t;
+typedef struct {
+ uint64_t serial;
+ unsigned sentientIndex;
+ int alive,initialized,nativeDataInitialized,modelBusy,modelMethodBusy,allowDeathCC;
+ int damageStateUnavailable,damageLocation230;
+ GscEntityRef grenade1164;
+ struct { int linked,busy; } spatial;
+ struct { int busy,active; } motion;
+ struct { int busy; } dobj;
+ struct { struct {
+  float maxsightdistsqrd,grenadeawareness,walkdist,interval;
+  int suppressionwait,followmin,followmax;
+ } allocation; int lifeWords[16]; } defaults;
+ cod1ActorNativeData_t nativeData;
  struct { float bravery; int grenadeAmmo; unsigned grenadeWeaponIndex; } trainingFields;
  cod1ActorScriptStrings_t scriptStrings;
 } cod1ActorRecord_t;
 typedef struct {
  int ignoreMe30;
+ struct { unsigned node0040,node004c; } rawGoal;
+ uint64_t chainGraph,claimGraph;
  struct { float scariness,goalradius,goalradiusSquared; int threatbias; } defaults;
 } cod1SentientRecord_t;
 typedef struct {
  float delay;
- int client,neverFree,health,clipmask,physicsObject;
+ int client,neverFree,health,clipmask,physicsObject,spawnflags;
  char *targetname;
  struct { int linked,svFlags,contents,bmodel; } r;
  struct { int solid; } s;
@@ -116,7 +122,8 @@ static cod1EntityNativeStaticRecord_t *NativeStaticFind(const GscEntityRef*r){
 #define ActorMapAvailable() 1
 #define ActorDeathLifetime(a) 0
 #define ActorRetainedFieldOwner(...) 0
-#define ScriptSentientProtected(...) 0
+static const void *protectedCell;
+#define ScriptSentientProtected(p,n) (protectedCell&&(const void*)(p)==protectedCell)
 #define ActorOverlap(...) 0
 #define ScriptSentientOwner(x) cod1Sentients
 #define G_Printf(...) ((void)0)
@@ -132,10 +139,24 @@ static int EntityValidate(void *u,const GscEntityRef*r){
 static int ActorLeaseValid(const cod1ActorLease_t*l){
  return l->serial==42&&!l->actorIndex&&!l->sentientIndex&&EntityValidate(NULL,&l->entity);
 }
-static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*l){
- *l=(cod1ActorLease_t){*r,cod1Actors->serial,0,0,COD1_ACTOR_LEASE_ACTOR};
- return ActorLeaseValid(l)&&cod1Actors->alive;
-}
+/* Keep the actual read dispatcher and both topologies. The unrelated
+ * damage, node, surface, orientation and string providers are inert. */
+typedef struct { unsigned index; } C1AC14Node;
+#define ActorDamageFieldOwner(...) 0
+#define NativeStaticReadTextField(...) 0
+#define C1_DAMAGE_LOCATION_COUNT 1
+#define G_Cod1DamageTableCurrent(...) 0
+#define cod1DamageNames ((const char*const[]){"unused"})
+#define ActorDamageTakenRead(...) 0
+#define ActorDamageYawRead(...) 0
+#define ActorDamageDirectionRead(...) 0
+#define C1Surface14_Name(...) ""
+#define ActorDesiredAngleRead(...) 0
+#define GscFieldNode14Name(...) 0
+#define ActorClaimRead(...) 0
+#define G_Cod1SentientNodeRef(...) ((GscNodeRef){0})
+#define GSC_FIELD_NODE14 11
+#define ActorScriptTeamName(...) NULL
 @HOST@
 
 static const struct { const char *name;float *cell; } fields[]={
@@ -190,7 +211,39 @@ static void check(int32_t n,unsigned count){
   if(exact)++accepted;else ++refused;
  }
 }
+static void flags(void){
+ static const int32_t masks[]={0,4,0x01000002,INT32_MIN,INT32_MAX,-1};
+ const GscStringCastValue before=integer_value(301);
+ char error[128]={0};
+ for(int runtime=0;runtime<=1;runtime++){
+  GscStringCastValue out=before;
+  GscEntityRef stale=owner;
+  #define READ_FLAGS(who) ActorScriptFieldReadSelected(runtime,NULL,&(who),"sPawnFlags",&out,error,sizeof(error))
+  for(unsigned i=0;i<sizeof(masks)/sizeof(*masks);i++){
+   g_entities[0].spawnflags=1;
+   g_entities[owner.slot].spawnflags=masks[i];
+   assert(READ_FLAGS(owner)&&out.type==5&&out.integer==masks[i]);
+   assert(!write_field(&owner,"spawnflags",&before));
+   assert(g_entities[owner.slot].spawnflags==masks[i]);
+  }
+  out=before;
+  stale.generation++;assert(!READ_FLAGS(stale));
+  stale=owner;stale.epoch++;assert(!READ_FLAGS(stale));
+  assert(!READ_FLAGS(model));
+  level.restarted=1;assert(!READ_FLAGS(owner));level.restarted=0;
+  level.spawning=1;assert(!READ_FLAGS(owner));level.spawning=0;
+  cod1ActorByEntity[1]=0;assert(!READ_FLAGS(owner));cod1ActorByEntity[1]=1;
+  cod1Actors->serial++;assert(!READ_FLAGS(owner));cod1Actors->serial--;
+  cod1Actors->alive=0;assert(!READ_FLAGS(owner));cod1Actors->alive=1;
+  cod1Actors->modelBusy=1;assert(!READ_FLAGS(owner));cod1Actors->modelBusy=0;
+  protectedCell=&out;assert(!READ_FLAGS(owner));
+  protectedCell=error;assert(!READ_FLAGS(owner));protectedCell=NULL;
+  assert(!memcmp(&out,&before,sizeof(out)));
+  #undef READ_FLAGS
+ }
+}
 static void controls(void){
+ flags();
  const uint32_t fp[]={0,0x80000000u,0x3e800000u,0x4f000000u,0xff7fffffu,0x7f800000u,0xff800000u,0x7fc00000u};
  GscStringCastValue v={0};
  for(unsigned i=0;i<sizeof(fields)/sizeof(fields[0]);i++){
@@ -251,6 +304,7 @@ static void controls(void){
  /* Sight, travel and firing parameters follow the live actor. */
  cod1Actors->motion.active=cod1Actors->spatial.linked=g_entities[1].r.linked=1;
  g_entities[1].r.contents=CONTENTS_BODY;g_entities[1].clipmask=MASK_PLAYERSOLID;
+ flags();
  for(unsigned i=0;i<sizeof(fields)/sizeof(fields[0]);i++){
   assert(write_field(&owner,fields[i].name,&v)==(i>=1&&i<=5));
   cod1Actors->motion.busy=1;assert(!write_field(&owner,fields[i].name,&v));cod1Actors->motion.busy=0;
@@ -335,10 +389,12 @@ def source():
     code = code.replace("@PROMOTION@", "\n".join(function(promotion, name) for name in (
         "float_arithmetic_round", "native_getfloat_int32_bits")))
     host = [function(dobj, name) for name in ("ActorHiddenTopology", "ActorTopologyStageValid")]
+    goals = read("gsc_host/g_cod1_actor_goal.inc")
+    host.extend(function(goals, name) for name in ("ActorClockLease", "ActorGoalLease"))
     host.extend(function(fields, name) for name in (
         "ActorScriptLease", "ActorPoseLease", "ActorScriptExactFloat", "ActorScriptFloat",
         "ActorScriptFlagCell", "ActorScriptInt32Cell", "ActorScriptShort16Cell", "ActorScriptByteCell",
-        "ActorScriptInteger", "ActorScriptHealthWrite", "ActorScriptFlagWrite", "ScriptModelAngleRate", "ActorScriptFieldWrite"))
+        "ActorScriptInteger", "ActorScriptHealthWrite", "ActorScriptFlagWrite", "ScriptModelAngleRate", "ActorScriptFieldReadSelected", "ActorScriptFieldWrite"))
     host.append(function(weapons, "ActorTrainingWrite"))
     return code.replace("@HOST@", "\n".join(host))
 
