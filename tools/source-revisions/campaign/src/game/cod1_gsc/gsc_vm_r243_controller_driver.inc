@@ -120,20 +120,36 @@ typedef struct {
  R243ControllerLease*lease;int(*run_current)(void*);void*run_context;
  R243MapMethod method;
 } R243ControllerStep;
-/* Keep the exact task, actor and animation STEP across both callbacks. */
-static int r243_controller_side_current(const GscRuntime*r,const GscEntityRef*owner,int kind){
+/* A synchronous notice may wake an ordinary script inside animation STEP.
+ * Keep the dispatch and controller proofs common to all such reads. */
+static const R243ControllerLease*r243_controller_wake_current(const GscRuntime*r){
  const R243ControllerStep*s=r->r243_source_step_owner;
  const R243ControllerLease*l=r->r243_source_step_lease;
  return r->r243_source_step_active&&s&&r->r243_source_step_owner_bytes==sizeof(*s)&&
     l&&r->r243_source_step_lease_bytes==sizeof(*l)&&s->lease==l&&l->r==r&&
     !l->checking&&!r->r243_source_failed&&!r->r243_source_dispatch&&!r->r402_source_dispatch&&
     r->r243_actor_script_scope&&r->advancing&&r->executing_task&&r->execution_budget&&
-    (kind==GSC_MAP_WAKE_GAZE||kind==GSC_MAP_WAKE_FACE)&&
-    GscMapWakeSource(l->q.locomotion_source,kind)&&state_ref_equal(owner,&l->q.entity)&&
-    r243_controller_scope(l);
+    r243_controller_scope(l)?l:NULL;
+}
+static int r243_controller_side_current(const GscRuntime*r,const GscEntityRef*owner,int kind){
+ const R243ControllerLease*l=r243_controller_wake_current(r);
+ return l&&(kind==GSC_MAP_WAKE_GAZE||kind==GSC_MAP_WAKE_FACE)&&
+    GscMapWakeSource(l->q.locomotion_source,kind)&&state_ref_equal(owner,&l->q.entity);
 }
 static int r243_controller_look_current(const GscRuntime*r,const GscEntityRef*owner){
  return r243_controller_side_current(r,owner,GSC_MAP_WAKE_GAZE);
+}
+/* A vehicle hit by a shot can run its own script before the shooter's
+ * STEP returns. It may read its own model, never act as the controller.
+ * GAME independently checks the vehicle row in both host callbacks. */
+static int r243_controller_vehicle_tag_current(const GscRuntime*r,const GscEntityRef*owner,const void*lease){
+ const R243ControllerLease*l=r243_controller_wake_current(r);
+ const Task*t=r->executing_task;
+ return l&&l==lease&&l->q.entity.epoch==owner->epoch&&l->q.entity.slot!=owner->slot&&
+    t->serial&&t->status==TASK_READY&&!t->context_retired&&!t->map_path_main&&
+    t->depth>0&&t->depth<=MAX_FRAMES&&t->initial_self.kind==V_ENTITY&&
+    state_ref_equal(&t->initial_self.entity,owner)&&t->frames[t->depth-1].self.kind==V_ENTITY&&
+    state_ref_equal(&t->frames[t->depth-1].self.entity,owner);
 }
 static int r243_controller_step_current(void*context){
  R243ControllerStep*s=context;

@@ -1756,12 +1756,12 @@ GscActorCatalogView G_Cod1MapPrefixView(const cod1ActorBankOwner_t*b,const GscAc
 #include "g_cod1_map_controller_select.inc"
 extern int MapSessionTagView(GscSession*,uint64_t,uint64_t,uint64_t,GscMapExecutionCertificate,
  const GscActorPresenceHost*,const GscEntityRef*,uint64_t,int,int(*)(void*),void*,
- const GscActorLookRequest*,int,uint64_t,uint64_t,uint64_t,int);
-/* A committed script_vehicle owns its hull and DObj before its first
- * tree selection. Only GAME can prove that a zero revision is this
- * initial bind pose. An Actor or script_model still needs a revision. */
-static int GscVehicleInitialTag(const cod1ActorBankOwner_t*b,const GscEntityRef*ref,
- int now,uint64_t lease,uint64_t topology){
+ const GscActorLookRequest*,int,uint64_t,uint64_t,uint64_t,int,int);
+/* Only a committed vehicle owns this hull and tree. Its initial bind
+ * pose may have revision zero. The same allocation proof also separates
+ * a vehicle script awakened during Actor STEP from an Actor gaze read. */
+static int GscVehicleTagOwner(const cod1ActorBankOwner_t*b,const GscEntityRef*ref,
+ int now,uint64_t lease,uint64_t topology,uint64_t revision){
  static const cod1PlaySpace_t empty={0};
  GscVehicleRow*r;
  if(!lease||!topology||!ref->generation||ref->slot>=MAX_GENTITIES||
@@ -1771,17 +1771,19 @@ static int GscVehicleInitialTag(const cod1ActorBankOwner_t*b,const GscEntityRef*
  r=GscVehicleFind(ref);
  return GscVehicleCommitted(r,ref,lease)&&!r->deleteAttempted&&r->program==b->program&&
     r->record.entity==(int)ref->slot&&r->topology.topologySerial==topology&&
-    !r->treeRevision&&!r->treeCursor&&!r->treePending&&
-    !memcmp(&r->treeSpace,&empty,sizeof(empty))&&GscVehiclePrepared(r);
+    r->treeRevision==revision&&!r->treePending&&
+    (revision||(!r->treeCursor&&!memcmp(&r->treeSpace,&empty,sizeof(empty))))&&GscVehiclePrepared(r);
 }
 int G_Cod1MapTagView(const cod1ActorBankOwner_t*b,const GscEntityRef*r,
  uint64_t runtime,int now,int(*current)(void*),void*ctx,const GscActorLookRequest*q,
  int finish,uint64_t lease,uint64_t topology,uint64_t revision){
  GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
+ int vehicle;
  if(!r||!GscMapReceiverScope(b,map))return 0;
- if(!revision&&!GscVehicleInitialTag(b,r,now,lease,topology))return 0;
+ vehicle=r->slot<MAX_GENTITIES&&g_entities[r->slot].s.density==COD1_VEHICLE_NET_MARKER;
+ if(vehicle?!GscVehicleTagOwner(b,r,now,lease,topology,revision):!revision)return 0;
  return MapSessionTagView(gscTestSession,b->id,b->early,b->program,
-  map,G_Cod1ActorPresenceHost(),r,runtime,now,current,ctx,q,finish,lease,topology,revision,!revision);
+  map,G_Cod1ActorPresenceHost(),r,runtime,now,current,ctx,q,finish,lease,topology,revision,!revision,vehicle);
 }
 /* This decision only selects providers in an existing declaration session.
  * The map owner, declaration and execution checks remain independent. */

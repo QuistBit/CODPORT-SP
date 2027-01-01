@@ -174,11 +174,11 @@ static GscActorCatalogView MapSessionLookView(GscSession*s,uint64_t id,uint64_t 
  return v;
 }
 extern int R232MapTagOwner(const GscRuntime*,GscMapExecutionCertificate,const GscEntityRef*,
- int(*)(void*),void*,const GscActorLookRequest*,uint64_t,uint64_t,uint64_t,uint64_t,int);
+ int(*)(void*),void*,const GscActorLookRequest*,uint64_t,uint64_t,uint64_t,uint64_t,int,int);
 int MapSessionTagView(GscSession*s,uint64_t id,uint64_t early,uint64_t program,
  GscMapExecutionCertificate map,const GscActorPresenceHost*presence,const GscEntityRef*input,
  uint64_t instance,int now,int(*current)(void*),void*ctx,const GscActorLookRequest*q,
- int finish,uint64_t lease,uint64_t topology,uint64_t revision,int initialVehicle){
+ int finish,uint64_t lease,uint64_t topology,uint64_t revision,int initialVehicle,int vehicle){
  SessionMapActorLookLease*l=sessionMapLookValidation;
  if(!l||!s||l->s!=s||l->id!=id||l->checking||l->committed||
     l->nonce!=(uintptr_t)ctx||current!=session_map_look_nodes_current||
@@ -188,7 +188,7 @@ int MapSessionTagView(GscSession*s,uint64_t id,uint64_t early,uint64_t program,
     !program||program!=s->actor_cache_program||program!=s->script_roots_program||
     program!=gsc_program_identity(s->program)||
     !R232MapTagOwner(l->r,map,l->input,l->current,l->context,l->borrowed,
-        program,lease,topology,revision,initialVehicle))return 0;
+        program,lease,topology,revision,initialVehicle,vehicle))return 0;
  l->taken=finish+1;
  if(q&&finish)l->committed=1;
  return 1;

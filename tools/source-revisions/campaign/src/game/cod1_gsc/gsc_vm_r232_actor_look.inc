@@ -32,7 +32,7 @@ int gsc_runtime_select_map_actor_look(GscRuntime*r,const GscActorLookHost*input)
 typedef struct {
     GscRuntime *runtime;Task *task;uint64_t serial,instance,catalog;int now,checking;
     GscActorLookHost host;GscEntityRef entity,argument;int has_argument;uint64_t tagTopology,tagRevision;
-    const void*tagStep;
+    const void*tagStep,*tagVehicleLease;
     const GscActorLookRequest *melee,*shot,*expected,*move,*stop;
     GscEntityRef hull;
     int hullDamage,hullLethal;
@@ -269,6 +269,25 @@ int R232MapLookCaller(int(*current)(void*)){
  return current==map_look_nodes_current;
 }
 static int r243_controller_look_current(const GscRuntime*,const GscEntityRef*);
+static int r243_controller_vehicle_tag_current(const GscRuntime*,const GscEntityRef*,const void*);
+static int actor_look_step_begin(R232ActorLookLease*l,int mapTag){
+ const GscRuntime*r=l->runtime;
+ if(!r->r243_source_step_active)return 1;
+ if(!mapTag)return 0;
+ if(!r243_controller_look_current(r,&l->entity)){
+  if(!r243_controller_vehicle_tag_current(r,&l->entity,r->r243_source_step_lease))return 0;
+  l->tagVehicleLease=r->r243_source_step_lease;
+ }
+ l->tagStep=r->r243_source_step_owner;
+ return 1;
+}
+static int actor_look_step_current(const R232ActorLookLease*l){
+ const GscRuntime*r=l->runtime;
+ if(!l->tagStep)return !r->r243_source_step_active&&!l->tagVehicleLease;
+ return l->tagStep==r->r243_source_step_owner&&
+    (l->tagVehicleLease?r243_controller_vehicle_tag_current(r,&l->entity,l->tagVehicleLease):
+     r243_controller_look_current(r,&l->entity));
+}
 /* The immutable VM request selects the receiver class before validation.
  * A slot can retain a prior class receipt through many allocations.
  * Method identity alone grants neither an Actor nor a model. */
@@ -282,9 +301,7 @@ int R232MapLookMethod(const GscRuntime*r,const GscEntityRef*input,
     (request->method!=GSC_ACTOR_LOOK_NODES&&request->method!=GSC_ACTOR_LOOK_AIM_AT_POS&&!actor_look_tag(request->method)))return 0;
  l=ctx;
  if(l->runtime!=r||!r->map_actor_look_enabled||!r->map_actor_animations_enabled||
-    !!r->r243_source_step_active!=!!l->tagStep||
-    (l->tagStep&&(!actor_look_tag(request->method)||l->tagStep!=r->r243_source_step_owner||
-       !r243_controller_look_current(r,input)))||
+    (l->tagStep&&!actor_look_tag(request->method))||!actor_look_step_current(l)||
     l->checking||!actor_look_scope(l)||l->task->context_retired||
     m->depth<=0||m->depth>MAX_FRAMES||l->task->depth!=m->depth||
     l->task->frames[m->depth-1].fn!=m->fn||l->task->frames[m->depth-1].pc!=m->pc||
@@ -312,13 +329,14 @@ int R232MapSpawnLook(const GscRuntime*r,const GscEntityRef*input,
  * The two borrowed scopes share one model lease at this instruction. */
 int R232MapTagOwner(const GscRuntime*r,GscMapExecutionCertificate map,
  const GscEntityRef*input,int(*current)(void*),void*ctx,const GscActorLookRequest*q,
- uint64_t program,uint64_t lease,uint64_t topology,uint64_t revision,int initialVehicle){
+ uint64_t program,uint64_t lease,uint64_t topology,uint64_t revision,int initialVehicle,int vehicle){
  MapValidationInput*m=mapValidationInput;
  R232ActorLookLease*l=ctx;
  int method=R232MapLookMethod(r,input,current,ctx,q);
  /* Zero is a sealed initial vehicle revision, never a wildcard.
   * The nonzero allocation serial marks an initialized receipt. */
  if(!method||!actor_look_tag(method)||initialVehicle!=(!revision)||
+    (vehicle!=0&&vehicle!=1)||(!vehicle&&(initialVehicle||l->tagVehicleLease))||
     !lease||!topology||!program||m->program!=program||
     r->animation_namespace_busy||r->animation_namespace.map_certificate.receipt!=map.receipt||
     r->animation_namespace.map_certificate.current!=map.current||input->epoch!=map.receipt)return 0;
@@ -421,8 +439,7 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
         Task*t=l.task;
         m.lookExpected=&original;
         if(mapValidationInput||!t||t->depth<=0||t->depth>MAX_FRAMES||
-           (r->r243_source_step_active&&(!mapTag||!r243_controller_look_current(r,&q.entity))))goto retired;
-        if(r->r243_source_step_active)l.tagStep=r->r243_source_step_owner;
+           !actor_look_step_begin(&l,mapTag))goto retired;
         m.borrowed=&borrowed;m.current=map_look_nodes_current;m.context=&l;
         m.program=gsc_runtime_program_identity(r);m.depth=t->depth;
         m.fn=t->frames[m.depth-1].fn;m.pc=t->frames[m.depth-1].pc;
@@ -436,7 +453,8 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
         l.expected=NULL;
     }
     error[sizeof(error)-1]=0;
-    if(!actor_look_current(&l))goto retired;if(ok!=1||memcmp(&borrowed,&q.entity,sizeof(borrowed)))goto refused;
+    if(!actor_look_current(&l)||(mapTag&&!actor_look_step_current(&l)))goto retired;
+    if(ok!=1||memcmp(&borrowed,&q.entity,sizeof(borrowed)))goto refused;
     if(mapNodes&&(!m.serial||!m.presence.current||
        m.presence.current(m.presence.user,&borrowed,m.serial)!=1))goto retired;
     invoking=1;
@@ -463,7 +481,8 @@ static int actor_look_invoke(GscRuntime *r,const Value *receiver,int descriptor,
         l.melee=l.shot=l.move=l.stop=l.expected=NULL;
     }
     error[sizeof(error)-1]=0;
-    if(!actor_look_current(&l))goto retired;if(ok!=1||memcmp(&q,&original,sizeof(q)))goto refused;
+    if(!actor_look_current(&l)||(mapTag&&!actor_look_step_current(&l)))goto retired;
+    if(ok!=1||memcmp(&q,&original,sizeof(q)))goto refused;
     if(mapNodes&&m.presence.current(m.presence.user,&q.entity,m.serial)!=1)goto retired;
     if(kind==GSC_ACTOR_LOOK_SHOOT||kind==GSC_ACTOR_LOOK_MELEE){
         int hits=actor_look_hits(&l,&reply,kind,line);

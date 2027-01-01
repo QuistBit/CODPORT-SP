@@ -32,7 +32,7 @@ def source():
                        + part(vehicle, "static int GscVehiclePreparedHull(", "/* GAME 3EEB0.")),
         "SNAPSHOT": (part(methods, "int G_Cod1VehicleScriptSnapshot(", "/* Native entity fields")
                      + part(methods, "int G_Cod1VehicleScriptTree(", "static int GscVehicleWheelOffset(")),
-        "VM": (part(driver, "static int r243_controller_side_current(", "static int r243_controller_step_current(")
+        "VM": (part(driver, "static const R243ControllerLease*r243_controller_wake_current(", "static int r243_controller_step_current(")
                + part(vm, "typedef struct {\n    GscRuntime *runtime;Task *task;", "static int actor_look_current(")
                + part(vm, "static int map_look_nodes_current(", "/* A late spawn")
                + part(vm, "int R232MapTagOwner(", "GscActorCatalogView R232MapLookData(")),
@@ -123,8 +123,12 @@ int trap_Cod1DObjScriptTag(const cod1ScriptTagRequest_t*q,cod1ScriptTagResult_t*
  return COD1_DOBJ_OK;
 }
 
-enum {TASK_DEAD=7,MAX_FRAMES=4};
-typedef struct {int context_retired,status,depth;uint64_t serial;struct {int fn,pc;}frames[MAX_FRAMES];} Task;
+enum {TASK_READY=0,TASK_DEAD=7,MAX_FRAMES=4,V_ENTITY=3};
+typedef struct {int kind;GscEntityRef entity;} Value;
+typedef struct {
+ int context_retired,status,depth;uint64_t serial,map_path_main;Value initial_self;
+ struct {int fn,pc;Value self;}frames[MAX_FRAMES];
+} Task;
 struct GscRuntime {
  int map_actor_look_enabled,map_actor_animations_enabled,r243_source_step_active;
  int r243_source_failed,r243_source_dispatch,r402_source_dispatch,r243_actor_script_scope,advancing,execution_budget;
@@ -374,9 +378,10 @@ int main(void){
   setup(method,0);assert(start());gscVehicles->serial++;assert(!finish()&&!probes);
   setup(method,0);assert(start());request.tag[1]++;assert(!finish()&&!probes);
   setup(method,0);
-  assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,0,0));
-  assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,0,2));
-  assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,1,1));
+  assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,0,0,1));
+  assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,0,2,1));
+  assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,1,1,1));
+  assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,0,1,0));
   assert(!val.serial);
   {
    R243ControllerLease controller={0};
@@ -386,7 +391,8 @@ int main(void){
    vm.r243_source_step_owner=&step;vm.r243_source_step_owner_bytes=sizeof(step);
    vm.r243_source_step_lease=&controller;vm.r243_source_step_lease_bytes=sizeof(controller);
 #define METHOD() R232MapLookMethod(&vm,&car,val.current,&look,NULL)
-   assert(!METHOD());look.tagStep=&step;assert(METHOD()==method);
+   assert(!METHOD());assert(actor_look_step_begin(&look,1)&&look.tagStep==&step&&!look.tagVehicleLease);
+   assert(METHOD()==method);
    for(int source=-1;source<=GSC_MAP_TRAVERSE_LIMIT;source++){
     controller.q.locomotion_source=source;
     assert(r243_controller_side_current(&vm,&car,GSC_MAP_WAKE_FACE)==
@@ -405,8 +411,55 @@ int main(void){
 #undef STALE
 #undef METHOD
   }
+  /* Actor fire awakens the struck vehicle task in the same STEP. Check
+   * the independent vehicle row at initial bind, after a model swap and
+   * with an active tree. No cross-Actor gaze or new command is granted. */
+  for(j=0;j<3;j++){
+   R243ControllerLease controller={0},other;
+   R243ControllerStep step={&controller},replacement={&controller};
+   if(j<2)setup(method,j?9:0);else setup_selected(method,17);
+   if(j==1)g_entities[CAR].health=-4; /* destruction script, still a committed vehicle */
+   controller.r=&vm;controller.q.entity=car;controller.q.entity.slot++;
+   vm.r243_source_step_active=vm.advancing=vm.execution_budget=vm.r243_actor_script_scope=1;
+   vm.r243_source_step_owner=&step;vm.r243_source_step_owner_bytes=sizeof(step);
+   vm.r243_source_step_lease=&controller;vm.r243_source_step_lease_bytes=sizeof(controller);
+   assert(!actor_look_step_begin(&look,1));
+   task.initial_self.kind=V_ENTITY;task.initial_self.entity=car;
+   task.frames[0].self=task.initial_self;
+   assert(!actor_look_step_begin(&look,0));
+   controller.q.entity.slot=car.slot;controller.q.entity.generation++;
+   assert(!actor_look_step_begin(&look,1));controller.q.entity.slot++;
+   assert(actor_look_step_begin(&look,1)&&look.tagStep==&step&&look.tagVehicleLease==&controller);
+#define METHOD() R232MapLookMethod(&vm,&car,val.current,&look,NULL)
+   assert(METHOD()==method);
+   assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,9,0,0));
+   assert(!R232MapTagOwner(&vm,session.root_map,&car,val.current,&look,NULL,61,37,6,9,0,2));
+   assert(!val.serial);
+   assert(start()&&val.serial==37&&look.tagRevision==serverRevision);
+#define STALE(field) do{++(field);assert(!METHOD());--(field);assert(METHOD()==method);}while(0)
+   STALE(task.serial);STALE(task.map_path_main);STALE(task.context_retired);STALE(task.status);
+   STALE(task.frames[0].pc);STALE(task.frames[0].self.kind);STALE(task.frames[0].self.entity.generation);
+   STALE(task.initial_self.kind);STALE(task.initial_self.entity.slot);STALE(task.initial_self.entity.epoch);
+   STALE(controller.q.entity.epoch);STALE(controller.cancelled);STALE(controller.checking);
+   STALE(vm.r243_source_failed);STALE(vm.r243_source_dispatch);STALE(vm.r402_source_dispatch);
+   STALE(vm.r243_source_step_lease_bytes);STALE(vm.r243_source_step_owner_bytes);
+   vm.r243_source_step_owner=&replacement;assert(!METHOD());vm.r243_source_step_owner=&step;
+   other=controller;vm.r243_source_step_lease=step.lease=&other;assert(!METHOD());
+   vm.r243_source_step_lease=step.lease=&controller;
+   vm.r243_source_step_active=0;assert(!METHOD());vm.r243_source_step_active=1;
+   if(j==1){
+    /* The callback cannot cross a controller replacement even when
+     * the replacement addresses the same slot and generation. */
+    vm.r243_source_step_lease=step.lease=&other;
+    assert(!finish()&&!probes&&!scriptTagCache.tag[0]);
+    vm.r243_source_step_lease=step.lease=&controller;
+   }
+   assert(finish()&&probes==2&&result.kind==GSC_ACTOR_LOOK_RESULT_VECTOR);
+#undef STALE
+#undef METHOD
+  }
  }
- puts("PASS tag angles and origin, initial, detached, selected and playback, 176 stale and mismatched calls");
+ puts("PASS tag angles and origin, initial, detached, selected and playback, Actor and vehicle STEP ownership");
  return 0;
 }
 """
