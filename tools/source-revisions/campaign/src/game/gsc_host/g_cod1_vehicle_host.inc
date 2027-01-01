@@ -62,7 +62,7 @@ static int GscVehicleRef(const GscEntityRef*,const GscEntityRef*);
 typedef struct {
     GscEntityRef owner;
     uint64_t serial,topology,treeRevision;
-    int modelIndex,published,freeing,contents;
+    int modelIndex,published,freeing,contents,deleteAttempted;
     vec3_t origin,angles,mins,maxs;
     cod1PlaySpace_t treeSpace;
     uint64_t treeCursor;

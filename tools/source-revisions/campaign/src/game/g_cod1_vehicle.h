@@ -22,6 +22,7 @@ int G_Cod1VehicleHandoffCurrent(const GscEntityRef*);
 int G_Cod1VehicleEntityHandoff(const GscEntityRef*);
 int G_Cod1VehicleBodyPublished(const GscEntityRef*);
 int G_Cod1VehicleScriptBody(const GscEntityRef*);
+int G_Cod1VehicleDeleteBody(const GscEntityRef*,const GscEntityRef*);
 int G_Cod1VehicleBodyTag(const GscEntityRef *,const GscTreeModel *,const char *,int,cod1ScriptTagResult_t *);
 int G_Cod1VehicleThreadCurrent(const GscEntityRef*,uint64_t);
 int G_Cod1VehicleThreadRead(const GscEntityRef*,GscEntityExecutionCertificate*);

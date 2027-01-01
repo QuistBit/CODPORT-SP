@@ -549,6 +549,14 @@ int G_Cod1VehicleScriptBody(const GscEntityRef *ref){
         !level.spawning&&!level.restarted&&cod1ScriptReservation[ref->slot]&&
         EntityValidate(NULL,ref);
 }
+/* The VM identifies the wreck by the reserved generation. G_FreeEntity
+ * still owns the original physical allocation and its model lease. */
+int G_Cod1VehicleDeleteBody(const GscEntityRef *script,const GscEntityRef *allocation){
+    return allocation&&G_Cod1VehicleScriptBody(script)&&
+        script->epoch==allocation->epoch&&script->slot==allocation->slot&&
+        allocation->generation!=UINT32_MAX&&script->generation==allocation->generation+1&&
+        ActorOwnerAllowed(allocation,0);
+}
 
 /* GAME 41EC0 / 41FB0 compare a nonzero type-4 token. The port owns
  * the spelling instead of an intern ID. Only a selected and consumed BSP
