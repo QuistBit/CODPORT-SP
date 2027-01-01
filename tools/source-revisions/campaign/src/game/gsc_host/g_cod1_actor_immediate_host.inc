@@ -293,6 +293,7 @@ typedef struct C1MapLookBlend {
  cod1ActorScriptedController_t controller;
  cod1ActorScriptedAux_t aux;
  cod1ActorQueuedState_t queue;
+ C1MapQueued replacement;
  C1ActorLookClock idleClock;
  c1al14State_t look;
  c1XAnimRow_t body;
@@ -300,22 +301,24 @@ typedef struct C1MapLookBlend {
 /* A sparse insertion can relink an adjacent sibling or a shared parent.
  * Preserve both clock banks and the registration on every named path.
  * Concurrent dialogue has its own generation, distinct from the body. */
-static int ActorMapLookTracks(const C1GARecord*r,unsigned root,const C1ActorXAnimCommand*edit){
- for(unsigned j=0;j<r->notify->nameCount;++j){
-  unsigned n=r->names[j].ordinal;
-  if(!n||n>=C1GA_COUNT||C1AGT14_Descendant(cod1GenericDefinitions,n,root))return 0;
-  if(!edit)continue;
-  for(;;n=cod1GenericDefinitions[n].parent){
-   const c1XAnimRow_t*old=C1XAnimGet(edit->tx.tree,n);
-   const c1XAnimRow_t*next=C1XAnimRead(&edit->tx,n);
-   if(!old||!next||next->generation!=old->generation||next->slot!=old->slot||
-      next->registrationGeneration!=old->registrationGeneration||
-      memcmp(&next->server,&old->server,sizeof(old->server))||
-      memcmp(&next->client,&old->client,sizeof(old->client))||
-      memcmp(&next->flag,&old->flag,sizeof(old->flag)))return 0;
-   if(!n)break;
-  }
+static int ActorMapLookTrack(unsigned n,unsigned root,const C1ActorXAnimCommand*edit){
+ if(!n||n>=C1GA_COUNT||C1AGT14_Descendant(cod1GenericDefinitions,n,root))return 0;
+ if(!edit)return 1;
+ for(;;n=cod1GenericDefinitions[n].parent){
+  const c1XAnimRow_t*old=C1XAnimGet(edit->tx.tree,n);
+  const c1XAnimRow_t*next=C1XAnimRead(&edit->tx,n);
+  if(!old||!next||next->generation!=old->generation||next->slot!=old->slot||
+     next->registrationGeneration!=old->registrationGeneration||
+     memcmp(&next->server,&old->server,sizeof(old->server))||
+     memcmp(&next->client,&old->client,sizeof(old->client))||
+     memcmp(&next->flag,&old->flag,sizeof(old->flag)))return 0;
+  if(!n)break;
  }
+ return 1;
+}
+static int ActorMapLookTracks(const C1GARecord*r,unsigned root,const C1ActorXAnimCommand*edit){
+ for(unsigned j=0;j<r->notify->nameCount;++j)
+  if(!ActorMapLookTrack(r->names[j].ordinal,root,edit))return 0;
  return 1;
 }
 /* SELECT records the frame of the last source change. Many later UPDATEs
@@ -336,6 +339,7 @@ static int ActorMapScriptedLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*sa
  const C1FaceFrame*f=cod1FaceFrames+i;
  const c1XAnimTree_t*tree=&cod1ActorXAnim[i].tree;
  const C1ActorPoseRead*p=m->triggerPose;
+ const C1MapQueued*q=&cod1MapTrees.projection[i].queued;
  const c1XAnimRow_t*row;
  C1MapEyeRead trigger={0};
  if(!f->frame||f->suppressed||!f->selected||!f->scripted||
@@ -346,22 +350,32 @@ static int ActorMapScriptedLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*sa
         (f->tick!=m->now||f->gameFrame!=level.framenum||level.previousTime>=m->now||
          c->lastSelectionFrame>=f->frame||
          !((f->open==1&&!f->done)||(!f->open&&f->done==1))))||
-     cod1MapTrees.projection[i].queued.selection||
     cod1ControllerOperation.busy||cod1NormalOperation.busy||cod1NormalUpdate.busy||actorStop.busy||
     !a->alive||!a->dobj.present||a->scriptStateBusy||a->mapPath.source||
     !c->initialized||!c->entered||!c->initTask||!c->revision||c->invalid||c->force250||c->resumed4||
     c->actorSerial!=l->serial||c->runtime!=f->runtime||c->catalog!=f->catalog||
     c->currentSource!=4||!c->selectionSerial||!c->lastSelectionFrame||c->lastSelectionFrame>f->frame||
-    aux->actorSerial!=l->serial||!aux->revision||aux->prefix!=FRESH_PREFIX_UNUSED||
+    aux->actorSerial!=l->serial||!aux->revision||
     aux->record!=FRESH_AUX_OWNED||!EntityLinkScripted(a)||
     !n||(edit&&n!=saved->source)||!n->present||!n->revision||n->clockSelection||n->created>n->updated||
      n->updated!=(p?f->tick:level.previousTime)||!n->value.firstUpdate||!C1ASR14_Record(&n->value)||
     n->runtime!=r->runtime||n->catalog!=r->catalog||n->resources!=cod1ScriptedResources.revision||
     memcmp(&n->lease,l,sizeof(*l))||n->mapSelection!=c->selectionSerial||n->mapIdentity!=f->identity||
-    !ActorMapScriptedStack(l,a,n->mapIdentity,n->mapRegistration)||!ActorMapLiveRecord(r,tree,n)||
+    !n->value.clip||n->value.clip>=C1GA_COUNT||
     !(row=C1XAnimGet(tree,n->value.clip))||
     (edit&&(edit->tx.tree!=tree||edit->tx.revision!=tree->revision||edit->tx.failed))||
     !ActorMapLookTracks(r,root,edit))return 0;
+ if(q->selection){
+  /* A trigger may queue REPLACE 9 and aim the eyes before SELECT.
+   * Its old body has already lost its name. Protect that path explicitly
+   * until the selector takes ownership of the replacement. */
+  if(!p||q->detached||q->frame!=p->phase.generation||a->turretMount.currentStack[0]!=4||
+     a->mapPath.push.selection||!ActorMapScriptedBase(l,a)||
+     n->clipNative!=cod1GenericSourceOrder.order[n->value.clip]||
+     !ActorMapQueuedRebind(l,a,r,n)||!ActorMapLookTrack(q->ordinal,root,edit))return 0;
+ }else if(aux->prefix!=FRESH_PREFIX_UNUSED||
+          !ActorMapScriptedStack(l,a,n->mapIdentity,n->mapRegistration)||
+          !ActorMapLiveRecord(r,tree,n))return 0;
  if(!p){
   const C1ActorLookClock*clock=cod1ActorLookClocks+i;
   if(clock->lease!=l->serial||clock->epoch!=l->entity.epoch||
@@ -374,10 +388,13 @@ static int ActorMapScriptedLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*sa
   }
  }
  if(edit)return !memcmp(n,&saved->record,sizeof(*n))&&
+    !memcmp(q,&saved->replacement,sizeof(*q))&&
+    !memcmp(&a->critical,&saved->queue,sizeof(saved->queue))&&
     !memcmp(c,&saved->controller,sizeof(*c))&&!memcmp(aux,&saved->aux,sizeof(*aux))&&
      !memcmp(row,&saved->body,sizeof(*row))&&
      (p||(saved->scriptedTask&&MapSessionSideTask(m->q,m->current,m->ctx,l->serial,1)==saved->scriptedTask));
  saved->source=n;
+ saved->replacement=*q;saved->queue=a->critical;
  memcpy(&saved->record,n,sizeof(*n));memcpy(&saved->controller,c,sizeof(*c));
  memcpy(&saved->aux,aux,sizeof(*aux));memcpy(&saved->body,row,sizeof(*row));
  return 1;

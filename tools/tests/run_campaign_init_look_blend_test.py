@@ -1,7 +1,7 @@
 """Verify INIT and state-9 gaze through the real GAME review and XAnim journal.
 
 External Session, entity allocation, link and clip lookups are controlled peers.
-Use the real scripted stack, active record, named tracks and trigger proof.
+Use the real scripted stack, live and replaced records, tracks and trigger proof.
 """
 import argparse
 from pathlib import Path
@@ -84,7 +84,7 @@ static C1ActorXAnim cod1ActorXAnim[1];
 static C1FaceFrame cod1FaceFrames[1];
 static struct {uint64_t epoch,revision;int busy;const c1anm14Metadata_t*metadata[C1GA_COUNT];}cod1LocoResources={5,11};
 static struct {int time,framenum,previousTime;}level={750,11,700};
-static struct {struct {uint64_t record,tree;struct {uint64_t selection;}queued;}projection[1];}cod1MapTrees;
+static struct {struct {uint64_t record,tree;C1MapQueued queued;}projection[1];}cod1MapTrees;
 static struct {uint64_t id,program;}cod1GenericMapOwner={82,31};
 static struct {int busy;}cod1ActorLookOperation;
 static struct {int integer;}g_debugMove;
@@ -270,6 +270,11 @@ static int current(void*ctx){
   case 74:++command.bank.program;break;
   case 75:++cod1Actors->combat.enemy.slot;++cod1Sentients->enemy.slot;break;
   case 76:cod1Actors->critical.command_count=cod1Actors->critical.top=0;break;
+  case 77:++cod1MapTrees.projection[0].queued.detached;break;
+  case 78:++cod1MapTrees.projection[0].queued.frame;break;
+  case 79:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,BODY)->client.rate=2;break;
+  case 80:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,BODY)->registrationGeneration=body.mapRegistration;break;
+  case 81:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,BODY)->flag.cursor=0;break;
  default:abort();
  }
  return 1;
@@ -292,7 +297,7 @@ static void setup(void){
  cod1LocoResources.revision=11;level.previousTime=700;level.time=750;
  memset(names,0,sizeof(names));memset(&body,0,sizeof(body));cod1NormalRecords[0]=NULL;
  cod1ControllerOperation.busy=cod1NormalOperation.busy=cod1NormalUpdate.busy=actorStop.busy=0;
- cod1MapTrees.projection[0].queued.selection=0;level.framenum=11;
+ memset(&cod1MapTrees.projection[0].queued,0,sizeof(C1MapQueued));level.framenum=11;
  *cod1ActorLookClocks=(C1ActorLookClock){5,19,700};
  r->lease=f->lease=lease;
  r->used=f->selected=f->scripted=a->alive=a->nativeDataInitialized=a->dataInitialized=c->initialized=c->entered=1;
@@ -368,6 +373,14 @@ static void scripted(unsigned main,int speech){
  cod1GenericSourceOrder.order[main]=main+50;
  assert(C1XAnimStart(&tx,t));
  register_leaf(&tx,main,"body");
+ /* An active body must also weight its ancestors. In the overlap case,
+  * setup() left the look group idle, so disarming the leaf alone would
+  * change the parent weight before the look review could run. */
+ for(unsigned p=cod1GenericDefinitions[main].parent;p;p=cod1GenericDefinitions[p].parent){
+  c1XAnimRow_t*group=C1XAnimEdit(&tx,p);
+  assert(group);
+  group->server.currentWeight=group->server.goalWeight=1;
+ }
  if(speech)register_leaf(&tx,FACE,"animscript faceanim");
  for(unsigned i=0;i<tx.count;i++){
   const c1XAnimRow_t*v=&tx.changes[i].row;
@@ -383,6 +396,32 @@ static void scripted(unsigned main,int speech){
  cod1GenericActors->revision=111;ActorMapFaceProject(0);
  assert(ActorMapFaceBound(0)&&ActorMapLiveRecord(cod1GenericActors,t,&body));
  request(5,2,1);assert(ActorMapUnroutedLook(&command));
+}
+/* A trigger has admitted REPLACE 9 but SELECT has not consumed it.
+ * The old body still owns the closed pose. Disarm its completion with
+ * the same transaction used by ActorMapPreviousCommit. */
+static void replacing(unsigned leaf,int speech){
+ cod1ActorRecord_t*a=cod1Actors;
+ C1GARecord*r=cod1GenericActors;
+ c1XAnimTree_t*t=&cod1ActorXAnim->tree;
+ c1XAnimTxn_t tx={0};
+ C1MapQueued*q=&cod1MapTrees.projection[0].queued;
+ scripted(leaf,speech);
+ assert(C1XAnimStart(&tx,t)&&C1XAC_Active(&tx,leaf));
+ assert(ActorMapStageDisarm(&tx,t,leaf,body.mapSlot,body.mapRegistration));
+ assert(C1XAnimApply(&tx));
+ ActorXAnimFrameMirror(r,&tx,0);
+ ActorGenericNamedCancelCell(r,leaf);
+ C1XAnimDiscard(&tx);
+ ++r->revision;ActorMapFaceProject(0);
+ a->critical.command_count=1;
+ a->critical.commands[0].operation=1;a->critical.commands[0].state=9;
+ a->scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;a->scriptedAux.admitted=1;
+ q->lease=lease.serial;q->identity=body.mapIdentity;q->frame=phase.generation;
+ q->selection=body.mapSelection;q->registration=body.mapRegistration;q->slot=body.mapSlot;
+ q->record=body.revision;q->aux=++a->scriptedAux.revision;q->ordinal=leaf;
+ assert(ActorMapFaceBound(0)&&!ActorMapLiveRecord(r,t,&body));
+ assert(ActorMapQueuedRebind(&lease,a,r,&body)&&ActorMapUnroutedLook(&command));
 }
 /* Same committed body and speech slots with a movement owner. */
 static void moving(unsigned leaf,int speech,int source){
@@ -464,7 +503,12 @@ static void check(int facial,int success,int reached){
      cod1Actors->scriptedController.lastSelectionFrame==10&&cod1Actors->mapPath.frame==10);
   }else{
    assert(eye.source==&body&&!cod1Actors->mapPath.frame);
-   assert(!memcmp(&eye.record,&body,sizeof(body))&&ActorMapLiveRecord(cod1GenericActors,t,&body));
+   assert(!memcmp(&eye.record,&body,sizeof(body)));
+   if(cod1MapTrees.projection[0].queued.selection){
+    assert(!now&&!memcmp(&eye.replacement,&cod1MapTrees.projection[0].queued,sizeof(eye.replacement)));
+    assert(ActorMapQueuedRebind(&lease,cod1Actors,cod1GenericActors,&body));
+    assert(!ActorMapLiveRecord(cod1GenericActors,t,&body));
+   }else assert(ActorMapLiveRecord(cod1GenericActors,t,&body));
    assert(cod1Actors->scriptedController.lastSelectionFrame==1);
   }
   assert(cod1Actors->scriptedController.revision==22);
@@ -481,6 +525,56 @@ static void check(int facial,int success,int reached){
          cod1ActorLookClocks->tick==700&&!cod1Actors->mapPath.frame);
  }
  assert(C1XAnimGet(t,n)&&!memcmp(&C1XAnimGet(t,n)->server,nodes+n,sizeof(nodes[n])));
+}
+static void replacement_cases(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ C1MapQueued*q=&cod1MapTrees.projection[0].queued;
+ const int faults[]={1,4,32,33,34,41,42,47,48,50,51,53,71,77,78,79,80,81};
+ for(int speech=0;speech<2;++speech){
+  replacing(BODY,speech);
+  C1MapQueued pending=*q;
+  cod1ActorQueuedState_t queue=a->critical;
+  c1XAnimRow_t before=*C1XAnimGet(&cod1ActorXAnim->tree,BODY);
+  uint64_t serial=notes.serial;
+  check(0,1,1);
+  request(7,3,1);check(0,1,1);
+  const c1XAnimRow_t*after=C1XAnimGet(&cod1ActorXAnim->tree,BODY);
+  assert(nodes[5].goalWeight==1&&nodes[7].goalWeight==1);
+  assert(!memcmp(q,&pending,sizeof(pending))&&!memcmp(&a->critical,&queue,sizeof(queue)));
+  assert(after&&after->generation==before.generation&&after->slot==before.slot&&
+         !after->registrationGeneration&&!memcmp(&before.flag,&after->flag,sizeof(before.flag))&&
+         !memcmp(&before.server,&after->server,sizeof(before.server))&&
+         !memcmp(&before.client,&after->client,sizeof(before.client)));
+  assert(notes.serial==serial&&notes.nameCount==(unsigned)speech&&!notes.generation[BODY]&&
+         !ActorGenericName(cod1GenericActors,BODY)[0]);
+  if(speech)assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
+ }
+ /* No named tracks can protect the disarmed body or its ancestors here. */
+ for(unsigned i=0;i<sizeof(faults)/sizeof(*faults);++i){
+  replacing(BODY,0);fault=faults[i];check(0,0,1);
+ }
+ replacing(BODY,1);fault=52;check(0,0,1);
+ replacing(6,0);check(0,0,0); /* Body overlaps the requested knob group. */
+ /* Even an otherwise valid replacement at the current STEP is outside
+  * the previous trigger pose. Give the side task a valid identity. */
+ replacing(BODY,0);sideSerial=132;
+ cod1FaceFrames->frame=q->frame;cod1FaceFrames->gameFrame=level.framenum;
+ cod1FaceFrames->tick=cod1GenericActors->tick=level.time;
+ assert(ActorMapQueuedRebind(&lease,a,cod1GenericActors,&body));
+ check(0,0,0);
+#define BAD_REPLACE(expr) do{replacing(BODY,1);expr;check(0,0,0);}while(0)
+ BAD_REPLACE(q->selection=0);BAD_REPLACE(q->selection++);BAD_REPLACE(q->detached=1);
+ BAD_REPLACE(q->lease++);BAD_REPLACE(q->identity++);BAD_REPLACE(q->frame--);
+ BAD_REPLACE(q->slot++);BAD_REPLACE(q->registration++);BAD_REPLACE(q->ordinal=FACE);
+ BAD_REPLACE(q->aux++);BAD_REPLACE(q->record++);BAD_REPLACE(body.clipNative++);
+ BAD_REPLACE(a->critical.command_count=0);BAD_REPLACE(a->critical.commands[0].operation=2);
+ BAD_REPLACE(a->critical.commands[0].state=8);BAD_REPLACE(a->scriptedAux.admitted=0);
+ BAD_REPLACE(a->scriptedAux.prefix=FRESH_PREFIX_UNUSED);BAD_REPLACE(a->mapPath.push.selection=1);
+ BAD_REPLACE(a->turretMount.currentStack[0]=a->critical.stack[0]=2);
+ BAD_REPLACE(a->combat.active=1);BAD_REPLACE(body.endFrame=10);
+ BAD_REPLACE(notes.pending[BODY]=1);BAD_REPLACE(notes.generation[BODY]=body.mapRegistration);
+#undef BAD_REPLACE
+ puts("PASS trigger gaze before REPLACE 9, preserved disarmed body and dialogue, rollback");
 }
 static void initial_face_request(void){
  setup();
@@ -701,6 +795,7 @@ int main(void){
   if(i)assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
  }
  for(i=1;i<=56;i++)if(i!=31){scripted(BODY,1);fault=i;check(0,0,1);}
+ replacement_cases();
  /* Between the face step and the next scripted body update, both look
   * groups belong to a separate live task. No movement MAIN is present. */
  for(i=0;i<2;i++){
@@ -908,7 +1003,7 @@ def production():
         return rel.read_text(encoding="utf-8")
 
     def part(text, name):
-        m = re.search(r"^(?:static )?(?:int|void) " + name + r"\([^;]*\)\s*\{", text, re.M)
+        m = re.search(r"^(?:static )?(?:int|void|uint64_t) " + name + r"\([^;]*\)\s*\{", text, re.M)
         assert m, name
         return text[m.start():text.index("\n}", m.start()) + 2]
 
@@ -924,9 +1019,12 @@ def production():
     mount = read(BASE / "gsc_host/g_cod1_actor_map_mounted_pose.inc")
     look = actor("look_host")
     update = read(BASE / "gsc_host/g_cod1_actor_map_update.inc")
+    previous = read(BASE / "gsc_host/g_cod1_actor_map_previous.inc")
+    queued = read(BASE / "gsc_host/g_cod1_actor_map_queued.inc")
     controller = actor("scripted_controller")
     owners = section(read(GAME / "g_cod1_actor_scripted_controller.h"), "typedef struct {", "enum {C1CP_NONE")
     owners += section(actor("scripted_record"), "typedef struct {", "/* 13590,")
+    owners += section(actor("generic_host"), "/* Only a committed state-9 request", "static struct {")
     names = section(read(BASE / "gsc_host/g_cod1_actor_notify_names.inc"),
                     "static const char actorGenericEmptyName", "static int ActorGenericNamesEqual(")
     xanim = actor("xanim")
@@ -958,6 +1056,13 @@ def production():
         part(update, "ActorMapRecordTracks"),
         part(update, "ActorMapRegisteredLeaf"),
         part(update, "ActorMapLiveRecord"),
+        part(previous, "ActorMapStageDisarm"),
+        part(actor("face_frame"), "ActorXAnimFrameMirror"),
+        part(read(BASE / "gsc_host/g_cod1_actor_named_notify.inc"), "ActorGenericNamedCancelCell"),
+        part(previous, "ActorMapPrefixFrame"),
+        part(queued, "ActorMapDisarmedLeaf"),
+        part(queued, "ActorMapQueuedTree"),
+        part(read(BASE / "gsc_host/g_cod1_actor_map_record.inc"), "ActorMapQueuedRebind"),
         part(actor("locomotion_select"), "ActorMapGoalReplaced"),
         part(actor("locomotion_select"), "ActorMapSearchStop"),
         part(actor("locomotion_select"), "ActorMapDisplacedSearch"),
