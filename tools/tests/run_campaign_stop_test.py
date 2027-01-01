@@ -2498,6 +2498,30 @@ static void validateStop(void){
       REJECT_COVER_ORDER(broken.scriptedController.selectionSerial=0);
       REJECT_COVER_ORDER(broken.turretMount.claimedNode40=0);
       REJECT_COVER_ORDER(++broken.pathGraphReceipt);
+      {
+       /* A much older separation timer survived the approach. Its
+        * peer and retry are both gone when the node changes. */
+       const int oldTime=level.time;
+       const cod1ActorRecord_t pending=next;
+       level.time=650;next.mapPath.timeout=50;
+       C1PFSetShort((unsigned char*)next.defaults.pathWords,0x38a,2047);
+       assert(ActorMapRetainedCombatShape(&next)&&ActorMapOrdinaryStack(&next));
+       assert(!ActorMapCoverFiring(&next)&&!ActorMapSelectedPath(&next));
+       REJECT_COVER_ORDER(broken.mapPath.timeout=-1);
+       REJECT_COVER_ORDER(broken.mapPath.timeout=level.time);
+       REJECT_COVER_ORDER(broken.mapPath.timeout=level.time+1);
+       REJECT_COVER_ORDER(C1PFSetShort((unsigned char*)broken.defaults.pathWords,0x38a,142));
+       REJECT_COVER_ORDER(++broken.defaults.cell0774);
+       REJECT_COVER_ORDER(++broken.mapPath.contact.serial);
+       REJECT_COVER_ORDER(++broken.mapPath.singleWait);
+       REJECT_COVER_ORDER(++broken.pair);
+       REJECT_COVER_ORDER(--broken.mapPath.goal);
+       assert(ActorMapConsumeState(&next,650,0)&&ActorMapRetainedCombatShape(&next));
+       assert(!ActorMapCoverFiring(&next)&&!ActorMapSelectedPath(&next));
+       ActorMapStageCritical(&next,next.mapPath.frame+1);
+       assert(ActorMapCoverFiring(&next)&&ActorMapSelectedPath(&next)&&next.mapPath.timeout==50);
+       level.time=oldTime;next=pending;
+      }
       assert(ActorMapConsumeState(&next,650,0)&&ActorMapRetainedCombatShape(&next));
       assert(ActorMapOrdinaryStack(&next)&&!ActorMapSelectedPath(&next)&&!ActorMapCoverFiring(&next));
       ActorMapStageCritical(&next,next.mapPath.frame+1);
@@ -2527,7 +2551,7 @@ static void validateStop(void){
       ActorMapStageCritical(&held,held.mapPath.frame+1);
       assert(held.mapPath.goal==held.goal.assignment&&ActorMapCoverFiring(&held)&&ActorMapSelectedPath(&held));
      }
-     puts("PASS queued and held cover node orders, ten cover sources and 330 rejected mutations");
+     puts("PASS queued and held cover node orders, ten sources, expired waits and 420 rejected mutations");
 #undef REJECT_COVER_ORDER
      next.mapPath.goal=next.goal.assignment;
      assert(ActorMapCoverFiring(&next)&&ActorMapSelectedPath(&next));

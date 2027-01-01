@@ -550,9 +550,16 @@ static int ActorMapRetainedCombatShape(const cod1ActorRecord_t*a){
   /* The node writer records the serial of the replacement. Bind the
    * previous cover selection before 593BE advances its frame. */
   const cod1ActorScriptedController_t*m=&a->scriptedController;
+  /* A separation wait on the approach can expire long before a
+   * stationary cover MAIN issues its next node. With no remaining
+   * peer, only that immediately following order may carry the old
+   * deadline across PUSH and ENTER. It does not own a live wait. */
+  if(a->mapPath.timeout&&(a->mapPath.timeout<0||a->mapPath.timeout>=level.time||
+     a->mapPath.goal+1!=a->goal.assignment||
+     C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)!=2047))return 0;
   if(a->goal.assigned!=1||a->positionAssignment||!ActorMapGoalReplaced(a)||
      a->mapPath.replacement!=a->goal.assignment||a->mapPath.contact.serial||
-     a->mapPath.singleWait||a->mapPath.timeout||a->defaults.cell0774||
+     a->mapPath.singleWait||a->defaults.cell0774||
      !a->serial||m->actorSerial!=a->serial||!m->selectionSerial||
      m->lastSelectionFrame!=a->mapPath.frame||m->nativeClass268!=a->mapPath.kind||
      m->lastCategory258!=a->mapPath.category||m->requestedCategory260||
