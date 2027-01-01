@@ -287,16 +287,23 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
  if(a->mapPath.timeout-now>500||(unsigned)tail>2047u||tail==2046)return 0;
  if(a->mapPath.singleWait)return !pair&&a->mapPath.singleWait==1;
  /* 4C5FE can release the immediate obstacle at +6FE independently of
-  * both inherited owners. Keep the selected STOP only until +770.
+  * both inherited owners. The base waits until +770. State 8 retains
+  * the selected stop through POP even if +770 elapsed during the clip.
   * 53460 will normalize the live pair before the next physical scan. */
- if(pair==2&&tail==2047)
-  return a->mapPath.timeout>now&&!a->mapPath.contact.serial&&a->mapPath.source==1&&
-     a->turretMount.currentStack[0]==4&&!a->turretMount.currentTop&&
-     a->critical.stack[0]==4&&!a->critical.top&&!a->critical.command_count&&
+ if(pair==2&&tail==2047){
+  const int selected=a->scriptedController.lastSelectionFrame==a->mapPath.frame;
+  const int base=selected&&a->mapPath.timeout>now&&!a->turretMount.currentTop&&
+     !a->critical.top&&!a->critical.command_count;
+  const int held=ActorMapCriticalStopOwner(a)&&
+     ((a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count)||
+      (selected&&!a->critical.top&&a->critical.command_count==1&&
+       a->critical.commands[0].operation==3&&!a->critical.commands[0].state));
+  return (base||held)&&!a->mapPath.contact.serial&&a->mapPath.source==1&&
+     a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
      a->defaults.allocation.cell025c==7&&a->defaults.allocation.cell0120==2&&
      a->scriptedController.timer28==500&&a->scriptedController.currentSource==1&&
-     a->scriptedController.selectionSerial&&a->serial&&a->scriptedController.actorSerial==a->serial&&
-     a->scriptedController.lastSelectionFrame==a->mapPath.frame;
+     a->scriptedController.selectionSerial&&a->serial&&a->scriptedController.actorSerial==a->serial;
+ }
  return pair==2?(tail>0&&tail<2046):pair==1&&tail==(int)a->avoidance77c.owner.slot;
 }
 static int ActorMapMovementState(const cod1ActorRecord_t*a){

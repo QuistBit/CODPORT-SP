@@ -505,6 +505,33 @@ static void retiredTail(void){
  BAD_TAIL(bad.turretMount.currentTop=1);BAD_TAIL(bad.critical.command_count=1);
  BAD_TAIL(++bad.mapPath.goal);BAD_TAIL(++bad.pathGraphReceipt);BAD_TAIL(bad.combat.active=1);
  BAD_TAIL(bad.defaults.allocation.cell025c=1);BAD_TAIL(bad.defaults.allocation.cell0120=4);
+ /* 593BE holds the selected STOP across the same removal. Check the
+  * old frame and the staged one, then the actual POP back to 4. */
+ a->turretMount.currentTop=a->critical.top=1;
+ a->turretMount.currentStack[1]=a->critical.stack[1]=COD1_CRITICAL_STATE;
+ for(int staged=0;staged<2;++staged){
+  a->mapPath.frame=before.mapPath.frame+staged;
+  for(int t=37500;t<=38050;++t)assert(ActorMapTravelStop(a,t));
+  assert(!ActorMapTravelStop(a,37499));
+  BAD_TAIL(++bad.avoidance778.serial);BAD_TAIL(++bad.avoidance77c.owner.generation);
+  BAD_TAIL(bad.turretMount.currentStack[1]=7);BAD_TAIL(bad.critical.stack[1]=7);
+  BAD_TAIL(bad.turretMount.currentStack[0]=2);BAD_TAIL(bad.critical.stack[0]=2);
+  BAD_TAIL(bad.critical.top=0);BAD_TAIL(++bad.critical.command_count);
+  BAD_TAIL(bad.scriptedController.lastSelectionFrame=bad.mapPath.frame-2);
+  BAD_TAIL(bad.scriptedController.lastSelectionFrame=bad.mapPath.frame+1);
+  BAD_TAIL(++bad.scriptedController.actorSerial);BAD_TAIL(bad.scriptedController.selectionSerial=0);
+  BAD_TAIL(bad.scriptedController.currentSource=3);BAD_TAIL(bad.scriptedController.timer28=215);
+  BAD_TAIL(bad.mapPath.contact=ally);BAD_TAIL(bad.mapPath.singleWait=1);
+  BAD_TAIL(++bad.goal.assignment);BAD_TAIL(++bad.pathGraphReceipt);
+  BAD_TAIL(bad.defaults.allocation.cell0120=4);BAD_TAIL(bad.mapPath.timeout=0);
+ }
+ a->mapPath.frame=before.mapPath.frame;a->critical.top=0;
+ a->critical.command_count=1;a->critical.commands[0].operation=3;
+ assert(ActorMapTravelStop(a,37600)&&ActorMapTravelStop(a,38050));
+ BAD_TAIL(bad.critical.commands[0].operation=2);BAD_TAIL(bad.critical.commands[0].state=8);
+ BAD_TAIL(++bad.critical.command_count);BAD_TAIL(++bad.mapPath.frame);
+ a->turretMount=before.turretMount;a->critical=before.critical;
+ assert(!ActorMapTravelStop(a,38050));
 #undef BAD_TAIL
  /* Driver has already completed its own detour. The next 53460
   * removes the stale pair without renewing the follower's deadline. */
@@ -514,6 +541,7 @@ static void retiredTail(void){
  assert(C1PFShort(p,0x38a)==2047&&ActorMapTravelStop(a,level.time));
  memset(c,0,sizeof(*c));memset(old,0,sizeof(*old));
  puts("PASS inherited wait after route-tail retirement, 500 retained ticks, 18 stale selections and pair normalization");
+ puts("PASS selected STOP during state 8 and POP after tail release, 1102 retained ticks and 44 stale owners");
 }
 /* The inherited driver waits for the player, while a different
  * Actor crosses the follower. Only the follower acquires +770. */
