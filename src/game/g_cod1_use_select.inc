@@ -21,6 +21,7 @@ static uint64_t cod1UseDiagnosticEpoch;
 static int cod1UseDiagnosticCount;
 
 static int G_Cod1UsePlayerEligible(const gentity_t *player);
+extern int G_Cod1VehicleUseKey(const GscEntityRef *, const GscEntityRef *, int);
 
 static int G_Cod1UseFiniteVector(const vec3_t vector) {
     int i;
@@ -187,7 +188,7 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
     const char *reason = "refused: stale selection";
     float bestScore = 1.0e30f, bestDistance = 1.0e30f, itemScore;
     int i, axis, best = ENTITYNUM_NONE, candidates = 0, result = 1;
-    int retainHint = 0, bestIsItem = 0;
+    int retainHint = 0, bestIsItem = 0, bestIsVehicle = 0;
     /* A trap may synchronously reenter. It cannot replace the outer borrowed
      * snapshot, clear its hint, or produce a second activation. */
     if (cod1UseSelection) return 1;
@@ -215,6 +216,12 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         goto done;
     }
     selection.checkGameplay = 1;
+    if (player->r.ownerNum != ENTITYNUM_NONE && G_Cod1VehicleUseKey(&selection.player, NULL, 0)) {
+        if (!hint && G_Cod1UseSelectionCurrent(player))
+            G_Cod1VehicleUseKey(&selection.player, NULL, 1);
+        cod1UseSelection = NULL;
+        return 1;
+    }
     AngleVectors(player->client->ps.viewangles, forward, right, up);
     CalcMuzzlePointForActivate(player, forward, right, up, eye);
     VectorMA(eye, 96.0f, forward, end);
@@ -268,7 +275,16 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         trace_t targetTrace;
         vec3_t center, direction, boundsMin, boundsMax;
         float distance, cosine, score;
-        if (!selection.refs[i].epoch || !G_Cod1TriggerUseEligible(target)) continue;
+        int vehicle = 0;
+        if (!selection.refs[i].epoch) continue;
+        if (!G_Cod1TriggerUseEligible(target)) {
+            /* A vehicle's campaign USE channel is separate from the
+             * collision triggers. Preserve item and trigger priority. */
+            if (bestIsItem || !(target->r.contents & 0x200000) || !target->classname ||
+                strcmp(target->classname, "script_vehicle") ||
+                !G_Cod1VehicleUseKey(&selection.player, &selection.refs[i], 0)) continue;
+            vehicle = 1;
+        }
         if (!G_Cod1UseFiniteVector(target->r.absmin) ||
             !G_Cod1UseFiniteVector(target->r.absmax)) {
             reason = "refused: nonfinite use bounds";
@@ -284,6 +300,13 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         VectorCopy(target->r.absmax, boundsMax);
         for (axis = 0; axis < 3; ++axis)
             center[axis] = 0.5f * boundsMin[axis] + 0.5f * boundsMax[axis];
+        if (vehicle) {
+            /* The elevated end of a long barrel can put the box centre
+             * far from the carriage. Aim at the hull axis at eye height. */
+            VectorCopy(target->r.currentOrigin, center);
+            center[2] = eye[2] < boundsMin[2] ? boundsMin[2] :
+                        eye[2] > boundsMax[2] ? boundsMax[2] : eye[2];
+        }
         VectorSubtract(center, eye, direction);
         if (!G_Cod1UseFiniteVector(center) || !G_Cod1UseFiniteVector(direction)) {
             reason = "refused: nonfinite use center";
@@ -297,11 +320,14 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         ++candidates;
         /* Retail's integer score comparator leaves sub-unit ties unspecified.
          * Keep an exact-score lower-slot tie for deterministic port behavior. */
-        if (score > bestScore || (score == bestScore && i >= best)) continue;
+        if (vehicle && best != ENTITYNUM_NONE && !bestIsVehicle) continue;
+        if ((!bestIsVehicle || vehicle) && (score > bestScore || (score == bestScore && i >= best))) continue;
         trap_Trace(&targetTrace, eye, NULL, NULL, center, player->s.number,
             CONTENTS_SOLID | CONTENTS_BODY | CONTENTS_CORPSE);
         if (!G_Cod1UseSelectionCurrent(player)) goto done;
-        if (!G_Cod1TriggerUseEligible(target) || !G_Cod1UseTraceValid(&targetTrace)) {
+        if (!(vehicle ? G_Cod1VehicleUseKey(&selection.player, &selection.refs[i], 0) :
+              G_Cod1TriggerUseEligible(target)) || !G_Cod1UseTraceValid(&targetTrace) ||
+            (vehicle && (target->r.currentOrigin[0] != center[0] || target->r.currentOrigin[1] != center[1]))) {
             reason = "refused: changed or malformed use trace";
             goto done;
         }
@@ -316,6 +342,7 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         bestScore = score;
         bestDistance = distance;
         bestIsItem = 0;
+        bestIsVehicle = vehicle;
         G_Cod1UseWatchBounds(&selection, target);
         bestTrace = targetTrace;
         /* A clear center LOS has ENTITYNUM_NONE; retain the selected entity
@@ -357,6 +384,8 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         goto done;
     }
     if (G_Cod1UseLegacyHit(&first) &&
+        !(bestIsVehicle && (first.entityNum == best ||
+          (g_entities[first.entityNum].classname && !strcmp(g_entities[first.entityNum].classname, "trigger_damage")))) &&
         (first.startsolid || first.allsolid || 96.0f * first.fraction <= bestDistance)) {
         reason = "legacy: direct target priority";
         result = 0;
@@ -367,6 +396,16 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         retainHint = G_Cod1ApplyAimedPickupCandidate(player, &g_entities[best], hint);
         reason = retainHint ? "selected: native pickup" : "refused: unavailable pickup";
         goto done;
+    }
+    if (bestIsVehicle) {
+        if (!G_Cod1VehicleUseKey(&selection.player, &selection.refs[best], !hint)) goto done;
+        if (hint) {
+            player->client->ps.serverCursorHint = HINT_ACTIVATE;
+            player->client->ps.serverCursorHintVal = COD1_HINT_USE_VALUE;
+            player->client->ps.serverCursorHintTrace = bestTrace;
+        }
+        cod1UseSelection = NULL;
+        return 1;
     }
     if (!G_Cod1TriggerUseEligible(&g_entities[best])) goto done;
     if (hint) {

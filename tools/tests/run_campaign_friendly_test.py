@@ -134,6 +134,17 @@ static void trap_R_DrawStretchPic(float x,float y,float w,float h,float a,float 
 static trace_t firstUse,bodyUse;
 static int bodyTraces,replaceBody;
 static int pickupCalls,brushCalls,legacyCalls,replaceOnTrace;
+static int vehicleReady,vehicleTrace,vehicleKeys,vehicleExit;
+int G_Cod1VehicleUseKey(const GscEntityRef*p,const GscEntityRef*r,int post){
+ assert(ActorRefEqual(p,&player.entity));
+ if(!r){
+  if(!vehicleExit)return 0;
+  vehicleKeys+=post;return 1;
+ }
+ assert(r->slot==4&&G_Cod1EntitySameAllocation(r));
+ if(!vehicleReady)return 0;
+ vehicleKeys+=post;return 1;
+}
 vmCvar_t g_gametype;
 #define G_Cod1GscTestUseSelectionActive() 1
 #define G_Cod1GscTestEntityEventsEnabled() 1
@@ -147,7 +158,9 @@ int G_Cod1EntitySameAllocation(const GscEntityRef*r){
  GscEntityRef live;
  return r->epoch&&r->slot<8&&G_Cod1EntityCapture(g_entities+r->slot,&live)&&ActorRefEqual(&live,r);
 }
-int G_Cod1TriggerUseEligible(const gentity_t*t){return t==g_entities+6&&t->inuse;}
+int G_Cod1TriggerUseEligible(const gentity_t*t){
+ return t==g_entities+6&&t->inuse&&(!t->classname||strcmp(t->classname,"trigger_damage"));
+}
 static void useBrush(gentity_t*t,gentity_t*other,gentity_t*who){
  assert(t==g_entities+6&&other==g_entities&&who==other);brushCalls++;
 }
@@ -179,6 +192,15 @@ void trap_Trace(trace_t*out,const vec3_t start,const vec3_t mins,const vec3_t ma
   if(replaceBody)ally.entity.generation++;
  }else{
   memset(out,0,sizeof(*out));out->entityNum=ENTITYNUM_NONE;out->fraction=1;
+  if(end[0]==50){
+   if(vehicleTrace==1){out->entityNum=ENTITYNUM_WORLD;out->fraction=.3f;}
+   if(vehicleTrace==2){out->entityNum=7;out->fraction=.2f;}
+   if(vehicleTrace==3)g_entities[4].r.currentOrigin[0]++;
+   if(vehicleTrace==4)g_entities[4].r.absmax[2]++;
+   if(vehicleTrace==5)vehicleReady=0;
+   if(vehicleTrace==6)out->fraction=NAN;
+   if(vehicleTrace==7)ally.entity.generation++;
+  }
  }
 }
 #include "g_cod1_use_select.inc"
@@ -402,6 +424,38 @@ static void activate(void){
  level.time+=500;
  firstUse=(trace_t){.entityNum=ENTITYNUM_NONE,.fraction=1};
  Cmd_Activate_f(p);assert(events==base+7);
+ /* A long usable hull inside a damage trigger uses its carriage.
+  * Items and use brushes retain priority. A hint never posts a key. */
+ gentity_t*vehicle=g_entities+4;
+ vehicle->classname="script_vehicle";vehicle->r.contents=0x202080;
+ VectorSet(vehicle->r.currentOrigin,50,0,9);
+ VectorSet(vehicle->r.absmin,-70,-90,1);VectorSet(vehicle->r.absmax,390,90,120);
+ p->r.ownerNum=ENTITYNUM_NONE;
+ vehicleReady=1;
+ assert(G_Cod1UseSelect(p,qtrue)&&client.ps.serverCursorHint==HINT_ACTIVATE);
+ assert(client.ps.serverCursorHintTrace.entityNum==4&&!vehicleKeys);
+ int pc=pickupCalls,bc=brushCalls;
+ item->inuse=qtrue;Cmd_Activate_f(p);item->inuse=qfalse;
+ brush->inuse=qtrue;Cmd_Activate_f(p);brush->inuse=qfalse;
+ assert(pickupCalls==pc+1&&brushCalls==bc+1&&!vehicleKeys);
+ for(vehicleTrace=1;vehicleTrace<=7;vehicleTrace++){
+  Cmd_Activate_f(p);assert(!vehicleKeys);
+  if(vehicleTrace==7)ally.entity.generation--;
+  vehicle->r.currentOrigin[0]=50;vehicle->r.absmax[2]=120;vehicleReady=1;
+ }
+ vehicleTrace=0;
+ vehicle->r.currentOrigin[0]=73;Cmd_Activate_f(p);
+ vehicle->r.currentOrigin[0]=-50;Cmd_Activate_f(p);
+ vehicle->r.currentOrigin[0]=50;vehicle->r.contents=0x2080;Cmd_Activate_f(p);
+ vehicle->r.contents=0x202080;vehicleReady=0;Cmd_Activate_f(p);vehicleReady=1;
+ assert(!vehicleKeys);
+ firstUse=(trace_t){.entityNum=7,.fraction=.1f};Cmd_Activate_f(p);assert(!vehicleKeys);
+ brush->inuse=qtrue;brush->classname="trigger_damage";brush->s.number=6;
+ firstUse=(trace_t){.entityNum=6,.contents=CONTENTS_TRIGGER,.startsolid=1,.allsolid=1};
+ Cmd_Activate_f(p);assert(vehicleKeys==1);
+ p->r.ownerNum=4;vehicleExit=1;
+ G_Cod1UseSelect(p,qtrue);assert(vehicleKeys==1);
+ Cmd_Activate_f(p);assert(vehicleKeys==2);
 }
 int main(void){
  cod1ActorRecord_t*a=cod1Actors;

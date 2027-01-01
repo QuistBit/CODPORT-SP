@@ -451,6 +451,7 @@ static int GscVehicleMapCurrent(uint64_t epoch){
   * spawning flag and entity count together. No callback intervenes. */
  return !level.restarted&&G_Cod1EntityCollectionReady(epoch,level.num_entities);
 }
+#include "g_cod1_vehicle_activate.inc"
 #include "g_cod1_loop_sound_host.inc"
 #include "g_cod1_loop_delivery_host.inc"
 #include "g_cod1_fx_host.inc"
@@ -1257,6 +1258,7 @@ static void GscTestDrop( void ) {
     memset(&gscFrameCursor,0,sizeof(gscFrameCursor));
     memset(&gscMapClockBinding,0,sizeof(gscMapClockBinding));
     GscMapLengthReset();GscBulletTraceReset();GscMapDeveloperReset();
+    GscVehicleKeyReset();
     gscVehicleFramesSelected=0;
     gscOrdinaryBspSelected=0;
     char error[GSC_SESSION_ERROR_CAP];
@@ -3105,6 +3107,10 @@ static int GscTestBeginFrame(int levelTime,char *error){
     if(!GscSoundNotifyFlush(levelTime,error,GSC_SESSION_ERROR_CAP)){
         G_Printf("[R227] sound completion failed: %s\n",error);
         if(!*error)GscTestError(error,GSC_SESSION_ERROR_CAP,"sound completion failed");
+        GscTestDrop();GscTestLeave();return -2;
+    }
+    if(!GscVehicleKeyFlush(error,GSC_SESSION_ERROR_CAP)){
+        if(!*error)GscTestError(error,GSC_SESSION_ERROR_CAP,"vehicle use lost its seat or player");
         GscTestDrop();GscTestLeave();return -2;
     }
     return 1;
