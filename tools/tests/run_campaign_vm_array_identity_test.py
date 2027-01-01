@@ -1189,7 +1189,99 @@ static void check_hud_and_binding_tokens(void){
     assert(!localized_token_equal(&v,T_NE,&hud,&localized,&out));
     assert(!localized_token_equal(&v,'+',&plain,&localized,&out));
 }
+/* Several owners die before the first observer runs. Removing one
+ * owner copies the other dead reference through an indexed assignment.
+ * It remains an opaque old identity, even after the slot is reused. */
+static int retiredMode;
+static int check_entity(void*ctx,const GscEntityRef*ref){
+    assert(ctx==&v);
+    if(retiredMode==11)return 2;
+    if(retiredMode==12)return -1;
+    if(retiredMode==13){++((GscEntityRef*)ref)->generation;return 0;}
+    return ref->epoch==43&&(ref->slot==7||ref->slot==8)&&
+           (ref->generation==11||(!retiredMode&&ref->generation==10));
+}
+static void check_retained_entities(void){
+    static R238ArrayStage scratch;
+    static Expr root;
+    for(int mode=0;mode<=18;mode++){
+        ArrayLvalue path={0};
+        Task*t;Frame*f;int slot,count,entries,ok;
+        Value a={0},b,queue={0},value,copy,next,cmp,empty={0};
+        GscNativeValue arg,native;
+        reset();program.expr=&root;root.kind=E_VAR;strcpy(root.name,"queue");
+        v.r329_cow_scratch=&scratch;v.r329_cow_scratch_bytes=sizeof(scratch);
+        v.entities.user=&v;v.entities.validate=check_entity;
+        v.entities_enabled=v.event_payloads_enabled=v.delete_transactions_enabled=1;
+        v.sparse_numeric_arrays_enabled=v.owned_numeric_delete_enabled=1;
+        v.array_count=1;v.array_entry_count=0;memset(v.arrays,0,sizeof(v.arrays));
+        reference(&v.game_array_root,1);array_index_rebuild55(&v);
+        v.task_count=1;t=v.tasks;t->status=TASK_READY;t->depth=1;f=t->frames;
+        f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));assert(f->classic);
+        a.kind=V_ENTITY;a.entity=(GscEntityRef){43,7,10};b=a;b.entity.slot=8;
+        retiredMode=0;path.count=1;path.keys[0].kind=V_NUMBER;
+        assert(array_lvalue_commit(&v,t,f,&path,&a,0,1)&&frame_local_read(&v,f,0,&queue));
+        path.base=queue;path.keys[0].number=1;
+        assert(array_lvalue_commit(&v,t,f,&path,&b,0,1));
+        retiredMode=mode?mode:1;
+        path.keys[0].number=0;
+        assert(array_read_key(&v,queue.array,path.keys,1,&value));
+        assert(object_reference_compare(&v,T_NE,&value,&b,1,&cmp)&&cmp.number==1);
+        strcpy(root.name,"survivors");path.base=empty;
+        switch(mode){
+        case 1:++value.entity.epoch;break;
+        case 2:++value.entity.slot;++value.entity.slot;break;
+        case 3:--value.entity.generation;break;
+        case 4:value.entity.generation=0;break;
+        case 5:value.entity.epoch=0;break;
+        case 6:value.entity.slot=GSC_MAP_ENTITY_SLOTS;v.array_entries[0].value=value;break;
+        case 7:v.delete_transactions_enabled=0;break;
+        case 8:strcpy(root.name,"game");path.base=v.game_array_root;break;
+        case 9:assert(frame_local_store(&v,f,0,&empty,1));break;
+        case 10:v.event_payloads_enabled=0;break;
+        case 14:v.r238_array_value_cow_enabled=0;break;
+        case 15:value.kind=V_STRUCT;break;
+        case 16:value.kind=V_NODE;break;
+        case 17:value.kind=V_VEHICLE_NODE;break;
+        case 18:value.kind=V_HUDELEM;break;
+        }
+        count=v.array_count;entries=v.array_entry_count;
+        memcpy(saved,v.array_entries,(size_t)entries*sizeof(*saved));
+        ok=array_lvalue_commit(&v,t,f,&path,&value,0,1);
+        if(mode){
+            assert(!ok&&v.error[0]&&f->local_count==1&&!v.state_scratch);
+            assert(v.array_count==count&&v.array_entry_count==entries);
+            assert(!memcmp(saved,v.array_entries,(size_t)entries*sizeof(*saved)));
+        }else{
+            assert(ok&&!v.error[0]&&f->local_count==2);
+            assert(frame_local_read(&v,f,1,&next)&&array_read_key(&v,next.array,path.keys,1,&copy));
+            assert(copy.kind==V_ENTITY&&state_ref_equal(&copy.entity,&a.entity));
+            assert(object_reference_compare(&v,T_EQ,&copy,&a,1,&cmp)&&cmp.number==1);
+            ++a.entity.generation;
+            assert(object_reference_compare(&v,T_EQ,&copy,&a,1,&cmp)&&!cmp.number);
+            assert(bridge_export_value(&v,&copy,&arg,1)&&
+                   bridge_isdefined_callback(&v,&arg,1,&native,NULL,0)&&!native.number);
+            assert(bridge_export_value(&v,&a,&arg,1)&&
+                   bridge_isdefined_callback(&v,&arg,1,&native,NULL,0)&&native.number==1);
+            /* A second reference forces a real clone. Only its new
+             * member may name the replacement allocation. */
+            slot=frame_local_reserve(&v,f,"alias",1);
+            assert(slot==2&&frame_local_store(&v,f,slot,&next,1));
+            path.base=next;path.keys[0].number=1;
+            assert(array_lvalue_commit(&v,t,f,&path,&a,0,1)&&frame_local_read(&v,f,1,&queue));
+            assert(queue.array!=next.array&&array_read_key(&v,queue.array,path.keys,1,&value));
+            assert(state_ref_equal(&value.entity,&a.entity));
+            path.keys[0].number=0;
+            assert(array_read_key(&v,queue.array,path.keys,1,&value)&&state_ref_equal(&value.entity,&copy.entity));
+            v.state_enabled=1;
+            assert(!state_field_receiver(&v,&copy,"origin",1)&&strstr(v.error,"stale"));
+        }
+        frame_release(f);
+    }
+    puts("PASS queued death observers, inert entity identity, reused slot and 18 refused stores");
+}
 int main(void){
+    check_retained_entities();
     check_statement_child_collection();
     check_hud_and_binding_tokens();
     check_results_depth();check_wait_workspace();check_wait_result_groups();check_field_bits();check_pair_store();check_cow_directory();check_wait_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();

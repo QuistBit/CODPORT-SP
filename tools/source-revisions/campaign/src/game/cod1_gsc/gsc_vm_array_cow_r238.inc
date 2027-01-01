@@ -318,13 +318,25 @@ static int r238_stage_reaches_any(GscRuntime*r,const R238ArrayStage*s,uint32_t s
  }
  return hit;
 }
+/* Several death observers can resume after all their former subjects
+ * have left GAME. Copying an existing object value into the new array
+ * is not a dereference. Preserve the full identity for comparison and
+ * isdefined, just as a deep COW clone does. Do not admit a fresh stale
+ * input, an unreachable arena entry or a new persistent game[] edge. */
+static int r238_retained_entity(const GscRuntime*r,const GscEntityRef*ref,const int*refs){
+ for(int i=0;i<r->array_entry_count;i++){
+  const ArrayEntry*e=r->array_entries+i;
+  if(e->value.kind==V_ENTITY&&refs[e->owner-1]&&state_ref_equal(&e->value.entity,ref))return 1;
+ }
+ return 0;
+}
 static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalue*path,
  const Value*value,int state_index,int local_index,int global_root,int line,int entry){
  Value stored_value=*value;value=&stored_value;
  R238ArrayStage*s;Value root_value=path->base,current,live;const Expr*root=r->program->expr+path->root;
  int refs[GSC_ARRAY_CONTAINER_STORAGE],n,index,parent=-1,ok=0;uint32_t ancestors[48];
  int oldEntries,touched[48],touchedCount=0,shortStore;
- int countedArrays,oldArrays,changed[48],changedCount=0;
+ int countedArrays,oldArrays,changed[48],changedCount=0,retained=0;
  /* Caller retains the R233 gate for ordinary type0 stores and diverts
   * literal CLEAR before this path. A type0 member owns an entry, not an
   * array reference; existing deep-copy/count/owner checks still apply. */
@@ -332,7 +344,22 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  if(value->kind==V_ARRAY&&!r238_array_value_valid(r,value))return rfail(r,line,"R238 array COW RHS identity invalid");
  /* Finish every potentially foreign validation BEFORE allocating a candidate.
   * A callback or yielding RHS that replaced the owning cell fails closed. */
- if(value->kind==V_ENTITY){int alive=state_entity_live(r,&value->entity);if(!entity_task_current(r))return !r->error[0];if(alive!=1)return rfail(r,line,"array member entity is stale");}
+ if(value->kind==V_ENTITY){
+  const GscEntityRef*ref=&value->entity;
+  int alive;
+  if(!global_root&&r->delete_transactions_enabled&&r->event_payloads_enabled&&
+     array_source_active(r)&&r->game_array_enabled&&ref->epoch&&ref->generation&&
+     ref->slot<GSC_MAP_ENTITY_SLOTS){
+   /* Match state_entity_live_read's fences, keeping the raw result:
+    * only a definite absence can denote a retained script reference. */
+   int currentOwner=0;
+   alive=entity_validate_read(r,ref,&currentOwner,0);
+   if(!currentOwner&&r->executing_task)(void)entity_certificate_current(r,r->executing_task);
+   retained=alive==0&&!r->error[0];
+  }else alive=state_entity_live(r,ref);
+  if(!entity_task_current(r))return !r->error[0];
+  if(r->error[0]||(alive!=1&&!retained))return rfail(r,line,"array member entity is stale");
+ }
  if((!eval_run(entry)||GSC_EVAL_VERIFY)&&!refresh_state_context(r,task))return 0;
  if(task->status==TASK_DEAD)return 1;
  if(root->kind==E_FIELD&&!state_field_receiver(r,&path->owner,root->name,line))return 0;if(task->status==TASK_DEAD)return 1;
@@ -354,6 +381,10 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  }
  countedArrays=r->array_count;
  if(!r238_cow_references_bound(r,path,refs,line,1))return 0;
+ /* The reference walk above validated every owner and counted the live
+  * graph. No callback may alter the source between this check and commit. */
+ if(retained&&!r238_retained_entity(r,&value->entity,refs))
+  return rfail(r,line,"array member entity is stale");
  if(root->kind==E_FIELD&&state_index<0){if(!state_fields_reserve_free(r,1,line))return 0;
   for(n=state_fields_search_start(r);n<r->state_field_capacity;n++)if(!r->state_fields[n].used){state_index=n;break;}
   if(state_index<0)return rfail(r,line,"COW state reservation unavailable");}
