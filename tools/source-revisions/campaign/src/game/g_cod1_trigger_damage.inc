@@ -495,6 +495,14 @@ int G_Cod1PlayerDamageTriggers(const GscEntityRef *player,const vec3_t start,con
     return damage>0 && Cod1NativeDamageSegment(player,NULL,start,end,rifle ? 2 : 1,damage,NULL,0,NULL);
 }
 
+/* 48900 -> 44170 is a single clipped segment with the melee filter (32).
+ * The old non-Actor sessions have no player melee brush delivery. */
+int G_Cod1PlayerMeleeTriggers(const GscEntityRef *player,const vec3_t start,const vec3_t end,int damage) {
+    int mode=G_Cod1MapPlayerTriggerMode();
+    return mode>=0 && player && !player->slot && G_Cod1EntitySameAllocation(player) && damage>0 &&
+        (!mode || Cod1NativeDamageSegment(player,NULL,start,end,32,damage,NULL,0,NULL));
+}
+
 /* GAME 442D0 reports the missile on armed touch brushes. 44170 names
  * the launcher on impact, after any direct damage. Neither segment
  * subtracts health from the brush. The 18800 path below does. */

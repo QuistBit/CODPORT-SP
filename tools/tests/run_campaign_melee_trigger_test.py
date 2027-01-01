@@ -344,6 +344,10 @@ static int shot(int rifle){
  const vec3_t from={5,2,-14},to={-9,3,7};
  return G_Cod1PlayerDamageTriggers(&player,from,to,96,rifle);
 }
+static int playerSwing(void){
+ const vec3_t from={5,2,-14},to={-9,3,7};
+ return G_Cod1PlayerMeleeTriggers(&player,from,to,96);
+}
 static void testShots(void){
  int flag,rifle,blocked;
  gentity_t*t=g_entities+brush.slot;
@@ -357,6 +361,15 @@ static void testShots(void){
   assert(shot(rifle)&&bulletCalls==2&&queued==!blocked&&draws==!blocked);
   if(!blocked)assert(!memcmp(&gscTriggerQueue.records[0].source,&player,sizeof(player)));
  }
+ for(flag=0;flag<512;flag++){
+  reset(0);session.busy=0;g_entities[0].health=100;t->spawnflags=flag;
+  blocked=(flag&32)!=0;
+  bulletCalls=0;assert(playerSwing()&&bulletCalls==1&&!legacy&&queued==!blocked);
+  assert(draws==!blocked&&t->nextthink==(blocked?0:17425));
+  assert(playerSwing()&&bulletCalls==2&&queued==!blocked&&draws==!blocked);
+  if(!blocked)assert(!memcmp(&gscTriggerQueue.records[0].source,&player,sizeof(player)));
+ }
+ puts("PASS 512 player melee trigger filters, source, repeat hit and cooldown");
  for(bulletFault=1;bulletFault<=10;bulletFault++){
   reset(0);session.busy=0;g_entities[0].health=100;bulletCalls=0;
   assert(shot(1)==(bulletFault==4||bulletFault==5||bulletFault==6||bulletFault==9));
@@ -366,9 +379,9 @@ static void testShots(void){
  bulletFault=0;reset(0);session.busy=0;bulletCalls=0;
  a->threshold=97;assert(shot(1)&&bulletCalls==1&&!queued);
  a->threshold=0;a->accumulate=100;assert(shot(1)&&bulletCalls==2&&!queued);
- a->accumulate=0;gscTestBusy=1;assert(!shot(0)&&bulletCalls==2);gscTestBusy=0;
+ a->accumulate=0;gscTestBusy=1;assert(!shot(0)&&!playerSwing()&&bulletCalls==2);gscTestBusy=0;
  level.restarted=1;assert(!shot(1)&&!queued);level.restarted=0;
- gscOrdinaryBspSelected=0;assert(shot(1)&&oldLane==1&&!queued);gscOrdinaryBspSelected=1;
+ gscOrdinaryBspSelected=0;assert(shot(1)&&playerSwing()&&oldLane==1&&!queued);gscOrdinaryBspSelected=1;
 }
 static int stageHull(void){
  return MapSessionVehicleBullet(&session,17,session_map_actor_look_current,&window,&window.q,&hull,62,1);
@@ -865,6 +878,7 @@ def main():
             "static int Cod1NativeSegmentCurrent", "static int Cod1NativeSegmentTrigger",
             "static int Cod1NativeDamageActivate", "int G_Cod1MeleeTriggerActivate",
             "static int Cod1NativeDamageSegment", "int G_Cod1ActorShotTriggers", "int G_Cod1WorldShotTriggers", "int G_Cod1PlayerDamageTriggers",
+            "int G_Cod1PlayerMeleeTriggers",
             "int G_Cod1VehicleRoundTriggers", "static int Cod1BlastBrushNotify", "int G_Cod1MapBlastTriggerHit",
             "int G_Cod1NativeGrenadeSegment", "int G_Cod1NativeGrenadeImpactBrush"]),
         ("gsc_host/g_cod1_trigger_queue_host.inc", []),
@@ -880,7 +894,8 @@ def main():
             pieces.append(source[:source.index("static int GscTestTriggerQueueOffer(")] +
                           source[source.index("static int GscMapTriggerFrame("):])
         for name in names:
-            start = source.index("\n" + name + "(") + 1
+            # The map trigger phase also has a forward declaration.
+            start = source.rindex("\n" + name + "(") + 1
             pieces.append(source[start:source.index("\n}", start) + 2])
     code = CHECK.replace("@BRIDGE@", "\n".join(pieces))
     with tempfile.TemporaryDirectory() as work:

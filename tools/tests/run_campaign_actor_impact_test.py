@@ -7,24 +7,30 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = r"""
 #include <assert.h>
+#include <limits.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include "gsc_host/g_cod1_script_damage_plan.h"
 #include "../qcommon/cod1_actor_damage_yaw14.h"
-enum {MAX_CLIENTS=1,ENTITYNUM_WORLD=22,COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,
+enum {MAX_CLIENTS=1,ENTITYNUM_WORLD=22,ENTITYNUM_NONE=23,COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,
  COD1_LOCATION_TRACE_VERSION=4,COD1_LOCATION_BOX=1,COD1_LOCATION_SURFACE=2,
  C1_DAMAGE_LOCATION_COUNT=19};
 #include "g_cod1_world_shot.h"
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex,kind;uint64_t serial;} cod1ActorLease_t;
 typedef struct {unsigned slot;uint64_t serial;} cod1SpatialActorKey_t;
 typedef struct {unsigned kind,model,bone,topology,hitGroup;cod1SpatialActorKey_t actor;} cod1LocationPart_t;
+typedef float vec3_t[3];
+typedef struct {int entityNum;vec3_t endpos;float fraction;int surfaceFlags,startsolid,allsolid,contents;}trace_t;
 typedef struct {
- unsigned version,bytes;struct {int entityNum;float endpos[3];}trace;cod1LocationPart_t part;
+ unsigned version,bytes;trace_t trace;cod1LocationPart_t part;
 } cod1LocationTraceResult_t;
 #define CONTENTS_CORPSE 0x04000000
-typedef struct {int health;void*client;struct {float currentAngles[3];}r;}gentity_t;
+typedef struct {int weapon;vec3_t viewangles;}playerState_t;
+typedef struct {playerState_t ps;}gclient_t;
+typedef struct {int health;gclient_t*client;struct {float currentAngles[3];int svFlags;}r;
+ struct {int number;}s;int takedamage;}gentity_t;
 typedef struct {int currentTop,currentStack[6],initialized;uint64_t serial;}cod1ActorTurretMount_t;
 typedef struct {int used;uint64_t runtime;cod1ActorLease_t lease;} C1GARecord;
 typedef struct {
@@ -60,7 +66,10 @@ static unsigned lastGroup;
 #define G_Printf(...) ((void)0)
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static int G_Cod1EntitySameAllocation(const GscEntityRef*r){return ActorRefEqual(r,&victim.entity)||ActorRefEqual(r,&source.entity)||(ActorRefEqual(r,&vehicle)&&fault!=36);}
-static int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*q){*q=victim.entity;return e==g_entities+4;}
+static int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*q){
+ if(e==g_entities){*q=source.entity;return 1;}
+ *q=victim.entity;return e==g_entities+4;
+}
 static int ActorMapAvailable(void){return 1;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){
  if(l->kind==1)return l->serial==7;
@@ -143,6 +152,7 @@ static int G_Cod1GscVehicleImpactEvent(GscCombatEventTicket*t,int take,int damag
  return fault!=37;
 }
 static int G_Cod1GscPlayerImpactEvent(GscCombatEventTicket*t,int take,int damage){
+ assert(t->tracked&&ActorRefEqual(&t->attacker.entity,&source.entity));
  assert(damage==(take>0));assert(damage==!(events&1));++events;
  if(fault==4&&damage)cod1GenericActors->runtime++;
  return 1;
@@ -166,6 +176,10 @@ static int TurretUnmannedFiring(const GscEntityRef*r,unsigned team){
  return ActorRefEqual(r,&vehicle)&&team==1&&fault!=36;
 }
 /* typed strike */
+static int draws,draw;
+int G_Cod1MapTriggerRandom(uint32_t*out){
+ assert(!draws++);*out=draw;return fault!=54;
+}
 /* player damage */
 /* eye cache type */
 static C1ActorEyeCache cod1ActorEyes[1];
@@ -463,8 +477,116 @@ static void world(void){
  puts("PASS 210 vehicle hits independent of WORLD, lethal and surviving, 5 stale or failed dispatches");
  puts("PASS 240 WORLD hits with location and armor, pending death, callbacks and 11 refusals");
 }
+#define COD1_PLAYER_LOCATION_SHOTS 1
+#define VectorMA(a,b,c,d) do{for(int j=0;j<3;j++)(d)[j]=(a)[j]+(b)*(c)[j];}while(0)
+#define trap_Trace(t,...) do{memset((t),0,sizeof(*(t)));assert(0);}while(0)
+#define G_Damage(...) assert(0)
+enum {SVF_CASTAI=1,COD1_LOCATION_PRIORITIES=20,COD1_SPATIAL_OK=1,SURF_NOIMPACT=0x10};
+typedef struct {unsigned version,bytes,mask;int owner,suppressedEntity;
+ unsigned char priorities[20];vec3_t start,end;}cod1LocationTraceRequest_t;
+#include "bg_cod1_bullet_priority14.h"
+typedef struct {double amount;}cwDef_t;
+static cwDef_t meleeDef;
+static const cwDef_t*CW_Get(int i){return i==11?&meleeDef:NULL;}
+static double CW_Number(const cwDef_t*d,const char*k){assert(!strcmp(k,"meleeDamage"));return d->amount;}
+static int CW_Active(const playerState_t*ps){return ps->weapon==9;}
+static int CW_FamilyRoot(int i){return i==11?6:-1;}
+static int CW_WeaponRoot(int weapon){return weapon==9?6:-1;}
+static void G_Cod1WeaponAngles(gentity_t*g,int weapon,vec3_t angles){
+ assert(g==g_entities&&weapon==9);angles[0]=angles[1]=angles[2]=0;
+}
+static void AngleVectors(const vec3_t angles,vec3_t dir,vec3_t right,vec3_t up){
+ assert(!angles[0]&&!angles[1]);dir[0]=1;dir[1]=dir[2]=0;
+}
+static void CalcMuzzlePointForActivate(gentity_t*g,vec3_t dir,vec3_t right,vec3_t up,vec3_t start){
+ start[0]=3;start[1]=4;start[2]=43;
+}
+static cod1LocationTraceResult_t contact;
+static int traces,segments;
+static int trap_Cod1LocationTrace(cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*result){
+ assert(!traces++&&q->version==4&&q->bytes==sizeof(*q)&&!q->owner&&q->suppressedEntity==ENTITYNUM_NONE);
+ assert(q->mask==0x0280e031&&q->start[0]==3&&q->end[0]==67&&q->start[1]==4&&q->end[2]==43);
+ for(int i=0;i<20;i++)assert(q->priorities[i]==(!i?1:i<18?3:0));
+ *result=contact;
+ if(fault==51)q->owner++;
+ return fault!=50;
+}
+int G_Cod1PlayerMeleeTriggers(const GscEntityRef*p,const vec3_t start,const vec3_t end,int base){
+ assert(traces==1&&!segments++&&!draws&&!events&&ActorRefEqual(p,&source.entity));
+ assert(base==40&&start[0]==3&&!memcmp(end,contact.trace.endpos,12));
+ if(fault==52)++level.time;
+ if(fault==53)++cod1Actors->dobj.summary.topologySerial;
+ return fault!=55;
+}
+/* player swing */
+static void prepareSwing(void){
+ static gclient_t client={{9,{37,63,0}}};
+ reset();draws=traces=segments=0;draw=12;meleeDef.amount=40;
+ g_entities[0].client=&client;g_entities[0].health=100;
+ g_entities[4].takedamage=0; /* The shell must not control the Actor. */
+ g_entities[4].health=cod1Actors->nativeData.entity.health=90;
+ contact=(cod1LocationTraceResult_t){4,sizeof(contact),{4,{35,4,43},.5f},{1,2,3,37,0}};
+ contact.part.actor=ActorSpatialKey(&victim);
+}
+static void melee(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ for(int kind=1;kind<=2;kind++)for(int group=0;group<=2;group++)for(int mod=0;mod<5;mod++){
+  int take=(int)((40+mod)*cod1DamageTable.values[group]),killed=take>=90;
+  prepareSwing();contact.part.kind=kind;contact.part.hitGroup=group;draw=200+mod;
+  G_Cod1MeleeAttack(g_entities,11);
+  assert(traces==1&&segments==1&&draws==1&&events==1+killed&&finishes==1);
+  assert(g_entities[4].health==90-take&&a->nativeData.entity.health==90-take);
+  assert(a->damageTaken21c==take&&lastGroup==group&&a->alive==!killed);
+  assert(ActorRefEqual(&a->damageAttacker.owner,&source.entity)&&a->damageAttacker.serial==source.serial);
+  assert(killed?ActorDeathLifetime(a):a->critical.stack[a->critical.top]==7);
+ }
+ prepareSwing();contact.part.hitGroup=1;a->nativeData.entity.cell0010=0x2000;
+ G_Cod1MeleeAttack(g_entities,11);assert(lastGroup==2&&ActorDeathLifetime(a)&&events==2);
+ prepareSwing();a->allowDeathCC=0;contact.part.hitGroup=2;
+ a->critical.stack[0]=a->turretMount.currentStack[0]=9;
+ G_Cod1MeleeAttack(g_entities,11);assert(a->deathPendingD0&&g_entities[4].health==1&&events==1);
+ for(int code=0;code<=22;code++){
+  prepareSwing();
+  switch(code){
+   case 0:case 1:case 2: /* World, glass, miss all terminate the swing. */
+    memset(&contact.part,0,sizeof(contact.part));
+    contact.trace.entityNum=code==0?ENTITYNUM_WORLD:code==1?3:ENTITYNUM_NONE;
+    if(code==1)contact.trace.contents=0x10;
+    if(code==2){contact.trace.fraction=1;contact.trace.endpos[0]=67;}
+    break;
+   case 3:contact.trace.surfaceFlags=SURF_NOIMPACT;break;
+   case 4:a->nativeData.entity.takedamage=0;g_entities[4].takedamage=1;break;
+   case 5:contact.trace.allsolid=1;break;
+   case 6:contact.part.actor.serial++;break;
+   case 7:contact.part.actor.slot++;break;
+   case 8:contact.part.topology++;break;
+   case 9:contact.trace.endpos[0]++;break;
+   case 10:contact.trace.fraction=NAN;break;
+   case 11:contact.trace.entityNum=-1;break;
+   case 12:contact.trace.entityNum=ENTITYNUM_NONE;break;
+   case 13:contact.bytes--;break;
+   case 14:contact.version++;break;
+   case 15:contact.part.kind=7;break;
+   case 16:a->spatial.linked=0;break;
+   default:fault=code-17+50;break;
+  }
+  G_Cod1MeleeAttack(g_entities,11);
+  if(fault==52)--level.time;
+  assert(traces==1&&!events&&!finishes&&draws==(fault==54)&&g_entities[4].health==90);
+  if(code<=4)assert(segments==1);
+ }
+ prepareSwing();
+ G_Cod1MeleeAttack(g_entities,-1);G_Cod1MeleeAttack(g_entities,12);
+ g_entities->client->ps.weapon=10;G_Cod1MeleeAttack(g_entities,11);g_entities->client->ps.weapon=9;
+ meleeDef.amount=0;G_Cod1MeleeAttack(g_entities,11);
+ meleeDef.amount=NAN;G_Cod1MeleeAttack(g_entities,11);
+ meleeDef.amount=INT_MAX;G_Cod1MeleeAttack(g_entities,11);
+ assert(!traces&&!segments&&!events&&!draws);
+ g_entities->client=NULL;
+ puts("PASS player melee event to Actor, 30 location hits, armor and death protection, obstacles and stale contacts");
+}
 int main(void){
- eye_query();physical();world();
+ eye_query();physical();world();melee();
  const float dir[3]={3,4,0};cod1ActorRecord_t*a=cod1Actors;cod1ActorLease_t l;
  cod1LocationTraceResult_t h={4,sizeof(h),{4,{1,2,3}},{1,2,0,37,2}};
  reset();h.part.actor=ActorSpatialKey(&victim);
@@ -604,6 +726,10 @@ def main():
     y = finish.index("\n}", x) + 2
     code = code.replace("/* typed strike */", shot[a:b] + "\n" + finish[x:y])
     code = code.replace("/* player damage */", damage[damage.index("int G_Cod1ActorShotActive("):])
+    weapon = (ROOT / "src/game/g_weapon.c").read_text(encoding="utf-8")
+    start = weapon.index("#define COD1_MELEE_RANGE")
+    end = weapon.index("\n}", weapon.index("void G_Cod1MeleeAttack(", start)) + 2
+    code = code.replace("/* player swing */", weapon[start:end])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

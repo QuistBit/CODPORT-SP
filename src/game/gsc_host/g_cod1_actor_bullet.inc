@@ -173,7 +173,7 @@ static int ActorWorldImpactCurrent(void *opaque){
         ActorShotOwner(NULL,b->victim,b->hit,b->runtime,b->now,NULL,
                         b->shot->request->vehicle.epoch?&b->shot->request->vehicle:NULL)!=NULL;
 }
-enum { C1_IMPACT_DIRECT, C1_IMPACT_SCRIPT_BLAST, C1_IMPACT_VEHICLE_ROUND };
+enum { C1_IMPACT_DIRECT, C1_IMPACT_SCRIPT_BLAST, C1_IMPACT_VEHICLE_ROUND, C1_IMPACT_PLAYER_MELEE };
 static int ActorImpactNotify(const cod1WorldShot_t *world,GscCombatEventTicket*ticket,
                              const cod1ActorLease_t *victim,const cod1LocationPart_t *hit,
                              uint64_t runtime,int now,int amount,int mode){
@@ -197,7 +197,7 @@ static int ActorPhysicalImpact(const GscEntityRef*instigator,const cod1WorldShot
     const GscEntityRef *vehicle=mode==C1_IMPACT_VEHICLE_ROUND?instigator:NULL;
     const GscEntityRef *player=vehicle?NULL:instigator;
     cod1ActorLease_t source,victim;
-    const cod1ActorLease_t *attacker=(world||mode)?NULL:&source;
+    const cod1ActorLease_t *attacker=(world||scriptBlast||vehicle)?NULL:&source;
     GscCombatEventTicket ticket={0};
     const GscCombatEventTicket *blast=scriptBlast?&ticket:NULL;
     C1ScriptDamage plan;
@@ -214,6 +214,9 @@ static int ActorPhysicalImpact(const GscEntityRef*instigator,const cod1WorldShot
            vehicle->slot>=ENTITYNUM_WORLD||!G_Cod1EntitySameAllocation(vehicle))return 0;
     }else if(scriptBlast){
         if(player||world||hit||!serial)return 0;
+    }else if(mode==C1_IMPACT_PLAYER_MELEE){
+        if(world||!hit||serial||damage>INT_MAX-4||!player||player->slot||
+           !SentientLeaseForEntity(player,&source)||source.kind!=COD1_ACTOR_LEASE_PLAYER)return 0;
     }else if(mode!=C1_IMPACT_DIRECT)return 0;
     else if(world){
         if(player||!hit||serial||!C1WSPost(world,SH_CHECK,NULL,0)||
@@ -231,6 +234,13 @@ static int ActorPhysicalImpact(const GscEntityRef*instigator,const cod1WorldShot
     if(scriptBlast)G_Cod1GscTestCombatCapture(ent,g_entities+ENTITYNUM_WORLD,&ticket);
     a=ActorShotOwner(attacker,&victim,hit,runtime,now,blast,vehicle);
     if(!a)goto fail;
+    /* As in 48900, only a damageable body consumes the modulo-five
+     * draw. 44170 has already seen the unmodified WeaponDef amount. */
+    if(mode==C1_IMPACT_PLAYER_MELEE&&a->nativeData.entity.takedamage){
+        uint32_t draw;
+        if(!G_Cod1MapTriggerRandom(&draw)||draw>32767)goto fail;
+        damage+=(int)(draw%5u);
+    }
     if(!a->nativeData.entity.takedamage||g_reloading.integer||
        (a->nativeData.entity.nativeEntityFlags&UINT32_C(1)))return 1;
     stage=3;
@@ -284,15 +294,23 @@ fail:
     return 0;
 }
 
-static int ActorDirectHit(const GscEntityRef*player,const cod1WorldShot_t*world,const cod1LocationTraceResult_t*hit,
-                         const float*direction,int damage){
+static int ActorLocationImpact(const GscEntityRef*player,const cod1WorldShot_t*world,const cod1LocationTraceResult_t*hit,
+                               const float*direction,int damage,int mode){
     GscEntityRef ref;
     if(!hit||hit->version!=COD1_LOCATION_TRACE_VERSION||hit->bytes!=sizeof(*hit)||
        hit->trace.entityNum<MAX_CLIENTS||hit->trace.entityNum>=level.num_entities||
        (hit->part.kind!=COD1_LOCATION_BOX&&hit->part.kind!=COD1_LOCATION_SURFACE)||
        hit->part.actor.slot!=(unsigned)hit->trace.entityNum||
        !G_Cod1EntityCapture(g_entities+hit->trace.entityNum,&ref))return 0;
-    return ActorPhysicalImpact(player,world,ref,0,&hit->part,hit->trace.endpos,direction,damage,0);
+    return ActorPhysicalImpact(player,world,ref,0,&hit->part,hit->trace.endpos,direction,damage,mode);
+}
+static int ActorDirectHit(const GscEntityRef*player,const cod1WorldShot_t*world,const cod1LocationTraceResult_t*hit,
+                          const float*direction,int damage){
+    return ActorLocationImpact(player,world,hit,direction,damage,C1_IMPACT_DIRECT);
+}
+int G_Cod1ActorMeleeDamage(const GscEntityRef*player,const cod1LocationTraceResult_t*hit,
+                          const float*direction,int damage){
+    return ActorLocationImpact(player,NULL,hit,direction,damage,C1_IMPACT_PLAYER_MELEE);
 }
 int G_Cod1ActorShotDamage(const GscEntityRef*player,const cod1LocationTraceResult_t*hit,
                          const float*direction,int damage){

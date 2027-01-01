@@ -35,6 +35,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "g_local.h"
+#include <limits.h>
 #include "bg_cod1_fire_event.h"
 #include "bg_cod1_combat.h"
 #include "bg_cod1_inventory.h"
@@ -163,17 +164,70 @@ void Weapon_Knife( gentity_t *ent ) {
 	G_Damage( traceEnt, ent, ent, vec3_origin, tr.endpos, ( damage + rand() % 5 ) * s_quadFactor, 0, mod );
 }
 
-/* HANDHELD_FINAL_R1: WeaponDef-driven CoD melee. The preserved CoD1 cgame
- * proves input/timing/damage fields, but the original SP world trace range was
- * not part of that recovered block. Keep this range isolated as a compatibility
- * constant rather than pretending the RTCW knife path is native behavior. */
+/* GAME 48900. The impact event comes from the delayed WeaponDef swing.
+ * The first surface ends the segment even for a rifle or a glass pane. */
 #define COD1_MELEE_RANGE 64.0f
+#ifdef COD1_PLAYER_LOCATION_SHOTS
+static void G_Cod1WeaponAngles(gentity_t*,int,vec3_t);
+extern int G_Cod1PlayerMeleeTriggers(const GscEntityRef*,const vec3_t,const vec3_t,int);
+static int Cod1PlayerMelee(gentity_t *ent,int damage){
+    GscEntityRef player;
+    cod1LocationTraceRequest_t q,sent;
+    cod1LocationTraceResult_t hit={0};
+    trace_t *tr=&hit.trace;
+    vec3_t angles,dir,right,up,start,end;
+    int now=level.time,i;
+    if(!G_Cod1EntityCapture(ent,&player)||player.slot)return 0;
+    G_Cod1WeaponAngles(ent,ent->client->ps.weapon,angles);
+    AngleVectors(angles,dir,right,up);
+    CalcMuzzlePointForActivate(ent,dir,right,up,start);
+    VectorMA(start,COD1_MELEE_RANGE,dir,end);
+    /* Melee uses the uniform location priorities, independent of rifleBullet. */
+    C1B14TraceRequest(&q,0,0,start,end);
+    sent=q;
+    if(trap_Cod1LocationTrace(&sent,&hit)!=COD1_SPATIAL_OK||memcmp(&q,&sent,sizeof(q))||
+       hit.version!=COD1_LOCATION_TRACE_VERSION||hit.bytes!=sizeof(hit)||
+       !(tr->fraction>=0&&tr->fraction<=1)||tr->entityNum<=0||tr->entityNum>ENTITYNUM_NONE||
+       !G_Cod1EntitySameAllocation(&player)||level.time!=now||!G_Cod1ActorShotActive())return 0;
+    if(g_debugMove.integer>1)
+        G_Printf("[player melee] tick=%d hit=%d part=%u loc=%u frac=%.4f damage=%d flags=%x solid=%d/%d\n",
+            now,tr->entityNum,hit.part.kind,hit.part.hitGroup,tr->fraction,damage,
+            (unsigned)tr->surfaceFlags,tr->startsolid,tr->allsolid);
+    if(tr->allsolid)return 1;
+    if(hit.part.kind){
+        if((hit.part.kind!=COD1_LOCATION_BOX&&hit.part.kind!=COD1_LOCATION_SURFACE)||
+           hit.part.actor.slot!=(unsigned)tr->entityNum||tr->entityNum<MAX_CLIENTS||
+           tr->entityNum>=level.num_entities||tr->entityNum>=ENTITYNUM_WORLD||tr->fraction==1)return 0;
+        /* A losing box may set startsolid. Only the winning DObj's
+         * interpolated contact is a valid endpoint for damage. */
+        for(i=0;i<3;i++)
+            if(tr->endpos[i]!=(float)((double)start[i]+(double)tr->fraction*((double)end[i]-start[i])))return 0;
+        if(tr->startsolid&&tr->fraction==0)return 1;
+    }else if(tr->fraction==1){
+        if(tr->entityNum!=ENTITYNUM_NONE||memcmp(tr->endpos,end,sizeof(end)))return 0;
+    }else if(tr->entityNum==ENTITYNUM_NONE)return 0;
+    if(!G_Cod1PlayerMeleeTriggers(&player,start,tr->endpos,damage)||
+       !G_Cod1EntitySameAllocation(&player)||level.time!=now||!G_Cod1ActorShotActive())return 0;
+    return !hit.part.kind||(tr->surfaceFlags&SURF_NOIMPACT)||
+           G_Cod1ActorMeleeDamage(&player,&hit,dir,damage);
+}
+#endif
 void G_Cod1MeleeAttack( gentity_t *ent, int definitionIndex ) {
     const cwDef_t *d;trace_t tr;gentity_t *hit;vec3_t f,r,u,start,end;int damage;
+    double base;
     if(!ent || !ent->client || ent->health<=0 || definitionIndex<0)return;
     d=CW_Get(definitionIndex);
     if(!d || CW_FamilyRoot(definitionIndex)!=CW_WeaponRoot(ent->client->ps.weapon))return;
-    damage=(int)CW_Number(d,"meleeDamage");if(damage<=0)return;
+    base=CW_Number(d,"meleeDamage");
+    if(!(base>0&&base<=INT_MAX-4)||(int)base!=base)return;
+    damage=(int)base;
+#ifdef COD1_PLAYER_LOCATION_SHOTS
+    if(ent==g_entities&&!ent->s.number&&!(ent->r.svFlags&SVF_CASTAI)&&
+       CW_Active(&ent->client->ps)&&G_Cod1ActorShotActive()){
+        if(!Cod1PlayerMelee(ent,damage))G_Printf("[player melee] refused tick=%d def=%d\n",level.time,definitionIndex);
+        return;
+    }
+#endif
     AngleVectors(ent->client->ps.viewangles,f,r,u);
     CalcMuzzlePointForActivate(ent,f,r,u,start);
     VectorMA(start,COD1_MELEE_RANGE,f,end);
