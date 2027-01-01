@@ -15,6 +15,7 @@ CHECK = r"""
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "gsc_fixture.h"
 
@@ -58,7 +59,11 @@ typedef struct {
  int damageStateUnavailable,damageLocation230;
  GscEntityRef grenade1164;
  struct { int linked,busy; } spatial;
- struct { int busy,active; } motion;
+ struct { int busy,active,model; } motion;
+ struct { int mounted,currentStack[2]; } turretMount;
+ struct { uint64_t frame; } mapPath;
+ struct { int timer28,currentSource,entered,invalid;uint64_t lastSelectionFrame,selectionSerial,actorSerial; } scriptedController;
+ int pathPlanning;
  struct { int busy; } dobj;
  struct { struct {
   float maxsightdistsqrd,grenadeawareness,walkdist,interval;
@@ -72,7 +77,7 @@ typedef struct {
  int ignoreMe30;
  struct { unsigned node0040,node004c; } rawGoal;
  uint64_t chainGraph,claimGraph;
- struct { float scariness,goalradius,goalradiusSquared; int threatbias; } defaults;
+ struct { float scariness,goalradius,goalradiusSquared; int threatbias;unsigned team; } defaults;
 } cod1SentientRecord_t;
 typedef struct {
  float delay;
@@ -120,7 +125,16 @@ static cod1EntityNativeStaticRecord_t *NativeStaticFind(const GscEntityRef*r){
  return !memcmp(r,&owner,sizeof(owner))?&rate:NULL;
 }
 #define ActorMapAvailable() 1
-#define ActorDeathLifetime(a) 0
+static int deathLifetime,deathSource,faceBound;
+#define ActorDeathLifetime(a) (deathLifetime&&!(a)->alive)
+#define ActorMapDeathSource(a) (deathSource&&ActorDeathLifetime(a))
+#define ActorMapFaceBound(i) (faceBound&&(i)==0)
+#define ActorMapPendingCommand(...) 0
+#define ActorMapInitDeath(...) 0
+#define ActorMapCustomDeathPose(...) 0
+#define ActorMapScriptedDeathPose(...) 0
+#define ActorMapGunnerDeath(...) 0
+#define GSC_MAP_DEATH 17
 #define ActorRetainedFieldOwner(...) 0
 static const void *protectedCell;
 #define ScriptSentientProtected(p,n) (protectedCell&&(const void*)(p)==protectedCell)
@@ -336,6 +350,51 @@ static void controls(void){
  assert(!write_field(&owner,"health",&v)&&g_entities[1].health==INT32_MAX);
  v.number=4.75f;assert(write_field(&owner,"health",&v)&&g_entities[1].health==4);
 }
+static void falling_interval(void){
+ cod1ActorRecord_t*a=cod1Actors,expected;
+ GscEntityRef stale=owner;
+ GscStringCastValue v=integer_value(8),out=v;
+ char error[128]={0};
+ memset(a,0,sizeof(*a));a->nativeDataInitialized=a->spatial.linked=1;
+ a->serial=a->scriptedController.actorSerial=42;
+ a->turretMount.currentStack[0]=6;
+ a->scriptedController.timer28=400;a->scriptedController.currentSource=GSC_MAP_DEATH;
+ a->scriptedController.lastSelectionFrame=a->mapPath.frame=331;
+ a->scriptedController.entered=1;a->scriptedController.selectionSerial=2;
+ deathLifetime=deathSource=faceBound=1;
+ for(unsigned team=0;team<=4;++team){
+  cod1Sentients->defaults.team=team;
+  a->defaults.allocation.interval=96.f;expected=*a;
+  if(team>=1&&team<=3)expected.defaults.allocation.interval=8.f;
+  assert(write_field(&owner,"InTeRvAl",&v)==(team>=1&&team<=3));
+  assert(!memcmp(&expected,a,sizeof(expected)));
+ }
+ cod1Sentients->defaults.team=2;
+ v.type=4;v.number=8.25f;expected=*a;expected.defaults.allocation.interval=v.number;
+ assert(write_field(&owner,"interval",&v)&&!memcmp(&expected,a,sizeof(expected)));
+ v=integer_value(8);++stale.generation;
+ assert(!write_field(&stale,"interval",&v));
+ assert(!ActorScriptFieldReadSelected(1,NULL,&owner,"interval",&out,error,sizeof(error)));
+ assert(!write_field(&owner,"walkdist",&v)&&!write_field(&owner,"maxsightdistsqrd",&v));
+ assert(!write_field(&owner,"accuracy",&v)&&!write_field(&owner,"health",&v));
+#define DENY(field,bad) do{unsigned char save[sizeof(field)];memcpy(save,&(field),sizeof(field)); \
+ (field)=(bad);assert(!write_field(&owner,"interval",&v));memcpy(&(field),save,sizeof(field)); \
+ assert(!memcmp(&expected,a,sizeof(expected)));}while(0)
+ DENY(cod1EntityReady,0);DENY(level.spawning,1);DENY(level.restarted,1);
+ DENY(cod1ActorEngineSceneBusyEpoch,owner.epoch);DENY(cod1ActorByEntity[1],0);
+ DENY(a->serial,43);DENY(a->sentientIndex,1);DENY(a->nativeDataInitialized,0);
+ DENY(a->spatial.linked,0);DENY(a->spatial.busy,1);DENY(a->modelBusy,1);DENY(a->dobj.busy,1);
+ DENY(a->motion.active,1);DENY(a->motion.model,1);DENY(a->motion.busy,1);DENY(a->pathPlanning,1);
+ DENY(a->turretMount.currentStack[0],4);DENY(a->turretMount.mounted,1);
+ DENY(a->scriptedController.timer28,401);DENY(a->scriptedController.currentSource,2);
+ DENY(a->scriptedController.selectionSerial,0);DENY(a->scriptedController.lastSelectionFrame,332);
+ DENY(a->scriptedController.actorSerial,43);DENY(a->scriptedController.invalid,1);DENY(a->scriptedController.entered,0);
+ DENY(deathSource,0);DENY(deathLifetime,0);DENY(faceBound,0);
+ DENY(v.integer,16777217);DENY(v.type,1);
+ v.type=4;DENY(v.number,NAN);DENY(v.number,INFINITY);
+#undef DENY
+ puts("PASS active death interval through the team census, exact scalar only, 32 invalid inputs or owners");
+}
 int main(void){
  const int modes[]={FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO};
  const int32_t edges[]={INT32_MIN,INT32_MIN+1,INT32_MAX,INT32_MAX-127,-50000000,-16777217,
@@ -364,6 +423,7 @@ int main(void){
  }
  assert(fesetround(saved)==0);
  controls();
+ falling_interval();
  printf("PASS exact Actor floats: %u exact, %u inexact, 8 fields, 4 rounding modes and owner checks\n",accepted,refused);
  return 0;
 }
@@ -391,6 +451,7 @@ def source():
     host = [function(dobj, name) for name in ("ActorHiddenTopology", "ActorTopologyStageValid")]
     goals = read("gsc_host/g_cod1_actor_goal.inc")
     host.extend(function(goals, name) for name in ("ActorClockLease", "ActorGoalLease"))
+    host.append(function(read("gsc_host/g_cod1_actor_map_ready.inc"), "ActorMapFallingLease"))
     host.extend(function(fields, name) for name in (
         "ActorScriptLease", "ActorPoseLease", "ActorScriptExactFloat", "ActorScriptFloat",
         "ActorScriptFlagCell", "ActorScriptInt32Cell", "ActorScriptShort16Cell", "ActorScriptByteCell",

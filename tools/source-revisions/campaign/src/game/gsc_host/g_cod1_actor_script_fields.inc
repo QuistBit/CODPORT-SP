@@ -148,6 +148,7 @@ static int ActorScriptHealthWrite(const cod1ActorLease_t *lease,int maximum,
     entity->health=desired;data->health=desired;data->maxhealth=desired;return 1;
 }
 static int ActorPoseLease(const GscEntityRef*,cod1ActorLease_t*);
+static int ActorMapFallingLease(const GscEntityRef*,cod1ActorLease_t*,int);
 /* A script hit can outlive movement eligibility. Only its four
  * readonly fields may use this route. Never issue a pose or write permit
  * from a pending death. Recheck the same Actor and Sentient allocation. */
@@ -538,7 +539,17 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
     } else if(!Q_stricmp(name,"grenadeawareness") || !Q_stricmp(name,"suppressionwait")) {
         if(!ActorPoseLease(input,&lease)){EntityError(error,size,"AI tuning requires a current actor");return 0;}
     } else if(!Q_stricmp(name,"interval")) {
-        if(!ActorPoseLease(input,&lease)){EntityError(error,size,"interval write requires a current owned actor field lease");return 0;}
+        /* 30B90 includes an Actor running 6/400 until 72F60 detaches
+         * its team. A formation update may still store the interval on
+         * that allocation. Keep reads and movement on their own leases. */
+        if(!ActorPoseLease(input,&lease)){
+            const cod1ActorRecord_t*a;
+            if(!ActorMapFallingLease(input,&lease,1)||
+               (a=cod1Actors+lease.actorIndex)->scriptedController.actorSerial!=lease.serial||
+               a->motion.busy||a->motion.active||a->motion.model||a->pathPlanning||a->turretMount.mounted){
+                EntityError(error,size,"interval write requires a current owned actor field lease");return 0;
+            }
+        }
     } else if(!Q_stricmp(name,"walkdist")) {
         if(!ActorPoseLease(input,&lease)){EntityError(error,size,"walkdist write requires a current owned actor field lease");return 0;}
     } else if(!Q_stricmp(name,"maxsightdistsqrd")) {
