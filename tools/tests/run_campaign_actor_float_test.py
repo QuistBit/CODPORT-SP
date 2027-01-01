@@ -221,12 +221,20 @@ static void controls(void){
   assert(write_field(&owner,"anglelerprate",&v)&&rate.stored.anglelerprateBits==UINT32_C(0x44070000));
   v=integer_value(100000000);
  }
- /* Only maxsightdistsqrd, interval and walkdist in the table have a pose fallback here. */
+ /* Sight, travel and firing parameters follow the live actor. */
  cod1Actors->motion.active=cod1Actors->spatial.linked=g_entities[1].r.linked=1;
  g_entities[1].r.contents=CONTENTS_BODY;g_entities[1].clipmask=MASK_PLAYERSOLID;
  for(unsigned i=0;i<sizeof(fields)/sizeof(fields[0]);i++){
-  assert(write_field(&owner,fields[i].name,&v)==(i>=1&&i<=3));
+  assert(write_field(&owner,fields[i].name,&v)==(i>=1&&i<=5));
   cod1Actors->motion.busy=1;assert(!write_field(&owner,fields[i].name,&v));cod1Actors->motion.busy=0;
+ }
+ for(unsigned i=4;i<=5;++i){
+  GscEntityRef stale=owner;++stale.generation;
+  v=integer_value(0);
+  *fields[i].cell=.5f;
+  assert(!write_field(&stale,fields[i].name,&v));
+  g_entities[1].r.linked=0;assert(!write_field(&owner,fields[i].name,&v));g_entities[1].r.linked=1;
+  assert(*fields[i].cell==.5f&&write_field(&owner,fields[i].name,&v)&&*fields[i].cell==0.f);
  }
  v=integer_value(1);
  assert(write_field(&owner,"health",&v)&&g_entities[1].health==1);

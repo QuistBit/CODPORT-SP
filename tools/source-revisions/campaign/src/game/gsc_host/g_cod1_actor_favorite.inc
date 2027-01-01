@@ -19,7 +19,8 @@ static cod1ActorRecord_t *ActorFavoriteOwner(const GscEntityRef *owner,char *err
     const GscEntityRef *previous;
 
     if(!owner || !cod1EntityReady || level.spawning || level.restarted ||
-       cod1ActorEngineSceneBusyEpoch==owner->epoch || !ActorGoalLease(owner,&lease)){
+       cod1ActorEngineSceneBusyEpoch==owner->epoch ||
+       (!ActorGoalLease(owner,&lease)&&!ActorRetainedFieldOwner(owner,"favoriteenemy",&lease))){
         EntityError(error,size,"favoriteenemy requires a current Actor");
         return NULL;
     }

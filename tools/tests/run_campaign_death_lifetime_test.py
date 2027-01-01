@@ -584,6 +584,11 @@ int main(void){
   a->serial++;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
   flags(&ref,a);
   assert(ActorRetainedFieldOwner(&ref,"health",&k)&&ActorRetainedFieldOwner(&ref,"dropweapon",&k));
+  assert(ActorRetainedFieldOwner(&ref,"accuracy",&k)==!j);
+  assert(ActorRetainedFieldOwner(&ref,"accuracyStationaryMod",&k)==!j);
+  assert(ActorRetainedFieldOwner(&ref,"favoriteenemy",&k)==!j);
+  assert(!ActorRetainedFieldOwner(&ref,"grenadeawareness",&k));
+  assert(!ActorRetainedFieldOwner(&ref,"interval",&k));
   assert(ActorRetainedFieldOwner(&ref,"chainfallback",&k)&&ActorRetainedFieldOwner(&ref,"useable",&k));
   assert(!ActorRetainedFieldOwner(&ref,"grenade",&k)&&!ActorRetainedFieldOwner(&ref,"node",&k));
   assert(!ActorRetainedFieldOwner(&ref,"anim_pose",&k));

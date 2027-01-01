@@ -178,6 +178,11 @@ static int ActorRetainedFieldOwner(const GscEntityRef*ref,const char*name,cod1Ac
        !ActorClockLease(ref,lease))return 0;
     a=cod1Actors+lease->actorIndex;
     if(!ActorDeathLifetime(a)||!a->spatial.linked||a->motion.busy)return 0;
+    /* A team census still includes the original actor between a lethal
+     * hit and consumption of SET 6. Only the stored tuning cells and
+     * sentient preference below can be assigned through this route. */
+    if(!Q_stricmp(name,"accuracy")||!Q_stricmp(name,"accuracystationarymod")||
+       !Q_stricmp(name,"favoriteenemy"))return a->critical.command_count==1;
     if(!Q_stricmp(name,"lookforward")||!Q_stricmp(name,"lookright")||!Q_stricmp(name,"lookup"))return 1;
     return !Q_stricmp(name,"weapon")||!Q_stricmp(name,"name")||!Q_stricmp(name,"groundtype")||
         !Q_stricmp(name,"health")||!Q_stricmp(name,"maxhealth")||!Q_stricmp(name,"team")||
@@ -472,8 +477,6 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
         }
         memcpy(ActorScriptInt32Cell(&lease,name),&word,sizeof(word));return 1;
     }
-    /* Plain maxsight storage also accepts the existing checked current-motion lease.
-     * Other field writes retain their constructor-only authority. */
     /* Scripted damage sequences set health on a passenger after the
      * physics owner has linked it. Retain the same typed write and use
      * the live collision lease also used by the runtime field getter. */
@@ -491,6 +494,10 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
             "dropweapon write requires a current owned actor field lease":!Q_stricmp(name,"drawoncompass")?
             "drawoncompass write requires a current owned actor field lease":"pacifist write requires a current owned actor field lease");
         return 0;
+    } else if(!Q_stricmp(name,"accuracy") || !Q_stricmp(name,"accuracystationarymod")) {
+        if(!ActorPoseLease(input,&lease)&&!ActorRetainedFieldOwner(input,name,&lease)){
+            EntityError(error,size,"accuracy requires a current actor field owner");return 0;
+        }
     } else if(!Q_stricmp(name,"grenadeawareness") || !Q_stricmp(name,"suppressionwait")) {
         if(!ActorPoseLease(input,&lease)){EntityError(error,size,"AI tuning requires a current actor");return 0;}
     } else if(!Q_stricmp(name,"interval")) {

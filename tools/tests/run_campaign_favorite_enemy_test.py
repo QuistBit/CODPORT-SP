@@ -40,7 +40,8 @@ typedef struct {
     uint64_t serial;
     unsigned sentientIndex;
     int activation,alive,nativeDataInitialized,initialized,modelBusy,modelMethodBusy;
-    struct {int busy;} motion,spatial,dobj;
+    struct {int busy,linked;} motion,spatial,dobj;
+    struct {int command_count;} critical;
     Cod1ObservationTarget avoidance77c,avoidance778,observationTargets[COD1_SENTIENT_CAPACITY];
     Cod1ActorSuppressionPlane suppressionPlanes[1];
     struct {struct {uint64_t serial;GscEntityRef entity;} contact;} mapPath;
@@ -72,6 +73,9 @@ static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef *q,uint64_t seria
     return connected && !q->slot && serial==11;
 }
 @LOOKUPS@
+#define ActorScriptInt32Cell(...) NULL
+#define ActorScriptShort16Cell(...) NULL
+#define ActorScriptByteCell(...) NULL
 @FIELDS@
 @FAVORITE@
 static const GscEntityRef self={51,5,1},player={51,0,1},other={51,7,1},none={0};
@@ -145,6 +149,14 @@ void checkGame(void){
     REJECT(a->activation,-1);REJECT(a->nativeDataInitialized,0);REJECT(a->initialized,1);
     REJECT(a->modelBusy,1);REJECT(a->modelMethodBusy,1);REJECT(a->motion.busy,1);
     REJECT(a->spatial.busy,1);REJECT(a->dobj.busy,1);REJECT(a->alive,0);
+    a->alive=0;a->spatial.linked=1;
+    assert(!WRITE(&self,&other));
+    a->critical.command_count=1;
+    assert(!WRITE(&self,&stale));
+    a->motion.busy=1;assert(!WRITE(&self,&other));a->motion.busy=0;
+    assert(WRITE(&self,&other)&&READ(&out)&&ActorRefEqual(&out,&other));
+    a->critical.command_count=0;assert(!WRITE(&self,&player));
+    *a=stage;
     REJECT(a->serial,0);REJECT(cod1Sentients[1].serial,333);
     REJECT(cod1ActorByEntity[5],0);REJECT(cod1SentientByEntity[5],0);
     REJECT(cod1SentientByEntity[0],0);REJECT(cod1Sentients[0].serial,31);
@@ -417,6 +429,7 @@ def native_source():
                function(goal, "static int ActorClockLease("),
                function(goal, "static int ActorGoalLease(")]
     access = [function(fields, "static int ActorScriptClassify("),
+              function(fields, "static int ActorRetainedFieldOwner("),
               function(fields, "static cod1SentientRecord_t *ScriptSentientOwner("),
               function(fields, "static int ScriptSentientProtected("),
               function(grenade, "static int ActorGrenadeSentient("),
