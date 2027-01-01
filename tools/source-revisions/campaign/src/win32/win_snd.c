@@ -65,12 +65,13 @@ static const char *DSoundError( int error ) {
 
 /* Never turn a failed query into a driver state or a sample cursor.
  * Report the first failure, powers of two and actual recovery per call. */
-enum { C1DS_STATUS, C1DS_POSITION, C1DS_RESTORE, C1DS_PLAY, C1DS_LOCK, C1DS_UNLOCK, C1DS_TOTAL };
+enum { C1DS_STATUS, C1DS_POSITION, C1DS_RESTORE, C1DS_PLAY, C1DS_LOCK, C1DS_UNLOCK, C1DS_STOP, C1DS_TOTAL };
+static qboolean c1dsPaused;
 static struct { HRESULT reason; unsigned errors; } c1dsResult[C1DS_TOTAL];
 
 static qboolean DS_Accept( unsigned op, HRESULT result ) {
     static const char *const names[C1DS_TOTAL] = {
-        "GetStatus", "GetCurrentPosition", "Restore", "Play", "Lock", "Unlock"
+        "GetStatus", "GetCurrentPosition", "Restore", "Play", "Lock", "Unlock", "Stop"
     };
     unsigned n = c1dsResult[op].errors;
     if ( result == DS_OK ) {
@@ -104,7 +105,8 @@ static qboolean DS_PlayReady( void ) {
         if ( !DS_Accept( C1DS_STATUS, result ) || ( status & DSBSTATUS_BUFFERLOST ) )
             return qfalse;
     }
-    if ( !( status & DSBSTATUS_PLAYING ) )
+    /* A map teardown may still need to lock and clear a stopped ring. */
+    if ( !c1dsPaused && !( status & DSBSTATUS_PLAYING ) )
         return DS_Accept( C1DS_PLAY, pDSBuf->lpVtbl->Play( pDSBuf, 0, 0, DSBPLAY_LOOPING ) );
     return qtrue;
 }
@@ -115,6 +117,7 @@ SNDDMA_Shutdown
 ==================
 */
 void SNDDMA_Shutdown( void ) {
+    c1dsPaused = qfalse;
 	if (e0331Sink) { E0331PcmShutdown(); return; }
 	Com_DPrintf( "Shutting down sound system\n" );
 
@@ -157,6 +160,22 @@ void SNDDMA_Shutdown( void ) {
 	dsound_init = qfalse;
 	memset( (void *)&dma, 0, sizeof( dma ) );
 	CoUninitialize();
+}
+
+/* Stop preserves both the queued samples and the hardware play cursor.
+ * The first normal cursor read after release restarts the ring, including
+ * the usual lost-buffer recovery. A failed Stop is retried next frame. */
+void SNDDMA_Pause( qboolean paused ) {
+    if ( c1dsPaused == paused && !( paused && c1dsResult[C1DS_STOP].errors ) ) return;
+    c1dsPaused = paused;
+    if ( e0331Sink ) {
+        LARGE_INTEGER now;
+        if ( !paused && QueryPerformanceCounter( &now ) && now.QuadPart >= 0 )
+            e0331Qpc = (uint64_t)now.QuadPart;
+        return;
+    }
+    if ( paused && dsound_init && pDSBuf )
+        DS_Accept( C1DS_STOP, pDSBuf->lpVtbl->Stop( pDSBuf ) );
 }
 
 /*
@@ -349,6 +368,7 @@ how many sample are required to fill it up.
 int SNDDMA_GetDMAPos( void ) {
     DWORD play, write;
     HRESULT result;
+    if ( c1dsPaused ) return -1;
     if ( e0331Sink ) return E0331PcmCursor();
     if ( !dsound_init || !DS_PlayReady() ) return -1;
     result = pDSBuf->lpVtbl->GetCurrentPosition( pDSBuf, &play, &write );

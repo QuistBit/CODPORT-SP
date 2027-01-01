@@ -41,6 +41,14 @@ static HRESULT statusHr,positionHr,playHr,restoreHr,lockHr,unlockHr;
 static unsigned statusCalls,positions,locks,unlocks,plays,restores,closed,paints,ticks,reports;
 static unsigned PCMcursor,PCMbegin,PCMsubmit;
 static DWORD flags=DSBSTATUS_PLAYING,samplePos;
+static uint64_t e0331Qpc;
+static unsigned stops;
+static HRESULT stopHr;
+static HRESULT WINAPI stopCall(LPDIRECTSOUNDBUFFER p) {
+    ++stops;
+    if(stopHr==DS_OK)flags&=~DSBSTATUS_PLAYING;
+    return stopHr;
+}
 static int failStatusAt,stillLost;
 static HRESULT WINAPI statusCall(LPDIRECTSOUNDBUFFER p,LPDWORD value) {
     ++statusCalls;
@@ -92,6 +100,7 @@ int main(void){
     static IDirectSoundBuffer device;
     unsigned stamp,before,calls;
     funcs.GetCurrentPosition=positionCall;funcs.GetStatus=statusCall;
+    funcs.Stop=stopCall;
     funcs.Restore=restoreCall;funcs.Play=playCall;funcs.Lock=lockCall;funcs.Unlock=unlockCall;
     device.lpVtbl=&funcs;pDSBuf=&device;snd.s_soundStarted=1;
     samplePos=200;S_Update_Mix();
@@ -148,6 +157,36 @@ int main(void){
     unlockHr=DS_OK;S_Update_Mix();assert(!c1dsResult[C1DS_UNLOCK].errors);
     calls=statusCalls;e0331Sink=1;S_Update_Mix();
     assert(calls==statusCalls&&PCMcursor==1&&PCMbegin==1&&PCMsubmit==1);
+    /* A paused diagnostic sink must not admit a cursor read. Rebase QPC
+     * on resume so the first frame cannot consume the entire queued ring. */
+    SNDDMA_Pause(qtrue);
+    assert(!stops && SNDDMA_GetDMAPos()<0 && PCMcursor==1);
+    SNDDMA_Pause(qfalse);
+    assert(e0331Qpc && SNDDMA_GetDMAPos()==80 && PCMcursor==2);
+    e0331Sink=0;
+    samplePos=72;
+    assert(SNDDMA_GetDMAPos()==36);
+    before=positions;calls=plays;
+    SNDDMA_Pause(qtrue);
+    assert(stops==1 && !(flags&DSBSTATUS_PLAYING));
+    for(int i=0;i<200;i++){
+        SNDDMA_Pause(qtrue);
+        assert(SNDDMA_GetDMAPos()<0);
+    }
+    assert(stops==1&&positions==before&&plays==calls);
+    /* Explicit teardown can still clear a stopped ring without Play. */
+    SNDDMA_BeginPainting();assert(dma.buffer==ring);SNDDMA_Submit();
+    assert(!dma.buffer && plays==calls);
+    SNDDMA_Pause(qfalse);
+    assert(SNDDMA_GetDMAPos()==36 && plays==calls+1);
+    assert(SNDDMA_GetDMAPos()==36 && plays==calls+1);
+    stopHr=DSERR_INVALIDCALL;SNDDMA_Pause(qtrue);
+    assert(stops==2 && SNDDMA_GetDMAPos()<0 && c1dsResult[C1DS_STOP].errors==1);
+    stopHr=DS_OK;SNDDMA_Pause(qtrue);
+    assert(stops==3 && !c1dsResult[C1DS_STOP].errors);
+    flags=DSBSTATUS_BUFFERLOST;before=restores;
+    SNDDMA_Pause(qfalse);
+    assert(SNDDMA_GetDMAPos()==36 && plays==calls+2 && restores==before+1);
     puts("DirectSound guard and recovery controls passed");
     return 0;
 #endif
@@ -160,6 +199,7 @@ def source(w,s):
     candidate='DS_Accept(' in w
     checks=w[w.index('enum { C1DS_STATUS'):w.index('/*\n==================\nSNDDMA_Shutdown')]if candidate else ''
     return PRE+('\n#define CANDIDATE 1\n'if candidate else '')+fn(w,'DSoundError')+'\n'+checks+'\n'+'\n'.join([
+        fn(w,'SNDDMA_Pause') if candidate else '',
         fn(w,'SNDDMA_GetDMAPos'),fn(w,'SNDDMA_BeginPainting'),fn(w,'SNDDMA_Submit'),
         fn(s,'S_GetSoundtime'),fn(s,'S_Update_Mix')])+'\n'+POST
 def run(win,snd,asan=False,legacy=False,tmpdir=None):

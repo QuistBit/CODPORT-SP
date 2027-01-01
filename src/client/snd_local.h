@@ -157,6 +157,9 @@ void    SNDDMA_Shutdown( void );
 void    SNDDMA_BeginPainting( void );
 
 void    SNDDMA_Submit( void );
+#ifdef _WIN32
+void    SNDDMA_Pause( qboolean paused );
+#endif
 
 //====================================================================
 

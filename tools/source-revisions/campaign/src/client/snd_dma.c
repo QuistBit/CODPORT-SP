@@ -89,6 +89,9 @@ channel_t s_channels[MAX_CHANNELS];
 /* Preserve the selected pre-pan gain without changing channel_t. */
 static float sReverbAliasGain[MAX_CHANNELS];
 static void S_Cod1ReverbFrame(unsigned now);
+static void S_ResumeReverbClock( unsigned start, unsigned now );
+static qboolean s_playbackHeld;
+static unsigned s_holdStart;
 void S_Cod1ReverbReset(void);
 channel_t loop_channels[MAX_CHANNELS];
 int numLoopChannels;
@@ -244,6 +247,7 @@ void S_Init( void ) {
 
 		s_soundtime = 0;
 		s_paintedtime = 0;
+		s_playbackHeld = qfalse;
 
 		S_StopAllSounds();
 
@@ -988,14 +992,17 @@ void S_ClearSoundBuffer( qboolean killStreaming ) {
 		return;
 	}
 
-	if ( !snd.s_soundPainted ) {  // RF, buffers are clear, no point clearing again
+	/* A held map may already have queued its first voice without
+	 * painting it. Explicit teardown must still retire that voice. */
+	if ( !snd.s_soundPainted && !s_playbackHeld ) {
 		return;
 	}
 
 	snd.s_soundPainted = qfalse;
 
-//	snd.s_clearSoundBuffer = 4;
-	snd.s_clearSoundBuffer = 3;
+	/* While held the synchronous clear below is final. A second clear on
+	 * the first playable frame would discard speech queued by the map. */
+	snd.s_clearSoundBuffer = s_playbackHeld ? 0 : 3;
 
 	S_ClearSounds( killStreaming, qtrue );    // do this now since you might not be allowed to in a sec (no multi-threaeded)
 }
@@ -1503,23 +1510,38 @@ int S_CheckForQueuedMusic( void ) {
 	return 1;
 }
 
-/*
-============
-S_Update
+/* The local game raises cg_norender before the pregame popup reaches
+ * the UI. cl_paused then covers that popup and an ordinary Escape pause.
+ * The menu, cinematics and demo playback do not own a local mission. */
+static qboolean S_ClientHoldsPlayback( void ) {
+    if ( clc.demoplaying ) return qfalse;
+    if ( cls.state >= CA_CONNECTING && cls.state <= CA_PRIMED ) return qtrue;
+    if ( cls.state != CA_ACTIVE || !com_sv_running || !com_sv_running->integer ) return qfalse;
+    return ( cl_paused && cl_paused->integer ) ||
+           Cvar_VariableIntegerValue( "cg_norender" ) != 0;
+}
 
-Called once each time through the main loop
-============
-*/
+static void S_HoldPlayback( qboolean hold ) {
+    if ( !snd.s_soundStarted ) return;
+    if ( hold != s_playbackHeld ) {
+        unsigned now = (unsigned)Sys_Milliseconds();
+        if ( hold ) s_holdStart = now;
+        else S_ResumeReverbClock( s_holdStart, now );
+        s_playbackHeld = hold;
+    }
+#ifdef _WIN32
+    SNDDMA_Pause( hold );
+#endif
+}
 
 void S_Update( void ) {
 	int i;
 	int total;
 	channel_t   *ch;
 
-	if ( !snd.s_soundStarted || ( snd.s_soundMute == 1 ) ) {
-//		Com_DPrintf ("not started or muted\n");
-		return;
-	}
+	if ( !snd.s_soundStarted ) return;
+	S_HoldPlayback( S_ClientHoldsPlayback() );
+	if ( s_playbackHeld || snd.s_soundMute == 1 ) return;
 
 	//
 	// debugging output
@@ -1586,7 +1608,7 @@ void S_ClearSounds( qboolean clearStreaming, qboolean clearMusic ) {
 	}
 
 	if ( !clearMusic ) {
-		S_UpdateStreamingSounds();  //----(SA)	added so music will get updated if not cleared
+		if ( !s_playbackHeld ) S_UpdateStreamingSounds();
 	} else {
 		// music cleanup
 		snd.nextMusicTrack[0] = 0;
@@ -1630,7 +1652,7 @@ void S_UpdateThread( void ) {
 	if ( snd.s_clearSoundBuffer ) {
 		S_ClearSounds( qtrue, (qboolean)( snd.s_clearSoundBuffer >= 4 ) );    //----(SA)	modified
 		snd.s_clearSoundBuffer = 0;
-	} else {
+	} else if ( !s_playbackHeld ) {
 		Sys_EnterCriticalSection( crit );
 
 		S_ThreadRespatialize();
@@ -1970,6 +1992,22 @@ S_StartBackgroundTrack
 #include "snd_cod1_loaded_owner.inc"
 #include "snd_cod1_reverb.inc"
 
+/* The room tail uses wall time. Move its deadline with the pause so a
+ * long visit to the menu cannot consume the tail or finish a room fade. */
+static void S_ResumeReverbClock( unsigned start, unsigned now ) {
+#if defined(_MSC_VER) && defined(_M_IX86)
+    if ( sReverb.core.data ) {
+        unsigned elapsed = now - start;
+        if ( now - sReverb.now < elapsed ) elapsed = now - sReverb.now;
+        sReverb.now += elapsed;
+        if ( sReverb.core.active ) sReverb.core.deadline += elapsed;
+    }
+#else
+    (void)start;
+    (void)now;
+#endif
+}
+
 void S_StartBackgroundTrack( const char *intro, const char *loop, int fadeupTime ) {
 	int len;
 	char dump[16];
@@ -2177,6 +2215,10 @@ S_FadeAllSounds
 ==============
 */
 void S_FadeAllSounds( float targetVol, int time ) {
+
+	/* CL_MapLoading can block before the next client frame. */
+	if ( !time && targetVol == 0 && cls.state >= CA_CONNECTING && cls.state <= CA_PRIMED )
+		S_HoldPlayback( S_ClientHoldsPlayback() );
 
 	snd.volStart = snd.volCurrent;
 	snd.volTarget = targetVol;
