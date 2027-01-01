@@ -193,7 +193,8 @@ static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapCoverQueued(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapRetainedStop(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
- return !a->pathGraphReceipt&&a->mapPath.category==2&&a->scriptedController.timer28==210&&
+ return !a->pathGraphReceipt&&a->mapPath.category==2&&
+        (a->scriptedController.timer28==208||a->scriptedController.timer28==210)&&
         a->defaults.allocation.cell0120==4&&a->mapPath.source==GSC_MAP_REACQUIRE;
 }
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){return a->combat.active&&a->combat.receipt==a->goalGraphReceipt;}
@@ -242,7 +243,7 @@ enum {GSC_ACTOR_INTERRUPT_POINT=99};
 #define ActorMapPathDispatch(m) ((m)->frame)
 #define ActorLocomotionControllerCurrent(...) 0
 #define ActorMapPendingAim(...) 0
-#define GscMapControllerSource(n) ((unsigned)((n)-1)<3||(n)==GSC_MAP_COVER_FIRST||(n)==GSC_MAP_COMBAT)
+#define GscMapControllerSource(n) ((unsigned)((n)-1)<3||(n)==GSC_MAP_COVER_FIRST||(n)==GSC_MAP_COMBAT||(n)==GSC_MAP_REACQUIRE)
 #define ActorMapTriggerAim(m) (!(m)->q&&(m)->lookNodes==10)
 static const TestCommand aimRequest={10};
 #define MapSessionPathAim(q,fn,ctx,...) ((q)==10&&test_path_session(&aimRequest,__VA_ARGS__))
@@ -388,7 +389,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  const int search=source==GSC_MAP_REACQUIRE,aim=source==GSC_MAP_COMBAT;
  const int pain=source==GSC_MAP_PAIN,pathMove=source!=1&&!search&&!aim&&!pain;
  a.mapPath.category=search?2:source==1?7:1;
- if(search)m->timer28=210;
+ if(search)m->timer28=direct?210:208;
  if(aim){m->timer28=200;a.defaults.allocation.cell0120=3;a.mapPath.category=4;}
  if(direct){a.mapPath.directInit=m->initTask;a.mapPath.directTree=seal.identity;}
  else{
@@ -490,8 +491,8 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   push_node(l,&a,op,actual,queue,0);
   push_node(l,&a,op,actual,queue,1);
  }
- if(aim){
-  /* The outgoing stationary combat thread sets its aim nodes and
+ if(aim||search){
+  /* The outgoing stationary combat or search thread sets its aim nodes and
    * AimAtPos in the trigger wave before 9 takes over. Check both
    * instruction receipts for a PUSH and for replacement of state 8. */
   cod1ActorRecord_t savedActor=*cod1Actors;
@@ -510,6 +511,11 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   BAD_AIM(cod1Actors->critical.commands[0].operation);BAD_AIM(cod1Actors->critical.commands[0].state);
   BAD_AIM(cod1Actors->scriptedController.timer28);BAD_AIM(cod1Actors->mapPath.category);
   BAD_AIM(cod1Actors->scriptedAux.prefix);BAD_AIM(cod1Actors->combat.receipt);
+  if(search){
+   BAD_AIM(cod1Actors->mapPath.goal);BAD_AIM(cod1Actors->pathGraphReceipt);
+   BAD_AIM(cod1Actors->defaults.pathWords[0x380/4]);BAD_AIM(cod1Actors->turretMount.currentTop);
+   BAD_AIM(cod1Actors->defaults.allocation.cell0120);BAD_AIM(cod1Actors->combat.enemy.generation);
+  }
 #undef BAD_AIM
   assert(sessionReads==3);sessionAccept=0;
   assert(!ActorMapPathCommandCurrent(&cmd,1)&&!strcmp(rejectedClaim,"session")&&sessionReads==5);
@@ -1002,6 +1008,7 @@ static void first_visit(void){
      seeking.goal.assignment=1;seeking.goal.assigned=seeking.goal.changed=0;
      memset(&seeking.goal.node,0,sizeof(seeking.goal.node));
      moving_push(&l,&seeking,GSC_MAP_REACQUIRE,1,2,0);
+     moving_push(&l,p,GSC_MAP_REACQUIRE,0,2,0);
      moving_push(&l,&seeking,GSC_MAP_COMBAT,1,2,0);
      moving_push(&l,&seeking,GSC_MAP_COMBAT,0,2,1);
      moving_push(&l,p,GSC_MAP_COMBAT,1,2,0);
@@ -1522,7 +1529,8 @@ def main():
         function(ready, "ActorMapRunningGoalSnapshot") + "\n" + function(ready, "ActorMapNodeGoalCapture") + "\n" +
         function(ready, "ActorMapFollowCapture") + "\n" +
         function(route, "ActorMapScriptedResumeOwner"))
-    code = code.replace("@COMMAND@", function(route, "ActorMapPathCommandCurrent"))
+    code = code.replace("@COMMAND@", function(controller, "ActorMapSearchAimPush") +
+                        "\n" + function(route, "ActorMapPathCommandCurrent"))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

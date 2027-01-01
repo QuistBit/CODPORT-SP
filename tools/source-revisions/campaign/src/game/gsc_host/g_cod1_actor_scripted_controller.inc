@@ -916,6 +916,16 @@ static int ActorMapMovementBeforePush(const cod1ActorLease_t*l,const cod1ActorRe
         selected&&frame>selected&&frame-selected==1&&
         ActorMapRouteScriptOwner(l,a,NULL,frame,tree,program,0);
 }
+/* A search that just retired its path can still finish the aim it
+ * began with SetAimAnims before the scripted action enters. The
+ * caller also checks the movement owner and the instruction receipt. */
+static int ActorMapSearchAimPush(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*c=&a->scriptedController;
+ return c->currentSource==GSC_MAP_REACQUIRE&&!a->turretMount.currentTop&&
+     a->turretMount.currentStack[0]==2&&a->mapPath.category==2&&
+     (c->timer28==208||c->timer28==210)&&a->mapPath.goal==a->goal.assignment&&
+     !a->pathGraphReceipt&&!C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
+}
 /* 36E05 can queue a PUSH over a movement visit. A completed
  * scripted POP is not required. Validate the outgoing MAIN and the
  * intermediate post-ENTER actor separately, on each VM service fence. */
