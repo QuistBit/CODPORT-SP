@@ -38,6 +38,20 @@ static int quake_runtime_preflight(const GscProgram *g,const GscPreflightRange *
 static int quake_float_get(GscRuntime *r,const Value *args,int argc,int index,int line,float *out) {
     int32_t integer;
     if(argc<=index)return rfail(r,line,"earthquake missing GetFloat argument %d",index);
+    /* Campaign scripts round-trip a numeric scale through setCvar/getCvar.
+     * GetCvar still returns an ordinary string. Only the scale getter accepts
+     * a signed decimal in the VM's bounded, locale-independent literal domain. */
+    if(index==0&&args[0].kind==V_STRING&&r->program&&
+       r->program->r232_source_float_selected&&r->scalar_switch_enabled) {
+        const char *text=args[0].str;
+        uint32_t bits;
+        if(memchr(text,0,sizeof(args[0].str))&&
+           float_arithmetic_decimal_nearest(text+(*text=='-'||*text=='+'),&bits)) {
+            if(*text=='-')bits|=UINT32_C(0x80000000);
+            memcpy(out,&bits,sizeof(bits));
+            return 1;
+        }
+    }
     if(args[index].kind!=V_NUMBER)return rfail(r,line,"earthquake GetFloat argument %d requires a number",index);
     if(args[index].integer) {
         if(!scalar_get_integer(r,&args[index],line,&integer))return 0;
