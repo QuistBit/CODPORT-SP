@@ -322,6 +322,17 @@ static int PlayerLegacyInvoke(const GscPlayerNativeRequest *input,
         CW_SetMode(&after,weapon,definition);CW_SyncSlots(&after);break;
     case GSC_PLAYER_TAKE_WEAPON:
         if(emptyRemoval)break;
+        /* A clip-only item has no reserve. Leaving its ammunition in an
+         * unowned cell prevents the next world pickup. A second owner
+         * of the same physical clip must retain its ammunition. */
+        if(COM_BitCheck(before.weapons,weapon)&&CW_Number(def,"clipOnly")){
+            clip=BG_FindClipForWeapon((weapon_t)weapon);
+            if(clip<=0||clip>=MAX_WEAPONS)goto refuse;
+            for(i=WP_FIRST;i<WP_NUM_WEAPONS;i++)
+                if(i!=weapon&&COM_BitCheck(before.weapons,i)&&CW_WeaponDef(i)&&
+                   BG_FindClipForWeapon((weapon_t)i)==clip)break;
+            if(i==WP_NUM_WEAPONS)after.ammoclip[clip]=0;
+        }
         COM_BitClear(after.weapons,weapon);CW_SyncSlots(&after);
         if(after.weapon==weapon) {
             sendWeapon=PlayerNativeFallback(&after);PlayerNativeActionReset(&after,sendWeapon);

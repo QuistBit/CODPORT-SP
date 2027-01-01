@@ -139,6 +139,8 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
    else if(scenario==28)text=
     "load(){w=self getWeaponSlotWeapon(\"primaryb\");self takeWeapon(w);"
     "self giveWeapon(\"panzerfaust\");self switchToWeapon(\"panzerfaust\");}";
+   else if(scenario==29)text=
+    "load(){self giveWeapon(\"panzerfaust\");wait 0.05;self takeWeapon(\"panzerfaust\");}";
    else if(scenario>=2&&scenario<=8)text=bad[scenario];
   else if(scenario<2)text=
     "load(){precacheItem(\"colt\");"
@@ -185,7 +187,7 @@ static void trial(int stack,int kind){
  client.ps.stats[STAT_COD1_MODE]=1025;client.ps.cod1Rechamber=CW_BoltBit(WP_KAR98K);
  client.ps.ammoclip[BG_FindClipForWeapon(WP_GARAND)]=3;
  client.ps.ammo[BG_PlayerAmmoIndex(&client.ps,WP_THOMPSON)]=9;
- if(kind==22||kind==27||kind==28){
+ if(kind==22||kind==27||kind==28||kind==29){
   client.ps.cod1Slots[slot]=WP_NONE;
   COM_BitClear(client.ps.weapons,WP_GARAND);
  }
@@ -211,6 +213,18 @@ static void trial(int stack,int kind){
  }
  if(kind==22){
   MUST(ok&&!publications&&!memcmp(&before,&client.ps,sizeof(before)));
+ }else if(kind==29){
+  int def=-1,launcher=0,clip;
+  MUST(ok&&!publications&&PlayerNativeWeapon("panzerfaust",&def,&launcher));
+  clip=BG_FindClipForWeapon(launcher);
+  MUST(COM_BitCheck(client.ps.weapons,launcher)&&client.ps.ammoclip[clip]==1);
+  MUST(client.ps.cod1Slots[2]==launcher&&client.ps.weapon==WP_KAR98K);
+  level.time=550;gscTestItemInitialization=0;
+  MUST(gsc_session_advance(s,id,550,error,sizeof(error))&&!publications);
+  MUST(!COM_BitCheck(client.ps.weapons,launcher)&&!client.ps.ammoclip[clip]&&!client.ps.cod1Slots[2]);
+  MUST(client.ps.weapon==WP_KAR98K&&client.ps.cod1Slots[1]==WP_KAR98K);
+  MUST(!memcmp(before.ammoclip,client.ps.ammoclip,sizeof(before.ammoclip)));
+  MUST(!memcmp(before.ammo,client.ps.ammo,sizeof(before.ammo)));
  }else if(kind==28){
   int def=-1,launcher=0;
   char expected[64];
@@ -250,8 +264,8 @@ int main(void){
  cwTableHost_t bank={NULL,WRCurrent,WRList,WRRead};
  assert(CW_LoadOriginalTable(&bank)==48);
  for(int mode=0;mode<2;mode++){
-   for(int n=0;n<=28;n++)trial(mode,n);
-   printf("PASS mode=%d slot switch, empty removal, launcher replacement, cached grant and 24 refusals\n",mode);
+   for(int n=0;n<=29;n++)trial(mode,n);
+   printf("PASS mode=%d slot switch, empty removal, launcher replacement and removal, cached grant and 24 refusals\n",mode);
  }
  return 0;
 }
