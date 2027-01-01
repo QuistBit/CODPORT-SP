@@ -641,6 +641,26 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   sessionAccept=1;*cod1Actors=savedActor;*cod1FaceFrames=savedFace;
  }
 #define BAD_PUSH(x) do{ ++x;assert(!ActorControllerRecordDomain(&op,&a));--x; }while(0)
+ if(search&&a.goal.assigned){
+  cod1ActorRecord_t saved=a;
+  cod1ActorActualState_t entered=actual;
+  cod1ActorCriticalState_t pending=queue;
+  a.mapPath.category=7;m->timer28=202;
+  ++a.goal.assignment;a.goal.changed=0;a.initialGoalAssignment=0;
+  assert(!ActorControllerRecordDomain(&op,&a));
+  before=a;
+  assert(ActorControllerRecordDomain(&op,&a));
+  assert(ActorMapMovementBeforePush(l,&a,f.frame,op.treeOwnerIdentity,op.map.bank.program));
+  BAD_PUSH(a.pathGraphReceipt);BAD_PUSH(a.mapPath.replacement);BAD_PUSH(m->timer28);
+  BAD_PUSH(a.mapPath.category);BAD_PUSH(a.defaults.pathWords[0x380/4]);
+  BAD_PUSH(a.turretMount.currentTop);BAD_PUSH(a.mapPath.frame);BAD_PUSH(a.positionAssignment);
+  a.goal.changed=1;before=a;assert(!ActorControllerRecordDomain(&op,&a));
+  a.goal.changed=0;++a.goal.assignment;before=a;assert(!ActorControllerRecordDomain(&op,&a));
+  --a.goal.assignment;before=a;
+  assert(ActorControllerScriptStart(&op,&entered,&pending)&&entered.top==1&&entered.stack[1]==9);
+  assert(a.goal.assignment==before.goal.assignment&&!a.mapPath.frame&&!a.mapPath.goal);
+  before=a=saved;
+ }
  if(aim&&!arrived&&a.goal.assigned){
   cod1ActorRecord_t savedAim=a;
   cod1ActorActualState_t entered=actual;
@@ -1685,7 +1705,7 @@ def main():
                function(route, "ActorMapFirstGoal")]
     initial.extend(function(selection, name) for name in (
         "ActorMapCriticalStopOwner", "ActorMapStopGait", "ActorMapStopShape", "ActorMapStopped",
-        "ActorMapCombatStationary", "ActorMapCoverTravel", "ActorMapCoverOwner", "ActorMapCoverFiring", "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving", "ActorMapCombatStopped", "ActorMapGoalReplaced",
+        "ActorMapCombatStationary", "ActorMapCoverTravel", "ActorMapCoverOwner", "ActorMapCoverFiring", "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving", "ActorMapCombatStopped", "ActorMapGoalReplaced", "ActorMapSearchStop",
         "ActorMapChangedTravelOwner", "ActorMapChangedTravelShape", "ActorMapChangedTravelSelection",
         "ActorMapChangedCombatTravelOwner", "ActorMapChangedCombatTravelGoal",
         "ActorMapChangedTravelGoal", "ActorMapHeldTravelGoal", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))

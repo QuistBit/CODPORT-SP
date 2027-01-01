@@ -852,6 +852,15 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
     !a->goal.assigned&&a->goal.changed==1&&a->goal.assignment>1&&
     a->positionAssignment==a->goal.assignment&&!a->initialGoalAssignment&&
     a->mapPath.goal==a->goal.assignment-1&&!a->mapPath.replacement;
+ /* A passenger at the door may receive the very same node again
+  * immediately before boarding. This advances the goal serial without
+  * retiring a path. Only the just-completed stationary search owns it. */
+ const int refreshedSearch=!writing&&m->currentSource==GSC_MAP_REACQUIRE&&
+    m->lastSelectionFrame==frame-1&&!a->turretMount.currentTop&&
+    a->turretMount.currentStack[0]==2&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    a->goal.assigned==1&&!a->goal.changed&&a->goal.assignment>1&&
+    !a->positionAssignment&&!a->initialGoalAssignment&&!a->mapPath.replacement&&
+    a->mapPath.goal==a->goal.assignment-1&&ActorMapSearchStop(a);
  const C1GARecord*r;
  if(l->actorIndex>=COD1_ACTOR_CAPACITY||!frame||!tree||!program||cod1NormalRecords[l->actorIndex]||
     !l->serial||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||
@@ -934,7 +943,7 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
   }
  if(a->mapPath.frame!=m->lastSelectionFrame||
     a->mapPath.source!=m->currentSource||a->mapPath.kind!=m->nativeClass268||
-    !a->mapPath.goal||(retarget&&!positionPush&&!ActorMapTravelPushNode(a,frame,1))||
+    !a->mapPath.goal||(retarget&&!positionPush&&!refreshedSearch&&!ActorMapTravelPushNode(a,frame,1))||
     /* A stationary aiming MAIN can finish its blend after PUSH 9 or
      * replacement of a retained 8. State 2 has no pending cover or path. */
     (m->currentSource==GSC_MAP_COMBAT&&(a->turretMount.currentStack[0]!=2||
