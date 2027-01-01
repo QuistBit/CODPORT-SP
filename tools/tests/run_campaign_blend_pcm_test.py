@@ -72,8 +72,22 @@ static int SCL_DisplaceFinite(const C1LPacket*p){assert(p->sound.channel==3);++d
 static int S_RegisterSound(const char*path,int compressed){
     assert(!compressed&&!strcmp(path,s_knownSfx[1].soundName));++registered;return 1;
 }
+/* The ambient cache has its own decoder tests. Supply the synthetic PCM
+ * under a separate cache path and check the loop's live ownership here. */
+typedef struct AmbientLease cod1AmbientSoundLease_t;
+static int decodeCalls,decodeFailure;
+static int SCA_DecodedPath(const char*source,char result[MAX_QPATH],const cod1AmbientSoundLease_t*lease,
+                           int(*current)(void*),void*context){
+    assert(!lease&&current&&current(context)&&lockDepth==1);
+    assert(!strcmp(source,"sound/test/rumble.MP3"));++decodeCalls;
+    if(decodeFailure==1)return 0;
+    strcpy(result,"cod1cache/rumble.wav");
+    if(decodeFailure==2)snd.s_soundMute=1;
+    return 1;
+}
 static int FS_FOpenFileRead(const char*path,int*file,int unique){
-    assert(!strcmp(path,"sound/test/rumble.wav")&&unique);position=0;*file=13;opens++;return bytes;
+    assert(!strcmp(path,decodeCalls?"cod1cache/rumble.wav":"sound/test/rumble.wav")&&unique);
+    position=0;*file=13;opens++;return bytes;
 }
 static void FS_FCloseFile(int f){assert(f==13);++closes;}
 static int FS_Seek(int f,int pos,int mode){assert(f==13&&!pos&&!mode);position=0;return 0;}
@@ -173,6 +187,34 @@ static void singleVoice(int frame){
     r.frame++;r.operation=C1L_STOP;assert(S_Cod1LoopStream(&r)&&!l->active);
     endFrame(frame+3);
 }
+static void cachedStream(int frame){
+    cod1LoopStreamRequest r=make(3,frame,0);
+    C1LPacket*p=&r.packet;
+    int wasOpens=opens,wasCloses=closes;
+    assert(!decodeCalls&&!numStreamingSounds);
+    p->native_parameters=1;p->refresh_gain=.8f;
+    p->range.volume_min=p->range.volume_max=p->range.pitch_min=p->range.pitch_max=1;
+    strcpy(p->sound.path,"sound/test/rumble.MP3");
+    assert(C1L_RequestValid(&r));
+    for(decodeFailure=1;decodeFailure<=2;decodeFailure++){
+        assert(!S_Cod1LoopStream(&r)&&!lockDepth&&decodeCalls==decodeFailure);
+        assert(!numStreamingSounds&&!SCL_Reserved(7)&&opens==wasOpens&&closes==wasCloses);
+        snd.s_soundMute=0;
+    }
+    decodeFailure=0;raw=0;
+    for(int i=1;i<=2;i++){
+        assert(S_Cod1LoopStream(&r)==C1L_PLAYING&&opens==wasOpens+1&&decodeCalls==3);
+        assert(!strcmp(streamingSounds[7].name,p->sound.path)&&!strcmp(sclTracks[7].request.packet.sound.path,p->sound.path));
+        endFrame(r.frame);
+        assert(SCL_Tick(7)&&raw==64*i);
+        s_soundtime+=64;s_paintedtime+=64;
+        if(i==1){r.frame++;p->sound.sequence++;}
+    }
+    r.frame++;r.operation=C1L_STOP;
+    assert(S_Cod1LoopStream(&r)&&!numStreamingSounds&&closes==wasCloses+1&&ended==started);
+    endFrame(r.frame);
+    puts("PASS cached stream identity, refresh, PCM rewind, decode failure and invalidated lease");
+}
 int main(void){
     int i,j,base,n=301;uint64_t cursor=0;
     cod1LoopStreamRequest a,b,bad,prior;
@@ -227,6 +269,7 @@ int main(void){
     endFrame(n+3);endFrame(n+4);
     assert(!numStreamingSounds&&!S_Cod1LoadedUsesSfx(NULL)&&closes==2&&started==ended);
     singleVoice(n+5);
+    cachedStream(n+9);
     puts("PASS 301 paired PCM blocks and single loaded voice, stable cursors, stop and expiry");
     return 0;
 }
