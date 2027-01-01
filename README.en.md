@@ -29,8 +29,8 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 
 | Area | Status |
 | --- | --- |
-| Training (Camp Toccoa) | Completed in development builds; ongoing regression testing |
-| Training → us_intro | Automatic transition and opening briefing dialogue verified in earlier development builds |
+| Training (Camp Toccoa) | In an automated run from spawn, the player picked up the grenades and hit three distinct targets in three throws. The game completed objectives 9, 10 and 11. The run used no invulnerability, teleportation or weapon grants |
+| Training → us_intro | The victory screen led to the US briefing and its script started. A repeat with the game and client game DLLs from `ffcf2065` confirmed all three hits and the transition |
 | Briefings | All six transitions into playable missions verified with both full and skipped briefings |
 | Pathfinder → Burnville | All five objectives completed in a Windows test build. Inventory and health carried into Burnville and survived a mission restart |
 | Burnville → Dawnville | With invulnerability enabled, the player destroyed all three flak guns, completed both objectives and entered Dawnville with player and script state carried over |
