@@ -1,4 +1,5 @@
 #include "../bg_cod1_actor_bullet14.h"
+#include "../../qcommon/cod1_point_capsule.h"
 #include "../bg_cod1_script_entity.h"
 #include "../bg_cod1_bullet_priority14.h"
 #include "../cod1_gsc/gsc_actor_hit14.h"
@@ -448,13 +449,27 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
     * into the world miss. It keeps NONE, the unmodified end position,
     * an empty plane and no material or part. It is not a wall hit. */
    const int overlapMiss=exitWorld&&trace->entityNum==ENTITYNUM_NONE&&!trace->contents;
-   /* v59 mesh_sweep can hit terrain within its initial contact margin
-    * (for example a prone muzzle just above the ground). SV returns
-    * that world face before querying entities. This is a terminal hit
-    * at the exact origin, never a zero-length pass through a body. */
    if(trace->fraction==0){
     static const cod1LocationPart_t empty={0};
     double length2=0,approach=0;
+    if(trace->entityNum==0){
+     /* The capsule's 1/8 entry bias can put the first player hit at
+      * the muzzle. A losing sweep may contribute startsolid. Replay
+      * the winning point trace before applying width or penetration. */
+     const gentity_t*e=g_entities;
+     trace_t player;
+     if(trace->startsolid!=qtrue||query->owner==0||query->suppressedEntity==0||
+        !(query->mask&CONTENTS_BODY)||trace->contents!=CONTENTS_BODY||trace->surfaceFlags||
+        memcmp(&hit->part,&empty,sizeof(empty))||!e->inuse||!e->client||e->s.number||
+        !e->r.linked||e->r.bmodel||!(e->r.svFlags&SVF_CAPSULE)||e->r.contents!=CONTENTS_BODY)return 0;
+     C1PC_MovingTrace(&player,query->start,query->end,e->r.mins,e->r.maxs,
+                      e->r.currentOrigin,CONTENTS_BODY);
+     return !player.startsolid&&!player.allsolid&&!player.fraction&&
+            player.contents==trace->contents&&!memcmp(&player.plane,&trace->plane,sizeof(player.plane))&&
+            !memcmp(player.endpos,trace->endpos,sizeof(player.endpos));
+    }
+    /* v59 mesh_sweep can hit terrain within its initial contact margin.
+     * SV returns this terminal world face before querying entities. */
     if(trace->entityNum!=ENTITYNUM_WORLD||trace->startsolid!=qtrue||
        !BulletBrushSolidFace(trace->contents)||!(query->mask&CONTENTS_SOLID)||
        trace->plane.dist||memcmp(&hit->part,&empty,sizeof(empty)))return 0;

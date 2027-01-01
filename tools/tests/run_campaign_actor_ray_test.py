@@ -67,7 +67,7 @@ static int TurretUnmannedFiring(const GscEntityRef*,unsigned);
 static int segments,incident[13],rejectSegment;
 int G_Cod1ActorShotTriggers(const cod1ActorShot_t*q,const float*start,const float*end,int amount,int piercing){
  assert(q->source.slot==EMITTER&&q->seed&&q->draw&&piercing==rifle);
- assert(calls>0&&calls<=13&&start[0]==(mode>=150&&calls==4?20:(calls-1)*10));
+ assert(calls>0&&calls<=13&&start[0]==(mode>=175?0:mode>=150&&calls==4?20:(calls-1)*10));
  incident[calls-1]=amount;segments=calls;
  if(mode==41||mode==46)q->draw(q->seed);
  if(mode==98)client.ps.velocity[0]++;
@@ -93,7 +93,7 @@ int G_Cod1EntityCapture(const gentity_t*t,GscEntityRef*out){
  *out=t==g_entities?player.entity:lease.entity;return 1;
 }
 static int TurretShotSentient(const GscEntityRef*r,cod1ActorLease_t*l,int*team){
- assert(!r->slot);*l=player;*team=mode==83?1:2;return 1;
+ assert(!r->slot);*l=player;*team=(mode==83||mode==177)?1:2;return 1;
 }
 static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){
  assert(r->slot==71);*l=lease;return 1;
@@ -113,13 +113,50 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  assert(q->version==COD1_LOCATION_TRACE_VERSION&&q->bytes==sizeof(*q));
  assert(q->owner==(n==0?rayOwner:paneTest?166:mode>=150?(n==2?71:0):n==1&&mode<80?71:0));
  assert(q->mask==0x0280e031&&q->suppressedEntity==ENTITYNUM_NONE);
- assert(q->start[0]==(mode>=150&&n==3?20:n*10)&&q->end[0]==100);
+ assert(q->start[0]==(mode>=175?0:mode>=150&&n==3?20:n*10)&&q->end[0]==100);
  assert(q->priorities[0]==1&&q->priorities[1]==(rifle?9:3)&&q->priorities[10]==(rifle?5:3)&&
         q->priorities[17]==3&&!q->priorities[18]&&!q->priorities[19]);
  out->version=COD1_LOCATION_TRACE_VERSION;out->bytes=sizeof(*out);
  out->trace.fraction=0.1f;
  out->trace.entityNum=n==0?71:n==1?0:ENTITYNUM_WORLD;
  out->trace.endpos[0]=(float)((n+1)*10);
+ if(mode>=175){
+  /* At the player margin, the winning capsule has zero travel. A
+   * separate losing overlap contributes the startsolid flag. */
+  gentity_t*e=g_entities;
+  trace_t*t=&out->trace,overlap;
+  static const float zero[3]={0};
+  if(n){
+   assert(n==1&&q->owner==0);
+   t->entityNum=ENTITYNUM_WORLD;t->contents=CONTENTS_SOLID;
+   return COD1_SPATIAL_OK;
+  }
+  C1PC_MovingTrace(&overlap,q->start,q->end,e->r.mins,e->r.maxs,zero,CONTENTS_BODY);
+  assert(overlap.startsolid&&!overlap.allsolid&&overlap.fraction==1);
+  C1PC_MovingTrace(t,q->start,q->end,e->r.mins,e->r.maxs,e->r.currentOrigin,CONTENTS_BODY);
+  assert(!t->startsolid&&!t->allsolid&&!t->fraction&&t->plane.normal[0]==-1);
+  t->entityNum=0;t->startsolid|=overlap.startsolid;
+  switch(mode){
+  case 179:e->r.currentOrigin[0]+=1;break;
+  case 180:t->plane.dist+=.125f;break;
+  case 181:t->endpos[0]=.01f;break;
+  case 182:e->r.svFlags=0;break;
+  case 183:t->contents=CONTENTS_SOLID;break;
+  case 184:t->surfaceFlags=1;break;
+  case 185:t->plane.normal[0]=0;break;
+  case 186:t->plane.normal[0]=1;break;
+  case 187:t->startsolid=(qboolean)2;break;
+  case 188:t->allsolid=qtrue;break;
+  case 189:out->part.actor.generation=3;break;
+  case 190:e->r.linked=qfalse;break;
+  case 191:e->r.bmodel=qtrue;break;
+  case 192:e->r.contents=0;break;
+  case 193:e->s.number=7;break;
+  case 194:e->r.mins[0]=-14;break;
+  case 195:e->r.currentOrigin[0]=0;break;
+  }
+  return COD1_SPATIAL_OK;
+ }
  if(mode>=158){
   trace_t*t=&out->trace;
   assert(!n);segments=0;
@@ -853,7 +890,7 @@ int main(void){
  player.serial=1;player.kind=COD1_ACTOR_LEASE_PLAYER;player.entity.epoch=5;
  g_entities[0].client=&client;g_entities[0].takedamage=qtrue;
  g_entities[0].health=600;client.ps.origin[0]=20;
- for(;rayOwner>=69;rayOwner-=3)for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=174;mode++){
+ for(;rayOwner>=69;rayOwner-=3)for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=195;mode++){
   if(mode==21||mode==22||(mode>=40&&mode<47)||(mode>=100&&mode<150))continue;
   C1ALCall c={0};C1ActorBulletContact v={0};
   cod1LocationTraceRequest_t q;
@@ -869,7 +906,15 @@ int main(void){
   client.ps.origin[0]=mode>=80?20.125f:20.f;
   client.ps.origin[1]=mode==81?8.f:mode==82?8.25f:0.f;
   if(mode>=150){segments=0;client.ps.origin[1]=mode==151?7:13;}
-  if(mode>=158){start[2]=.120250f;end[2]=-15;}
+  gentity_t savedPlayer=g_entities[0];
+  if(mode>=175){
+   gentity_t*e=g_entities;
+   client.ps.origin[0]=mode==178?15.125f:15.08f;
+   client.ps.origin[1]=mode==176?9.f:0.f;
+   e->inuse=e->r.linked=qtrue;e->r.contents=CONTENTS_BODY;e->r.svFlags=SVF_CAPSULE;
+   VectorCopy(client.ps.origin,e->r.currentOrigin);
+   VectorSet(e->r.mins,-15,-15,-24);VectorSet(e->r.maxs,15,15,48);
+  }else if(mode>=158){start[2]=.120250f;end[2]=-15;}
   if(mode>=47&&mode<=58){
    bodyOwner=mode==49?0:mode==50?2:1;
    a->alive=mode==58;
@@ -885,6 +930,18 @@ int main(void){
    C1ActorRay ray={c.entity,c.lease,1,mountedFence,&rayOwner,
        {c.entity,c.now,NULL,mountedFence,&rayOwner,&pathSeed,C1TB_Draw}};
    ok=ActorBulletRay(&ray,&v,&q,&trace,dir,1,rifle,125,&stage);
+  }
+  if(mode>=175){
+   const int strike=mode==175||mode==178;
+   if(mode<=178){
+    const int through=!strike||rifle;
+    assert(ok&&calls==1+through&&segments==calls&&v.player.serial&&ActorBulletContactCurrent(&v));
+    assert(!v.strikes&&!v.allies&&v.damage==(strike?125:0)&&incident[0]==125);
+    if(through)assert(q.owner==0&&incident[1]==(strike?62:125)&&trace.entityNum==ENTITYNUM_WORLD);
+    else assert(trace.entityNum==0&&!trace.fraction&&trace.startsolid);
+   }else assert(!ok&&stage==2&&calls==1&&!segments&&!v.player.serial&&!v.damage);
+   g_entities[0]=savedPlayer;
+   continue;
   }
   if(mode>=158){
    assert(ok==(mode<=159)&&calls==1&&segments==ok&&!v.player.serial&&
@@ -989,6 +1046,7 @@ int main(void){
   }
  }
  client.ps.origin[0]=20;client.ps.origin[1]=0;
+ puts("PASS player capsule zero entry at 0.08 and 0.125, width, team, penetration and 68 invalid contacts");
  puts("PASS player capsule after departure, lateral and friendly passes, half damage, stale and repeated contacts");
  puts("PASS overlapping player and ally, one impact per capsule, retained penetration damage and stale owners");
  puts("PASS 4 world endpoints after muzzle overlap, 76 invalid contacts, no extra pass or damage");

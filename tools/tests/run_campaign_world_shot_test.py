@@ -74,6 +74,7 @@ CHECK = r"""
 #include <string.h>
 #define COD1_WEAPONDEF_IMPLEMENTATION
 #include "g_local.h"
+#include "cod1_point_capsule.h"
 #include "bg_cod1_script_entity.h"
 #include "gsc_fixture.h"
 #include "gsc_session.h"
