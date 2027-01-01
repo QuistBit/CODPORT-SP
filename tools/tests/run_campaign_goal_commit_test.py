@@ -19,7 +19,7 @@ typedef struct {int assigned;GscNodeRef node;float position[3];uint64_t assignme
 typedef struct {float position[3],yaw;int status;} cod1PlacedGoal_t;
 typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoalSource_t;
 typedef struct {struct {float origin[3];} entity;} cod1ActorNativeData_t;
-typedef struct {float cell0020,goalradius;} cod1SentientDefaults_t;
+typedef struct {float cell0020,goalradius;int team;} cod1SentientDefaults_t;
 typedef struct {int active,model,busy,arrived;uint64_t assignment,notified;} cod1ActorMotion_t;
 typedef struct {
  int timer28,currentSource,entered,invalid,force250,nativeClass268;
@@ -29,9 +29,9 @@ typedef struct {
  cod1ActorNativeData_t nativeData;
  int alive,nativeMode264;
  uint64_t serial;
- struct {int active,coverRoot;uint64_t receipt;} combat;
+ struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;} combat;
  struct {int currentStack[4],currentTop,mounted,claimedNode40;} turretMount;
- struct {struct {uint64_t serial;} contact;uint64_t goal,replacement,frame;int category,kind,source,timeout,singleWait;} mapPath;
+ struct {struct {uint64_t serial;} contact;uint64_t goal,replacement,frame,deathSelection,deathGoal;int deathFrom,category,kind,source,timeout,singleWait;} mapPath;
  cod1ActorScriptedController_t scriptedController;
  struct {GscEntityRef owner;int pair;} avoidance778,avoidance77c;
  cod1ActorGoalSnapshot_t goal;
@@ -58,7 +58,7 @@ static cod1SentientRecord_t cod1Sentients[1];
 typedef struct {struct {float currentOrigin[3];int linked;} r;char*targetname;} gentity_t;
 static gentity_t g_entities[32];
 static struct {int integer;} g_debugMove;
-static struct {int time,spawning,restarted;} level;
+static struct {int time,spawning,restarted,previousTime,framenum;} level;
 static int cod1ActorGoalBusy,cod1ActorGoalCancelled,cod1EntityReady=1;
 static int fault,mode,currentCalls,readCount,nodeCount;
 static GscActorGoalRequest request;
@@ -88,11 +88,14 @@ static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*
 static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){return 0;}
 static int ActorGoalBuffers(const void*p,size_t n,void*out,size_t bytes,char*error,size_t size){return p==&request&&n==sizeof(request);}
 static int ActorMapAvailable(void){return 1;}
-static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*l){
+static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*l){
  if(memcmp(&lease.entity,r,sizeof(*r)))return 0;
  *l=lease;
  if(cod1ActorGoalBusy&&fault==5)++l->serial;
  return 1;
+}
+static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*l){
+ return ActorClockLease(r,l)&&cod1Actors->alive;
 }
 static cod1PlacedGoal_t G_Cod1TrainingPlacedGoal(const GscEntityRef*r,uint64_t serial,const GscNodeRef*n){
  cod1PlacedGoal_t p={0};
@@ -102,7 +105,6 @@ static cod1PlacedGoal_t G_Cod1TrainingPlacedGoal(const GscEntityRef*r,uint64_t s
 #define ActorMapNodeGoalCapture ActorMapGoalCapture
 #define ActorMapPositionCapture ActorMapGoalCapture
 #define ActorMapFollowCapture ActorMapGoalCapture
-#define ActorClockLease ActorGoalLease
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*o){
  memset(o,0,sizeof(*o));o->tree=1;o->revision=26;
  if(cod1ActorGoalBusy&&fault==7)++o->tree;
@@ -184,10 +186,30 @@ typedef struct {int same;} C1MapLeaderOrder;
 #define G_Cod1RunnerStep(...) 0
 #define TrainingJumperExitNode(...) 0
 #define ActorMotionAdoptGoal(...) assert(0)
+typedef struct {int tick,gameFrame,done,open,count,nextNote,suppressed;uint64_t identity,frame;} C1FaceFrame;
+static C1FaceFrame cod1FaceFrames[1];
+static int cod1NormalRecords[1];
+static struct {struct {struct {uint64_t selection;} queued;} projection[1];} cod1MapTrees;
+static struct {uint64_t epoch;} cod1GenericMapOwner={71};
+static uint64_t cod1ActorEngineSceneBusyEpoch;
+#define ActorGenericMapMatches(x) ((x)->epoch==lease.entity.epoch)
+#define ActorMapFaceBound(i) ((i)==0)
+#define G_Cod1GscMapPathPartial(l,id,frame) 0
+#define G_Cod1GscMapPathStepped(l,id,frame) 0
+#define ActorMapRunningGoalSnapshot ActorMapGoalCapture
+static int ActorMapDeathSource(const cod1ActorRecord_t*a){
+ return !a->alive&&a->turretMount.currentStack[0]==6&&a->critical.stack[0]==6&&
+    !a->critical.command_count&&a->mapPath.source==GSC_MAP_DEATH&&a->mapPath.goal==a->goal.assignment;
+}
+static int ActorMapStoredGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return a->goalGraphReceipt==G_Cod1PositionGoalGraph(l->entity.epoch)&&
+    !memcmp(a->goal.position,cod1Sentients->rawGoal.position,12);
+}
 @METHODS@
 static void reset(int n){
  memset(cod1Actors,0,sizeof(cod1Actors));memset(cod1Sentients,0,sizeof(cod1Sentients));
  memset(&request,0,sizeof(request));
+ cod1Actors->alive=1;
  source=(cod1NodeGoalSource_t){UINT64_C(0x100000055),1,{51,23,2},127};
  source.position[1]+=n;
  cod1Actors->defaults.cell0774=49;cod1Actors->rawGoalCell07e4=98;
@@ -670,8 +692,53 @@ static void currentPosition(void){
  assert(!a->initialGoalAssignment&&!a->positionAssignment&&!a->goalGraphReceipt);
  puts("PASS 4 placed and dynamic self.origin cases, repeat, 36 changed owners and legacy stationary dispatch");
 }
+static void deathNode(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1SentientRecord_t*s=cod1Sentients;
+ C1FaceFrame*f=cod1FaceFrames;
+ mode=2;
+ for(int i=1;i<=2;++i)for(int tick=0;tick<2;tick++){
+  reset(5);level.previousTime=level.time-50;
+  a->alive=0;a->spatial.linked=1;s->defaults.team=i;
+  a->goal.assignment=a->mapPath.goal=1;a->goalGraphReceipt=source.receipt;
+  a->turretMount.currentStack[0]=a->critical.stack[0]=6;
+  a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_DEATH;
+  a->scriptedController.timer28=400;a->scriptedController.entered=1;
+  a->scriptedController.selectionSerial=1;a->scriptedController.actorSerial=lease.serial;
+  *f=(C1FaceFrame){0};f->identity=8;f->done=1;f->tick=tick?level.time:level.previousTime;
+  f->frame=a->mapPath.frame=a->scriptedController.lastSelectionFrame=202;
+  cod1ActorRecord_t before=*a,expected=*a;
+  cod1SentientRecord_t prior=*s;
+  memcpy(expected.goal.position,source.position,12);
+  expected.defaults.cell0774=expected.rawGoalCell07e4=0;
+  assert(invoke()&&nodeCount==2&&readCount==1&&currentCalls==4);
+  assert(!memcmp(a,&expected,sizeof(*a))&&!memcmp(s->rawGoal.position,source.position,12));
+  assert(s->defaults.cell0020==source.yaw&&ActorMapDeathSource(a)&&ActorMapUnroutedDeath(a));
+  assert(invoke()&&!memcmp(a,&expected,sizeof(*a)));
+  request.positional=1;assert(!vectorInvoke());request.positional=0;
+  *a=before;*s=prior;
+#define BAD_DEATH(expr) do{expr;assert(!invoke()&&!a->goal.assigned&&a->goal.assignment==1);*a=before;*s=prior;}while(0)
+  BAD_DEATH(a->scriptedController.timer28=401);BAD_DEATH(a->scriptedController.actorSerial++);
+  BAD_DEATH(a->scriptedController.selectionSerial++);BAD_DEATH(a->scriptedController.lastSelectionFrame++);
+  BAD_DEATH(a->mapPath.deathSelection++);BAD_DEATH(a->mapPath.contact.serial++);
+  BAD_DEATH(a->mapPath.goal++);BAD_DEATH(a->critical.command_count++);
+  BAD_DEATH(a->combat.active=1);BAD_DEATH(a->motion.active=1);
+  BAD_DEATH(a->spatial.linked=0);BAD_DEATH(a->turretMount.mounted=1);
+  BAD_DEATH(a->goalGraphReceipt++);BAD_DEATH(a->pathGraphReceipt++);
+  BAD_DEATH(a->defaults.pathWords[0x380/4]=0x10000);BAD_DEATH(a->positionAssignment=1);
+  BAD_DEATH(s->defaults.team=4);BAD_DEATH(s->rawGoal.node0040=1);
+  BAD_DEATH(s->followSerial=13);BAD_DEATH(s->rawGoal.entityGoal.epoch=71);
+  BAD_DEATH(f->suppressed=1);f->suppressed=0;
+  BAD_DEATH(f->tick--);f->tick++;
+  BAD_DEATH(cod1MapTrees.projection[0].queued.selection=1);cod1MapTrees.projection[0].queued.selection=0;
+  for(int bad=1;bad<=12;bad++){fault=bad;BAD_DEATH((void)0);}
+#undef BAD_DEATH
+ }
+ puts("PASS delayed death node writes keep the first MAIN, 140 rejected owners and callbacks");
+}
 int main(void){
  cod1Nodes[731].type=1;
+ deathNode();
  repeatedTravel();repeatedCover();repeatedCoverStop();pushedGoals();
  vectorGoals();nodeFromFollow();currentPosition();
  int count=0,rejected=0;
@@ -761,6 +828,7 @@ def main():
     goal = ((overlay / rel) if (overlay / rel).is_file() else (base / rel)).read_text(encoding="utf-8")
     locomotion = (overlay / "gsc_host/g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     step = (base / "gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+    ready = (base / "gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     damage = (base / "gsc_host/g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8")
     def get(source, name):
         start = source.index(("static void " if name in ("ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorDamageExitTravel") else "static int ") + name + "(")
@@ -771,6 +839,8 @@ def main():
         "ActorMapCombatMoving", "ActorMapGoalReplaced", "ActorMapChangedTravelOwner",
         "ActorMapChangedCombatTravelOwner", "ActorMapChangedCombatTravelGoal"))
     methods += "\n" + get(step, "ActorMapTravelStop")
+    methods += "\n" + get(locomotion, "ActorMapUnroutedDeath")
+    methods += "\n" + get(ready, "ActorMapDeathBlendLease") + "\n" + get(ready, "ActorMapDeathNodeCapture")
     methods += "\n" + get(damage, "ActorDamageExitTravel")
     methods += "\n" + "\n".join(get(goal, name) for name in (
         "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorMapSetDestination",

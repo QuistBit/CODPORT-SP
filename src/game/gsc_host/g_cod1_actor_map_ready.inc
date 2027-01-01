@@ -258,6 +258,28 @@ static int ActorMapDeathBlendLease(const GscEntityRef*ref,cod1ActorLease_t*l){
        (!f->open&&f->done==1&&G_Cod1GscMapPathStepped(l,f->identity,f->frame)))));
 }
 
+/* A delayed node order can reach the Sentient after INIT has entered
+ * death, before 59510 detaches it. Only the original position and the
+ * first death MAIN are current. No running or interrupted route exists. */
+static int ActorMapDeathNodeCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ cod1ActorLease_t checked;
+ if(a->alive||!ActorMapDeathBlendLease(&l->entity,&checked)||!ActorSameSenseOwner(l,&checked)||
+    !ActorMapUnroutedDeath(a)||a->goal.assignment!=1||a->scriptedController.selectionSerial!=1||
+    !ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
+    cod1MapTrees.projection[i].queued.selection||cod1NormalRecords[i]||
+    (f->tick!=level.previousTime&&f->tick!=level.time)||!f->identity||
+    (s->defaults.team!=1&&s->defaults.team!=2)||s->rawGoal.node0040||s->claimGraph||
+    s->rawGoal.entityGoal.epoch||s->followSerial||a->initialGoalAssignment||a->positionAssignment||
+    a->stationaryGoal||a->motion.busy||a->motion.active||a->motion.model||
+    a->mapPath.contact.serial||C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)||
+    !ActorMapStoredGoal(l,a))return -1;
+ return ActorMapRunningGoalSnapshot(l,out);
+}
+
 /* Action 401 removes the sentient from target selection. The death
  * MAIN still owns the original actor and its HEAD until BodyTransfer.
  * The Session checks that the reader is a thread on this very actor. */

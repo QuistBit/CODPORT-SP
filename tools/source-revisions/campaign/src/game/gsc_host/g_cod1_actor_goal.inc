@@ -181,6 +181,7 @@ static int ActorMapGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapPositionCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapFollowCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapNodeGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
+static int ActorMapDeathNodeCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
 static int ActorMapCriticalStopOwner(const cod1ActorRecord_t*);
 static int ActorMapCombatStopped(const cod1ActorRecord_t*);
@@ -409,7 +410,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     GscActorGoalRequest q;cod1ActorLease_t lease,after;cod1ActorGoalSnapshot_t goal,old;
     C1PostinitPosition prior,check,applied;
     cod1PlacedGoal_t placed,last;
-    C1MapGoalOwner owner,verified;int mapped=0,applyPosition,follow=0;
+    C1MapGoalOwner owner,verified;int mapped=0,applyPosition,follow=0,falling;
     const cod1SentientRecord_t*leader=NULL;
     cod1SentientRecord_t leaderBefore,receiverBefore;
     C1AC14Node claim;
@@ -431,7 +432,8 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
         }
         return ActorSetEntityGoal(input,&q,now,error,size,current,context);
     }
-    if(!ActorGoalLease(&q.entity,&lease)||!nodes)return ActorGoalFailure(&q,error,size,"actor lease or node host");
+    if(!nodes||!(q.positional?ActorGoalLease(&q.entity,&lease):ActorClockLease(&q.entity,&lease)))
+        return ActorGoalFailure(&q,error,size,"actor lease or node host");
     if(q.positional){
         mapped=ActorMapPositionCapture(&lease,&owner);
         if(mapped<0)return ActorGoalFailure(&q,error,size,"position controller or animation owner");
@@ -444,6 +446,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
         if(ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size))ActorGoalFailure(&q,error,size,"stationary position");
         return 0;
     }
+    falling=!cod1Actors[lease.actorIndex].alive;
     old=cod1Actors[lease.actorIndex].goal;native=cod1Actors[lease.actorIndex].nativeData;sentient=cod1Sentients[lease.sentientIndex].defaults;
     if(old.assignment==UINT64_MAX)return ActorGoalFailure(&q,error,size,"assignment exhausted");
     previousGraph=cod1Actors[lease.actorIndex].goalGraphReceipt;
@@ -452,10 +455,10 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     stationary=cod1Actors[lease.actorIndex].stationaryGoal;
     stationaryTick=cod1Actors[lease.actorIndex].stationaryGoalTick;
     placed=G_Cod1TrainingPlacedGoal(&q.entity,old.assignment+1,&q.node);
-    if(placed.status<0)return ActorGoalFailure(&q,error,size,"placed goal");
+    if(placed.status<0||(falling&&placed.status))return ActorGoalFailure(&q,error,size,"placed goal");
     if(!placed.status){
-        mapped=ActorMapNodeGoalCapture(&lease,&owner);
-        if(mapped<0)return ActorGoalFailure(&q,error,size,"controller or animation owner");
+        mapped=falling?ActorMapDeathNodeCapture(&lease,&owner):ActorMapNodeGoalCapture(&lease,&owner);
+        if(mapped<0||(falling&&mapped!=2))return ActorGoalFailure(&q,error,size,"controller or animation owner");
         if(mapped&&q.now_ms!=now)return ActorGoalFailure(&q,error,size,"controller clock");
         if(mapped){
             const cod1SentientRecord_t*s=cod1Sentients+lease.sentientIndex;
@@ -490,7 +493,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     for(i=0;i<3;i++)if(!isfinite(goal.position[i]))goto done;
     failure="actor or request changed";
     if(current(context)!=1||cod1ActorGoalCancelled||level.time!=now||level.spawning||level.restarted||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size)||memcmp(input,&q,sizeof(q))||
-       !ActorGoalLease(&q.entity,&after)||!ActorSameSenseOwner(&after,&lease)||
+       !(falling?ActorClockLease(&q.entity,&after):ActorGoalLease(&q.entity,&after))||!ActorSameSenseOwner(&after,&lease)||
        previousGraph!=cod1Actors[lease.actorIndex].goalGraphReceipt||
        initial!=cod1Actors[lease.actorIndex].initialGoalAssignment||
        positionAssignment!=cod1Actors[lease.actorIndex].positionAssignment||
@@ -507,7 +510,8 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     yaw=applyPosition?placed.yaw:-1.0f;
     if(!placed.status){
         failure="controller or animation owner changed";
-        if(ActorMapNodeGoalCapture(&lease,&verified)!=mapped||memcmp(&owner,&verified,sizeof(owner)))goto done;
+        if((falling?ActorMapDeathNodeCapture(&lease,&verified):ActorMapNodeGoalCapture(&lease,&verified))!=mapped||
+           memcmp(&owner,&verified,sizeof(owner)))goto done;
         if(mapped){
             failure="path node changed";
             currentNode=G_Cod1NodeActorGoalSource(&goal.node);
@@ -537,6 +541,12 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
         a->defaults.cell0774=applied.cell774;a->rawGoalCell07e4=applied.cell7e4;a->rawGoalCell078f=applied.cell78f;
     }
     cod1Sentients[lease.sentientIndex].defaults.cell0020=yaw;
+    if(falling){
+        /* 739A0 and 74471 have changed the Sentient position and yaw.
+         * ENTER 6 still owns the original unrouted position record. */
+        memcpy(cod1Actors[lease.actorIndex].goal.position,applied.goal,12);
+        ok=1;goto done;
+    }
     if(mapped&&applyPosition&&applied.node8){
         /* 74471 writes the node yaw even if 739A0 left a moving
          * leader intact. The next 73A80 still owns the position. */
