@@ -155,6 +155,42 @@ static int C1AF14PassedAlly(const unsigned char*p,const C1AF14Frame*v,const C1AF
         (double)a*C1PFFloat(p,0x3a4)+(double)b*C1PFFloat(p,0x3a8)<0;
 }
 
+/* At the minimum budget the stride can point at a close corner
+ * while the route doubles back. A client inside the speed radius can
+ * still be outside the whole path. Bound the short leg by the same
+ * 60-unit range as the normal corridor, then check every remaining
+ * point and the goal against the plane through the Actor facing the
+ * client. The segments share the bound because projection is linear. */
+static int C1AF14ClientBeyondTurn(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
+    float a,float b,float projection,int held){
+    const int count=C1PFShort(p,0x380),next=C1PFShort(p,0x388);
+    const double d=C1PFFloat(p,0x3ac);
+    const float x=(float)((double)v->delta[0]*20),y=(float)((double)v->delta[1]*20);
+    if(held||!r->player||r->enemy||r->team!=v->members[v->owner].team||
+       v->category!=1||v->deadline||C1PFShort(p,0x38a)!=2047||
+       C1PFShort(p,0x384)||C1PFShort(p,0x386)||count<3||next<0||next>count-2||
+       (double)x*x+(double)y*y<1.0||(p[0x3b8]&3)||d<=0||!C1MMP14_Vec(v->goal)||
+       ((double)v->goal[0]-v->origin[0])*a+((double)v->goal[1]-v->origin[1])*b>=0)return 0;
+    const double u=(double)C1PFFloat(p,0x3c8)-v->origin[0],w=(double)C1PFFloat(p,0x3cc)-v->origin[1];
+    const double stride=(double)a*v->delta[0]+(double)b*v->delta[1];
+    if(projection>0){
+        if(stride<=0||next!=count-2||d>=60||u*u+w*w>d*d||
+           (double)a*a+(double)b*b<(d+60)*(d+60))return 0;
+    }else{
+        /* Immediately after the turn the retained point can still be
+         * behind the stride. Require separation in both path directions. */
+        const double leg=sqrt(u*u+w*w);
+        if(stride>=0||next==count-2||leg<=0||leg>=60||(double)a*a+(double)b*b<(leg+60)*(leg+60)||
+           (double)a*C1PFFloat(p,0x398)+(double)b*C1PFFloat(p,0x39c)>=0||
+           (double)a*C1PFFloat(p,0x3a4)+(double)b*C1PFFloat(p,0x3a8)>=0)return 0;
+    }
+    for(int i=count-2;i>=0;i--){
+        const double dx=(double)C1PFFloat(p,i*28)-v->origin[0],dy=(double)C1PFFloat(p,i*28+4)-v->origin[1];
+        if(dx*a+dy*b>=0)return 0;
+    }
+    return 1;
+}
+
 /* GAME 53A56 through 53DBC. The client is projected against
  * the Actor motion before the route tangent. A candidate in either
  * corridor can still require the second pass. Only admit a proven skip.
@@ -164,7 +200,8 @@ static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C
     float t,lateralX,lateralY,d,dx,dy;
     int first;
     float budget=C1PFFloat(p,0x3b0);
-    if(budget<=.001f)return budget==.001f&&C1AF14PassedAlly(p,v,r,a,b,squared,held);
+    if(budget<=.001f)return budget==.001f&&
+        (C1AF14PassedAlly(p,v,r,a,b,squared,held)||C1AF14ClientBeyondTurn(p,v,r,a,b,projection,held));
     t=(float)((double)projection*(float)(1.0/speed));
     lateralX=(float)((double)a-(double)t*x);
     lateralY=(float)((double)b-(double)t*y);
