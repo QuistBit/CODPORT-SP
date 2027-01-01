@@ -541,6 +541,15 @@ static int EntityValidate( void *user, const GscEntityRef *ref ) {
     return G_Cod1EntitySameAllocation(&allocation)&&G_Cod1VehicleBodyPublished(&allocation);
 }
 
+/* The old controller and a newly allocated entity must never pass the
+ * wreck's script check. EntityValidate also checks the physical receipt
+ * and the zero-health, non-damageable state published by freeVehicle. */
+int G_Cod1VehicleScriptBody(const GscEntityRef *ref){
+    return ref&&ref->slot>=MAX_CLIENTS&&ref->slot<ENTITYNUM_WORLD&&
+        !level.spawning&&!level.restarted&&cod1ScriptReservation[ref->slot]&&
+        EntityValidate(NULL,ref);
+}
+
 /* GAME 41EC0 / 41FB0 compare a nonzero type-4 token. The port owns
  * the spelling instead of an intern ID. Only a selected and consumed BSP
  * batch proves coverage of ordinary allocations for the two extra names. */

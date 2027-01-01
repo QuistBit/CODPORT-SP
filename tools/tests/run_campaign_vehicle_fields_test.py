@@ -26,7 +26,7 @@ typedef struct {
 static gentity_t g_entities[4];
 static GscVehicleRow row={12,3,{35},0,0};
 static struct { int map_certificate; } cod1ActorPrefixHost={1};
-static struct { int time; }level={100};
+static struct { int time,spawning,restarted; }level={100};
 static unsigned gscVehicleBankEpoch=6;
 static int gscVehicleBusy,gscVehicleCancelled,step,mutate,warnings,notice;
 static void G_Printf(const char*fmt,...){
@@ -48,6 +48,16 @@ static GscVehicleRow*GscVehicleFind(const GscEntityRef*r){return Cod1AiRefEqual(
 static int GscVehicleCommitted(GscVehicleRow*r,const GscEntityRef*q,unsigned serial){return GscVehicleFind(q)==r && serial==12;}
 static int GscVehiclePrepared(GscVehicleRow*r){return r->topology.topologySerial!=0;}
 static unsigned GscVehicleKey(GscVehicleRow*r){return r->serial;}
+enum { MAX_GENTITIES=4, MAX_CLIENTS=1, ENTITYNUM_WORLD=3 };
+static unsigned cod1ScriptReservation[4],cod1EntityGeneration[4];
+static int cod1EntityReady=1,published;
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+    return r&&r->slot<4&&r->epoch==gscVehicleBankEpoch&&r->generation==cod1EntityGeneration[r->slot];
+}
+static int G_Cod1VehicleBodyPublished(const GscEntityRef*r){
+    return published&&Cod1AiRefEqual(r,&owner)&&!g_entities[r->slot].health;
+}
+@BODY@
 static int Cod1CampaignFieldCurrent(void *pin){
     int *map=pin;
     if(++step==2)switch(mutate){
@@ -61,6 +71,10 @@ static int Cod1CampaignFieldCurrent(void *pin){
         case 8:row.maxHealth++;break;
         case 9:gscVehicleCancelled=1;break;
         case 10:row.deleteAttempted=1;break;
+        case 11:published=0;break;
+        case 12:cod1ScriptReservation[2]++;break;
+        case 13:cod1EntityGeneration[2]++;break;
+        case 14:level.restarted=1;break;
     }
     return *map==1;
 }
@@ -69,6 +83,40 @@ static void trap_GetConfigstring(int index,char*out,int cap){
 }
 @SNAPSHOT@
 @FIELD@
+static void wreck(void){
+    GscStringCastValue out={0},before,set={5,500};
+    GscEntityRef ref=owner,body=owner,bad;
+    gentity_t*e=g_entities+ref.slot;
+    int saved=e->health;
+    ++body.generation;
+    cod1EntityGeneration[2]=ref.generation;
+    cod1ScriptReservation[2]=body.generation;
+    e->health=0;published=1;step=mutate=0;
+    assert(Cod1CampaignVehicleField(&body,C1_VEH_BODY_HEALTH,&out,NULL));
+    assert(out.type==5&&out.integer==0&&step==1);
+    memset(&out,55,sizeof(out));before=out;
+    assert(!Cod1CampaignVehicleField(&body,C1_VEH_BODY_HEALTH,NULL,&set)&&!e->health);
+#define FAIL_WRECK(q) do { assert(!Cod1CampaignVehicleField((q),C1_VEH_BODY_HEALTH,&out,NULL)); \
+    assert(!memcmp(&out,&before,sizeof(out))); } while(0)
+    FAIL_WRECK(&ref);
+    bad=body;++bad.epoch;FAIL_WRECK(&bad);
+    bad=body;++bad.generation;FAIL_WRECK(&bad);
+    bad=body;bad.slot=MAX_GENTITIES;FAIL_WRECK(&bad);
+    published=0;FAIL_WRECK(&body);published=1;
+    level.spawning=1;FAIL_WRECK(&body);level.spawning=0;
+    cod1EntityReady=0;FAIL_WRECK(&body);cod1EntityReady=1;
+    cod1ScriptReservation[2]=0;FAIL_WRECK(&ref);cod1ScriptReservation[2]=body.generation;
+    assert(!Cod1CampaignVehicleField(&body,C1_VEH_BODY_HEALTH,(GscStringCastValue*)&body,NULL));
+    static const int changes[]={1,2,5,6,11,12,13,14};
+    for(unsigned i=0;i<sizeof(changes)/sizeof(*changes);++i){
+        step=1;mutate=changes[i];FAIL_WRECK(&body);
+        assert(step==2);
+        level.time=100;level.restarted=0;owner=ref;published=1;e->health=0;
+        cod1EntityGeneration[2]=ref.generation;cod1ScriptReservation[2]=body.generation;
+    }
+#undef FAIL_WRECK
+    step=mutate=published=0;cod1ScriptReservation[2]=0;e->health=saved;
+}
 static void health(void){
     static const int numbers[]={INT32_MIN,-1,0,1,7,INT32_MAX};
     static const int initial[][2]={{0,0},{0,1},{-5,0},{-1,4},{8,10},{100,-20}};
@@ -150,6 +198,7 @@ int main(void){
     assert(!Cod1CampaignVehicleField(&owner,C1_VEH_MODEL,NULL,&set));
     assert(Cod1CampaignVehicleField(&owner,C1_VEH_HEALTH,NULL,&set) && g_entities[2].health==700);
     health();
+    wreck();
     assert(G_Cod1VehicleScriptTree(&owner,&t) && t.key==12 && t.revision==3 && t.topology==35);
     assert(!G_Cod1VehicleScriptSnapshot(&owner,&t,(float*)&t));
     assert(!G_Cod1VehicleScriptSnapshot(&owner,&t,&row.currentSpeed));
@@ -163,7 +212,7 @@ int main(void){
     gscVehicleBankEpoch++;reject();gscVehicleBankEpoch--;
     row.topology.topologySerial=0;reject();row.topology.topologySerial=35;
     row.currentSpeed=NAN;reject();row.currentSpeed=INFINITY;reject();
-    puts("PASS 2001 signed vehicle speeds, model, 72 health/maxhealth transitions, stale identity, aliasing and changes during reads");
+    puts("PASS 2001 speeds, model, 72 health transitions, read-only wrecks, stale identity and changes during reads");
     return 0;
 }
 """
@@ -171,9 +220,12 @@ int main(void){
 def source():
     methods = (GAME / "g_cod1_vehicle_methods.inc").read_text(encoding="utf-8")
     fields = (GAME / "g_cod1_actor_bootstrap_host.inc").read_text(encoding="utf-8")
+    host = (GAME / "g_cod1_entity_host.c").read_text(encoding="utf-8")
+    start = host.index("static int EntityValidate( void *user,")
+    body = host[start:host.index("\n}", host.index("int G_Cod1VehicleScriptBody(", start)) + 2]
     snapshot = methods[methods.index("int G_Cod1VehicleScriptSnapshot("):methods.index("static int GscVehicleDObjTag(")]
     field = fields[fields.index("enum { C1_VEH_HEALTH"):fields.index("static int Cod1CampaignFieldRead(")]
-    return FIXTURE.replace("@SNAPSHOT@", snapshot).replace("@FIELD@", field)
+    return FIXTURE.replace("@SNAPSHOT@", snapshot).replace("@FIELD@", field).replace("@BODY@", body)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

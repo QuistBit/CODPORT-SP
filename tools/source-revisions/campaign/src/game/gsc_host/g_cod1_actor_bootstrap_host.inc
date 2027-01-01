@@ -984,7 +984,7 @@ static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,ch
 #include "../g_cod1_vehicle.h"
 /* The model field uses GAME's current CS_MODELS entry. The health field
  * belongs to the physical vehicle, independently of an Actor lease. */
-enum { C1_VEH_HEALTH, C1_VEH_MODEL, C1_VEH_SPEED, C1_VEH_MAXHEALTH };
+enum { C1_VEH_HEALTH, C1_VEH_MODEL, C1_VEH_SPEED, C1_VEH_MAXHEALTH, C1_VEH_BODY_HEALTH };
 static int Cod1CampaignVehicleField(const GscEntityRef *input,int field,
         GscStringCastValue *out,const GscStringCastValue *write){
     GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
@@ -997,10 +997,21 @@ static int Cod1CampaignVehicleField(const GscEntityRef *input,int field,
     int model=field==C1_VEH_MODEL, speed=field==C1_VEH_SPEED;
     float current=0,check=0;
     int health=field==C1_VEH_HEALTH||field==C1_VEH_MAXHEALTH;
-    if (!input || (!model && !speed && !health) || (write&&!health) || (!out==!write) ||
+    if (!input || (!model && !speed && !health && field!=C1_VEH_BODY_HEALTH) ||
+        (write&&!health) || (!out==!write) ||
         Cod1MapModelPrivate(input,sizeof(*input)) ||
         Cod1MapModelPrivate(write?write:out,sizeof(value)) ||
         Cod1AiOverlap(input,sizeof(*input),write?write:out,sizeof(value)))return 0;
+    /* A target list may still name the wreck after its vehicle row
+     * was released. Read only the published hull's health. */
+    if(field==C1_VEH_BODY_HEALTH){
+        ref=*input;
+        if(!G_Cod1VehicleScriptBody(&ref)||!Cod1CampaignFieldCurrent(&map)||
+           now!=level.time||!Cod1AiRefEqual(&ref,input)||!G_Cod1VehicleScriptBody(&ref))return 0;
+        value.type=5;value.integer=g_entities[ref.slot].health;
+        *out=value;
+        return 1;
+    }
     if(health)return G_Cod1VehicleScriptHealth(input,field==C1_VEH_MAXHEALTH,out,write,
         Cod1CampaignFieldCurrent,&map);
     if(!Cod1CampaignFieldCurrent(&map)||
@@ -1057,6 +1068,10 @@ static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *
             int kind=Cod1MapFlagKind(ref,classname);
             if(kind>=0)return Cod1MapModelRead(ref,out,error,size,kind);
         }
+    }else if(name&&!Q_stricmp(name,"health")){
+        /* Script handoff reserves a generation independent of the
+         * native hull. Other stale references fail the body check. */
+        return Cod1CampaignVehicleField(ref,C1_VEH_BODY_HEALTH,out,NULL);
     }
     if(name&&!Q_stricmp(name,"model")){
         GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
