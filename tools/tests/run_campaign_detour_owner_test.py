@@ -45,7 +45,7 @@ typedef struct {
  Cod1ObservationTarget avoidance778,avoidance77c;
  struct {C1ContactOwner hit;} contacts;
  struct {int active;uint64_t receipt;} combat;
- int alive,positionPostinit,rawGoalCell078f;struct{int linked;}spatial;
+ int activation,alive,positionPostinit,rawGoalCell078f;struct{int linked;}spatial;
  unsigned sentientIndex;
  struct {int currentStack[6],currentTop;} turretMount;
  cod1ActorCriticalState_t critical;
@@ -58,7 +58,8 @@ typedef struct {
   struct {uint64_t selection,frame;unsigned mode;int source;} motionReturn;
  } mapPath;
  struct {
-  unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[64];
+  union {unsigned char pathWords[C1PF_BYTES];uint32_t routeWords[C1PF_BYTES/4];};
+  int cell0774,lifeWords[64];
   struct {int cell025c,cell0120;float interval,personalspace,walkdist;} allocation;
  } defaults;
 } cod1ActorRecord_t;
@@ -197,6 +198,16 @@ static int ActorMapDetourProbe(void*ctx,const float*a,const float*b,const float*
 #define ActorMapCombatRoot(a) 0
 #define ActorMapCoverTravel(a) ((a)->turretMount.currentStack[0]==1&&(a)->scriptedController.timer28==100)
 #define ActorMapTraverseStack(a) (assert(!"active traversal in a base scan"),0)
+enum { MAX_GENTITIES=2048 };
+static cod1ActorLease_t tailOwner={2,57,{7,78,4},3,3};
+static int ActorLeaseRecordsValid(const cod1ActorLease_t*l){
+ const cod1ActorLease_t*expected=l->actorIndex==3?&tailOwner:l->actorIndex==2?&coming:l->actorIndex==1?&ally:&owner;
+ return l->actorIndex==expected->actorIndex&&l->sentientIndex==expected->sentientIndex&&
+    l->serial==expected->serial&&l->kind==expected->kind&&ActorRefEqual(&l->entity,&expected->entity);
+}
+#define pathWords routeWords
+@RETIRE@
+#undef pathWords
 @GAME@
 static int ActorMapDetourTrace(void*ctx,int cap,const float*a,const float*b,const float*lo,
  const float*hi,int pass,uint32_t mask,c1mmp14Trace_t*t){
@@ -322,7 +333,7 @@ static void releaseDuringTransition(void){
  }
  printf("PASS %d yield releases at, before and after the selected stop delay, no cursor or timer changes\n",n);
 }
-static void arriveAfterBend(void){
+static void arriveAfterBend(int besideAtStop){
  cod1ActorRecord_t*a=cod1Actors,*b=a+1,copy;
  unsigned char*p=a->defaults.pathWords;
  enter(215,0);level.time=38000;
@@ -330,14 +341,15 @@ static void arriveAfterBend(void){
  b->turretMount.currentStack[0]=2;
  C1PFSetShort(p,0x384,1);a->defaults.cell0774=37999;
  a->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
- policy=0;beside=1;
+ policy=0;beside=besideAtStop;
  assert(choose()&&legs&&stopped==1&&a->mapPath.timeout==38500);
  beside=0;
  assert(!a->pathGraphReceipt&&!C1PFWord(p,0x380)&&!a->defaults.cell0774);
  assert(ActorMapYieldState(a)==1&&C1PFShort(p,0x38a)==81);
- assert(a->mapPath.source==3&&a->mapPath.category==7&&a->mapPath.contact.serial==ally.serial);
+ assert(a->mapPath.source==(besideAtStop?3:1)&&a->mapPath.category==7);
+ assert(a->mapPath.contact.serial==(besideAtStop?ally.serial:0));
  a->critical.stack[0]=2;a->rawGoalCell078f=1;a->defaults.allocation.cell025c=7;
- a->scriptedController.currentSource=3;a->scriptedController.selectionSerial=9;
+ a->scriptedController.currentSource=a->mapPath.source;a->scriptedController.selectionSerial=9;
  a->scriptedController.lastSelectionFrame=a->mapPath.frame;a->scriptedController.actorSerial=a->serial;
  level.time+=50;g_entities[81].r.currentOrigin[0]=40;
  assert(ActorMapContactDispatch(&owner,a,level.time)&&!a->mapPath.contact.serial);
@@ -353,7 +365,10 @@ static void arriveAfterBend(void){
   BAD_BEND(copy.turretMount.currentTop++);BAD_BEND(copy.mapPath.frame++);
   BAD_BEND(copy.combat.receipt++);BAD_BEND(copy.goal.assignment++);
   BAD_BEND(copy.mapPath.category=1);BAD_BEND(copy.defaults.allocation.cell025c=1);
-  BAD_BEND(copy.mapPath.source=1);BAD_BEND(copy.mapPath.contact=ally);BAD_BEND(copy.mapPath.singleWait=1);
+  BAD_BEND(copy.mapPath.source=besideAtStop?1:3);
+  BAD_BEND(copy.scriptedController.currentSource=besideAtStop?1:3);
+  BAD_BEND(copy.scriptedController.currentSource=copy.mapPath.source=2);
+  BAD_BEND(copy.mapPath.contact=ally);BAD_BEND(copy.mapPath.singleWait=1);
   BAD_BEND(copy.mapPath.timeout=level.time);BAD_BEND(copy.mapPath.timeout=level.time+501);
   BAD_BEND(copy.defaults.cell0774=38300);BAD_BEND(copy.pathGraphReceipt=9);
   BAD_BEND(C1PFSetShort(copy.defaults.pathWords,0x382,3));
@@ -361,7 +376,8 @@ static void arriveAfterBend(void){
 #undef BAD_BEND
  }
  assert(!ActorMapApproachWait(a,level.time));
- puts("PASS 215 arrived after a retired bend and released walk contact, direct pair and 207 stale reads");
+ puts(besideAtStop?"PASS 215 arrived after a retired bend and released WALK contact":
+                   "PASS 215 arrived after a retired bend with STOP and an active direct yield");
 }
 static void arriveDuringStop(void){
  cod1ActorRecord_t*a=cod1Actors;
@@ -450,6 +466,54 @@ static void waitDuringSearch(void){
   assert(b->mapPath.singleWait==!data[0]&&fwrite(data,sizeof(data),1,rows)==1);
  }
  assert(!fclose(rows));
+}
+/* The route tail is a third actor. Its removal clears +6FE without
+ * retiring the driver's or the other blocker's allocation. */
+static void retiredTail(void){
+ cod1ActorRecord_t*a=cod1Actors,*b=a+1,*c=a+2,*old=a+3,before,bad;
+ unsigned char*p=a->defaults.pathWords;
+ enter(500,0);
+ a->combat.active=0;a->combat.receipt=0;a->critical.stack[0]=a->turretMount.currentStack[0]=4;
+ a->defaults.allocation.cell0120=2;a->defaults.allocation.cell025c=7;
+ a->scriptedController.actorSerial=a->serial;a->scriptedController.currentSource=a->mapPath.source=1;
+ a->scriptedController.selectionSerial=9;a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+ a->avoidance778=(Cod1ObservationTarget){ally.serial,ally.entity};
+ a->avoidance77c=(Cod1ObservationTarget){coming.serial,coming.entity};
+ cod1Sentients[2].activation=0;cod1Sentients[2].defaults.team=2;
+ *c=(cod1ActorRecord_t){0};c->serial=coming.serial;c->owner=coming.entity;c->alive=1;
+ c->sentientIndex=2;c->defaults.allocation.cell025c=1;
+ c->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
+ g_entities[79].r.linked=g_entities[79].inuse=1;
+ g_entities[79].r.currentOrigin[0]=g_entities[79].s.pos.trBase[0]=480;
+ *old=(cod1ActorRecord_t){0};old->serial=tailOwner.serial;old->owner=tailOwner.entity;old->sentientIndex=3;
+ C1PFSetShort(p,0x38a,tailOwner.entity.slot);
+ assert(ActorMapYieldState(a)==2&&ActorMapTravelStop(a,37600));
+ before=*a;
+ old->owner.generation++;ActorReleaseRoutePeers(3);assert(!memcmp(a,&before,sizeof(before)));
+ old->owner=tailOwner.entity;ActorReleaseRoutePeers(3);
+ C1PFSetShort(before.defaults.pathWords,0x38a,2047);
+ assert(!memcmp(a,&before,sizeof(before))&&ActorMapYieldState(a)==2);
+ for(int i=37500;i<38000;++i)assert(ActorMapTravelStop(a,i));
+ assert(!ActorMapTravelStop(a,37499)&&!ActorMapTravelStop(a,38000));
+#define BAD_TAIL(change) do{bad=*a;change;assert(!ActorMapTravelStop(&bad,37600));}while(0)
+ BAD_TAIL(++bad.avoidance778.owner.generation);BAD_TAIL(++bad.avoidance77c.serial);
+ BAD_TAIL(bad.avoidance778=((Cod1ObservationTarget){owner.serial,owner.entity}));
+ BAD_TAIL(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));BAD_TAIL(bad.mapPath.singleWait=1);
+ BAD_TAIL(++bad.scriptedController.lastSelectionFrame);BAD_TAIL(bad.scriptedController.selectionSerial=0);
+ BAD_TAIL(++bad.scriptedController.actorSerial);BAD_TAIL(++bad.scriptedController.currentSource);
+ BAD_TAIL(bad.scriptedController.timer28=215);BAD_TAIL(bad.mapPath.contact=ally);
+ BAD_TAIL(bad.turretMount.currentTop=1);BAD_TAIL(bad.critical.command_count=1);
+ BAD_TAIL(++bad.mapPath.goal);BAD_TAIL(++bad.pathGraphReceipt);BAD_TAIL(bad.combat.active=1);
+ BAD_TAIL(bad.defaults.allocation.cell025c=1);BAD_TAIL(bad.defaults.allocation.cell0120=4);
+#undef BAD_TAIL
+ /* Driver has already completed its own detour. The next 53460
+  * removes the stale pair without renewing the follower's deadline. */
+ assert(!b->avoidance778.serial&&!memcmp(a,&before,sizeof(before)));
+ level.time=37600;
+ assert(choose()&&!ActorMapYieldState(a)&&a->mapPath.singleWait==1&&a->mapPath.timeout==38000);
+ assert(C1PFShort(p,0x38a)==2047&&ActorMapTravelStop(a,level.time));
+ memset(c,0,sizeof(*c));memset(old,0,sizeof(*old));
+ puts("PASS inherited wait after route-tail retirement, 500 retained ticks, 18 stale selections and pair normalization");
 }
 /* The inherited driver waits for the player, while a different
  * Actor crosses the follower. Only the follower acquires +770. */
@@ -1041,6 +1105,7 @@ static void returnedScan(void){
  puts("PASS traversal return scans, held motion, physical detour, stale selection and interrupted publication");
 }
 int main(void){
+ retiredTail();
  returnedScan();
  crossingPlayer();
  physicalTeams();
@@ -1183,7 +1248,7 @@ int main(void){
  }
  puts("PASS first touching neighbour, independent target, two moving gaits and five stale reads");
  releaseDuringTransition();
- arriveAfterBend();
+ arriveAfterBend(1);arriveAfterBend(0);
  arriveDuringStop();
  waitDuringSearch();
  crossing();
@@ -1213,6 +1278,9 @@ def main():
     left = sense.index("static int ActorSameSenseOwner(")
     combat = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_map_combat.inc").read_text("utf-8")
     select = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc").read_text("utf-8")
+    registry = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_registry.inc").read_text("utf-8")
+    retire = registry[registry.index("static int ActorRouteRecord("):
+                      registry.index("\n}", registry.index("static void ActorReleaseRoutePeers(uint32_t index){")) + 2]
     def contact(text, name):
         start = text.index("static int " + name + "(")
         return text[start:text.index("\n}", start) + 2] + "\n"
@@ -1239,7 +1307,7 @@ def main():
     )
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
-        (path / "owner.c").write_text(FIXTURE.replace("@GAME@", game), encoding="utf-8")
+        (path / "owner.c").write_text(FIXTURE.replace("@GAME@", game).replace("@RETIRE@", retire), encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "owner.c", "/link", "/incremental:no"], cwd=path, check=True)

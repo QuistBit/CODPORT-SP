@@ -84,8 +84,8 @@ typedef struct {
  struct { uint64_t assignment; } goal;
  struct { uint64_t goal,frame;int source,category,kind,timeout,singleWait;
   cod1ActorLease_t contact; } mapPath;
- struct { int currentSource,base_entered_ms;uint64_t selectionSerial,lastSelectionFrame; } scriptedController;
- struct { unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[32];struct {int cell025c;}allocation; } defaults;
+ struct { int currentSource,base_entered_ms,timer28;uint64_t selectionSerial,lastSelectionFrame,actorSerial; } scriptedController;
+ struct { unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[32];struct {int cell025c,cell0120;}allocation; } defaults;
 } cod1ActorRecord_t;
 enum { COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_CRITICAL_STATE=8 };
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){

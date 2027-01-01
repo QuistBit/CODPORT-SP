@@ -832,15 +832,16 @@ static int ActorMapApproachWait(const cod1ActorRecord_t*a,int now){
  if(!a->alive||a->turretMount.currentStack[0]!=2||m->timer28!=215||
     now!=level.time||now<0||a->mapPath.timeout<=now||a->defaults.allocation.cell0120!=4)return 0;
  if(ActorMapRetainedStop(a))return 1;
- /* A blocked bend can retire the entire path in the scan that selects
-  * WALK. If arrival and contact release follow, the selected frame and
-  * direct yield still own the 215 decision until the original deadline. */
+ /* A blocked bend can retire the path and select STOP, or WALK
+  * while a contact is held. After arrival and any contact release,
+  * the selected frame and direct yield still own the 215 decision. */
  return pair==1&&a->rawGoalCell078f==1&&!a->pathPlanning&&a->combat.active&&
      a->combat.receipt==a->goalGraphReceipt&&!a->turretMount.currentTop&&
      a->critical.stack[0]==2&&!a->critical.top&&!a->critical.command_count&&
      !a->mapPath.singleWait&&!a->mapPath.contact.serial&&a->mapPath.timeout-now<=500&&
      !a->defaults.cell0774&&a->defaults.allocation.cell025c==7&&
-     m->actorSerial==a->serial&&m->currentSource==3&&a->mapPath.source==3&&
+     m->actorSerial==a->serial&&m->selectionSerial&&m->lastSelectionFrame==a->mapPath.frame&&
+     m->currentSource==a->mapPath.source&&(m->currentSource==1||m->currentSource==3)&&
      a->mapPath.goal==a->goal.assignment&&ActorMapStopShape(a)&&
      C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)==(int)a->avoidance77c.owner.slot;
 }
