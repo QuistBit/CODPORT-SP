@@ -1825,6 +1825,21 @@ static void validateStop(void){
     x.pathGraphReceipt=0;
     assert(ActorMapOrdinaryStack(&x)&&ActorMapChangedTravelGoal(&x)&&!ActorMapHeldTravelGoal(&x));
     assert(!ActorMapSelectedPath(&x)&&!ActorMapCombatMoving(&x)&&!ActorMapCombatRoot(&x));
+    /* A repeated cover order extends the replacement serial only.
+     * EXIT8 must still retire the same outgoing movement selection. */
+    {
+     cod1ActorRecord_t repeated=x;
+     ++repeated.goal.assignment;
+     repeated.mapPath.replacement=repeated.goal.assignment;
+     assert(ActorMapChangedCombatTravelGoal(&repeated)&&ActorMapOrdinaryStack(&repeated));
+     assert(!ActorMapSelectedPath(&repeated)&&!ActorMapCombatMoving(&repeated));
+     bad=repeated;--bad.mapPath.replacement;assert(!ActorMapChangedCombatTravelGoal(&bad));
+     bad=repeated;bad.goal.changed=0;assert(!ActorMapChangedCombatTravelGoal(&bad));
+     bad=repeated;bad.turretMount.claimedNode40=0;assert(!ActorMapChangedCombatTravelGoal(&bad));
+     ActorMapStageCritical(&repeated,repeated.mapPath.frame+1);
+     assert(ActorMapHeldTravelGoal(&repeated)&&repeated.mapPath.goal==x.mapPath.goal);
+     assert(!ActorMapSelectedPath(&repeated)&&ActorMapOrdinaryStack(&repeated));
+    }
     for(int travel=211;travel<=215;travel+=4){
      cod1ActorRecord_t open=x;
      open.turretMount.currentStack[0]=open.critical.stack[0]=2;

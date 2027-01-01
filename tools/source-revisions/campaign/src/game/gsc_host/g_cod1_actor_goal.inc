@@ -181,6 +181,7 @@ static int ActorMapGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapFollowCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapNodeGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
+static int ActorMapChangedCombatTravelGoal(const cod1ActorRecord_t*);
 static int ActorMapTravelStop(const cod1ActorRecord_t*,int);
 /* Diagnose a refused command from its copy. A callback can change the
  * request, retire the actor or supply a more precise node error. */
@@ -315,19 +316,34 @@ done:
     if(!ok&&ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size))ActorGoalFailure(q,error,size,failure);
     return ok;
 }
+/* Equal coordinates alone do not identify a repeated node order. */
+static int ActorMapSameTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
+                                  const C1PostinitPosition*prior,uint64_t graph){
+ const cod1ActorGoalSnapshot_t*old=&a->goal;
+ return !next->changed&&old->assigned==1&&next->assigned==1&&old->assignment&&
+    next->assignment&&next->assignment-1==old->assignment&&
+    !memcmp(&old->node,&next->node,sizeof(next->node))&&!memcmp(old->position,next->position,12)&&
+    !memcmp(prior->goal,next->position,12)&&graph&&a->goalGraphReceipt==graph&&
+    !prior->node8&&!prior->node4c&&!a->positionAssignment&&!a->mapPath.kind;
+}
+/* The first order retired the route under a claimed cover gait. Until
+ * EXIT8 the change belongs to that outgoing MAIN, even when a second
+ * order repeats the replacement node before the next selection. */
+static int ActorMapRepeatCoverGoal(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
+                                   const C1PostinitPosition*prior,uint64_t graph){
+ return prior->node40&&prior->plannedBase==1&&!prior->path6f4&&
+    a->mapPath.replacement==a->goal.assignment&&a->mapPath.category==1&&
+    a->turretMount.currentStack[0]==1&&a->critical.top==1&&
+    ActorMapSameTravelNode(a,next,prior,graph)&&ActorMapChangedCombatTravelGoal(a);
+}
 /* 739A0 leaves a live route untouched for equal XYZ. The host still
  * assigns a fresh serial. Carry the retained route to that serial only
- * after revalidating the same mapped node, Sentient and graph, while
- * the ordinary controller owns state 8 or a live travel delay. */
+ * while the ordinary controller owns state 8 or a live travel delay. */
 static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
                                     const C1PostinitPosition*prior,uint64_t graph){
- const cod1ActorGoalSnapshot_t*old=&a->goal;
- if(next->changed||old->assigned!=1||next->assigned!=1||!old->assignment||
-    !next->assignment||next->assignment-1!=old->assignment||a->mapPath.goal!=old->assignment||
-    memcmp(&old->node,&next->node,sizeof(next->node))||memcmp(old->position,next->position,12)||
-    memcmp(prior->goal,next->position,12)||!graph||a->goalGraphReceipt!=graph||a->pathGraphReceipt!=graph||
-    prior->node8||prior->node4c||prior->node40||a->positionAssignment||
-    (int16_t)prior->path6f4<=0||prior->path6f4!=a->defaults.pathWords[0x380/4]||a->mapPath.kind)return 0;
+ if(!ActorMapSameTravelNode(a,next,prior,graph)||a->mapPath.goal!=a->goal.assignment||
+    a->pathGraphReceipt!=graph||prior->node40||(int16_t)prior->path6f4<=0||
+    prior->path6f4!=a->defaults.pathWords[0x380/4])return 0;
  /* Another actor can finish first and wake the caller during this
   * actor's yield. Rebind the unchanged path, keeping its old deadline
   * and peer. Do not treat the stop as arrival at the node. */
@@ -491,8 +507,12 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
         ActorGoalPublishPosition(cod1Actors+lease.actorIndex,cod1Sentients+lease.sentientIndex,
                                  mapped,node.receipt,0);
     }else{
-        if(mapped==2&&applyPosition&&ActorMapRepeatTravelNode(cod1Actors+lease.actorIndex,&goal,&prior,node.receipt))
-            cod1Actors[lease.actorIndex].mapPath.goal=goal.assignment;
+        if(mapped==2&&applyPosition){
+            cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;
+            if(ActorMapRepeatTravelNode(a,&goal,&prior,node.receipt))a->mapPath.goal=goal.assignment;
+            else if(applied.node40==prior.node40&&ActorMapRepeatCoverGoal(a,&goal,&prior,node.receipt))
+                goal.changed=1;
+        }
         cod1Actors[lease.actorIndex].goalGraphReceipt=node.receipt;
         cod1Actors[lease.actorIndex].positionAssignment=0;
         /* A detached placed passenger can receive its first node in

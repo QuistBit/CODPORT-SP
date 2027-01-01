@@ -11,6 +11,7 @@ FIXTURE = r"""
 #include <math.h>
 #include <string.h>
 #include "cod1_gsc/gsc_fixture.h"
+#include "cod1_gsc/gsc_map_ordinary_source.h"
 #include "g_cod1_actor_postinit_target.h"
 #include "g_cod1_actor_critical_core.h"
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex;uint64_t serial;} cod1ActorLease_t;
@@ -21,16 +22,21 @@ typedef struct {struct {float origin[3];} entity;} cod1ActorNativeData_t;
 typedef struct {float cell0020,goalradius;} cod1SentientDefaults_t;
 typedef struct {int active,model,busy,arrived;uint64_t assignment,notified;} cod1ActorMotion_t;
 typedef struct {
+ int timer28,currentSource,entered,invalid,force250,nativeClass268;
+ uint64_t selectionSerial,lastSelectionFrame,actorSerial;
+} cod1ActorScriptedController_t;
+typedef struct {
  cod1ActorNativeData_t nativeData;
- int alive;
+ int alive,nativeMode264;
+ uint64_t serial;
  struct {int active,coverRoot;uint64_t receipt;} combat;
  struct {int currentStack[4],currentTop,mounted,claimedNode40;} turretMount;
  struct {struct {uint64_t serial;} contact;uint64_t goal,replacement,frame;int category,kind,source,timeout,singleWait;} mapPath;
- struct {int timer28,currentSource;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
+ cod1ActorScriptedController_t scriptedController;
  struct {GscEntityRef owner;int pair;} avoidance77c;
  cod1ActorGoalSnapshot_t goal;
  cod1ActorMotion_t motion;
- struct {uint32_t pathWords[246],cell0774;struct {int cell0120;} allocation;} defaults;
+ struct {uint32_t pathWords[246],cell0774;struct {int cell0120,cell025c;} allocation;} defaults;
  uint32_t rawGoalCell07e4;unsigned char rawGoalCell078f;
  uint64_t goalGraphReceipt,initialGoalAssignment,pathGraphReceipt,positionAssignment;
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,pathPlanning;
@@ -58,10 +64,10 @@ static int fault,mode,currentCalls,readCount,nodeCount;
 static GscActorGoalRequest request;
 static cod1ActorLease_t lease={{71,21,3},0,0,45};
 static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->combat.active;}
-#define ActorMapCoverTravel(a) 0
 #define ActorMapCriticalStopOwner(a) 0
 #define ActorMapYieldState(a) ((a)->avoidance77c.pair)
 static int C1PFShort(const unsigned char*p,unsigned off){int16_t n;memcpy(&n,p+off,2);return n;}
+static uint32_t C1PFWord(const unsigned char*p,unsigned off){uint32_t n;memcpy(&n,p+off,4);return n;}
 typedef struct {unsigned index;} C1AC14Node;
 static int released;
 static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*n){
@@ -323,6 +329,54 @@ static void repeatedTravel(void){
  memset(g_entities[lease.entity.slot].r.currentOrigin,0,12);
  puts("PASS repeated orders in state 8 and during paired and unpaired travel delays, 144 changed callbacks");
 }
+/* Two setgoalnode calls can run in one wake before EXIT8. A cover
+ * claim and the selected gait survive both writes, but the path does not. */
+static void repeatedCover(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1SentientRecord_t*s=cod1Sentients;
+ for(int gait=2;gait<=3;gait++){
+  C1PostinitPosition prior;
+  cod1ActorLease_t enemy;
+  cod1ActorGoalSnapshot_t next;
+  preset(2,0,0,1);request.positional=0;released=0;
+  a->alive=a->scriptedController.entered=1;
+  a->serial=a->scriptedController.actorSerial=lease.serial;
+  a->scriptedController.selectionSerial=13;a->scriptedController.timer28=100;
+  a->scriptedController.lastSelectionFrame=a->mapPath.frame=29;
+  a->scriptedController.currentSource=a->mapPath.source=gait;
+  a->mapPath.goal=a->goal.assignment;
+  a->defaults.allocation.cell025c=a->mapPath.category=1;
+  a->defaults.allocation.cell0120=4;
+  a->combat.receipt=source.receipt;a->combat.coverRoot=8;
+  a->turretMount.claimedNode40=a->turretMount.currentTop=1;
+  a->turretMount.currentStack[0]=a->critical.stack[0]=1;
+  a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+  assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+  a->critical.command_count=0;
+  assert(ActorMapCombatMoving(a)&&invoke());
+  assert(a->mapPath.goal==7&&a->goal.assignment==8&&a->mapPath.replacement==8);
+  assert(a->goal.changed&&ActorMapChangedCombatTravelGoal(a)&&!ActorMapCombatMoving(a));
+  assert(ActorGoalReadPosition(&lease,&prior,&enemy,0));
+  next=a->goal;next.changed=0;++next.assignment;
+  assert(ActorMapRepeatCoverGoal(a,&next,&prior,source.receipt));
+  assert(!ActorMapRepeatTravelNode(a,&next,&prior,source.receipt));
+#define NO_CARRY(change) do{cod1ActorRecord_t bad=*a;cod1ActorGoalSnapshot_t n=next; \
+ C1PostinitPosition p=prior;change;assert(!ActorMapRepeatCoverGoal(&bad,&n,&p,source.receipt));}while(0)
+  NO_CARRY(++n.node.generation);NO_CARRY(--n.node.index);NO_CARRY(++n.assignment);
+  NO_CARRY(bad.mapPath.replacement=0);NO_CARRY(bad.goal.changed=0);
+  NO_CARRY(p.node40=0);NO_CARRY(p.plannedBase=2);NO_CARRY(++p.goal[0]);
+  NO_CARRY(++bad.goalGraphReceipt);NO_CARRY(++bad.combat.receipt);
+  NO_CARRY(bad.critical.command_count=1);NO_CARRY(bad.scriptedController.timer28=215);
+  NO_CARRY(bad.pathGraphReceipt=source.receipt);NO_CARRY(p.path6f4=1);
+#undef NO_CARRY
+  fault=28;assert(!invoke()&&a->goal.assignment==8&&a->mapPath.replacement==8);fault=0;
+  assert(invoke()&&a->goal.assignment==9&&a->mapPath.replacement==9&&a->mapPath.goal==7);
+  assert(a->goal.changed&&ActorMapChangedCombatTravelGoal(a)&&!ActorMapCombatMoving(a));
+  assert(!a->pathGraphReceipt&&!a->defaults.pathWords[0x380/4]&&a->defaults.pathWords[0x384/4]==(2u<<16));
+  assert(!released&&s->rawGoal.node0040==11&&s->claimGraph==source.receipt&&s->defaults.cell0020==source.yaw);
+ }
+ puts("PASS repeated cover orders preserve the claim and outgoing gait after route retirement");
+}
 static void pushedGoals(void){
  cod1ActorRecord_t*a=cod1Actors;
  cod1Nodes[731].type=1;
@@ -488,7 +542,7 @@ static void currentPosition(void){
 }
 int main(void){
  cod1Nodes[731].type=1;
- repeatedTravel();pushedGoals();
+ repeatedTravel();repeatedCover();pushedGoals();
  vectorGoals();nodeFromFollow();currentPosition();
  int count=0,rejected=0;
  {
@@ -581,10 +635,13 @@ def main():
         start = source.index(("static void " if name in ("ActorGoalPublishPosition", "ActorGoalReleasePoint") else "static int ") + name + "(")
         return source[start:source.index("\n}", start) + 2]
     methods = "\n".join(get(locomotion, name) for name in (
-        "ActorMapStopGait", "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving"))
+        "ActorMapStopGait", "ActorMapCoverTravel", "ActorMapCombatTravel", "ActorMapCombatGaitSelection",
+        "ActorMapCombatMoving", "ActorMapGoalReplaced", "ActorMapChangedTravelOwner",
+        "ActorMapChangedCombatTravelOwner", "ActorMapChangedCombatTravelGoal"))
     methods += "\n" + get(step, "ActorMapTravelStop")
     methods += "\n" + "\n".join(get(goal, name) for name in (
-        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorMapSetDestination", "ActorMapRepeatTravelNode", "ActorGoalInvoke"))
+        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorMapSetDestination",
+        "ActorMapSameTravelNode", "ActorMapRepeatCoverGoal", "ActorMapRepeatTravelNode", "ActorGoalInvoke"))
     graph = (overlay / "g_cod1_node_registry.inc").read_text(encoding="utf-8")
     start = graph.index("cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(")
     types = graph[graph.index("static const char *const cod1NodeClasses"):graph.index("static const char *const cod1NodeTypes")]
