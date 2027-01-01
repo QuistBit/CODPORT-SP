@@ -193,13 +193,38 @@ static void deaths(void){
   assert(G_Cod1VehicleAfterDeath(&car)&&!r->driverBinding&&activities==2&&r->mode==2);
   assert(!G_Cod1EntityLinkPlayerBound(&man)&&g_clients[0].ps.origin[2]==85);
   assert(G_Cod1VehicleAfterDeath(&car)&&activities==2);
+  {
+   GscVehicleRead q={0};GscVehicleSample state={0};
+   q.program=17;q.owner=car;q.kind=GSC_VEHICLE_GET_OWNER;
+   gscVehicleBusy=1;
+   assert(GscVehicleSampleRead(&q,r,&state)&&!state.driver.epoch);
+   q.kind=GSC_VEHICLE_TURRET_READY;
+   r->record.fireTime=220;
+   assert(GscVehicleSampleRead(&q,r,&state)&&GscVehicleRef(&state.driver,&man)&&
+          state.driverLife==42&&!state.driverBinding&&state.raw==220);
+   r->mode=1;assert(!GscVehicleSampleRead(&q,r,&state));r->mode=2;
+   g_entities[CAR].health=20;assert(!GscVehicleSampleRead(&q,r,&state));g_entities[CAR].health=-17;
+   g_entities[man.slot].r.ownerNum=DUMMY;assert(!GscVehicleSampleRead(&q,r,&state));
+   g_entities[man.slot].r.ownerNum=ENTITYNUM_NONE;
+   ++cod1PlayerLife->receipt.completion;
+   assert(!GscVehicleSampleRead(&q,r,&state));
+   --cod1PlayerLife->receipt.completion;
+   gscVehicleBusy=0;
+  }
   if(!scriptTurn)assert(!toggle(car,man)&&activities==2);
   seatScript=1;
  }
  setup(17);assert(toggle(car,man));cod1PlayerBinding[0]++;
  g_entities[CAR].health=0;
  assert(!G_Cod1VehicleAfterDeath(&car)&&activities==1&&G_Cod1EntityLinkPlayerBound(&man));
- puts("PASS driver death, script/physical lethal hits, repeated notification and stale seat");
+ setup(17);assert(toggle(car,man)&&toggle(car,man));
+ {
+  GscVehicleRead q={0};GscVehicleSample state={0};
+  g_entities[CAR].health=-17;assert(G_Cod1VehicleAfterDeath(&car));
+  q.program=17;q.owner=car;q.kind=GSC_VEHICLE_TURRET_READY;
+  gscVehicleBusy=1;assert(!GscVehicleSampleRead(&q,r,&state));gscVehicleBusy=0;
+ }
+ puts("PASS driver and vehicle death, late reload query, voluntary exit and stale seat");
 }
 static void staleReads(void){
  GscVehicleRow*r=gscVehicles;
@@ -251,6 +276,7 @@ static int checkSeat(void*u,const GscEntityRef*q,int t,char*e,size_t n,int(*f)(v
  else assert(events==1&&q->slot==DUMMY&&!gscVehicles->driver.epoch);
  ++events;return 1;
 }
+static int wreck;
 static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n){
  const char*text=NULL;
  if(!strcmp(path,"maps/trip.gsc"))
@@ -259,6 +285,10 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
        "listen(m,p,d){m waittill(\"trigger\",actor);who=m getVehicleOwner();"
        "if(actor==p&&who==p&&m isTurretReady())m locklightvis();"
        "d waittill(\"trigger\",again);if(again==p&&!isdefined(m getVehicleOwner()))d locklightvis();}";
+ if(wreck&&!strcmp(path,"maps/trip.gsc"))
+  text="main(){p=getent(\"p\",\"targetname\");m=getent(\"m\",\"targetname\");d=getent(\"d\",\"targetname\");"
+       "wait .05;maps\\vehicle::enter(m,p);if(m isTurretReady())m locklightvis();wait .05;"
+       "if(!isdefined(m getVehicleOwner())&&!m isTurretReady()){wait .05;if(m isTurretReady())d locklightvis();}}";
  if(!strcmp(path,"maps/vehicle.gsc"))text="enter(m,p){m useBy(p);}";
  if(!text)return 0;
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
@@ -304,13 +334,20 @@ static void trial(int stack){
   MUST(gsc_session_r237_run_current_bucket(s,id,generation,error,sizeof(error)));
   MUST(gsc_session_r237_advance_exclusive(s,id,generation,error,sizeof(error)));
   MUST(G_Cod1PlayerLinkEndFrame(g_entities));
-  if(i==2)MUST(events==1&&g_clients[0].ps.cod1LinkMode==1);
+  if(i==2){
+   MUST(events==1&&g_clients[0].ps.cod1LinkMode==1);
+   if(wreck){
+    gscVehicles->record.fireTime=450;g_entities[CAR].health=-999;
+    MUST(G_Cod1VehicleAfterDeath(&car));
+   }
+  }
+  if(wreck&&i==3)gscVehicles->record.fireTime=0;
  }
  MUST(activities==2&&events==2&&!g_clients[0].ps.cod1LinkMode);
  MUST(gsc_session_destroy(s,error,sizeof(error)));
- printf("PASS mode=%d useBy -> trigger -> owner -> ready -> leave through a second vehicle\n",stack);
+ printf("PASS mode=%d vehicle use, driver and reload after %s\n",stack,wreck?"destruction":"normal exit");
 }
-int main(void){positions();invalid();deaths();retired();staleReads();trial(0);trial(1);return 0;}
+int main(void){positions();invalid();deaths();retired();staleReads();trial(0);trial(1);wreck=1;trial(0);trial(1);return 0;}
 """
 
 

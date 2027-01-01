@@ -349,6 +349,7 @@ typedef struct {
  GscEntityRef driver;
 } GscVehicleSample;
 static int GscVehicleSeatProof(const GscVehicleRow *,uint64_t *,uint64_t *);
+static int GscVehicleReloadDriver(const GscVehicleRow*,int,GscEntityRef*,uint64_t*);
 static int GscVehicleSampleRead(const GscVehicleRead*q,GscVehicleRow*r,GscVehicleSample*out){
  int index;
  if(!r||!gscVehicleBusy||gscVehicleCancelled||!q->program||r->program!=q->program||
@@ -369,8 +370,9 @@ static int GscVehicleSampleRead(const GscVehicleRead*q,GscVehicleRow*r,GscVehicl
  if(q->kind==GSC_VEHICLE_TURRET_READY){
   /* 40D10 requires player control. Compare the signed countdown only
    * after the second sample, even if both values imply "ready". */
-  if(r->mode!=2||!r->driver.epoch)return 0;
-  out->driver=r->driver;
+  if(r->mode!=2)return 0;
+  if(r->driver.epoch)out->driver=r->driver;
+  else if(!GscVehicleReloadDriver(r,out->health,&out->driver,&out->driverLife))return 0;
   memcpy(&out->raw,&r->record.fireTime,4);
   return 1;
  }

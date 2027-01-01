@@ -41,6 +41,18 @@ static int GscVehicleSeatProof(const GscVehicleRow *r,uint64_t *life,uint64_t *b
     if(binding)*binding=r->driverBinding;
     return 1;
 }
+/* This receipt validates the reload reader only. The seat stays empty
+ * for getVehicleOwner, movement, firing and protection from damage. */
+static int GscVehicleReloadDriver(const GscVehicleRow*r,int health,GscEntityRef*out,uint64_t*life){
+    cod1PlayerLifetime_t current;
+    const GscEntityRef*d=&r->ejectedDriver;
+    if(health>0||r->mode!=2||r->driver.epoch||r->driverLife||r->driverBinding||
+       !r->ejectedLife||d->epoch!=r->owner.epoch||d->slot>=MAX_CLIENTS||!d->generation||
+       g_entities[d->slot].r.ownerNum!=ENTITYNUM_NONE||
+       !G_Cod1PlayerLifetimeRead(d,&current)||current.completion!=r->ejectedLife)return 0;
+    *out=*d;*life=current.completion;
+    return 1;
+}
 static int GscVehicleDriverSampleRead(const GscVehicleRow *r,GscVehicleDriverSample *sample){
     const gentity_t *p;
     const GscEntityRef *q=&r->driver;

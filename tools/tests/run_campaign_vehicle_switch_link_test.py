@@ -82,6 +82,9 @@ static int GscVehiclePreparedAtHealth(const GscVehicleRow*r,int h){
         e->r.contents==GscVehicleContents(r->spawnFlags)&&GscVehicleDriverCurrent(r,e);
 }
 static int GscVehiclePrivate(const void*p,size_t n){return C1V14_Overlap(&row,sizeof(row),p,n);}
+static int GscVehicleReloadDriver(const GscVehicleRow*r,int h,GscEntityRef*out,uint64_t*life){
+ assert(h>0);return 0;
+}
 static int GscVehicleSeatProof(const GscVehicleRow*r,uint64_t*a,uint64_t*b){
  if(r!=&row||!a||!b)return 0;
  *a=*b=r->driver.epoch?r->driver.generation:0;

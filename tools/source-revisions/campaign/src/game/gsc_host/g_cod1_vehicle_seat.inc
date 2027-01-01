@@ -160,6 +160,7 @@ static int GscSeatEnter(GscVehicleSeat *s,char *error,size_t cap){
         memset(r->record.values190+3,0,12);memset(&r->target,0,sizeof(r->target));
     }
     r->mode=2;r->driver=*q;r->driverLife=s->life.completion;r->driverBinding=binding;
+    memset(&r->ejectedDriver,0,sizeof(r->ejectedDriver));r->ejectedLife=0;
     /* The original 0x20000, 0x40000, 0x80000 have unrelated meanings
      * in the donor protocol. The driver and command flags own them. */
     r->driverFollow=0;r->driverBlocked=0;
@@ -257,10 +258,17 @@ static int GscVehicleEject(GscVehicleRow *r,int killed,int (*current)(void *),vo
 int G_Cod1VehicleAfterDeath(const GscEntityRef *owner){
     GscVehicleRow *r=GscVehicleFind(owner);
     GscVehicleKill k;
+    GscEntityRef driver;
+    uint64_t life;
     if(!r||!r->driver.epoch)return 1;
+    driver=r->driver;life=r->driverLife;
     k.owner=r->owner;k.serial=r->serial;k.program=r->program;k.health=GscVehicleHealth(r);
-    return k.health<=0&&GscVehicleKillCurrent(&k)&&GscVehicleEject(r,1,GscVehicleKillCurrent,&k)&&
-           GscVehicleKillCurrent(&k);
+    if(k.health>0||!GscVehicleKillCurrent(&k)||!GscVehicleEject(r,1,GscVehicleKillCurrent,&k)||
+       !GscVehicleKillCurrent(&k))return 0;
+    /* A pending reload waiter can run after damage unlinks the player.
+     * Record only the completed lethal exit, never an ordinary dismount. */
+    r->ejectedDriver=driver;r->ejectedLife=life;
+    return 1;
 }
 
 /* The VM has already enqueued trigger(activator). No use function is

@@ -26,6 +26,8 @@ typedef struct {
  uint64_t weaponEpoch,weaponIncarnation;
  GscEntityRef driver;
  uint64_t driverLife,driverBinding;
+ GscEntityRef ejectedDriver;
+ uint64_t ejectedLife;
  int driverFollow,driverBlocked;
  GscEntityRef owner,children[2],target;C1V14Record record;cod1DObjSummary_t topology;
  /* The constructor installs collision bounds once. A later model can
