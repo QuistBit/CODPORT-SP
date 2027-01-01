@@ -389,6 +389,10 @@ static int PlayerLegacyInvoke(const GscPlayerNativeRequest *input,
        memcmp(&commandBefore,&client->pers.cmd,sizeof(commandBefore))||
        memcmp(&freezeBefore,&cod1PlayerFreezeOwners[request.player.slot],sizeof(freezeBefore)))goto busyRefuse;
     /* No callbacks occur between the final identity check and this commit. */
+    if(request.kind==GSC_PLAYER_GIVE_WEAPON){
+        extern int GscMapPlayerStartupGrant(const GscEntityRef *,int,unsigned);
+        if(!GscMapPlayerStartupGrant(&request.player,weapon,revision))goto busyRefuse;
+    }
     if(request.kind!=GSC_PLAYER_GET_SLOT_WEAPON&&!emptyRemoval){
         client->ps=after;cod1PlayerFreezeOwners[request.player.slot]=freezeAfter;
     }

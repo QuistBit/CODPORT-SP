@@ -109,6 +109,16 @@ void trap_SetConfigstring(int index,const char *value){
  if(scenario==17)cod1PlayerNativeCancelled=1;
 }
 @PUBLISH@
+static int G_Cod1EntityCapture(const gentity_t *ent,GscEntityRef *out){
+ assert(ent==g_entities);*out=owner;return 1;
+}
+#define gscTestSession gscTestItem.session
+#define gscTestId gscTestItem.id
+#define G_Printf(...) ((void)0)
+@INVENTORY@
+#undef G_Printf
+#undef gscTestId
+#undef gscTestSession
 static int cert(uint64_t n){return n==51;}
 static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
  *e=owner;*f=1;return 1;
@@ -141,6 +151,10 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
     "self giveWeapon(\"panzerfaust\");self switchToWeapon(\"panzerfaust\");}";
    else if(scenario==29)text=
     "load(){self giveWeapon(\"panzerfaust\");wait 0.05;self takeWeapon(\"panzerfaust\");}";
+   else if(scenario==30||scenario==32)text=
+    "load(){self giveWeapon(\"kar98k_sniper\");self takeAllWeapons();}";
+   else if(scenario==31)text=
+    "load(){wait 0.05;self giveWeapon(\"kar98k_sniper\");}";
    else if(scenario>=2&&scenario<=8)text=bad[scenario];
   else if(scenario<2)text=
     "load(){precacheItem(\"colt\");"
@@ -207,11 +221,29 @@ static void trial(int stack,int kind){
   gscTestItem.epoch=UINT64_C(0x100000001);gscTestItem.marker_ready=1;
   gscTestItem.registry_revision=CW_RegistryRevision();gscTestItem.fingerprint=CI_Fingerprint();
   gscTestItemInitialization=kind!=18;
+  if(kind>=30)gscTestItem.mode=43;
+  if(kind==32){gscTestItem.startupPlayer=owner;++gscTestItem.startupPlayer.generation;}
   if(kind==19)gscTestItem.registered[weapon]=1;
   if(kind==20)gscTestItem.registry_revision++;
   ok=gsc_session_start(s,id,500,error,sizeof(error));
  }
- if(kind==22){
+ if(kind==30){
+  int def=-1,rifle=0;
+  MUST(ok&&!publications&&PlayerNativeWeapon("kar98k_sniper",&def,&rifle));
+  MUST(!COM_BitCheck(client.ps.weapons,rifle)&&!client.ps.weapon&&gscTestItem.startupWeapons[rifle]);
+  ++owner.generation;
+  MUST(!GscMapInventoryModels(error,sizeof(error))&&!publications);
+  --owner.generation;
+  MUST(GscMapInventoryModels(error,sizeof(error))&&publications==1&&models>0);
+  MUST(gscTestItem.complete[def+1]&&!COM_BitCheck(client.ps.weapons,rifle));
+  MUST(GscMapInventoryModels(error,sizeof(error))&&publications==1);
+ }else if(kind==31){
+  int def=-1,rifle=0;
+  MUST(ok&&PlayerNativeWeapon("kar98k_sniper",&def,&rifle));
+  level.time=550;gscTestItemInitialization=0;
+  MUST(gsc_session_advance(s,id,550,error,sizeof(error))&&!publications);
+  MUST(COM_BitCheck(client.ps.weapons,rifle)&&!gscTestItem.startupWeapons[rifle]);
+ }else if(kind==22){
   MUST(ok&&!publications&&!memcmp(&before,&client.ps,sizeof(before)));
  }else if(kind==29){
   int def=-1,launcher=0,clip;
@@ -255,7 +287,7 @@ static void trial(int stack,int kind){
   MUST(!ok&&*error&&!memcmp(&before,&client.ps,sizeof(before)));
   MUST(publications==(kind>=12&&kind<=17?1:0));
  }
- MUST(switches==(kind==28));
+ MUST(switches==(kind==28||kind==30));
  MUST(!cod1PlayerNativeBusy&&!cod1AmmoInventoryGuard.active&&!gscTestItemBusy);
  MUST(gsc_session_destroy(s,error,sizeof(error)));
  #undef MUST
@@ -264,7 +296,7 @@ int main(void){
  cwTableHost_t bank={NULL,WRCurrent,WRList,WRRead};
  assert(CW_LoadOriginalTable(&bank)==48);
  for(int mode=0;mode<2;mode++){
-   for(int n=0;n<=29;n++)trial(mode,n);
+   for(int n=0;n<=32;n++)trial(mode,n);
    printf("PASS mode=%d slot switch, empty removal, launcher replacement and removal, cached grant and 24 refusals\n",mode);
  }
  return 0;
@@ -294,6 +326,7 @@ def source():
                                         "    if(input->kind==GSC_PLAYER_SET_VIEWMODEL)"))
             .replace("@ITEMS@", extract(items, "typedef struct {", "/* A caller with an immediately proved") +
                      extract(items, "typedef struct {\n    GscTestItemScene lease;", "static int GscTestItemPrepared("))
+            .replace("@INVENTORY@", routine(items, "static int GscMapInventoryModels("))
             .replace("@PUBLISH@", routine(items, "static int GscTestItemTransactionCurrent(") +
                      extract(items, "static int GscTestItemModel(", "static int GscTestItemCarry(")))
 

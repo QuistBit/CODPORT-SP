@@ -3,6 +3,7 @@
  * refuse the operation. Client publication follows complete dependencies and
  * is not a renderer acknowledgement. R108 resource admission is unchanged. */
 #include "../bg_cod1_item_precache.h"
+#include "../bg_cod1_inventory.h"
 #include "../cod1_gsc/gsc_session_clock_r50.h"
 typedef struct {
     GscSession *session;
@@ -10,6 +11,8 @@ typedef struct {
     uint32_t module_id,fingerprint,registry_revision;
     int owned,marker_ready,failed,mode,module_ready;
     unsigned char registered[COD1_ITEM_COUNT],complete[COD1_ITEM_COUNT];
+    GscEntityRef startupPlayer;
+    unsigned char startupWeapons[WP_NUM_WEAPONS];
     char published[COD1_ITEM_STATE_CAPACITY];
 } GscTestItemScene;
 static GscTestItemScene gscTestItem;
@@ -280,6 +283,20 @@ int GscMapPlayerSlotPublish(const GscPlayerNativeRequest *q,int item,char *error
            owner.registry_revision==CW_RegistryRevision()&&owner.registry_revision==gscTestItem.registry_revision&&
            CW_Get(item-1)==weapon&&weapon->hash==hash;
 }
+/* Remember each giveWeapon at commit. The script can remove it again
+ * before the initial inventory is enumerated. This is a dependency of
+ * the map, independent of the player's later inventory. */
+int GscMapPlayerStartupGrant(const GscEntityRef *player,int wp,unsigned revision){
+    GscTestItemScene *scene=&gscTestItem;
+    if(!gscTestItemInitialization||scene->mode!=43)return 1;
+    if(!player||player->slot||!player->generation||player->epoch!=scene->map_epoch||
+       wp<=WP_NONE||wp>=WP_NUM_WEAPONS||!revision||revision!=scene->registry_revision||
+       gscTestItemBusy||scene->failed||!scene->marker_ready||!GscTestItemIdentity(scene)||
+       (scene->startupPlayer.generation&&scene->startupPlayer.generation!=player->generation))return 0;
+    scene->startupPlayer=*player;
+    scene->startupWeapons[wp]=1;
+    return 1;
+}
 static int GscTestItemCarry(int definition,char *error,size_t cap){
     const cwDef_t *d=CW_Get(definition);
     GscPrecacheItemEvent event={0};
@@ -336,13 +353,17 @@ static int GscMapInventoryModels(char *error,size_t capacity){
     int wp;
     if(!player||!G_Cod1EntityCapture(g_entities,&ref)||!G_Cod1PlayerLifetimeRead(&ref,&life)||
        !gsc_session_snapshot(gscTestSession,&snapshot))return 0;
+    if(gscTestItem.startupPlayer.generation&&
+       (gscTestItem.startupPlayer.epoch!=ref.epoch||gscTestItem.startupPlayer.slot!=ref.slot||
+        gscTestItem.startupPlayer.generation!=ref.generation||
+        gscTestItem.registry_revision!=CW_RegistryRevision()))return 0;
     memcpy(owned,player->ps.weapons,sizeof(owned));
     for(wp=1;wp<WP_NUM_WEAPONS;++wp){
         const cwDef_t *weapon;
         GscPrecacheItemEvent registration={0};
         cod1ItemDescriptor_t descriptor;
         int def;
-        if(!COM_BitCheck(player->ps.weapons,wp))continue;
+        if(!gscTestItem.startupWeapons[wp]&&!COM_BitCheck(player->ps.weapons,wp))continue;
         def=CW_WeaponRoot(wp);
         if(def<0)continue; /* No campaign definition for this legacy slot. */
         if(!(weapon=CW_Get(def))||!memchr(weapon->name,0,sizeof(weapon->name))||
