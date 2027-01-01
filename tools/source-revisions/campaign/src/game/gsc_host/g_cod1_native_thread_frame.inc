@@ -8,6 +8,21 @@ static int GscTestNativeFrameError(char*error,size_t cap,const char*text){
 }
 int TrainingCourseClocksBeforeVm(const GscEntityRef*,int,uint64_t,int(*)(void*),void*);
 int TrainingCourseClocksBeforeVmSlice(const GscEntityRef*,int,uint64_t,int(*)(void*),void*,int,int(*)(void));
+/* Queue deadlines use Session-relative time. The actor host reads the
+ * physical level clock. Confirm both views of the same open frame. */
+int G_Cod1MapDisarmedRunFrame(const GscEntityRef*ref,uint64_t serial,uint64_t runtime,uint64_t catalog,
+ uint64_t selection,uint64_t frame,int logical){
+ extern int G_Cod1MapDisarmedRun(const GscEntityRef*,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int);
+ GscSessionTiming s;
+ GscR237FrameView v;
+ return gscTestSession&&gscTestId&&gsc_session_timing(gscTestSession,&s)&&
+    s.session_id==gscTestId&&s.busy&&!s.has_error&&s.state==GSC_SESSION_RUNNING&&
+    s.origin_host_ms>=0&&s.last_host_ms==level.time&&s.logical_ms==logical&&
+    s.last_host_ms-s.origin_host_ms==logical&&
+    gsc_session_r237_frame_view(gscTestSession,gscTestId,&v)&&v.frame_open&&
+    v.frame_generation==frame&&v.host_now_ms==logical&&v.vm_bucket_ms<logical&&
+    G_Cod1MapDisarmedRun(ref,serial,runtime,catalog,selection,frame,level.time)==1;
+}
 static int FoleyPrivateBeforeVm(int now,uint64_t generation,int resume,int (*expired)(void)){
  GscR237FrameView view;
  GscSessionTiming session;

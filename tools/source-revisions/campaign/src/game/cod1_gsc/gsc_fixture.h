@@ -3083,6 +3083,9 @@ typedef struct {
  /* Returns1 on real prefix, writes explicit frontier1/2 (presence derives
   * solely from that closed mapping). Exact normal13590 then absent/pop9. */
  int(*normal_update)(void*,const GscActorControllerRequest*,int*,char*,size_t,int(*)(void*),void*);
+ /* Optional map-owned read, bound with the controller before start.
+  * A standalone VM has no physical actor clock to consult. */
+ int(*disarmed_run_frame)(const GscEntityRef*,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int);
 } GscActorScriptedControllerHost;
 enum {GSC_ACTOR_CONTROLLER_STATE9_TAIL_HELD=1,GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD=2};
 enum {GSC_ACTOR_MAIN_ACTIVE=1,GSC_ACTOR_MAIN_SEQUENCE_ENDED=2};

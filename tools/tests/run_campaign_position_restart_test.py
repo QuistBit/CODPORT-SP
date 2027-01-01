@@ -673,6 +673,44 @@ int main(int argc,char**argv){
   detached.spawnCompletion.operation=0;assert(!POSITION());detached.spawnCompletion.operation=84;
   detached.alive=0;assert(!POSITION());detached.alive=1;
   assert(POSITION());
+  /* The first vector may precede the vehicle's unlink. The linked
+   * REPLACE keeps the same disarmed record on both position reads. */
+  {
+   const cod1ActorRecord_t saved=*a;
+   C1MapGoalOwner first,check;
+   GscEntityRef*parent=&cod1EntityLinks[lease.entity.slot].parent;
+   *a=detached;a->scriptedAux.link=FRESH_LINK_ATTACHED;
+   *parent=rec.parent=(GscEntityRef){lease.entity.epoch,241,7};
+   cod1GenericMapOwner.program=19;cod1GenericMapOwner.epoch=lease.entity.epoch;
+   cod1ScriptedResources.revision=rec.resources;r->used=1;
+   assert(ActorMapCaptureGoalOwner(&lease,&first,1)==1&&first.record==&rec);
+   assert(ActorMapCaptureGoalOwner(&lease,&check,0)<0);
+   cod1ActorGoalBusy=1;
+#define READ_VECTOR() (ActorMapCaptureGoalOwner(&lease,&check,1)==1)
+   assert(READ_VECTOR()&&!memcmp(&first,&check,sizeof(first)));
+   DENY(READ_VECTOR(),parent->generation);DENY(READ_VECTOR(),rec.parent.slot);
+   DENY(READ_VECTOR(),rec.parent.epoch);DENY(READ_VECTOR(),expiredLink);
+   DENY(READ_VECTOR(),pending->detached);DENY(READ_VECTOR(),pending->record);
+   DENY(READ_VECTOR(),pending->aux);DENY(READ_VECTOR(),a->critical.commands[0].operation);
+   DENY(READ_VECTOR(),a->goal.assignment);DENY(READ_VECTOR(),a->initialGoalAssignment);
+   DENY(READ_VECTOR(),a->positionAssignment);DENY(READ_VECTOR(),a->pathGraphReceipt);
+   DENY(READ_VECTOR(),a->combat.active);DENY(READ_VECTOR(),s->rawGoal.node0040);
+   DENY(READ_VECTOR(),a->mapPath.push.selection);DENY(READ_VECTOR(),rec.updated);
+   assert(READ_VECTOR()&&!memcmp(&first,&check,sizeof(first)));cod1ActorGoalBusy=0;
+   a->goal.changed=a->goal.assignment=a->positionAssignment=a->goalGraphReceipt=1;
+   assert(!READ_VECTOR()&&!a->initialGoalAssignment&&ActorMapRestartPosition(&lease,a));
+   before=stage=*a;o.recordBefore=rec;
+   assert(ActorControllerRecordDomain(&o,a)&&ActorMapReplaceRow(&o,&stage));
+   DENY(ActorControllerRecordDomain(&o,a),before.positionAssignment);
+   DENY(ActorControllerRecordDomain(&o,a),before.initialGoalAssignment);
+   DENY(ActorMapRestartPosition(&lease,a),a->mapPath.push.heldNode);
+   DENY(ActorMapRestartPosition(&lease,a),a->turretMount.claimedNode40);
+   a->goal.assignment=a->positionAssignment=2;
+   assert(!ActorMapRestartPosition(&lease,a));
+   *a=before=stage=saved;*parent=rec.parent=(GscEntityRef){0};o.recordBefore=rec;r->used=0;
+#undef READ_VECTOR
+   puts("PASS first passenger position during queued replacement, unchanged parent and restart");
+  }
   detached.goal.assignment=detached.positionAssignment=detached.goalGraphReceipt=1;
   assert(!POSITION()&&ActorMapRestartPosition(&lease,&detached));
 #undef POSITION

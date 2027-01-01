@@ -3070,7 +3070,8 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
         }
     }
     if(s->r243_controller_enabled){
-        GscActorScriptedControllerHost h={s,session_controller_init,session_controller_select,session_controller_step,session_controller_update};
+        GscActorScriptedControllerHost h={s,session_controller_init,session_controller_select,session_controller_step,session_controller_update,
+            s->r243_controller.disarmed_run_frame};
         if(!gsc_runtime_select_r243_controller_with_cleanup(s->runtime,&h,s->r243_select_with_cleanup?session_controller_select_with_cleanup:NULL))
             return session_failed(s,"scripted controller runtime binding refused",err,cap);
     }

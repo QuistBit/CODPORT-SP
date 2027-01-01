@@ -83,9 +83,11 @@ static int FoleyPrivateInitReturn(void *user, const GscActorInitReturnRequest *q
     if(!accepted||g_debugMove.integer)G_Printf("[Foley private] ordinary init GAME returned=%d\n", accepted);
     return accepted;
 }
+extern int G_Cod1MapDisarmedRunFrame(const GscEntityRef*,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int);
 static const GscActorScriptedControllerHost *FoleyPrivateController(void) {
     foleyPrivateController = *G_Cod1ActorScriptedControllerHost();
     foleyPrivateController.init_return = FoleyPrivateInitReturn;
+    foleyPrivateController.disarmed_run_frame = G_Cod1MapDisarmedRunFrame;
     return &foleyPrivateController;
 }
 static int GscTestTurretStorageProtected(const void*p,size_t n){

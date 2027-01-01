@@ -30,9 +30,15 @@ typedef struct {
  int enemyKnown;GscEntityRef enemy;
  struct {int team;float cell0020,goalradius;} defaults;
 } cod1SentientRecord_t;
+enum {COD1_DOBJ_MODELS_MAX=8};
+typedef struct {char model[32],tag[32];} cod1DObjModel_t;
+typedef struct {int descriptorCount;cod1DObjModel_t descriptors[COD1_DOBJ_MODELS_MAX];} cod1ActorModelComposition_t;
 typedef struct {
+ int modelBusy,modelMethodBusy;
+ struct {int present,busy;struct {int skippedCount,modelCount;} summary;} dobj;
+ cod1ActorModelComposition_t modelComposition;
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,stationaryGoalTick,alive,pathPlanning;
- struct {int linked;} spatial;
+ struct {int linked,busy;} spatial;
  struct {struct {float origin[3];}entity;} nativeData;
  unsigned suppressionPlanes[4];
  uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment,positionAssignment;
@@ -170,11 +176,11 @@ typedef struct {
 } C1MapGoalOwner;
 static cod1ActorRecord_t cod1Actors[1];
 static C1GARecord cod1GenericActors[1];
-static struct {struct {uint64_t revision;}tree;} cod1ActorXAnim[1];
+static struct {struct {uint64_t revision;}tree;uint64_t identity;} cod1ActorXAnim[1];
 static struct {uint64_t revision,epoch;int busy;} cod1LocoResources={39};
 static int cod1ActorGoalCancelled;
 static uint64_t cod1GenericMapPeer=4;
-static struct {int time,previousTime;}level={1200,1150};
+static struct {int time,previousTime,spawning,restarted;}level={1200,1150};
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){return 0;}
 #define G_Cod1GscMapPathPartial(l,t,f) 0
 static struct {struct {int linked;float currentOrigin[3];}r;} g_entities[32];
@@ -259,6 +265,46 @@ static const char*rejectedClaim;
 #define G_Printf(format,id,time,reason,...) ((void)(rejectedClaim=(reason)))
 @COMMAND@
 #undef G_Printf
+static int cod1EntityActive=1,cod1EntityReady=1,lookValid=1;
+static int ActorGoalLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ *l=cod1GenericActors->lease;
+ return ActorRefEqual(ref,&l->entity);
+}
+static int ActorMapLookModel(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return lookValid&&l->serial==a->serial;
+}
+#define Q_stricmp _stricmp
+@DISARM@
+static int handoffs;
+static void check_disarmed_run(const C1ControllerOperation*o){
+ cod1ActorRecord_t*a=cod1Actors,saved=*a;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ uint64_t selection=m->selectionSerial,frame=o->q.step.frame_generation;
+ uint64_t identity=cod1ActorXAnim->identity;
+ const cod1ActorLease_t*l=&o->lease;
+ if(m->currentSource!=2)return;
+ a->rawGoalCell078f=1;cod1ActorXAnim->identity=o->treeOwnerIdentity;
+ a->dobj.present=1;a->dobj.summary.modelCount=a->modelComposition.descriptorCount=2;
+ strcpy(a->modelComposition.descriptors[0].model,"body");
+ strcpy(a->modelComposition.descriptors[1].model,"head");
+#define CHECK_HELD() G_Cod1MapDisarmedRun(&l->entity,l->serial,m->runtime,m->catalog,selection,frame,level.time)
+#define BAD_HELD(x) do{++(x);assert(!CHECK_HELD());--(x);}while(0)
+ assert(CHECK_HELD());handoffs++;
+ BAD_HELD(selection);BAD_HELD(frame);BAD_HELD(a->rawGoalCell078f);BAD_HELD(a->scriptedAux.link);
+ BAD_HELD(a->critical.commands[0].operation);BAD_HELD(a->critical.commands[0].state);
+ BAD_HELD(a->critical.command_count);BAD_HELD(a->turretMount.currentTop);BAD_HELD(a->mapPath.frame);
+ BAD_HELD(a->scriptedController.currentSource);BAD_HELD(a->modelBusy);BAD_HELD(a->spatial.busy);
+ BAD_HELD(a->dobj.summary.skippedCount);BAD_HELD(a->modelComposition.descriptorCount);
+ BAD_HELD(a->scriptedAux.admitted);BAD_HELD(cod1ActorXAnim->identity);
+ currentLink=0;assert(!CHECK_HELD());currentLink=1;
+ lookValid=0;assert(!CHECK_HELD());lookValid=1;
+ a->rawGoalCell078f=0;assert(!CHECK_HELD());a->rawGoalCell078f=1;
+ strcpy(a->modelComposition.descriptors[1].tag,"tag_weapon_left");assert(!CHECK_HELD());
+ strcpy(a->modelComposition.descriptors[1].tag,"TAG_WEAPON_RIGHT");assert(!CHECK_HELD());
+ *a=saved;cod1ActorXAnim->identity=identity;
+#undef CHECK_HELD
+#undef BAD_HELD
+}
 static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_t*owner){
  cod1ActorRecord_t saved=*cod1Actors,*a=cod1Actors;
  C1FaceFrame f=cod1FaceFrames[0];
@@ -302,6 +348,7 @@ static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_
  assert(!strcmp(rejectedClaim,"session"));
  sessionAccept=1;
  a->scriptedAux.link=FRESH_LINK_ATTACHED;currentLink=1;
+ check_disarmed_run(o);
  assert(ActorMapPathCommandCurrent(&cmd,0)&&ActorMapPathCommandCurrent(&cmd,1));
  currentLink=0;assert(!ActorMapPathCommandCurrent(&cmd,1));
  a->scriptedAux.link=FRESH_LINK_UNATTACHED;
@@ -512,6 +559,26 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   BAD_AIM(cod1Actors->scriptedController.timer28);BAD_AIM(cod1Actors->mapPath.category);
   BAD_AIM(cod1Actors->scriptedAux.prefix);BAD_AIM(cod1Actors->combat.receipt);
   if(search){
+   cod1ActorRecord_t rider=a;
+   rider.scriptedController.currentSource=rider.mapPath.source=GSC_MAP_CUSTOM;
+   rider.scriptedController.timer28=210;rider.mapPath.category=4;
+   rider.scriptedAux.link=FRESH_LINK_ATTACHED;rider.turretMount.currentTop=1;
+   rider.turretMount.currentStack[1]=10;rider.critical.commands[0].operation=1;
+   assert(ActorMapClosingAim(&rider));
+#define BAD_RIDER(v) do{++(v);assert(!ActorMapClosingAim(&rider));--(v);}while(0)
+   BAD_RIDER(rider.scriptedController.timer28);
+   BAD_RIDER(rider.mapPath.category);
+   BAD_RIDER(rider.turretMount.currentTop);
+   BAD_RIDER(rider.turretMount.currentStack[0]);
+   BAD_RIDER(rider.turretMount.currentStack[1]);
+   BAD_RIDER(rider.scriptedAux.link);
+   BAD_RIDER(rider.critical.command_count);
+   BAD_RIDER(rider.critical.commands[0].operation);
+   BAD_RIDER(rider.critical.commands[0].state);
+   BAD_RIDER(rider.mapPath.goal);
+   BAD_RIDER(rider.pathGraphReceipt);
+   BAD_RIDER(rider.defaults.pathWords[0x380/4]);
+#undef BAD_RIDER
    BAD_AIM(cod1Actors->mapPath.goal);BAD_AIM(cod1Actors->pathGraphReceipt);
    BAD_AIM(cod1Actors->defaults.pathWords[0x380/4]);BAD_AIM(cod1Actors->turretMount.currentTop);
    BAD_AIM(cod1Actors->defaults.allocation.cell0120);BAD_AIM(cod1Actors->combat.enemy.generation);
@@ -1193,7 +1260,7 @@ static void first_visit(void){
  }
  assert(tracked==accepted);
  puts("PASS 256 first and repeated held SELECT owners with an outgoing assignment");
- assert(pushNodeCount==512);
+ assert(pushNodeCount==512&&handoffs>0);
  puts("PASS 512 moving and arrived combat routes reassigned between a scripted PUSH and ENTER 9");
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
  printf("PASS 768 goal and 768 combat PUSH transitions, 512 arrival replacements, area carry, record retargeting and POP to the same base\n");
@@ -1529,7 +1596,9 @@ def main():
         function(ready, "ActorMapRunningGoalSnapshot") + "\n" + function(ready, "ActorMapNodeGoalCapture") + "\n" +
         function(ready, "ActorMapFollowCapture") + "\n" +
         function(route, "ActorMapScriptedResumeOwner"))
-    code = code.replace("@COMMAND@", function(controller, "ActorMapSearchAimPush") +
+    eyes = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_look_host.inc").read_text(encoding="utf-8")
+    code = code.replace("@DISARM@", function(eyes, "ActorMapEmptyHands") + "\n" + function(eyes, "G_Cod1MapDisarmedRun"))
+    code = code.replace("@COMMAND@", function(controller, "ActorMapClosingAim") +
                         "\n" + function(route, "ActorMapPathCommandCurrent"))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

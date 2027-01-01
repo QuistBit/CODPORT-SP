@@ -637,7 +637,7 @@ static int ActorMapCaptureGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
     !m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||m->currentSource!=4||
     m->force250||m->resumed4||!m->selectionSerial||!m->lastSelectionFrame||
     a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.record!=FRESH_AUX_OWNED||
-    (!passenger&&a->scriptedAux.link!=FRESH_LINK_UNATTACHED)||
+    (!passenger&&!(position&&queued)&&a->scriptedAux.link!=FRESH_LINK_UNATTACHED)||
     !r->used||!r->notify||!p||!p->present||!p->revision||!p->mapSlot||!p->mapRegistration||
     p->mapSelection!=m->selectionSerial||!p->mapIdentity||p->mapIdentity!=r->notify->ownerIdentity||
     (passenger&&!ActorMapLinkedNode(l,a,r,p))||
@@ -935,11 +935,18 @@ static int ActorMapMovementBeforePush(const cod1ActorLease_t*l,const cod1ActorRe
         selected&&frame>selected&&frame-selected==1&&
         ActorMapRouteScriptOwner(l,a,NULL,frame,tree,program,0);
 }
-/* A search that just retired its path can still finish the aim it
- * began with SetAimAnims before the scripted action enters. The
- * caller also checks the movement owner and the instruction receipt. */
-static int ActorMapSearchAimPush(const cod1ActorRecord_t*a){
+/* A search or a linked gunner can finish the aim it began with
+ * SetAimAnims before the scripted action enters. The caller also
+ * checks the exact movement owner and instruction receipt. */
+static int ActorMapClosingAim(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*c=&a->scriptedController;
+ if(c->currentSource==GSC_MAP_CUSTOM)
+  return a->scriptedAux.link==FRESH_LINK_ATTACHED&&a->turretMount.currentTop==1&&
+      a->turretMount.currentStack[0]==2&&a->turretMount.currentStack[1]==10&&
+      a->mapPath.category==4&&c->timer28==210&&a->mapPath.goal==a->goal.assignment&&
+      a->critical.command_count==1&&a->critical.commands[0].operation==1&&
+      a->critical.commands[0].state==9&&!a->pathGraphReceipt&&
+      !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
  return c->currentSource==GSC_MAP_REACQUIRE&&!a->turretMount.currentTop&&
      a->turretMount.currentStack[0]==2&&a->mapPath.category==2&&
      (c->timer28==208||c->timer28==210)&&a->mapPath.goal==a->goal.assignment&&
@@ -1016,10 +1023,13 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
      ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0);
  if(a->scriptedAux.link==FRESH_LINK_ATTACHED||
     (a->scriptedAux.link==FRESH_LINK_UNATTACHED&&combatNode)){
-  /* Combat may have supplied the first position without a scripted
-   * goal. Only the suspended, linked combat visit owns that position. */
+  /* A linked idle may receive its first vector after INIT while a
+   * replacement is queued. A live-record write has no INIT serial.
+   * Combat may instead have populated the position without a script. */
   const int initialPosition=!a->goal.assigned&&
      ((a->initialGoalAssignment==a->goal.assignment&&a->positionAssignment==a->goal.assignment)||
+      (base==4&&a->goal.assignment==1&&a->positionAssignment==1&&!a->initialGoalAssignment&&
+       !a->mapPath.push.selection&&!a->mapPath.push.heldNode&&!a->turretMount.claimedNode40)||
       (base==2&&a->combat.active&&a->goal.assignment==1&&
        !a->initialGoalAssignment&&!a->positionAssignment));
   if((!combatNode&&!(spawned&&(initialNode||initialPosition)))||

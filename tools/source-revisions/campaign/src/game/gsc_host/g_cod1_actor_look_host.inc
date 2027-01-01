@@ -1003,6 +1003,29 @@ static int ActorMapEmptyHands(const cod1ActorRecord_t*a){
  }
  return 1;
 }
+/* The VM has matched the detached hand weapon to a sleeping run MAIN
+ * and the returned INIT. Recheck the live link, arrival, model, route
+ * and queued PUSH on that same selection before delaying its wake. */
+int G_Cod1MapDisarmedRun(const GscEntityRef*ref,uint64_t serial,uint64_t runtime,uint64_t catalog,
+ uint64_t selection,uint64_t frame,int now){
+ cod1ActorLease_t lease;
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ if(!ref||!serial||!runtime||!catalog||!selection||!frame||now!=level.time||
+    !cod1EntityActive||!cod1EntityReady||level.spawning||level.restarted||
+    ref->epoch!=cod1EntityEpoch||!ActorGoalLease(ref,&lease)||lease.serial!=serial||
+    lease.actorIndex>=COD1_ACTOR_CAPACITY||!ActorRefEqual(&lease.entity,ref))return 0;
+ a=cod1Actors+lease.actorIndex;m=&a->scriptedController;
+ return m->runtime==runtime&&m->catalog==catalog&&m->selectionSerial==selection&&
+    m->currentSource==2&&a->mapPath.category==1&&!a->mapPath.kind&&a->rawGoalCell078f==1&&
+    !a->turretMount.currentTop&&a->turretMount.currentStack[0]==2&&
+    a->critical.command_count==1&&a->critical.commands[0].operation==2&&
+    a->critical.commands[0].state==9&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
+    !a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&
+    ActorMapEmptyHands(a)&&ActorMapLookModel(&lease,a)&&
+    ActorMapMovementBeforePush(&lease,a,frame,cod1ActorXAnim[lease.actorIndex].identity,
+                                cod1GenericMapOwner.program);
+}
 static int ActorMapReacquireFire(C1MapPoseCall*p,const cod1ActorLease_t*target,int*answer,char*error,size_t cap){
  const cod1ActorLease_t*l=&p->clock.owner.lease;
  const int now=p->request.now;

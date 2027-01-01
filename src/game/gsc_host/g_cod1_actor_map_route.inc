@@ -1267,7 +1267,7 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
        * Its last trigger wake can precede a scripted PUSH or REPLACE.
        * The movement owner below still checks the exact queued state,
        * stationary combat or search action, route, tree and next frame. */
-      (m->lookNodes&&(ActorCustomCoverPush(a)||c->currentSource==GSC_MAP_COMBAT||ActorMapSearchAimPush(a))&&
+      (m->lookNodes&&(ActorCustomCoverPush(a)||c->currentSource==GSC_MAP_COMBAT||ActorMapClosingAim(a))&&
        ActorMapTriggerAim(m)))&&
      m->bank.epoch==m->lease.entity.epoch&&
      ActorMapMovementBeforePush(&m->lease,a,dispatch,cod1FaceFrames[i].identity,m->bank.program))||

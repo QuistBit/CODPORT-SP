@@ -174,6 +174,8 @@ static int r243_routed_prefix(GscRuntime*r,const Value*receiver,
  if(!execute_entity_values_map_r243(r,&entry,&target,&map,owned,6,&run))goto done;
  if(run.status!=GSC_ENTITY_ENTRY_RETURNED){rfail(r,line,"original scripted init did not return after native prefix");goto done;}
 #ifdef GAMEDLL
+ if(r->r243_disarm_frame&&r->r243_disarm_frame==r->r237_frame_generation)
+  r243_run_scripted(r,&target,admitted);
  G_Printf("[Foley private] original scripted init returned slot=%u gen=%u ordinal=%u admitted=%d argc=%d\n",q.entity.slot,q.entity.generation,q.animation.ordinal,admitted,q.argc);
 #endif
  ok=1;goto done;

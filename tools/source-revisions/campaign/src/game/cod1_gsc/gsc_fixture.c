@@ -447,6 +447,10 @@ typedef struct GscBoundMap {uint64_t identity,runtime_identity;const GscProgram 
 typedef struct {
  int used,initial_stop,ordinary_source;GscEntityRef entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame;
  uint64_t resumed_generation,death_endon_receipt,sequence_end_receipt;
+#ifdef GAMEDLL
+ /* Valid only for this retained run and its original sleep key. */
+ struct {uint64_t frame,insertion;int wake,admitted;} disarm;
+#endif
  Task*task;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map;
  GscActorCallable custom; /* animcustom identity, never an ordinary source index */
 } R243ControllerMainOwner;
@@ -578,6 +582,9 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     int notify_untracked;
                     GscEntityCollectionHost collections; int arrays_enabled, results_enabled, event_payloads_enabled;
                     int sparse_numeric_arrays_enabled,owned_numeric_delete_enabled,r238_array_value_cow_enabled,r239_mixed_scalar_equality_enabled;int r243_thread_start_enabled,r243_same_bucket_wait_enabled;unsigned r243_thread_start_depth;int r243_scripted_prefix_enabled,r243_scripted_init_fn;GscActorScriptedPrefixHost r243_scripted_prefix;GscActorScriptedStartHost r243_scripted_start;int r243_scripted_start_enabled;const void *active_scripted_start,*active_scripted_prefix;GscActorScriptedStartHost r243_scripted_stop;GscActorScriptedControllerHost r243_controller;GscControllerSelectWithCleanup r243_select_with_cleanup;int r243_controller_enabled,r243_controller_busy,r243_controller_callback_busy;uint64_t r243_next_main_receipt;R243ControllerMainOwner r243_controller_main[32];GscThreadEntityAuthorityHost r243_thread_entities;int r243_thread_entities_enabled;
+#ifdef GAMEDLL
+                    uint64_t r243_disarm_frame;
+#endif
                     GscEntityPredicateHost predicates; int predicates_enabled;
                     GscActorSpawnHost actor_spawners; int actor_spawners_enabled, function_refs_enabled;unsigned char function_admission[MAX_FUNCS],verified_function_closure[MAX_FUNCS];uint64_t function_admission_token;
                     Task *actor_spawn_preparing;uint64_t actor_spawn_preparing_serial;
@@ -658,6 +665,10 @@ static int r237_queue_available(GscRuntime *,int,int);
 static int r237_queue_offer(GscRuntime *,Task *,int,int);
 static int r237_timed_wait(GscRuntime *,Task *,const Value *,int);
 static int r237_bootstrap_drain(GscRuntime *);
+#ifdef GAMEDLL
+static void r243_run_attachment(GscRuntime*,const Value*,int,const Value*,int);
+static void r243_run_scripted(GscRuntime*,const GscEntityExecutionCertificate*,int);
+#endif
 
 /* This is a deliberately tiny, case-sensitive fixture registry, not a list
  * of CoD1 natives. Every registered name has one calling context, exact
@@ -8696,6 +8707,9 @@ int gsc_advance(GscRuntime *r,int now_ms) {
     endon_collect_retired(r);
     return array_collect_safe_point(r);
 }
+#ifdef GAMEDLL
+#include "gsc_vm_run_handoff.inc"
+#endif
 #include "gsc_vm_r237_frame_buckets.inc"
 #include "gsc_vm_entity_inheritance.inc"
 #define C1_VM_STACK_OWNER_GAP 1

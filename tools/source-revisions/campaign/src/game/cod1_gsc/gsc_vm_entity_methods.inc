@@ -166,5 +166,9 @@ static int entity_method_invoke(GscRuntime *r,const Value *receiver,int descript
     if(!entity_task_current(r)){r->entity_method_busy=0;return !r->error[0];}
     if(ok!=1){r->entity_method_busy=0;return rfail(r,line,"native entity method refused: %s",error);}
     finished=entity_method_finish(r,&owner,line);r->entity_method_busy=0;
+#ifdef GAMEDLL
+    if(finished==1&&r->map_actor_animations_enabled)
+        r243_run_attachment(r,receiver,method,args,argc);
+#endif
     return finished==1||finished==-2;
 }

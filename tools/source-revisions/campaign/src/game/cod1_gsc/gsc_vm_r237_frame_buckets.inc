@@ -84,6 +84,9 @@ static int r237_timed_wait(GscRuntime *r,Task *t,const Value *value,int line){
 #include "gsc_vm_r237_breakdown55.inc"
 static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t stamp,GscR237Profile53 *p){
  int ok;uint64_t t;
+#ifdef GAMEDLL
+ const uint64_t insertion=chosen->r237_insertion;
+#endif
   if(!stack_wait_queue_resume(r,chosen,stamp))return 0;
   r237_queue_take(r,chosen);
   t=r237_profile_begin53(p);
@@ -91,6 +94,13 @@ static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t 
   if(ok&&!r237_owner_current(r,stamp))ok=rfail(r,0,"R237 time-root changed during queued certificate callbacks");
   r237_profile_end53(p,GSC53_TASK_GUARD,t);
   if(!ok)return 0;
+#ifdef GAMEDLL
+  if(r->r243_disarm_frame&&r->r243_disarm_frame==r->r237_frame_generation&&
+     chosen->status==TASK_SLEEP&&chosen->retained_owner_refs&&chosen->map_path_main==chosen->serial){
+   int hold=r243_run_handoff(r,chosen,stamp,insertion);
+   if(hold)return hold>0;
+  }
+#endif
   if(chosen->status!=TASK_DEAD){
    const uint64_t dispatched_serial=chosen->serial;
    array_task_ready(r,chosen);

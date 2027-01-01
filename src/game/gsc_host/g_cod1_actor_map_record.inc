@@ -348,15 +348,18 @@ static int ActorMapDetachedNode(const cod1ActorLease_t*l,const cod1ActorRecord_t
     a->turretMount.currentStack[0]==4&&ActorMapScriptedBase(l,a)&&
     ActorMapQueuedRebind(l,a,r,n);
 }
-/* An unparented spawned actor can receive its first position while
- * the next idle animation is queued. Pin the outgoing disarmed leaf
- * without consuming REPLACE or treating this as a passenger unlink. */
+/* A spawned actor can receive its first position while the next idle
+ * animation is queued, even before leaving a vehicle. Pin the outgoing
+ * disarmed leaf and the same parent without consuming REPLACE or unlink. */
 static int ActorMapQueuedPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  const C1GARecord*r,const C1NormalRecord*n){
  const C1MapQueued*q=&cod1MapTrees.projection[l->actorIndex].queued;
  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
- return !q->detached&&!n->parent.epoch&&!n->parent.slot&&!n->parent.generation&&
-    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&EntityLinkScripted(a)&&
+ const int attached=a->scriptedAux.link==FRESH_LINK_ATTACHED;
+ return !q->detached&&EntityLinkScripted(a)&&
+    (attached?(n->parent.epoch==l->entity.epoch&&
+      ActorRefEqual(&n->parent,&cod1EntityLinks[l->entity.slot].parent)):
+      (a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!n->parent.epoch&&!n->parent.slot&&!n->parent.generation))&&
     a->alive&&a->spawnCompletion.operation&&a->spawnCompletion.serial==l->serial&&
     a->dynamicTargetApplied&&!a->placedTargetApplied&&
     !a->goal.assignment&&!a->goal.assigned&&!a->positionAssignment&&!a->initialGoalAssignment&&
