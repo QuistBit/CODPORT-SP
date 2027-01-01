@@ -1030,8 +1030,14 @@ static int ActorDeathLifetime(const cod1ActorRecord_t*a){
         a->damageAttacker.owner.epoch!=a->owner.epoch||
         (!a->damageAttacker.serial&&(!a->damageAttacker.owner.slot||
           a->damageAttacker.owner.slot>=ENTITYNUM_WORLD||!a->damageAttacker.owner.generation)))||
-       a->turretMount.currentTop||a->critical.top||a->critical.stack[0]!=6)return 0;
-    if(base==6)return !a->critical.command_count;
+       a->turretMount.currentTop||a->critical.stack[0]!=6)return 0;
+    if(base==6)return !a->critical.top&&!a->critical.command_count;
+    /* A final stance transition can enter a critical section before
+     * SET 6 runs. With +2a4 clear, 4DEA0 retains only SET 6, but 4E060
+     * still records the planned 8. The consumer copies back the actual
+     * stack after SET 6. No second command or installed overlay is valid. */
+    if(a->critical.top&&
+       (a->critical.top!=1||a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
     return base>=1&&base<=11&&a->critical.command_count==1&&
         a->critical.commands[0].operation==1&&a->critical.commands[0].state==6;
 }

@@ -325,6 +325,25 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
   DENY_POSE(f->done,1);DENY_POSE(f->nextNote,1);DENY_POSE(f->count,1);DENY_POSE(f->frame,11);
   DENY_POSE(m->lastSelectionFrame,8);DENY_POSE(m->selectionSerial,94);DENY_POSE(poseOwned,3);
   assert(!strcmp(a->scriptStrings.pose,"stand")&&WRITE_POSE);
+  {
+   const cod1ActorRecord_t saved=*a;
+   cod1ActorLease_t lease;
+   assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+   assert(a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+          a->critical.command_count==1&&a->critical.commands[0].operation==1&&
+          a->critical.commands[0].state==6&&ActorMapPendingCommand(a,NULL));
+   assert(ActorClockLease(&ref,&lease)&&G_Cod1BspLinkedOwner(&lease)&&!ActorGoalLease(&ref,&lease));
+#define DENY_OVERLAY(field,value) do{int old=(field);(field)=(value); \
+    assert(!ActorDeathLifetime(a)&&!ActorMapPendingCommand(a,NULL));(field)=old;}while(0)
+   DENY_OVERLAY(a->critical.stack[1],7);DENY_OVERLAY(a->critical.top,2);
+   DENY_OVERLAY(a->critical.command_count,2);DENY_OVERLAY(a->critical.command_count,0);
+   DENY_OVERLAY(a->critical.commands[0].state,8);DENY_OVERLAY(a->critical.commands[0].operation,2);
+   DENY_OVERLAY(a->turretMount.currentTop,1);DENY_OVERLAY(a->damageLocation230,0);
+#undef DENY_OVERLAY
+   a->turretMount.currentStack[0]=6;a->critical.command_count=0;
+   assert(!ActorDeathLifetime(a));a->critical.top=0;assert(ActorDeathLifetime(a));
+   *a=saved;
+  }
   puts("PASS interrupted combat stance while SET 6 is pending on the current STEP");
   f->done=1;f->open=0;
   poseOwned=1;*a=combat;

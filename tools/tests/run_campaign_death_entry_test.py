@@ -482,6 +482,11 @@ int main(void){
    m->nativeClass268=a->mapPath.kind=1;
    if(!claim&&!i&&!j&&!k&&category==1){
     const int previous=m->currentSource;
+    /* An outgoing pose can still request state 8. The zero life word
+     * keeps SET 6 as the only operation. Check the real consumer below. */
+    assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+    assert(a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+           a->critical.command_count==1&&ActorMapPendingCommand(a,NULL));
     if(base==1)pendingNamedLeaf(a);
     for(int gait=1;gait<=3;++gait){
      m->currentSource=a->mapPath.source=gait;
