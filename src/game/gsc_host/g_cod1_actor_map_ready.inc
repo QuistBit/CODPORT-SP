@@ -575,9 +575,11 @@ static int ActorMapWallRetired(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const unsigned hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
  const int base=a->combat.active?2:4;
- /* 5B136 rechecks a missing approach before 59F50 chooses the next
-  * combat action. A sidestep or a cover order has a different owner. */
- if(a->combat.active&&(m->timer28!=215||a->turretMount.claimedNode40||a->combat.coverRoot||
+ /* 5B136 rechecks a missing approach. For an unclaimed search step
+  * retired against world geometry, 5AE40 also consumes an empty path
+  * on the next visit. No movement or claimed observation point here. */
+ if(a->combat.active&&((m->timer28!=215&&(m->timer28!=211||hit!=2046))||
+    a->turretMount.claimedNode40||a->combat.coverRoot||
     a->combat.receipt!=a->goalGraphReceipt||!ActorMapCombatGaitSelection(a)))return 0;
  return a->alive&&!a->pathPlanning&&!a->pathGraphReceipt&&
    a->goalGraphReceipt&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&

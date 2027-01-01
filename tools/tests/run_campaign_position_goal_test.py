@@ -19,7 +19,8 @@ typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex;uint64_t serial;} cod1ActorLease_t;
 typedef struct {GscEntityRef ref;uint64_t actorSerial;} C1ContactOwner;
 static int ActorContactCurrent(unsigned hit,const C1ContactOwner*c){
- return hit==2046?!c->ref.epoch:hit==37&&c->ref.slot==37&&c->ref.epoch==8&&c->ref.generation==4;
+ return hit==2046?(!c->ref.epoch&&!c->ref.slot&&!c->ref.generation&&!c->actorSerial):
+     hit==37&&c->ref.slot==37&&c->ref.epoch==8&&c->ref.generation==4;
 }
 typedef struct {int assigned;GscNodeRef node;float position[3];uint64_t assignment;int changed;} cod1ActorGoalSnapshot_t;
 typedef struct {
@@ -217,7 +218,8 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
 }
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){
- if(a->mapPath.category==1&&a->scriptedController.timer28==215)return ActorMapCombatMoving(a);
+ if(a->mapPath.category==1&&(a->scriptedController.timer28==211||a->scriptedController.timer28==215))
+  return ActorMapCombatMoving(a);
  return a->combat.active&&a->combat.receipt==a->goalGraphReceipt;
 }
 static int physical;
@@ -1946,6 +1948,22 @@ int main(void){
       LOST_APPROACH(++bad.turretMount.claimedNode40);LOST_APPROACH(bad.defaults.allocation.cell0120=2);
       LOST_APPROACH(bad.critical.stack[0]=4);LOST_APPROACH(bad.turretMount.currentStack[0]=4);
       LOST_APPROACH(++bad.contacts.hit.ref.generation);LOST_APPROACH(++bad.mapPath.goal);
+      /* With no observation point claimed, the wall replanner can retire
+       * 211 against world geometry after the run has already started. */
+      fight.scriptedController.timer28=211;
+      fight.defaults.lifeWords[(0x35c-0x26c)/4]=2046;
+      fight.contacts.hit=(C1ContactOwner){0};before=fight;
+      assert(ActorMapWallRetired(&fight)&&!ActorMapControllerPath(&fight));
+      assert(!ActorMapCombatMoving(&fight)&&!ActorMapSelectedPath(&fight));
+      assert(!ActorMapRestOwner(&lease,&fight,NULL,frame,NULL)&&!memcmp(&fight,&before,sizeof(fight)));
+      LOST_APPROACH(++bad.contacts.hit.actorSerial);LOST_APPROACH(++bad.contacts.hit.ref.generation);
+      LOST_APPROACH(bad.defaults.lifeWords[(0x35c-0x26c)/4]=2047);
+      LOST_APPROACH(++bad.turretMount.claimedNode40);LOST_APPROACH(++bad.combat.coverRoot);
+      LOST_APPROACH(++bad.combat.receipt);LOST_APPROACH(++bad.mapPath.goal);
+      LOST_APPROACH(++bad.mapPath.frame);LOST_APPROACH(++bad.pathGraphReceipt);
+      LOST_APPROACH(++bad.defaults.pathWords[0x380/4]);LOST_APPROACH(++bad.critical.command_count);
+      LOST_APPROACH(bad.defaults.allocation.cell0120=3);LOST_APPROACH(++bad.mapPath.singleWait);
+      LOST_APPROACH(bad.scriptedController.timer28=210);
 #undef LOST_APPROACH
      }
      ++q.goal.node.generation;assert(!ActorMapRestOwner(&lease,&q,NULL,frame,NULL));--q.goal.node.generation;
