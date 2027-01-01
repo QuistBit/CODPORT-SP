@@ -22,16 +22,40 @@ static int GscBulletTraceQuery(void*user,const GscBulletTraceRequest*input,GscBu
  traceQuery.passEntity[0]=q.exclude.epoch?(int)q.exclude.slot:ENTITYNUM_NONE;
  traceQuery.passEntity[1]=ENTITYNUM_NONE;traceQuery.contentsMask=q.actors?0x0280e031u:0x00802031u;expected=traceQuery;
  memset(&trace,0xff,sizeof(trace));status=trap_Cod1SpatialPointTrace(&traceQuery,&trace);
- if(!BULLET_TRACE_CURRENT||memcmp(&traceQuery,&expected,sizeof(expected))||status!=COD1_SPATIAL_OK||current(ctx)!=1||!BULLET_TRACE_CURRENT)goto done;
- /* Never turn an unsupported live entity result into a world hit. */
- if((trace.entityNum!=ENTITYNUM_NONE&&trace.entityNum!=ENTITYNUM_WORLD)||!isfinite(trace.fraction)||trace.fraction<0||trace.fraction>1||!C1BT14_Vector(trace.endpos))goto done;
- memset(&result,0,sizeof(result));result.fraction=trace.fraction;memcpy(result.position,trace.endpos,12);result.entity_kind=trace.entityNum==ENTITYNUM_WORLD;
- if(trace.fraction<1){bits=CI_TraceBits(&trace);if(!(bits&CI_KNOWN)||!C1BT14_Vector(trace.plane.normal))goto done;memcpy(result.normal,trace.plane.normal,12);result.surface=(bits&31)<23?(bits&31):0;}
- else{if(result.entity_kind||!C1BT14_MissNormal(q.start,q.end,result.normal))goto done;result.surface=23;}
+ if(!BULLET_TRACE_CURRENT||memcmp(&traceQuery,&expected,sizeof(expected))||status!=COD1_SPATIAL_OK)goto done;
+ if(!isfinite(trace.fraction)||trace.fraction<0||trace.fraction>1||!C1BT14_Vector(trace.endpos))goto done;
+ memset(&result,0,sizeof(result));result.fraction=trace.fraction;memcpy(result.position,trace.endpos,12);
+ if(trace.fraction<1){
+  if(!C1BT14_Vector(trace.plane.normal))goto done;
+  bits=CI_TraceBits(&trace);
+  if(trace.entityNum==ENTITYNUM_WORLD){
+   if(!(bits&CI_KNOWN))goto done;
+   result.entity_kind=GSC_BULLET_WORLD;
+  }else{
+   const gentity_t*target;
+   if((unsigned)trace.entityNum>=ENTITYNUM_WORLD||trace.entityNum==expected.passEntity[0])goto done;
+   /* Capture before the first post-trace callback. A new allocation
+    * at this slot cannot inherit the original hit. */
+   target=&g_entities[trace.entityNum];
+   if(!G_Cod1EntityCapture(target,&result.entity)||result.entity.epoch!=epoch||
+      result.entity.slot!=(unsigned)trace.entityNum||!result.entity.generation)goto done;
+   result.entity_kind=GSC_BULLET_ENTITY;
+   /* CS_TargetTrace uses a temporary hull for non-brush entities.
+    * That primitive has zero material flags and no brush surface tag. */
+   if(!(bits&CI_KNOWN)&&(target->r.bmodel||trace.surfaceFlags||
+       trace.plane.pad[0]||trace.plane.pad[1]))goto done;
+  }
+  memcpy(result.normal,trace.plane.normal,12);
+  result.surface=(bits&31)<23?(bits&31):0;
+ }else{
+  if(trace.entityNum!=ENTITYNUM_NONE||!C1BT14_MissNormal(q.start,q.end,result.normal))goto done;
+  result.surface=23;
+ }
  if(!BULLET_TRACE_CURRENT||current(ctx)!=1||!BULLET_TRACE_CURRENT)goto done;
+ if(result.entity_kind==GSC_BULLET_ENTITY&&!G_Cod1EntitySameAllocation(&result.entity))goto done;
  *out=result;ok=1;
 done:
 #undef BULLET_TRACE_CURRENT
- gscBulletTraceBusy=0;if(!ok)GscTestError(error,cap,"bulletTrace world/miss query unavailable or retired");return ok;
+ gscBulletTraceBusy=0;if(!ok)GscTestError(error,cap,"bulletTrace query unavailable or retired");return ok;
 }
 static const GscBulletTraceHost gscBulletTraceHost={NULL,GscBulletTraceQuery};

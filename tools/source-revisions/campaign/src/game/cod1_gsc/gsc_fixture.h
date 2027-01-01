@@ -3134,9 +3134,13 @@ typedef struct {
  uint64_t program;int now_ms,actors;float start[3],end[3];
  GscEntityRef exclude; /* All zero for undefined. Never pass a bare slot. */
 } GscBulletTraceRequest;
-/* World/miss scope. Entity identities require a separate live-value contract.
- * surface0..22 native material table,23 miss/none; entity_kind0 none,1 world. */
-typedef struct {float fraction,position[3],normal[3];unsigned surface,entity_kind;} GscBulletTraceReply;
+enum {GSC_BULLET_MISS=0,GSC_BULLET_WORLD=1,GSC_BULLET_ENTITY=2};
+/* Surface 0..22 indexes the material table, 23 means a miss. Only a
+ * live entity hit carries a reference. World geometry has no script owner. */
+typedef struct {
+ float fraction,position[3],normal[3];unsigned surface,entity_kind;
+ GscEntityRef entity;
+} GscBulletTraceReply;
 typedef struct {void*user;int(*query)(void*,const GscBulletTraceRequest*,GscBulletTraceReply*,char*,size_t,int(*)(void*),void*);} GscBulletTraceHost;
 int gsc_program_select_bullet_trace(GscProgram*);
 int gsc_runtime_select_bullet_trace(GscRuntime*,const GscBulletTraceHost*);

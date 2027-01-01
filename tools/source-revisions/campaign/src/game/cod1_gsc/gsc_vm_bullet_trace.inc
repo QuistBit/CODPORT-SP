@@ -1,4 +1,4 @@
-/* GAME34830 five-key array. Only qualified world/miss replies publish here. */
+/* GAME34830 five-key array. Publish a hit only after checking its owner. */
 int gsc_program_select_bullet_trace(GscProgram*g){if(!g||g->invalid||g->linked||g->bullet_trace_selected)return 0;g->bullet_trace_selected=1;return 1;}
 int gsc_runtime_select_bullet_trace(GscRuntime*r,const GscBulletTraceHost*h){
  if(!r||!h||!h->query||r->started||r->advancing||r->error[0]||r->bullet_trace_enabled||!r->program->bullet_trace_selected||!r->arrays_enabled||!r->state_enabled||runtime_private_overlap(r,h,sizeof(*h)))return 0;
@@ -38,15 +38,30 @@ static int bullet_trace_call(GscRuntime*r,const Value*args,int argc,int line,Val
   return r->error[0]||!q.exclude.epoch?0:rfail(r,line,"bulletTrace exclusion or caller retired");
  }
  ok=lease.host.query(lease.host.user,&q,&result,error,sizeof(error),bullet_trace_current,&lease);error[sizeof(error)-1]=0;
- valid=bullet_trace_current(&lease);r->bullet_trace_busy=0;r->entity_method_busy=0;
+ valid=bullet_trace_current(&lease);
+ if(ok==1&&valid&&result.entity_kind==GSC_BULLET_ENTITY){
+  /* The owner can retire between the trace and the Session return.
+   * Never resolve a potentially recycled slot a second time. */
+  valid=result.fraction<1&&result.entity.epoch&&result.entity.generation&&
+      (!expected.exclude.epoch||(result.entity.epoch==expected.exclude.epoch&&
+       result.entity.slot!=expected.exclude.slot))&&r->entities.validate&&
+      state_entity_live(r,&result.entity)==1&&bullet_trace_current(&lease);
+ }
+ r->bullet_trace_busy=0;r->entity_method_busy=0;
  if(ok!=1||!valid||memcmp(&q,&expected,sizeof(q)))return rfail(r,line,"bulletTrace query refused or retired: %s",error[0]?error:"invalid provider lease");
- if(!isfinite(result.fraction)||result.fraction<0||result.fraction>1||result.surface>23||result.entity_kind>1||(result.fraction==1?(result.surface!=23||result.entity_kind!=0):result.surface==23))return rfail(r,line,"invalid bulletTrace world/miss reply");
+ if(!isfinite(result.fraction)||result.fraction<0||result.fraction>1||result.surface>23||
+    result.entity_kind>GSC_BULLET_ENTITY||
+    (result.entity_kind!=GSC_BULLET_ENTITY&&(result.entity.epoch||result.entity.slot||result.entity.generation))||
+    (result.fraction==1?(result.surface!=23||result.entity_kind!=GSC_BULLET_MISS):
+                        (result.surface==23||result.entity_kind==GSC_BULLET_MISS)))
+  return rfail(r,line,"invalid bulletTrace reply");
  for(k=0;k<3;k++)if(!isfinite(result.position[k])||!isfinite(result.normal[k])||fabs(result.position[k])>1000000||fabs(result.normal[k])>1.00001)return rfail(r,line,"nonfinite or invalid bulletTrace vectors");
- /* No callbacks follow this point. Preserve the undefined entity entry. */
+ /* No callbacks follow this point. World and miss keep an undefined entity entry. */
  if(!array_new(r,line,&staged))return 0;
  for(n=0;n<5;n++){ArrayEntry entry;memset(&entry,0,sizeof(entry));entry.owner=(int)staged.array;entry.key.kind=V_STRING;strcpy(entry.key.string,keys[n]);
   if(n==0){entry.value.kind=V_NUMBER;entry.value.number=result.fraction;}
   else if(n==1||n==3){entry.value.kind=V_VECTOR;for(k=0;k<3;k++)entry.value.vector[k]=n==1?result.position[k]:result.normal[k];}
+  else if(n==2&&result.entity_kind==GSC_BULLET_ENTITY){entry.value.kind=V_ENTITY;entry.value.entity=result.entity;}
   else if(n==4){entry.value.kind=V_STRING;strcpy(entry.value.str,surfaces[result.surface]);}
   array_entry_append55(r,&entry);
  }
