@@ -413,7 +413,28 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
   if(hit->version!=COD1_LOCATION_TRACE_VERSION||hit->bytes!=sizeof(*hit))return 0;
   if(trace->entityNum<0||trace->entityNum>=MAX_GENTITIES||!isfinite(trace->plane.dist)||
      !isfinite(trace->fraction)||trace->fraction<0||trace->fraction>1||
-     trace->allsolid||((trace->contents&0x10)&&!BulletWindowTrace(query,hit)))return 0;
+     trace->allsolid)return 0;
+  if((trace->contents&0x10)&&trace->entityNum==ENTITYNUM_WORLD){
+   /* A static BSP pane has no inline entity to exclude. As on the
+    * player path it ends the shot at the world face. Its segment
+    * still reaches the trigger pass once, with the original damage. */
+   static const cod1LocationPart_t empty={0};
+   double length2=0,approach=0;
+   if(!(query->mask&0x10u)||((unsigned)trace->contents&~0x08030000u)!=0x10u||
+      trace->startsolid||!(trace->fraction>0&&trace->fraction<1)||
+      memcmp(&hit->part,&empty,sizeof(empty)))return 0;
+   for(unsigned i=0;i<3;i++){
+    const double n=trace->plane.normal[i];
+    volatile float delta=query->end[i]-query->start[i];
+    volatile float travel=delta*trace->fraction;
+    volatile float at=query->start[i]+travel;
+    if(!isfinite(at)||trace->endpos[i]!=at)return 0;
+    length2+=n*n;
+    approach+=n*delta;
+   }
+   return length2>=.999&&length2<=1.001&&isfinite(approach)&&approach<0;
+  }
+  if((trace->contents&0x10)&&!BulletWindowTrace(query,hit))return 0;
   /* CS_QueryTrace ORs startsolid from losing candidates into the
    * nearest hit. World, capsule and vehicle hits have no DObj part.
    * A player still goes through the lease, width and team checks. */

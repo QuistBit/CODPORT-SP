@@ -179,6 +179,7 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
    return COD1_SPATIAL_OK;
   }
   t->entityNum=166;t->contents=0x08000010;t->plane.normal[0]=-1;
+  if(paneTest>=13){t->entityNum=ENTITYNUM_WORLD;t->contents=0x08030010;}
   switch(paneTest){
   case 2:t->contents=0x10;break;
   case 3:t->contents=0x30010;break;
@@ -189,6 +190,17 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   case 8:t->endpos[0]=-1;break;
   case 9:out->part.actor.slot=71;break;
   case 10:g_entities[166].takedamage=qtrue;break;
+  case 14:t->contents|=CONTENTS_BODY;break;
+  case 15:out->part.actor.slot=71;break;
+  case 16:t->endpos[1]=.125f;break;
+  case 17:t->startsolid=1;break;
+  case 18:t->allsolid=1;break;
+  case 19:t->plane.normal[0]=1;break;
+  case 20:t->plane.normal[0]=NAN;break;
+  case 21:t->fraction=t->endpos[0]=0;break;
+  case 22:t->fraction=1;t->endpos[0]=100;break;
+  case 23:t->plane.normal[0]=-.5f;break;
+  case 24:t->contents|=CONTENTS_SOLID;break;
   }
   return COD1_SPATIAL_OK;
  }
@@ -1007,7 +1019,7 @@ int main(void){
  droneTest=0;
  puts("PASS 4 script_model drone hits and 20 stale or invalid contacts");
  mode=0;
- for(paneTest=1;paneTest<=12;paneTest++)for(rifle=0;rifle<=1;rifle++){
+ for(paneTest=1;paneTest<=24;paneTest++)for(rifle=0;rifle<=1;rifle++){
   C1ALCall c={0};C1ActorBulletContact v={0};
   cod1LocationTraceRequest_t q;trace_t trace={0};int stage=0;
   float start[3]={0},end[3]={100,0,0},dir[3]={1,0,0};
@@ -1015,10 +1027,20 @@ int main(void){
   c.entity.slot=72;c.entity.epoch=5;c.mapEye=1;
   C1B14TraceRequest(&q,72,rifle,start,end);valid=fence=1;segments=calls=0;
   int ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed);
-  assert(ok==(paneTest<=3));
+  const int worldPane=paneTest==5||paneTest==13;
+  assert(ok==(paneTest<=3||worldPane));
   assert(!v.strikes&&!v.allies&&!v.damage&&!v.hull.serial&&!v.brush.owner.epoch);
   if(!ok){
-   assert(calls==(paneTest>=11?2:1)&&segments==calls-1);
+   assert(calls==(paneTest==11||paneTest==12?2:1)&&segments==calls-1);
+   continue;
+  }
+  if(worldPane){
+   assert(calls==1&&segments==1&&incident[0]==125&&trace.entityNum==ENTITYNUM_WORLD);
+   assert(q.owner==72&&!q.start[0]&&trace.endpos[0]==10&&!v.windows.count);
+   assert(ActorBulletContactCurrent(&v));
+   rejectSegment=1;calls=segments=0;
+   assert(!ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed));
+   assert(calls==1&&segments==1&&stage==15);rejectSegment=0;
    continue;
   }
   assert(segments==2&&calls==2&&incident[0]==125&&incident[1]==125);
@@ -1028,7 +1050,7 @@ int main(void){
   barrier.generation++;assert(!ActorBulletContactCurrent(&v));barrier.generation--;
  }
  paneTest=0;
- puts("PASS inline glass continuation, same damage and one trigger pass per segment, stale or invalid hits refused");
+ puts("PASS static world glass stops, inline glass continuation and one trigger pass per segment");
  rayOwner=0;
  for(paneTest=1;paneTest<=12;paneTest++)for(rifle=0;rifle<=1;rifle++){
   int damage=96;trace_t trace={0};
