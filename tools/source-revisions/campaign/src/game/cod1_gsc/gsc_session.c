@@ -1985,6 +1985,7 @@ static int session_player_native(void *user,const GscPlayerNativeRequest *reques
 /* Keep the logical request and the physical host copy separate. Only
  * this invocation may read a pending Actor's eye during the transition. */
 extern uint64_t GscVMMapEyeTask(const GscRuntime*,const void*,int,int(*)(void*),void*);
+extern int GscVMMapEyeSelf(const GscRuntime*,const void*,const GscSpatialNativeRequest*,uint64_t,uint64_t,int(*)(void*),void*);
 typedef struct {
  SessionPlayerLease *player;
  const GscRuntime *runtime;
@@ -2015,6 +2016,12 @@ int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*current)(
  const SessionMapEyeLease*eye=ctx;
  return q&&eye&&current==session_map_eye_current&&eye->forwarded==q&&
     q->now_ms==now&&session_map_eye_scope(eye);
+}
+int MapSessionOwnEyeReceiver(const GscSpatialNativeRequest*q,int now,uint64_t serial,int(*current)(void*),void*ctx){
+ const SessionMapEyeLease*eye=ctx;
+ if(!MapSessionEyeReceiver(q,now,current,ctx))return 0;
+ return GscVMMapEyeSelf(eye->runtime,eye->player->session,eye->original,
+    eye->task,serial,eye->player->current,eye->player->context);
 }
 static int session_spatial_native(void *user,const GscSpatialNativeRequest *request,
  GscSpatialNativeResult *out,char *error,size_t cap,int (*current)(void *),void *context) {

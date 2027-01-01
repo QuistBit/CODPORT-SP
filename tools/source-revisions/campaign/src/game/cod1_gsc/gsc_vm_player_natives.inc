@@ -42,6 +42,19 @@ uint64_t GscVMMapEyeTask(const GscRuntime*r,const void*session,int logical,
     t->depth<=0||t->depth>MAX_FRAMES)return 0;
  return t->serial;
 }
+/* The physical entity may survive conversion to a body. The caller
+ * must still hold the original actor, both at entry and as current self. */
+int GscVMMapEyeSelf(const GscRuntime*r,const void*session,const GscSpatialNativeRequest*q,
+ uint64_t task,uint64_t serial,int(*current)(void*),void*ctx){
+ const Task*t;
+ if(!q||!task||!serial||q->kind!=GSC_SPATIAL_GET_EYE||
+    GscVMMapEyeTask(r,session,q->now_ms,current,ctx)!=task)return 0;
+ t=r->executing_task;
+ return t->certificate.current&&t->certificate.serial==serial&&!t->returned_body.serial&&
+    state_ref_equal(&t->certificate.owner,&q->receiver)&&t->initial_self.kind==V_ENTITY&&
+    state_ref_equal(&t->initial_self.entity,&q->receiver)&&t->frames[t->depth-1].self.kind==V_ENTITY&&
+    state_ref_equal(&t->frames[t->depth-1].self.entity,&q->receiver);
+}
 int gsc_program_select_map_player_methods(GscProgram*g){
  if(!g||!g->player_normal_health_selected||!g->player_natives_selected||
     g->invalid||g->linked||g->map_player_methods_selected)return 0;

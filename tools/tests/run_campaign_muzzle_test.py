@@ -110,6 +110,10 @@ static int ActorMapDeathBlendLease(const GscEntityRef*e,cod1ActorLease_t*l){
 static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){
  return sight&&!cod1Actors->alive&&GscOwner(e,l);
 }
+static int ownEye,ownTask;
+static int ActorMapDeathSelfLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ return ownEye&&!cod1Actors->alive&&GscOwner(e,l);
+}
 #define C1_ACTOR_MAP_MUZZLE
 #include "gsc_host/g_cod1_actor_pose_read.inc"
 #undef C1_ACTOR_MAP_MUZZLE
@@ -140,6 +144,9 @@ static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){
 static int MapSessionLookCaller(int(*current)(void*)){return current==session_map_actor_look_current;}
 static int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*current)(void*),void*ctx){
  return q==ctx&&current==actor_look_current&&now==650;
+}
+static int MapSessionOwnEyeReceiver(const GscSpatialNativeRequest*q,int now,uint64_t serial,int(*current)(void*),void*ctx){
+ return ownTask&&serial==33&&MapSessionEyeReceiver(q,now,current,ctx);
 }
 /* damage pose */
 /* query */
@@ -310,6 +317,12 @@ int main(void){
     cod1ActorLease_t checked;
     pending=0;death=1;
     assert(!ActorMapPendingEyeRead(&getter,&checked));
+    ownEye=1;assert(!PREPARE());ownTask=1;
+    assert(PREPARE()&&read.pendingMuzzle==C1_POSE_DEATH_SELF&&CURRENT());
+    FAIL(ownEye,0,CURRENT());FAIL(ownTask,0,PREPARE());FAIL(getter.lease.serial,34,PREPARE());
+    FAIL(copy.receiver.generation,5,PREPARE());FAIL(phase.previousTime,550,PREPARE());
+    assert(!ActorMapDeathSightLease(&ref,&checked));
+    ownEye=ownTask=0;
     sight=1;
     assert(ActorMapPendingEyeRead(&getter,&checked)==C1_POSE_DEATH_SIGHT);
     {

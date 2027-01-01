@@ -198,6 +198,7 @@ static int ActorGenericReadOwnerCurrent(const C1GARecord*r,const C1GARecord*s,ui
 #define ActorMapMountedPhysical(l) 0
 static int ActorMapFallingLease(const GscEntityRef*r,cod1ActorLease_t*l,int p){return 0;}
 static int ActorMapDeathSightLease(const GscEntityRef*r,cod1ActorLease_t*l){return 0;}
+static int ActorMapDeathSelfLease(const GscEntityRef*r,cod1ActorLease_t*l){return 0;}
 static int ActorMapDeathBlendLease(const GscEntityRef*r,cod1ActorLease_t*l){
     if(mode<68||!G_Cod1EntitySameAllocation(r)||cod1Actors->alive||
        cod1Actors->scriptedController.lastSelectionFrame!=cod1FaceFrames->frame)return 0;

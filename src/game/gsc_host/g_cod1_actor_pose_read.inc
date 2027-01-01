@@ -1,9 +1,11 @@
 /* The preceding committed tree is current for the original pre-Actor query
  * phase. Keep its tick distinct from physical GAME now; do not step it here. */
-enum { C1_POSE_DEATH_SIGHT=2, C1_POSE_DEATH_BLEND=3, C1_POSE_DEATH_HIT=4 };
+enum { C1_POSE_DEATH_SIGHT=2, C1_POSE_DEATH_BLEND=3, C1_POSE_DEATH_HIT=4,
+       C1_POSE_DEATH_SELF=5 };
 #ifdef C1_ACTOR_MAP_MUZZLE
 static int ActorMapFallingLease(const GscEntityRef*,cod1ActorLease_t*,int);
 static int ActorMapDeathSightLease(const GscEntityRef*,cod1ActorLease_t*);
+static int ActorMapDeathSelfLease(const GscEntityRef*,cod1ActorLease_t*);
 static int ActorMapDeathBlendLease(const GscEntityRef*,cod1ActorLease_t*);
 #endif
 /* A pending fire query is a read of the outgoing MAIN only. Recheck
@@ -14,6 +16,7 @@ static int ActorPoseReadLease(const GscEntityRef*ref,cod1ActorLease_t*lease,int 
  if(pendingMuzzle==C1_POSE_DEATH_BLEND)return ActorMapDeathBlendLease(ref,lease);
  if(pendingMuzzle==C1_POSE_DEATH_HIT)return ActorMapFallingLease(ref,lease,1);
  if(pendingMuzzle==C1_POSE_DEATH_SIGHT)return ActorMapDeathSightLease(ref,lease);
+ if(pendingMuzzle==C1_POSE_DEATH_SELF)return ActorMapDeathSelfLease(ref,lease);
  return pendingMuzzle==1&&ActorMapPendingTagLease(ref,lease);
 #else
  return 0;

@@ -254,6 +254,21 @@ static int ActorMapDeathBlendLease(const GscEntityRef*ref,cod1ActorLease_t*l){
     f->done==1&&!f->open&&!f->suppressed&&!f->count&&!f->nextNote;
 }
 
+/* Action 401 removes the sentient from target selection. The death
+ * MAIN still owns the original actor and its HEAD until BodyTransfer.
+ * The Session checks that the reader is a thread on this very actor. */
+static int ActorMapDeathSelfLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;m=&a->scriptedController;
+ return ActorMapDeathSource(a)&&a->spatial.linked&&!a->turretMount.mounted&&
+    cod1Sentients[l->sentientIndex].defaults.team==4&&m->timer28==401&&
+    m->currentSource==GSC_MAP_DEATH&&m->actorSerial==l->serial&&
+    m->lastSelectionFrame==a->mapPath.frame&&m->selectionSerial&&m->entered&&!m->invalid;
+}
+
 /* initAnimTree -> UpdateAnimPose writes the same typed field after
  * ExitProne, on the selected death MAIN. No ordinary setter borrows it. */
 static int ActorMapDeathClockLease(const GscEntityRef*ref,cod1ActorLease_t*l,uint64_t predictionFrame){

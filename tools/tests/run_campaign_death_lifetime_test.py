@@ -529,6 +529,18 @@ int main(void){
    m->lastSelectionFrame++;assert(!ActorMapDeathSightLease(&ref,&k));--m->lastSelectionFrame;
    m->invalid=1;assert(!ActorMapDeathSightLease(&ref,&k));m->invalid=0;
    m->timer28=401;assert(!ActorMapDeathSightLease(&ref,&k));
+   assert(!ActorMapDeathSelfLease(&ref,&k));
+   cod1Sentients[7].defaults.team=4;
+   assert(ActorMapDeathSelfLease(&ref,&k)&&!memcmp(&k,&l,sizeof(k))&&
+          !ActorMapDeathSightLease(&ref,&k)&&!ActorMapFallingLease(&ref,&k,1));
+#define NO_SELF(field,value) do{unsigned char save[sizeof(field)];memcpy(save,&(field),sizeof(field)); \
+    (field)=(value);assert(!ActorMapDeathSelfLease(&ref,&k));memcpy(&(field),save,sizeof(field));}while(0)
+   NO_SELF(m->timer28,400);NO_SELF(m->selectionSerial,0);NO_SELF(m->actorSerial,124);
+   NO_SELF(m->lastSelectionFrame,10);NO_SELF(m->currentSource,2);NO_SELF(m->invalid,1);
+   NO_SELF(m->entered,0);NO_SELF(a->spatial.linked,0);NO_SELF(a->turretMount.mounted,1);
+   NO_SELF(a->alive,1);NO_SELF(unbound,1);NO_SELF(level.restarted,1);
+#undef NO_SELF
+   cod1Sentients[7].defaults.team=1;
    *a=b;
   }
   if(!j&&i){
@@ -684,10 +696,13 @@ def main():
     tags = tags[:tags.index("\n}") + 2]
     sight = (ROOT / "src/game/gsc_host/g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
     d = ready.index("static int ActorMapDeathBlendLease(")
+    e = ready.index("static int ActorMapDeathSelfLease(")
     a = ready.index("static int ActorMapDeathSightLease(")
     b = sight.index("static int ActorSightDeathTagLease(")
     code = code.replace("@FLOAT@", "\n".join([methods, sources, pending, tags, lease, angle,
-                         ready[ready.index("static int ActorMapFallingLease("):ready.index("\n}",a)+2], ready[d:ready.index("\n}",d)+2], sight[b:sight.index("\n}",b)+2]]))
+                          ready[ready.index("static int ActorMapFallingLease("):ready.index("\n}",a)+2],
+                          ready[d:ready.index("\n}",d)+2], ready[e:ready.index("\n}",e)+2],
+                          sight[b:sight.index("\n}",b)+2]]))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

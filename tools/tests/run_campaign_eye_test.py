@@ -111,7 +111,7 @@ static int MapSessionPendingLookReceiver(const GscEntityRef*input,const GscActor
     current==SessionShot&&ctx==&pending&&now==250?(move?move->method:receiverMethod):0;
 }
 static int ActorMapPendingTagLease(const GscEntityRef*e,cod1ActorLease_t*l){return pending;}
-enum {GSC_SPATIAL_GET_EYE=2,C1_POSE_DEATH_SIGHT=2};
+enum {GSC_SPATIAL_GET_EYE=2,C1_POSE_DEATH_SIGHT=2,C1_POSE_DEATH_SELF=5};
 typedef struct {GscEntityRef receiver,other;int kind,now_ms;} GscSpatialNativeRequest;
 static GscSpatialNativeRequest mapped;
 /* Pending-eye selection compares callback identities. It must not
@@ -130,6 +130,14 @@ static int ActorFireEyeCurrent(void*p){return p==&attached;}
 static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){
  if(!attached||live)return 0;
  *l=cod1GenericActors[1].lease;return 1;
+}
+static int retainedSelf,ownTask;
+static int ActorMapDeathSelfLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ if(!retainedSelf||live)return 0;
+ *l=cod1GenericActors[1].lease;return 1;
+}
+static int MapSessionOwnEyeReceiver(const GscSpatialNativeRequest*q,int now,uint64_t serial,int(*current)(void*),void*ctx){
+ return ownTask&&serial==19&&MapSessionEyeReceiver(q,now,current,ctx);
 }
 static int ActorMapAnimationLease(const GscEntityRef*e,cod1ActorLease_t*l,const GscActorAnimationRequest*q,void*w){
  ++animationReads;return q->method==1;
@@ -419,6 +427,14 @@ int main(void){
   spatial=mapped;c.source=&mapped;c.copy=&spatial;c.bytes=sizeof(mapped);
   assert(ActorMapDeathHeadLease(&t));NO_HEAD(c.current,ActorBlastEyeCurrent);NO_HEAD(c.ctx,&spatial);
   NO_HEAD(spatial.receiver.generation,15);NO_HEAD(attached,0);
+  attached=0;retainedSelf=1;
+  assert(!ActorMapDeathHeadLease(&t));
+  ownTask=1;
+  assert(ActorMapDeathHeadLease(&t));
+  NO_HEAD(c.mapEye,2);NO_HEAD(c.lease.serial,40);NO_HEAD(retainedSelf,0);
+  NO_HEAD(spatial.receiver.generation,15);NO_HEAD(t.copiedName[0],'T');
+  NO_HEAD(c.ctx,&spatial);NO_HEAD(c.current,ActorBlastEyeCurrent);
+  retainedSelf=ownTask=0;attached=1;
   {
    C1TMapTurn turn={250};
    C1TTargetRead v={0},alias;
@@ -531,7 +547,7 @@ int main(void){
 
 def trigger_check():
     frame = (HOST.parent / "g_cod1_native_thread_frame.inc").read_text(encoding="utf-8")
-    a = frame.index("int G_Cod1GscMapTriggerPhase(")
+    a = frame.index("int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*phase){")
     return frame[a:frame.index("\n}", a) + 2]
 
 
@@ -857,8 +873,14 @@ enum {GSC_SESSION_RUNNING=1};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef receiver,other;int kind,now_ms;} GscSpatialNativeRequest;
 typedef struct {int kind,value;} GscSpatialNativeResult;
-enum {TASK_DEAD=2,MAX_FRAMES=64};
-typedef struct {uint64_t serial;int status,context_retired,depth;} Task;
+enum {TASK_DEAD=2,MAX_FRAMES=64,V_ENTITY=3};
+typedef struct {int kind;GscEntityRef entity;} Self;
+typedef struct {uint64_t serial;int status,context_retired,depth;
+ struct {int current;uint64_t serial;GscEntityRef owner;} certificate;
+ struct {uint64_t serial;} returned_body;Self initial_self;struct {Self self;} frames[MAX_FRAMES];} Task;
+static int state_ref_equal(const GscEntityRef*a,const GscEntityRef*b){
+ return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
+}
 typedef struct {
  int entity_method_busy,spatial_natives_enabled,map_actor_look_enabled,now_ms;
  char error[1];Task*executing_task;struct {void*user;}spatial_natives;
@@ -891,6 +913,18 @@ static int host(void*v,const GscSpatialNativeRequest*q,GscSpatialNativeResult*ou
   assert(!MapSessionEyeReceiver(&copy,delivered,current,context));
   assert(!MapSessionEyeReceiver(q,delivered-1,current,context));
   assert(!MapSessionEyeReceiver(q,delivered,session_player_current,context));
+  assert(!MapSessionOwnEyeReceiver(q,delivered,100,current,context));
+  assert(!MapSessionOwnEyeReceiver(&copy,delivered,99,current,context));
+  assert(MapSessionOwnEyeReceiver(q,delivered,99,current,context));
+#define NO_SELF(field,value) do{unsigned char save[sizeof(field)];memcpy(save,&(field),sizeof(field)); \
+  (field)=(value);assert(!MapSessionOwnEyeReceiver(q,delivered,99,current,context)); \
+  memcpy(&(field),save,sizeof(field));}while(0)
+  NO_SELF(running.certificate.current,0);NO_SELF(running.certificate.serial,100);
+  NO_SELF(running.certificate.owner.generation,5);NO_SELF(running.returned_body.serial,99);
+  NO_SELF(running.initial_self.kind,0);NO_SELF(running.initial_self.entity.epoch,20);
+  NO_SELF(running.frames[2].self.kind,0);NO_SELF(running.frames[2].self.entity.slot,164);
+  NO_SELF(running.depth,2);NO_SELF(running.context_retired,1);
+#undef NO_SELF
  }else assert(!MapSessionEyeReceiver(q,delivered,current,context));
  out->kind=q->kind;out->value=1;
  switch(fault){
@@ -922,7 +956,10 @@ static void check(int kind,int mode,int logical,int64_t origin,int64_t game,int6
  char error[128]={0};
  memset(&s,0,sizeof(s));
  memset(&runtime,0,sizeof(runtime));
- running=(Task){17,1,0,3};other=running;++other.serial;
+ running=(Task){17,1,0,3};
+ running.certificate.current=1;running.certificate.serial=99;running.certificate.owner=q.receiver;
+ running.initial_self=running.frames[2].self=(Self){V_ENTITY,q.receiver};
+ other=running;++other.serial;
  s.runtime=&runtime;runtime.executing_task=&running;runtime.now_ms=logical;
  runtime.entity_method_busy=runtime.spatial_natives_enabled=runtime.map_actor_look_enabled=1;
  runtime.spatial_natives.user=&s;callbacks=0;
@@ -969,6 +1006,7 @@ def time_fixture():
         function(clock, "static int r243_command_host_time("),
         function(session, "typedef struct {GscSession *session;uint64_t id;int (*current)(void *);void *context;} SessionPlayerLease;"),
         function(player, "uint64_t GscVMMapEyeTask("),
+        function(player, "int GscVMMapEyeSelf("),
         session[session.index("extern uint64_t GscVMMapEyeTask("):session.index("static int session_spatial_native(")],
         function(session, "static int session_spatial_native("),
     )))

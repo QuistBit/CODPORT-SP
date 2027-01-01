@@ -140,6 +140,7 @@ static int ActorMapPendingMuzzle(const C1ALCall*c,cod1ActorLease_t*l){
  return ActorMapPendingTagLease(&c->entity,l);
 }
 extern int MapSessionEyeReceiver(const GscSpatialNativeRequest*,int,int(*)(void*),void*);
+extern int MapSessionOwnEyeReceiver(const GscSpatialNativeRequest*,int,uint64_t,int(*)(void*),void*);
 /* The outgoing combat task may query its own muzzle offset. An
  * opponent also remains visible while its selected death is attached
  * (action 400). Carry the narrower head-only mode to the prior pose
@@ -159,7 +160,9 @@ static int ActorMapPendingEye(const GscSpatialNativeRequest*q,int now,int(*curre
  if(TurretTurnEyeReceiver(q,now,current,ctx,l))return C1_POSE_DEATH_SIGHT;
  if(!MapSessionEyeReceiver(q,now,current,ctx))return 0;
  if(ActorMapPendingTagLease(&q->receiver,l))return 1;
- return ActorMapDeathSightLease(&q->receiver,l)?C1_POSE_DEATH_SIGHT:0;
+ if(ActorMapDeathSightLease(&q->receiver,l))return C1_POSE_DEATH_SIGHT;
+ return ActorMapDeathSelfLease(&q->receiver,l)&&MapSessionOwnEyeReceiver(q,now,l->serial,current,ctx)?
+    C1_POSE_DEATH_SELF:0;
 }
 static int ActorMapPendingEyeRead(const C1ALCall*c,cod1ActorLease_t*l){
  const GscSpatialNativeRequest*q;
@@ -312,16 +315,18 @@ static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){
 static int ActorMapLookFrameCurrent(void*ctx);
 /* The face clock may already have advanced when another MAIN fires.
  * Only a prior pose has a C1ActorPoseRead. Both clocks must name the
- * same attached opponent and the same head query as the outer call. */
+ * same head query as the outer call. A retained self read has a
+ * separate pose mode and cannot authorize a query by an opponent. */
 static int ActorMapDeathHeadLease(C1FActorTagCall*c){
  C1ALCall*v;
  const GscActorLookRequest*q;
+ int mode=C1_POSE_DEATH_SIGHT;
  if(c->current!=ActorLookFence||!(v=c->context)||v->mapCommand||c->borrowed!=&v->entity||
     c->now!=v->now||strcmp(c->copiedName,"BIP01 HEAD")||c->poseRead!=v->poseRead||
-    (c->poseRead?(v->eye.tick>=v->now||c->poseRead->pendingMuzzle!=C1_POSE_DEATH_SIGHT):
-                 v->eye.tick!=v->now))return 0;
+    (c->poseRead?v->eye.tick>=v->now:v->eye.tick!=v->now))return 0;
  if(v->mapEye==1){
-  if(ActorMapPendingEyeRead(v,&c->lease)!=C1_POSE_DEATH_SIGHT)return 0;
+  mode=ActorMapPendingEyeRead(v,&c->lease);
+  if(mode!=C1_POSE_DEATH_SIGHT&&mode!=C1_POSE_DEATH_SELF)return 0;
  }else{
   if(v->mapEye==2){
    if(v->current!=ActorFireEyeCurrent||v->bytes!=sizeof(*q)||!(q=v->copy)||
@@ -329,7 +334,8 @@ static int ActorMapDeathHeadLease(C1FActorTagCall*c){
   }else if(v->mapEye!=5||v->current!=ActorMapLookFrameCurrent||v->bytes!=sizeof(v->entity))return 0;
   if(!ActorMapDeathSightLease(c->borrowed,&c->lease))return 0;
  }
- return !memcmp(&c->lease,&v->lease,sizeof(c->lease))&&ActorLookScope(v);
+ return (!c->poseRead||c->poseRead->pendingMuzzle==mode)&&
+    !memcmp(&c->lease,&v->lease,sizeof(c->lease))&&ActorLookScope(v);
 }
 static int ActorMapTagName(const C1ALCall*v,const char*name){
  const GscActorLookRequest*q;
