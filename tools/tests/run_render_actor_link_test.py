@@ -147,6 +147,9 @@ enum { FRESH_AUX_EMPTY,FRESH_AUX_OWNED,FRESH_LINK_ATTACHED,FRESH_LINK_UNATTACHED
 static int ActorMapUnlinkRecord(const GscEntityLinkRequest*a,const GscEntityLinkRequest*b,int(*c)(void*),void*d){abort();}
 static int ActorMapAvailable(void){return cod1EntityActive && level.num_entities>=MAX_CLIENTS;}
 #define G_Cod1VehicleBodyPublished(...) 0
+#define G_Cod1VehicleBodyTag(...) (abort(),0)
+#define G_Cod1MapModelStarting(...) 0
+#define trap_Cod1ModelPrecache(...) (abort(),0)
 #define ActorOwnerAllowed(q,m) G_Cod1EntitySameAllocation(q)
 #define G_Cod1VehicleScriptTree(...) (abort(),0)
 #define G_Cod1VehicleScriptTag(...) (abort(),0)
@@ -158,6 +161,8 @@ static int ActorMapAvailable(void){return cod1EntityActive && level.num_entities
 #define G_Cod1BspHealthPose(...) (abort(),0)
 #define G_Cod1TurretFactoryMove(...) (abort(),0)
 #define EntityPlayerAngles(...) (abort(),0)
+#define EntityBrushOrigin(...) (abort(),0)
+#define EntityBrushPose(...) (abort(),0)
 int trap_FS_FOpenFile(const char*path,fileHandle_t*file,fsMode_t mode){
  assert(mode==FS_READ&&file&&(!strcmp(path,names[1])||!strcmp(path,names[2])));
  *file=1;return 1;

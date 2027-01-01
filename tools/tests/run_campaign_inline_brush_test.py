@@ -40,6 +40,8 @@ void trap_LinkEntity(gentity_t *e){
  assert(e==g_entities+ref.slot&&e->r.bmodel);
  e->s.solid=SOLID_BMODEL;e->r.linked=qtrue;e->r.linkcount++;links++;
  if(fault==3)e->s.modelindex&=255;
+ if(fault==4)e->r.currentAngles[2]++;
+ if(fault==5)cod1EntityGeneration[ref.slot]++;
 }
 static int Current(void *ctx){
  assert(ctx==&ref);calls++;
@@ -58,6 +60,23 @@ static int AmmoCandidateOwned(const GscEntityRef*q){return 0;}
 #include <math.h>
 @SETORIGIN@
 @BRUSHORIGIN@
+#define EntityValidate(ctx,r) G_Cod1EntitySameAllocation(r)
+#define EntityError(dst,n,msg) snprintf(dst,n,"%s",msg)
+#define EntityDiagnosticsEnabled() 0
+#define G_Cod1ItemLifecycleOwns(q) 0
+#define G_Cod1ItemLifecycleSetAngles(...) (abort(),0)
+#define EntityPlayerAngles(...) (abort(),0)
+#define G_Cod1ScriptHealthOwner(q) 0
+#define G_Cod1ScriptHealthPose(...) (abort(),0)
+#define G_Cod1TurretFactoryOwns(q) 0
+#define G_Cod1TurretFactoryMovable(q) 0
+#define G_Cod1TurretFactoryMove(...) (abort(),0)
+#define cod1CarbineSpawn 0
+#define cod1CarbineSpawnEpoch 0
+#define G_Cod1GscTestCarbineSpawnAllowed(...) (abort(),0)
+#define C1SM_ScriptHull(...) (abort(),0)
+@SETANGLES@
+#define ANGLES(q,a) EntitySetAngles(NULL,q,a,error,sizeof(error))
 #include "g_cod1_r200_collision.inc"
 static gentity_t* Init(int index,char *path){
  gentity_t *e=g_entities+ref.slot;
@@ -118,6 +137,29 @@ int main(void){
   assert(!EntityBrushOrigin(&stale,pos)&&EntityBrushOrigin(&ref,pos)&&links==4);
   assert(e->r.contents==CONTENTS_SOLID&&e->s.eFlags==EF_NODRAW&&e->s.modelindex==id);
   assert(!G_Cod1ScriptBrushNonsolidOwned(&ref)&&EntityLinkBrushCurrent(&ref,e));
+  vec3_t angles={-14.5f,304.75f,-7.125f};
+  e->s.apos.trType=TR_LINEAR_STOP;e->s.apos.trTime=78;e->s.apos.trDuration=100;
+  e->s.apos.trDelta[1]=80;
+  e->s.pos.trType=TR_LINEAR;e->s.pos.trDelta[2]=30;
+  trajectory_t moving=e->s.pos;
+  assert(ANGLES(&ref,angles)&&links==5&&e->s.apos.trType==TR_STATIONARY);
+  assert(!e->s.apos.trTime&&!e->s.apos.trDuration&&!e->s.apos.trDelta[1]);
+  assert(VectorCompare(angles,e->s.apos.trBase)&&VectorCompare(angles,e->s.angles)&&
+         VectorCompare(angles,e->r.currentAngles)&&!memcmp(&moving,&e->s.pos,sizeof(moving)));
+  assert(VectorCompare(pos,e->r.currentOrigin)&&e->s.modelindex==id&&
+         e->s.eFlags==EF_NODRAW&&e->r.contents==CONTENTS_SOLID);
+  assert(!ANGLES(&stale,angles)&&!ANGLES(&ref,NULL));
+  angles[2]=NAN;assert(!ANGLES(&ref,angles));angles[2]=17;
+  cod1EntityLinks[ref.slot].parent.epoch=1;assert(!ANGLES(&ref,angles));
+  cod1EntityLinks[ref.slot].parent.epoch=0;
+  e->r.linked=qfalse;assert(!ANGLES(&ref,angles));e->r.linked=qtrue;
+  e->s.modelindex++;assert(!ANGLES(&ref,angles));e->s.modelindex--;
+  assert(links==5&&e->r.currentAngles[2]==-7.125f);
+  assert(G_Cod1ScriptBrushNotSolid(&ref,level.time,error,sizeof(error),Current,&ref));
+  assert(ANGLES(&ref,angles)&&links==7&&!e->r.contents&&G_Cod1ScriptBrushNonsolidOwned(&ref));
+  assert(VectorCompare(angles,e->r.currentAngles)&&!memcmp(&moving,&e->s.pos,sizeof(moving)));
+  fault=i&1?4:5;
+  assert(!ANGLES(&ref,angles)&&links==8);
  }
  for(int n=1;n<=3;n++){
   gentity_t *e=Init(378,"*378");fault=n;
@@ -161,7 +203,11 @@ def main():
     source = (GAME / "g_utils.c").read_text(encoding="utf-8")
     a = source.index("void G_SetOrigin(")
     code = code.replace("@SETORIGIN@", source[a:source.index("\n}",a)+2])
-    code = code.replace("@BRUSHORIGIN@", extract(filename, "EntityBrushOrigin"))
+    a = source.index("void G_SetAngle(")
+    code = code.replace("@BRUSHORIGIN@", "\n".join([
+        source[a:source.index("\n}", a)+2], extract(filename, "EntityBrushPose"),
+        extract(filename, "EntityBrushOrigin")]))
+    code = code.replace("@SETANGLES@", extract("g_cod1_entity_host.c", "EntitySetAngles"))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")

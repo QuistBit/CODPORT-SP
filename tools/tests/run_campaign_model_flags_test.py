@@ -67,6 +67,7 @@ static void ActorNativeStaticInvalidateSource(const GscEntityRef*r){assert(Entit
 #define G_Cod1TurretFactoryMove(q,o,a,i) 0
 static int G_Cod1TurretFactorySetModel(const GscEntityRef*r,const char*path,char*error,size_t n){return -1;}
 #define EntityPlayerAngles(...) (abort(),0)
+#define EntityBrushPose(...) (abort(),0)
 static int ScriptModelFilePresent(const char *path){return !strcmp(path,"xmodel/probe");}
 static int starting,preparedModels,prepareFault;
 int G_Cod1MapModelStarting(uint64_t epoch){return starting&&epoch==cod1EntityEpoch;}

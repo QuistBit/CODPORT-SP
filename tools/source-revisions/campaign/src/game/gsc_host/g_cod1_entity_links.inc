@@ -171,27 +171,38 @@ static int EntityLinkBrushCurrent(const GscEntityRef *r,const gentity_t *e){
     return e->s.solid==SOLID_BMODEL ||
         (!e->r.contents && !e->s.solid && !e->clipmask && G_Cod1ScriptBrushNonsolidOwned(r));
 }
-/* A brush is placed by its inline index. Preserve angles, visibility
- * and the collision lease. A stationary write supersedes only linear
- * motion, which ScriptMotionFrame detects by trajectory identity. */
-static int EntityBrushOrigin(const GscEntityRef *input,const float *origin){
+/* Relink the original inline model, preserving its visibility, collision
+ * lease and independent motion on the other trajectory. ScriptMotionFrame
+ * detects the superseded trajectory by identity. */
+static int EntityBrushPose(const GscEntityRef *input,const float *value,int angular){
     GscEntityRef ref;
     gentity_t *e;
-    vec3_t pos;
+    vec3_t copy;
     int i,model,flags,contents;
-    if(!input||!origin||!EntityLinkOwner(input)||ScriptMotionParent(input))return 0;
+    if(!input||!value||!EntityLinkOwner(input)||ScriptMotionParent(input))return 0;
     ref=*input;e=g_entities+ref.slot;
     if(!EntityLinkBrushCurrent(&ref,e)||!e->r.linked||
        (!e->r.contents&&!G_Cod1ScriptBrushNonsolidOwned(&ref)))return 0;
-    for(i=0;i<3;i++){pos[i]=origin[i];if(!isfinite(pos[i]))return 0;}
+    for(i=0;i<3;i++){copy[i]=value[i];if(!isfinite(copy[i]))return 0;}
     model=e->s.modelindex;flags=e->s.eFlags;contents=e->r.contents;
-    G_SetOrigin(e,pos);
-    VectorCopy(pos,e->s.origin);
+    if(angular){
+        G_SetAngle(e,copy);
+        VectorCopy(copy,e->s.angles);
+    }else{
+        G_SetOrigin(e,copy);
+        VectorCopy(copy,e->s.origin);
+    }
     trap_LinkEntity(e);
-    return EntityLinkOwner(&ref)&&!ScriptMotionParent(&ref)&&EntityLinkBrushCurrent(&ref,e)&&
-        e->r.linked&&e->s.modelindex==model&&e->s.eFlags==flags&&e->r.contents==contents&&
-        (contents||G_Cod1ScriptBrushNonsolidOwned(&ref))&&e->s.pos.trType==TR_STATIONARY&&
-        VectorCompare(e->s.pos.trBase,pos)&&VectorCompare(e->s.origin,pos)&&VectorCompare(e->r.currentOrigin,pos);
+    if(!EntityLinkOwner(&ref)||ScriptMotionParent(&ref)||!EntityLinkBrushCurrent(&ref,e)||
+       !e->r.linked||e->s.modelindex!=model||e->s.eFlags!=flags||e->r.contents!=contents||
+       (!contents&&!G_Cod1ScriptBrushNonsolidOwned(&ref)))return 0;
+    if(angular)return e->s.apos.trType==TR_STATIONARY&&VectorCompare(e->s.apos.trBase,copy)&&
+        VectorCompare(e->s.angles,copy)&&VectorCompare(e->r.currentAngles,copy);
+    return e->s.pos.trType==TR_STATIONARY&&VectorCompare(e->s.pos.trBase,copy)&&
+        VectorCompare(e->s.origin,copy)&&VectorCompare(e->r.currentOrigin,copy);
+}
+static int EntityBrushOrigin(const GscEntityRef *input,const float *origin){
+    return EntityBrushPose(input,origin,0);
 }
 /* A living Actor owns its link by the same allocation and Actor lease
  * used by teleport. A preflight lookup alone must never allocate an edge. */

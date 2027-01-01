@@ -620,6 +620,7 @@ static int EntityLookup( void *user, const char *name, const char *field,
 }
 
 static int EntityBrushOrigin(const GscEntityRef *,const float *);
+static int EntityBrushPose(const GscEntityRef *,const float *,int);
 static int EntitySetOrigin( void *user, const GscEntityRef *ref,
                             const float origin[3], char *error, size_t size ) {
     gentity_t *ent;
@@ -1057,6 +1058,11 @@ static int EntitySetAngles( void *user, const GscEntityRef *ref,
     if ( ent->s.eType==ET_ITEM && G_Cod1ScriptHealthOwner(ref) ) {
         if ( G_Cod1ScriptHealthPose(ref,angles,1) ) return 1;
         EntityError(error,size,"script health angles lost their live owner");return 0;
+    }
+    if ( ent->classname && !strcmp(ent->classname,"script_brushmodel") ) {
+        if ( EntityBrushPose(ref,angles,1) ) return 1;
+        EntityError(error,size,"angles require a live unparented inline brush and finite rotation");
+        return 0;
     }
     turret=G_Cod1TurretFactoryOwns(ref);
     if(!angles||!ent->classname||ent->r.bmodel||
