@@ -808,6 +808,17 @@ static int ActorMapCoverWait(const cod1ActorRecord_t*a,int now){
  if(C1PFShort(p,0x380)>0)return a->scriptedController.timer28==100;
  return !C1PFWord(p,0x380)&&!a->pathGraphReceipt&&!a->defaults.cell0774;
 }
+/* A stop can report arrival while a different actor is still yielding.
+ * The 215 decision falls through to the ordinary path retirement. Keep
+ * the existing half-second delay and its two owners for the next scan. */
+static int ActorMapApproachWait(const cod1ActorRecord_t*a,int now){
+ const int pair=ActorMapYieldState(a);
+ if(pair<0)return 0;
+ if(!pair||!a->rawGoalCell078f)return 1;
+ return a->alive&&a->turretMount.currentStack[0]==2&&a->scriptedController.timer28==215&&
+     now==level.time&&now>=0&&a->mapPath.timeout>now&&
+     a->defaults.allocation.cell0120==4&&ActorMapRetainedStop(a);
+}
 static int ActorMapCoverThink(C1MapEngagement*c){
  cod1ActorRecord_t*a=c->actor;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -1036,9 +1047,8 @@ coverVisit:
   ActorMapCombatTimer(m,now,200);
  }
  if(m->timer28==214||m->timer28==215){
-  const int yielding=ActorMapYieldState(a);
   stage=7;
-  if(yielding<0||(yielding&&a->rawGoalCell078f))goto fail;
+  if(!ActorMapApproachWait(a,now))goto fail;
   if(m->timer28==215&&!a->rawGoalCell078f&&!C1PFShort(path,0x380)&&
      !ActorMapCombatGoalPath(&c,&enemy))goto fail;
   if(!a->rawGoalCell078f&&C1PFShort(path,0x380)>0){

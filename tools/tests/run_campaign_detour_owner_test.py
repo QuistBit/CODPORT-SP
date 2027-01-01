@@ -375,6 +375,26 @@ static void crossing(void){
   }
   assert(choose()&&!legs&&stopped==1&&ActorMapYieldState(a)==2);
   assert(a->mapPath.timeout==38500&&!a->mapPath.singleWait&&ActorMapRetainedStop(a));
+  {
+   cod1ActorRecord_t arrived=*a,copy;
+   arrived.rawGoalCell078f=1;arrived.defaults.allocation.cell0120=4;
+   for(int dt=0;dt<500;dt+=50){
+    level.time=38000+dt;
+    copy=arrived;
+    assert(ActorMapApproachWait(&arrived,level.time)&&!memcmp(&copy,&arrived,sizeof(copy)));
+    copy=arrived;copy.avoidance778.serial++;assert(!ActorMapApproachWait(&copy,level.time));
+    copy=arrived;copy.avoidance77c.serial++;assert(!ActorMapApproachWait(&copy,level.time));
+    copy=arrived;copy.scriptedController.timer28=214;assert(!ActorMapApproachWait(&copy,level.time));
+    copy=arrived;copy.mapPath.singleWait=1;assert(!ActorMapApproachWait(&copy,level.time));
+    copy=arrived;copy.mapPath.timeout=level.time;assert(!ActorMapApproachWait(&copy,level.time));
+    copy=arrived;copy.mapPath.timeout=level.time+501;assert(!ActorMapApproachWait(&copy,level.time));
+    copy=arrived;copy.mapPath.goal++;assert(!ActorMapApproachWait(&copy,level.time));
+    copy=arrived;copy.pathGraphReceipt=0;assert(!ActorMapApproachWait(&copy,level.time));
+    copy=arrived;copy.mapPath.category=1;assert(!ActorMapApproachWait(&copy,level.time));
+    copy=arrived;copy.defaults.allocation.cell0120=3;assert(!ActorMapApproachWait(&copy,level.time));
+   }
+   level.time=38000;
+  }
   assert(!memcmp(&driver,b,sizeof(driver))&&!memcmp(&opposite,c,sizeof(opposite)));
   assert(a->mapPath.category==7&&a->defaults.cell0774==37850&&C1PFShort(p,0x38a)==81);
   g_entities[79].s.pos.trBase[0]=g_entities[79].r.currentOrigin[0]=512;
