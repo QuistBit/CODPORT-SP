@@ -1258,7 +1258,12 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]))reason="selection";
  else if(!(ActorLocomotionControllerCurrent(a,m->lease.serial)||
     (a->alive&&((m->q&&!m->lookNodes&&m->q->method!=GSC_ACTOR_INTERRUPT_POINT)||
-      (m->lookNodes&&ActorCustomCoverPush(a)&&ActorMapTriggerAim(m)))&&
+      /* AimAtPos follows the node writes of the same selected MAIN.
+       * Its last trigger wake can precede a scripted PUSH or REPLACE.
+       * The movement owner below still checks the exact queued state,
+       * stationary combat action, route, tree and next frame. */
+      (m->lookNodes&&(ActorCustomCoverPush(a)||c->currentSource==GSC_MAP_COMBAT)&&
+       ActorMapTriggerAim(m)))&&
      m->bank.epoch==m->lease.entity.epoch&&
      ActorMapMovementBeforePush(&m->lease,a,dispatch,cod1FaceFrames[i].identity,m->bank.program))||
     (!a->alive&&((m->q&&ActorMapPendingCommand(a,m->q))||ActorMapPendingAim(a,m->q,m->lookNodes))&&
