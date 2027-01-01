@@ -270,11 +270,13 @@ static uint64_t ActorMapPathSideTask(const C1ActorMapCommand*m){
  c1al14State_t look;
  if(!q||q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL||!cod1Actors[i].mapPath.frame||
     !r->used||r->tick>m->now||!q->animation[1].ordinal)return 0;
- /* A side task may also wake after this tick's closed face step,
-  * before the movement MAIN selects a body. */
+ /* The look thread can wake during STEP or after it closes, before
+  * movement selects a body. A partial row must belong to this STEP. */
  if(r->tick==m->now){
   const C1FaceFrame*f=cod1FaceFrames+i;
-  if(!f->frame||!f->done||f->open||f->suppressed||f->tick!=m->now||
+  if(!f->frame||f->suppressed||f->tick!=m->now||
+     !((f->done==1&&!f->open)||(!f->done&&f->open==1&&
+          G_Cod1GscMapPathPartial(&m->lease,f->identity,f->frame)))||
      f->gameFrame!=level.framenum||f->frame-1!=cod1Actors[i].mapPath.frame)return 0;
  }
  memcpy(&look,r->lookCells,sizeof(look));
@@ -415,8 +417,8 @@ static int ActorMapPathLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
  const c1XAnimTree_t*tree=&cod1ActorXAnim[i].tree;
  C1MapEyeRead trigger={0};
  if(!saved->sideTask||ActorMapPathSideTask(m)!=saved->sideTask||
-    !f->selected||!f->scripted||!f->done||f->open||f->suppressed||
-    (p?(!p->frame||p->frame!=f->frame||p->frame!=a->mapPath.frame||
+    !f->selected||!f->scripted||f->suppressed||
+    (p?(!f->done||f->open||!p->frame||p->frame!=f->frame||p->frame!=a->mapPath.frame||
         !ActorMapInitLookPrevious(l,f,m->now,1,&trigger)||
         trigger.initInstance!=p->phase.instance||trigger.initGeneration!=p->phase.generation||
         trigger.initSession!=p->phase.session):

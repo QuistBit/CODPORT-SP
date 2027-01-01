@@ -751,6 +751,27 @@ int main(void){
  REJECT_PATH(cod1FaceFrames->done=0);REJECT_PATH(cod1FaceFrames->open=1);
  REJECT_PATH(cod1Actors->turretMount.mounted=1);REJECT_PATH(settled=0);
 #undef REJECT_PATH
+ /* A look side task can run during an open STEP before movement or
+  * combat selects a new body. It cannot consume that body's command. */
+ for(int source=1;source<=GSC_MAP_REACQUIRE;source++){
+  if(source==4)continue;
+  for(i=0;i<10;i++){
+   if(source>=GSC_MAP_COMBAT)fighting(source);else moving(BODY,1,source);
+   cod1FaceFrames->frame=11;cod1FaceFrames->tick=cod1GenericActors->tick=level.time;
+   cod1FaceFrames->gameFrame=level.framenum;
+   cod1FaceFrames->done=0;cod1FaceFrames->open=1;partial=1;
+   if(i==1)partial=0;
+   if(i==2)cod1FaceFrames->count=1;
+   if(i==3)cod1FaceFrames->open=2;
+   if(i==4)cod1FaceFrames->gameFrame--;
+   if(i==5)cod1FaceFrames->suppressed=1;
+   if(i==6)cod1Actors->mapPath.frame--;
+   if(i==7)fault=69;
+   if(i==8)fault=70;
+   if(i==9)fault=61;
+   check(0,!i,!i||i>=7);
+  }
+ }
  for(int source=GSC_MAP_COMBAT;source<=GSC_MAP_REACQUIRE;source++){
   fighting(source);check(0,1,1);
   fighting(source);cod1Actors->combat.enemy.epoch=0;check(0,0,0);
