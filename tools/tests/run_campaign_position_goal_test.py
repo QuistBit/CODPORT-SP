@@ -30,7 +30,7 @@ typedef struct {
 typedef struct {int nativeClass268,initialized,initTask,entered,resumed4,invalid,force250,currentSource,timer28,criticalEnteredMs,base_entered_ms,lastCategory258,requestedCategory260,painHeldNode;uint64_t selectionSerial,actorSerial,lastSelectionFrame,runtime,catalog;} cod1ActorScriptedController_t;
 typedef struct {
  struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
- uint64_t claimGraph,chainGraph;unsigned followPending,followDirect;
+ uint64_t claimGraph,chainGraph,followSerial;unsigned followPending,followDirect;int followTime;
  int enemyKnown;GscEntityRef enemy;
  struct {int team;float cell0020,goalradius;} defaults;
 } cod1SentientRecord_t;
@@ -52,7 +52,7 @@ typedef struct {
  cod1ActorGoalSnapshot_t goal;
  unsigned char rawGoalCell078f;
  struct {int busy,model,active;} motion;
- struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;} combat;
+ struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;} combat;
  cod1ActorTurretMount_t turretMount;
  GscEntityRef owner;
  struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
@@ -70,6 +70,7 @@ typedef struct {uint64_t selection_serial,actor_serial,task_serial,main_receipt;
  int frontier,record_present;} GscActorControllerPrefixRun;
 enum {GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD=7};
 typedef struct {const GscActorControllerPrefixRun*returned;GscActorControllerPrefixRun completion;
+ cod1ActorRecord_t actor;cod1SentientRecord_t sentient;
  struct {struct {uint64_t generation;int now;}request;}frame;} C1MapPathOperation;
 #define ActorMapCoverReceipt(...) 0
 #define ActorCoverBinding(a) ((a)->turretMount.claimedNode40==1)
@@ -986,6 +987,29 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   BAD_RESUME(a.combat.receipt);BAD_RESUME(s->enemy.generation);BAD_RESUME(a.pathGraphReceipt);
   assert(!ActorMapScriptedResumeOwner(l,&a,&run,frame+1));
   assert(ActorMapScriptedResumeOwner(l,&a,&run,frame));
+  /* Open combat has replaced the suspended walk with 200 or 202.
+   * No ordinary selection owns the remaining contact yet. */
+  {
+   const cod1ActorRecord_t saved=a;
+   const C1FaceFrame savedFrame=*cod1FaceFrames;
+   cod1FaceFrames->tick=a.combat.attempt=level.time;cod1FaceFrames->frame=frame;
+   a.mapPath.contact.serial=8;
+   for(int action=200;action<=202;action+=2){
+    m->timer28=action;assert(ActorMapResumingContact(l,&a));
+#define BAD_CONTACT(x) do{++(x);assert(!ActorMapResumingContact(l,&a));--(x);}while(0)
+    BAD_CONTACT(m->timer28);BAD_CONTACT(m->currentSource);BAD_CONTACT(m->selectionSerial);
+    BAD_CONTACT(a.combat.attempt);BAD_CONTACT(a.combat.receipt);BAD_CONTACT(a.turretMount.currentTop);
+    BAD_CONTACT(a.critical.command_count);BAD_CONTACT(a.scriptedAux.link);BAD_CONTACT(a.scriptedAux.record);
+    BAD_CONTACT(a.scriptedAux.prefix);BAD_CONTACT(a.mapPath.push.selection);BAD_CONTACT(a.mapPath.push.tree);
+    BAD_CONTACT(a.mapPath.push.registration);BAD_CONTACT(a.mapPath.releasedFrame);BAD_CONTACT(a.mapPath.releasedTree);
+    BAD_CONTACT(a.mapPath.releasedSelection);BAD_CONTACT(a.pathGraphReceipt);BAD_CONTACT(a.mapPath.source);
+    BAD_CONTACT(s->enemy.generation);BAD_CONTACT(cod1FaceFrames->frame);BAD_CONTACT(cod1FaceFrames->tick);
+    BAD_CONTACT(cod1NormalRecords[0]);BAD_CONTACT(cod1MapTrees.projection[0].queued.selection);
+#undef BAD_CONTACT
+   }
+   a.mapPath.contact.serial=0;assert(!ActorMapResumingContact(l,&a));
+   a=saved;*cod1FaceFrames=savedFrame;
+  }
   cod1FaceFrames->identity=identity;
 #undef BAD_RESUME
  }
@@ -1640,7 +1664,7 @@ int main(void){
   {
    cod1ActorRecord_t b=a,before;
    b.turretMount.currentStack[0]=b.critical.stack[0]=4;before=b;
-   assert(ActorMapRestOwner(&lease,&b,&run,frame)&&!memcmp(&b,&before,sizeof(b)));
+   assert(ActorMapRestOwner(&lease,&b,&run,frame,NULL)&&!memcmp(&b,&before,sizeof(b)));
    {
     GscActorControllerPrefixRun r=run;
     C1MapPathOperation c={0};
@@ -1657,7 +1681,55 @@ int main(void){
     b.mapPath.frame=frame;assert(!ActorMapCombatReturnSame(&c,&lease,&b,0));b=before;
     assert(ActorMapCombatReturnSame(&c,&lease,&b,0)&&!memcmp(&b,&before,sizeof(b)));
    }
-   ++b.goal.position[0];assert(!ActorMapRestOwner(&lease,&b,&run,frame));
+   ++b.goal.position[0];assert(!ActorMapRestOwner(&lease,&b,&run,frame,NULL));
+  }
+  /* Refreshing a direct leader keeps its assignment even when the new
+   * route query succeeds with no points. Only this query owns the STOP. */
+  {
+   const int oldTime=level.time;
+   cod1SentientRecord_t saved=*s;
+   cod1ActorRecord_t b=a,before;
+   C1MapPathOperation c={0};
+   unsigned char*p=(unsigned char*)c.actor.defaults.pathWords;
+   const float*origin=g_entities[lease.entity.slot].r.currentOrigin;
+   level.time=134850;
+   s->rawGoal.entityGoal=(GscEntityRef){64,0,4};s->followDirect=s->followPending=1;
+   s->followSerial=11;s->followTime=level.time;s->chainGraph=5;s->defaults.cell0020=-1.0f;
+   b.serial=lease.serial;b.scriptedController.resumed4=0;
+   b.scriptedController.currentSource=b.mapPath.source=(i&1)?2:3;
+   b.mapPath.category=b.defaults.allocation.cell025c=1;b.defaults.allocation.cell0120=2;
+   b.scriptedController.timer28=500;b.positionAssignment=b.mapPath.goal=b.goal.assignment=8;
+   b.turretMount.currentStack[0]=b.critical.stack[0]=4;b.mapPath.frame=frame-1;
+   b.defaults.lifeWords[(0x35c-0x26c)/4]=2047;b.scriptedAux.link=FRESH_LINK_UNATTACHED;
+   b.mapPath.timeout=level.time-1;
+   c.frame.request.now=level.time;c.frame.request.generation=frame;
+   c.actor=b;c.actor.pathPlanning=1;c.actor.pathGraphReceipt=b.goalGraphReceipt;c.sentient=*s;
+   C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x386,0);
+   C1PFSetFloat(p,28,2);C1PFSetFloat(p,28+16,1);C1PFSetFloat(p,28+20,6);
+   C1PFSetFloat(p,0x3c4,1);C1PFSetFloat(p,0x3b0,3);
+   assert(C1PFData(p,origin));
+   assert(C1PFRetire((unsigned char*)b.defaults.pathWords,p,origin));
+   C1PFSetWord((unsigned char*)b.defaults.pathWords,0x380,0);
+   before=b;
+   assert(ActorMapRouteGoal(&lease,&b)&&!ActorMapRestOwner(&lease,&b,NULL,frame,NULL));
+   assert(ActorMapRestOwner(&lease,&b,NULL,frame,&c)&&!memcmp(&b,&before,sizeof(b)));
+#define LOST_FOLLOW(field,value) do{unsigned char stash[sizeof(field)];memcpy(stash,&(field),sizeof(field));field=value;\
+ assert(!ActorMapRestOwner(&lease,&b,NULL,frame,&c));memcpy(&(field),stash,sizeof(field));++checks;}while(0)
+   LOST_FOLLOW(c.frame.request.generation,frame-1);LOST_FOLLOW(c.frame.request.now,level.time-1);
+   LOST_FOLLOW(c.actor.pathPlanning,0);LOST_FOLLOW(c.actor.pathGraphReceipt,6);
+   LOST_FOLLOW(c.actor.goal.assignment,7);LOST_FOLLOW(c.actor.mapPath.frame,frame);
+   LOST_FOLLOW(c.actor.scriptedController.selectionSerial,0);LOST_FOLLOW(c.actor.defaults.pathWords[0x380/4],0);
+   LOST_FOLLOW(c.actor.defaults.pathWords[0],42);LOST_FOLLOW(b.defaults.pathWords[4],1);
+   LOST_FOLLOW(s->followTime,level.time-1);LOST_FOLLOW(s->followDirect,0);LOST_FOLLOW(s->followPending,0);
+   LOST_FOLLOW(s->chainGraph,6);LOST_FOLLOW(s->rawGoal.entityGoal.generation,3);LOST_FOLLOW(s->followSerial,12);
+   LOST_FOLLOW(c.sentient.rawGoal.entityGoal.slot,3);LOST_FOLLOW(c.sentient.followSerial,9);
+   LOST_FOLLOW(b.turretMount.claimedNode40,1);LOST_FOLLOW(b.motion.busy,1);LOST_FOLLOW(b.serial,0);
+   LOST_FOLLOW(b.defaults.allocation.cell025c,7);LOST_FOLLOW(b.defaults.allocation.cell0120,4);
+   LOST_FOLLOW(b.positionAssignment,7);LOST_FOLLOW(s->rawGoal.node0040,9);
+   LOST_FOLLOW(b.mapPath.contact.serial,1);LOST_FOLLOW(b.mapPath.timeout,level.time+1);
+#undef LOST_FOLLOW
+   assert(!memcmp(&b,&before,sizeof(b))&&ActorMapRestOwner(&lease,&b,NULL,frame,&c));
+   *s=saved;level.time=oldTime;
   }
   {
    cod1ActorRecord_t b=a;
@@ -1781,9 +1853,9 @@ int main(void){
    b.turretMount.currentStack[0]=b.critical.stack[0]=4;
    b.serial=lease.serial;
    before=b;
-   assert(ActorMapRestOwner(&lease,&b,&run,frame)&&!memcmp(&b,&before,sizeof(b)));
-   assert(!ActorMapRestOwner(&lease,&b,NULL,frame));
-#define STOP_LOST(field) do{ ++field;before=b;assert(!ActorMapRestOwner(&lease,&b,&run,frame));\
+   assert(ActorMapRestOwner(&lease,&b,&run,frame,NULL)&&!memcmp(&b,&before,sizeof(b)));
+   assert(!ActorMapRestOwner(&lease,&b,NULL,frame,NULL));
+#define STOP_LOST(field) do{ ++field;before=b;assert(!ActorMapRestOwner(&lease,&b,&run,frame,NULL));\
  assert(!memcmp(&b,&before,sizeof(b)));--field;checks++; }while(0)
    STOP_LOST(b.mapPath.releasedSelection);STOP_LOST(b.mapPath.releasedFrame);
    STOP_LOST(b.mapPath.releasedTree);STOP_LOST(b.critical.command_count);
@@ -1798,11 +1870,11 @@ int main(void){
     b.scriptedController.currentSource=b.mapPath.source=from;
     b.mapPath.category=from==1?7:1;b.mapPath.goal=b.goal.assignment-1;b.goal.changed=1;
     before=b;
-    assert(ActorMapRestOwner(&lease,&b,NULL,frame)&&!memcmp(&b,&before,sizeof(b)));
-    assert(!ActorMapRestOwner(&lease,&b,&run,frame));
-    b.goal.changed=0;assert(ActorMapRestOwner(&lease,&b,NULL,frame)==(from==1));
-    ++b.goal.node.generation;assert(!ActorMapRestOwner(&lease,&b,NULL,frame));--b.goal.node.generation;
-    b.mapPath.goal=b.goal.assignment;assert(ActorMapRestOwner(&lease,&b,NULL,frame)==(from==1));
+    assert(ActorMapRestOwner(&lease,&b,NULL,frame,NULL)&&!memcmp(&b,&before,sizeof(b)));
+    assert(!ActorMapRestOwner(&lease,&b,&run,frame,NULL));
+    b.goal.changed=0;assert(ActorMapRestOwner(&lease,&b,NULL,frame,NULL)==(from==1));
+    ++b.goal.node.generation;assert(!ActorMapRestOwner(&lease,&b,NULL,frame,NULL));--b.goal.node.generation;
+    b.mapPath.goal=b.goal.assignment;assert(ActorMapRestOwner(&lease,&b,NULL,frame,NULL)==(from==1));
     if(from==2||from==3){
      cod1ActorRecord_t q=b,bad;
      q.defaults.allocation.cell025c=1;q.defaults.allocation.cell0120=4;
@@ -1810,10 +1882,10 @@ int main(void){
      q.contacts.hit.ref.epoch=8;q.contacts.hit.ref.slot=37;q.contacts.hit.ref.generation=4;
      before=q;
      assert(ActorMapWallRetired(&q)&&!ActorMapSelectedPath(&q)&&!ActorMapControllerPath(&q));
-     assert(ActorMapRestOwner(&lease,&q,NULL,frame)&&!memcmp(&q,&before,sizeof(q)));
-     assert(!ActorMapRestOwner(&lease,&q,NULL,q.mapPath.frame));
+     assert(ActorMapRestOwner(&lease,&q,NULL,frame,NULL)&&!memcmp(&q,&before,sizeof(q)));
+     assert(!ActorMapRestOwner(&lease,&q,NULL,q.mapPath.frame,NULL));
 #define WALL_LOST(change) do{ bad=q;change;before=bad;assert(!ActorMapWallRetired(&bad)); \
- assert(!ActorMapRestOwner(&lease,&bad,NULL,frame)&&!memcmp(&bad,&before,sizeof(bad)));checks++; }while(0)
+ assert(!ActorMapRestOwner(&lease,&bad,NULL,frame,NULL)&&!memcmp(&bad,&before,sizeof(bad)));checks++; }while(0)
      WALL_LOST(++bad.contacts.hit.ref.generation);WALL_LOST(++bad.contacts.hit.actorSerial);
      WALL_LOST(bad.defaults.lifeWords[(0x35c-0x26c)/4]=0);
      WALL_LOST(bad.defaults.lifeWords[(0x35c-0x26c)/4]=2047);
@@ -1836,7 +1908,7 @@ int main(void){
       before=fight;
       assert(ActorMapWallRetired(&fight)&&!ActorMapControllerPath(&fight));
       assert(!ActorMapCombatMoving(&fight)&&!ActorMapSelectedPath(&fight));
-      assert(!ActorMapRestOwner(&lease,&fight,NULL,frame)&&!memcmp(&fight,&before,sizeof(fight)));
+      assert(!ActorMapRestOwner(&lease,&fight,NULL,frame,NULL)&&!memcmp(&fight,&before,sizeof(fight)));
 #define LOST_APPROACH(change) do{ bad=fight;change;before=bad;assert(!ActorMapWallRetired(&bad)); \
  assert(!memcmp(&bad,&before,sizeof(bad)));checks++; }while(0)
       LOST_APPROACH(bad.scriptedController.timer28=211);LOST_APPROACH(bad.scriptedController.timer28=214);
@@ -1846,11 +1918,11 @@ int main(void){
       LOST_APPROACH(++bad.contacts.hit.ref.generation);LOST_APPROACH(++bad.mapPath.goal);
 #undef LOST_APPROACH
      }
-     ++q.goal.node.generation;assert(!ActorMapRestOwner(&lease,&q,NULL,frame));--q.goal.node.generation;
+     ++q.goal.node.generation;assert(!ActorMapRestOwner(&lease,&q,NULL,frame,NULL));--q.goal.node.generation;
      q.defaults.lifeWords[(0x35c-0x26c)/4]=2046;q.contacts.hit=(C1ContactOwner){0};
-     assert(ActorMapRestOwner(&lease,&q,NULL,frame));
+     assert(ActorMapRestOwner(&lease,&q,NULL,frame,NULL));
     }
-    ++b.mapPath.goal;assert(!ActorMapRestOwner(&lease,&b,NULL,frame));
+    ++b.mapPath.goal;assert(!ActorMapRestOwner(&lease,&b,NULL,frame,NULL));
    }
   }
   s->defaults.cell0020=0;assert(!ActorMapStoredGoal(&lease,&a));
@@ -1878,7 +1950,7 @@ def main():
               graph[graph.index("static const char *const cod1NodeClasses"):graph.index("static const char *const cod1NodeTypes")],
               function(graph, "G_Cod1NodeActorGoalSource"), function(graph, "G_Cod1NodePathGoalSource")]
     actual.extend(function(route, name) for name in (
-        "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapReleasedOwner", "ActorMapResumedOwner", "ActorMapBindPosition", "ActorMapStoredGoal"))
+        "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapReleasedFrame", "ActorMapReleasedOwner", "ActorMapResumedOwner", "ActorMapBindPosition", "ActorMapStoredGoal"))
     actual.extend([function(selection, "ActorMapGoalDeath"), function(selection, "ActorMapBaseDeath"),
                    function(route, "ActorMapRouteGoal"), function(route, "ActorMapSightGoal"), function(ready, "ActorMapScriptedDeathPose"), function(ready, "ActorMapScriptedDeathReady")])
     perception = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
@@ -1905,6 +1977,7 @@ def main():
         "ActorMapChangedTravelGoal", "ActorMapHeldTravelGoal", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
     update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
     initial.append(function(ready, "ActorMapWallRetired"))
+    initial.append(function(route, "ActorMapRetiredFollowOwner"))
     initial.append(function(route, "ActorMapRestOwner"))
     initial.append(function(update, "ActorMapBeforeBody"))
     initial.append(function(update, "ActorMapOrdinaryRegistration"))
@@ -1932,7 +2005,7 @@ def main():
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback", "ActorControllerScriptStart")) + "\n" +
         function(ready, "ActorMapRunningGoalSnapshot") + "\n" + function(ready, "ActorMapNodeGoalCapture") + "\n" +
         function(ready, "ActorMapFollowCapture") + "\n" +
-        function(route, "ActorMapScriptedResumeOwner"))
+        function(route, "ActorMapScriptedResumeOwner") + "\n" + function(route, "ActorMapResumingContact"))
     eyes = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_look_host.inc").read_text(encoding="utf-8")
     code = code.replace("@DISARM@", function(eyes, "ActorMapEmptyHands") + "\n" + function(eyes, "G_Cod1MapDisarmedRun"))
     interrupt = route.index("enum { C1CI_SKIP")

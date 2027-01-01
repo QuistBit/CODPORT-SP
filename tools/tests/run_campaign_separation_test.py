@@ -99,6 +99,8 @@ static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*l){
 }
 static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->chain;}
 #define ActorMapSearchContact(a) 0
+static int resumeOwner;
+#define ActorMapResumingContact(l,a) (resumeOwner)
 static int displaced;
 #define ActorMapDisplacedSearch(a) (displaced)
 static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
@@ -173,6 +175,20 @@ int main(void){
   assert(a->mapPath.timeout==600&&!a->scriptedController.requestedCategory260);
   *a=saved;x[0]=0;
   puts("PASS combat search carries the live peer until reciprocal release, independent of the paired deadline");
+ }
+ {
+  const cod1ActorRecord_t saved=*a;
+  a->alive=1;a->travel=0;a->combat.active=1;a->combat.receipt=7;
+  a->scriptedController.timer28=202;a->turretMount.currentStack[0]=2;
+  a->mapPath.contact=first;b->mapPath.contact=self;
+  assert(!ActorMapContactHeld(&self,a));resumeOwner=1;
+  assert(ActorMapContactDispatch(&self,a,150)&&a->mapPath.contact.serial==first.serial);
+  ++a->mapPath.contact.entity.generation;
+  assert(!ActorMapContactDispatch(&self,a,150));--a->mapPath.contact.entity.generation;
+  x[0]=-8.5f;
+  assert(ActorMapContactDispatch(&self,a,150)&&!a->mapPath.contact.serial&&!b->mapPath.contact.serial);
+  *a=saved;x[0]=0;resumeOwner=0;
+  puts("PASS resumed combat retains a near peer, rejects a stale allocation and releases a distant pair");
  }
  {
   char message[128],small[6];

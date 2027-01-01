@@ -192,6 +192,7 @@ static int ActorMapDetourProbe(void*ctx,const float*a,const float*b,const float*
  ++legs;*hit=1;return 1;
 }
 #define ActorMapSearchContact(a) 0
+#define ActorMapResumingContact(l,a) 0
 #define ActorMapDisplacedSearch(a) 0
 #define ActorMapCombatRoot(a) 0
 #define ActorMapCoverTravel(a) ((a)->turretMount.currentStack[0]==1&&(a)->scriptedController.timer28==100)

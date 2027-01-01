@@ -145,6 +145,7 @@ static int ActorMapEnemyPlane(const cod1ActorRecord_t*a,unsigned hit,const C1Con
 }
 /* The horizontal hit, the avoidance chain, and the stationary
  * neighbour have separate owners. A recycled slot cannot be a peer. */
+static int ActorMapResumingContact(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*peer){
  return peer->serial&&peer->kind==COD1_ACTOR_LEASE_ACTOR&&
     peer->entity.epoch==l->entity.epoch&&peer->entity.slot<ENTITYNUM_WORLD&&
@@ -205,7 +206,8 @@ static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*
     * no longer owns a route. Neither reaction can acquire a peer. */
    (!a->alive?(a->turretMount.currentStack[0]==6&&ActorDeathLifetime(a)):
     ActorMapPainCurrent(a)?ActorMapPainStack(a):
-    (ActorMapContactState(a)||ActorMapCombatRoot(a)||ActorMapSearchContact(a)))&&
+    (ActorMapContactState(a)||ActorMapCombatRoot(a)||ActorMapSearchContact(a)||
+     ActorMapResumingContact(l,a)))&&
    ActorMapSeparationPeer(l,&a->mapPath.contact);
 }
 /* +770 and its two participants are checked separately from +11D0.

@@ -585,12 +585,11 @@ static int ActorMapPositionBound(const cod1ActorLease_t*l,const cod1ActorRecord_
 }
 /* A script POP owns the released leaf whether the next destination
  * was assigned by a node command or retained from post-init. */
-static int ActorMapReleasedOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
- const GscActorControllerPrefixRun*run,uint64_t frame){
+static int ActorMapReleasedFrame(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t frame){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- if(!run||!ActorLeaseValid(l)||!ActorMapFaceBound(l->actorIndex)||!a->alive||
+ if(!ActorLeaseValid(l)||!ActorMapFaceBound(l->actorIndex)||!a->alive||
     !m->entered||!m->resumed4||m->invalid||m->force250||m->currentSource!=4||
-    !m->selectionSerial||m->selectionSerial!=run->selection_serial||m->actorSerial!=l->serial||
+    !m->selectionSerial||m->actorSerial!=l->serial||
     !m->lastSelectionFrame||m->lastSelectionFrame>=frame||!ActorControllerUnrouted(a)||
     (!ActorMapOrdinaryStack(a)&&!(a->combat.active&&a->turretMount.currentStack[0]==1&&
       a->critical.stack[0]==1&&!a->turretMount.currentTop&&!a->critical.top&&
@@ -603,6 +602,10 @@ static int ActorMapReleasedOwner(const cod1ActorLease_t*l,const cod1ActorRecord_
     a->mapPath.frame||a->mapPath.goal||a->mapPath.source||a->pathGraphReceipt||
     a->pathPlanning||cod1ActorGoalBusy)return 0;
  return 1;
+}
+static int ActorMapReleasedOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const GscActorControllerPrefixRun*run,uint64_t frame){
+ return run&&run->selection_serial==a->scriptedController.selectionSerial&&ActorMapReleasedFrame(l,a,frame);
 }
 static int ActorMapResumedOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  const GscActorControllerPrefixRun*run,uint64_t frame){
@@ -617,6 +620,19 @@ static int ActorMapScriptedResumeOwner(const cod1ActorLease_t*l,const cod1ActorR
     ActorMapScriptedPush(a,a->mapPath.releasedTree,a->mapPath.releasedSerial)&&
     run->frontier==GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD&&!run->record_present&&
     run->main_receipt&&run->task_serial&&run->actor_serial==l->serial&&ActorRefEqual(&run->entity,&l->entity);
+}
+/* The returning open combat entry has chosen 200 or 202 but has no
+ * new MAIN yet. The suspended walk's separation peer still belongs to
+ * this actor until 4E187 measures it against the current positions. */
+static int ActorMapResumingContact(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const C1FaceFrame*f=cod1FaceFrames+l->actorIndex;
+ const int action=a->scriptedController.timer28;
+ return a->mapPath.contact.serial&&a->combat.active&&a->combat.attempt==level.time&&
+    (action==200||action==202)&&a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
+    !a->critical.top&&!a->critical.command_count&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
+    f->tick==level.time&&ActorMapReleasedFrame(l,a,f->frame)&&ActorMapScriptedBase(l,a)&&
+    ActorMapScriptedPush(a,a->mapPath.releasedTree,a->mapPath.releasedSerial);
 }
 static int ActorMapBindPosition(const cod1ActorLease_t*l,cod1ActorRecord_t*a,
  const GscActorControllerPrefixRun*run,uint64_t frame){
@@ -815,12 +831,44 @@ static int ActorMapTraverseStep(GscSession*s,uint64_t id,C1MapPathOperation*op,
  return 1;
 }
 
+/* A moving leader can move into range without changing the order.
+ * The successful empty search, including the exact retired path, is
+ * the only receipt for handing that same selection to STOP. */
+static int ActorMapRetiredFollowOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ uint64_t frame,const C1MapPathOperation*search){
+ const cod1ActorRecord_t*prior=&search->actor;
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ const unsigned char*p=(const unsigned char*)prior->defaults.pathWords;
+ const float*origin=g_entities[l->entity.slot].r.currentOrigin;
+ unsigned char retired[C1PF_BYTES];
+ if(search->frame.request.generation!=frame||search->frame.request.now!=level.time||
+    a->serial!=l->serial||prior->serial!=l->serial||a->mapPath.frame!=frame-1||
+    a->goal.assigned||a->positionAssignment!=a->goal.assignment||a->mapPath.goal!=a->goal.assignment||
+    a->turretMount.mounted||a->turretMount.claimedNode40||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+    !s->followDirect||!s->followPending||!s->followSerial||s->followTime!=level.time||
+    s->rawGoal.node0040||s->claimGraph||s->chainGraph!=a->goalGraphReceipt||
+    !search->sentient.followDirect||!search->sentient.followPending||
+    search->sentient.followSerial!=s->followSerial||search->sentient.followTime!=s->followTime||
+    search->sentient.chainGraph!=s->chainGraph||memcmp(&s->rawGoal,&search->sentient.rawGoal,sizeof(s->rawGoal))||
+    !ActorFollowTarget(s)||a->rawGoalCell078f||a->defaults.cell0774||
+    a->mapPath.kind||a->mapPath.source<2||a->mapPath.category!=1||a->scriptedController.timer28!=500||
+    a->defaults.allocation.cell025c!=1||a->defaults.allocation.cell0120!=2||
+    a->defaults.lifeWords[(0x35c-0x26c)/4]!=2047||a->mapPath.contact.serial||
+    a->mapPath.singleWait||a->mapPath.timeout<0||a->mapPath.timeout>level.time||ActorMapYieldState(a)||
+    !prior->pathPlanning||prior->goalGraphReceipt!=a->goalGraphReceipt||
+    prior->pathGraphReceipt!=a->goalGraphReceipt||memcmp(&prior->goal,&a->goal,sizeof(a->goal))||
+    memcmp(&prior->scriptedController,&a->scriptedController,sizeof(a->scriptedController))||
+    memcmp(&prior->mapPath,&a->mapPath,sizeof(a->mapPath))||
+    C1PFShort(p,0x380)<=0||!C1PFData(p,origin)||!C1PFRetire(retired,p,origin))return 0;
+ C1PFSetWord(retired,0x380,0);
+ return !memcmp(retired,a->defaults.pathWords,sizeof(retired));
+}
 /* After the physical range, contact and facing checks, a returning
  * script or new node can choose STOP without a route. The previous
  * selection has to be the one that owned the actual actor frame.
  * Arrival is still evaluated by the post-movement goal check. */
 static int ActorMapRestOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
- const GscActorControllerPrefixRun*run,uint64_t frame){
+ const GscActorControllerPrefixRun*run,uint64_t frame,const C1MapPathOperation*emptySearch){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(!a->alive||a->combat.active||a->motion.busy||a->motion.active||a->motion.model||
     a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4||a->turretMount.currentTop||a->critical.top||
@@ -834,6 +882,7 @@ static int ActorMapRestOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
     m->lastSelectionFrame!=a->mapPath.frame||m->nativeClass268!=a->mapPath.kind)return 0;
  if(ActorMapStopped(a))return 1;
  if(ActorMapWallRetired(a))return ActorMapRouteGoal(l,a);
+ if(emptySearch&&ActorMapRetiredFollowOwner(l,a,frame,emptySearch))return ActorMapRouteGoal(l,a);
  /* Reassigning the same node increments assignment without changing
   * XYZ. A different node can clear both path counts during motion. */
  return (a->goal.assigned||a->positionAssignment==a->goal.assignment)&&
@@ -913,6 +962,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult main;
  int ok=0,stage=0,oldSource,forced,leftCombat=0,returnedPain=0;
+ const C1MapPathOperation*emptySearch=NULL;
  const char*restGate=NULL,*pathGate=NULL;
  uint64_t selection,first=0,fromCustom=0;
  if(!s||!q||!id||id!=q->binding.bank.id||!row||
@@ -1026,7 +1076,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   if(visit)goto selected;
  }
  stage=17;
- if(!run&&!ActorMapContactDispatch(l,a,q->now))goto done;
+ if((!run||c->returned)&&!ActorMapContactDispatch(l,a,q->now))goto done;
  stage=10;
  /* A resumed combat entry requires the underlying Think's own
   * observation, as on return from pain or traversal. */
@@ -1128,6 +1178,7 @@ goalDecision:
   if(a->pathGraphReceipt||C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)||
      C1PFShort((const unsigned char*)a->defaults.pathWords,0x382)||
      !ActorMapRoutePosition(l,&v))goto done;
+  emptySearch=c;
  }
  {
   /* A pathless position can also be the result of leaving state 9
@@ -1159,7 +1210,7 @@ goalDecision:
    if(run||!ActorMapPainRest(a,q->generation)||!ActorMapControllerStack(a)||
       !ActorMapRouteGoal(l,a)||a->pathPlanning||a->motion.busy||a->motion.active||a->motion.model||
       C1PFWord((const unsigned char*)a->defaults.pathWords,0x380))goto done;
-  }else if(!ActorMapRestOwner(l,a,run,q->generation))goto done;
+  }else if(!ActorMapRestOwner(l,a,run,q->generation,emptySearch))goto done;
   restGate="separation peer";
   if(peer.serial&&!ActorMapSeparationPeer(l,&peer))goto done;
   a->mapPath.contact=peer;
