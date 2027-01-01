@@ -473,10 +473,11 @@ static void beyondTurn(void){
  v.members[0].kind=C1AF14_ACTOR;v.members[0].slot=17;v.members[0].team=2;
  r->kind=C1AF14_OTHER;r->team=2;r->player=1;
  C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x388,1);
- C1PFSetShort(p,0x38a,2047);C1PFSetFloat(p,0x3ac,27.68f);
+ C1PFSetShort(p,0x38a,2047);
  C1PFSetFloat(p,0x3b0,.001f);C1PFSetWord(p,0x3b8,0x10);
  for(int i=0;i<8;i++){
   const int sx=i&1?1:-1,sy=i&2?1:-1,x=(i>>2)&1,y=1-x;
+  C1PFSetFloat(p,0x3ac,27.68f);
   r->trBase[x]=12.57f*sx;r->trBase[y]=-181.15f*sy;
   v.delta[x]=-5.29f*sx;v.delta[y]=-7.68f*sy;
   v.goal[x]=-170.43f*sx;v.goal[y]=304.85f*sy;
@@ -535,12 +536,27 @@ static void beyondTurn(void){
    v=before;memcpy(p,old,sizeof(p));
   }
   crossingTurn(&v,p,x,y,sy);
+  /* At the last fraction of the stride the scan substitutes 190
+   * units/s in the old direction. The corner is within the stride,
+   * and the tangent already faces away from the player. */
+  v.delta[x]=-.042f*sx;v.delta[y]=-.024f*sy;
+  r->trBase[x]=23.015f*sx;r->trBase[y]=-166.015f*sy;
+  C1PFSetFloat(p,0x3c8+4*x,.015f*sx);C1PFSetFloat(p,0x3c8+4*y,-.015f*sy);
+  C1PFSetFloat(p,0x398+4*x,-.865f*sx);C1PFSetFloat(p,0x398+4*y,-.502f*sy);
+  C1PFSetFloat(p,0x3a4+4*x,-.7071f*sx);C1PFSetFloat(p,0x3a4+4*y,.7071f*sy);
+  C1PFSetFloat(p,0x3ac,.04837f);
+  before=v;memcpy(old,p,sizeof(p));
+  assert(C1AF14Scan(p,&v,&step)&&!step.nearKind&&step.classified==0&&step.tail==2047);
+  assert(!memcmp(&before,&v,sizeof(v))&&!memcmp(old,p,sizeof(p)));
+  NO_TURN(v.delta[x]=0;v.delta[y]=0);NO_TURN(v.delta[x]=-.01f*sx;v.delta[y]=-.01f*sy);
+  NO_TURN(v.delta[y]*=-1);NO_TURN(C1PFSetFloat(p,0x398+4*y,.502f*sy));
+  NO_TURN(C1PFSetFloat(p,0x3a4+4*y,-.7071f*sy));NO_TURN(C1PFSetFloat(p,28+4*y,-140.f*sy));
   C1PFSetFloat(p,4*y,-230*sy);
   assert(C1AF14Scan(p,&v,&step)&&step.nearKind==C1AF14_OTHER&&step.nearIndex==1);
 #undef NO_TURN
 #undef TURN
  }
- puts("PASS 8 mirrored turns, 64 path advances, 248 boundaries, 16 useful detours on both sides");
+ puts("PASS 8 mirrored turns and short strides, 64 path advances, 296 boundaries, 16 useful detours on both sides");
 }
 
 int main(void){

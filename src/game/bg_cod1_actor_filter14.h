@@ -169,10 +169,17 @@ static int C1AF14ClientBeyondTurn(const unsigned char*p,const C1AF14Frame*v,cons
     if(held||!r->player||r->enemy||r->team!=v->members[v->owner].team||
        v->category!=1||v->deadline||C1PFShort(p,0x38a)!=2047||
        C1PFShort(p,0x384)||C1PFShort(p,0x386)||count<3||next<0||next>count-2||
-       (double)x*x+(double)y*y<1.0||(p[0x3b8]&3)||d<=0||!C1MMP14_Vec(v->goal)||
+       (p[0x3b8]&3)||d<=0||!C1MMP14_Vec(v->goal)||
        ((double)v->goal[0]-v->origin[0])*a+((double)v->goal[1]-v->origin[1])*b>=0)return 0;
     const double u=(double)C1PFFloat(p,0x3c8)-v->origin[0],w=(double)C1PFFloat(p,0x3cc)-v->origin[1];
     const double stride=(double)a*v->delta[0]+(double)b*v->delta[1];
+    /* Below unit speed the scan projects the old leg at 190 units/s.
+     * Accept only a corner within this last stride and a tangent that
+     * has already turned away. A stationary actor cannot pass here. */
+    if((double)x*x+(double)y*y<1.0&&
+       (projection<=0||u*u+w*w>(double)v->delta[0]*v->delta[0]+(double)v->delta[1]*v->delta[1]||
+        (double)a*C1PFFloat(p,0x398)+(double)b*C1PFFloat(p,0x39c)<=0||
+        (double)a*C1PFFloat(p,0x3a4)+(double)b*C1PFFloat(p,0x3a8)>=0))return 0;
     if(projection>0){
         if(stride<=0||next!=count-2||d>=60||u*u+w*w>d*d||
            (double)a*a+(double)b*b<(d+60)*(d+60))return 0;
