@@ -1144,12 +1144,27 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
     a->initialGoalAssignment==a->goal.assignment&&!a->mapPath.push.selection&&
     !a->mapPath.push.heldNode&&!a->combat.active&&!a->combat.receipt;
  if(!a->goal.assignment||base!=a->critical.stack[0]||l->actorIndex>=COD1_ACTOR_CAPACITY||
-    (base!=4&&(base!=2||!a->mapPath.push.selection||!a->mapPath.push.registration)))return 0;
+    (base!=4&&((base!=2&&base!=1)||!a->mapPath.push.selection||!a->mapPath.push.registration)))return 0;
  /* A placed soldier can board or start a sequence on foot. A spawned
   * passenger can receive a new node on board. Each REPLACE 9 must own
   * the same node, suspended combat base and selection on the live tree. */
  const int placed=a->placedTargetApplied==1&&!a->dynamicTargetApplied&&
      !a->spawnCompletion.operation&&!a->spawnCompletion.serial;
+ if(base==1){
+  /* PUSH 9 suspended cover and released the physical node. A second
+   * clip can keep the pending leader without claiming the node again.
+   * ActorMapScriptedGoal checks the live leader and its graph. */
+  if(!placed||!a->alive||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||!EntityLinkScripted(a)||
+     a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=9||
+     a->critical.top!=1||a->critical.stack[1]!=9||a->combat.coverRoot||
+     a->goal.assigned||a->goal.assignment<=1||a->positionAssignment!=a->goal.assignment||
+     a->initialGoalAssignment||a->mapPath.push.lower||a->mapPath.push.heldNode||
+     !ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0)||
+     !ActorMapScriptedGoal(l,a,0))return 0;
+  s=cod1Sentients+l->sentientIndex;
+  return s->rawGoal.entityGoal.epoch==l->entity.epoch&&s->rawGoal.entityGoal.generation&&
+      s->followPending==1&&!s->rawGoal.node004c;
+ }
  const int combatGoal=base==2&&a->combat.active&&
      (placed||(spawned&&a->dynamicTargetApplied==1&&a->scriptedAux.link==FRESH_LINK_ATTACHED))&&
      ((a->goal.assigned==1&&!a->positionAssignment)||
