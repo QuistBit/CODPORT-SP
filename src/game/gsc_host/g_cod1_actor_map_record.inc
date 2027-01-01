@@ -298,6 +298,30 @@ static int ActorMapQueuedRebind(const cod1ActorLease_t*l,const cod1ActorRecord_t
     !n->endSlot&&!n->endSelection&&!n->endTree&&!n->endRegistration&&
     ActorMapQueuedTree(q,l,r,n->mapIdentity,ActorMapPrefixFrame(cod1FaceFrames+l->actorIndex));
 }
+/* A group order can reach a spawned passenger while the vehicle still
+ * owns the pose. Keep its first node across the next scripted selection.
+ * The attachment and the live leaf must agree on both callback reads. */
+static int ActorMapLinkedNode(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const C1GARecord*r,const C1NormalRecord*n){
+ const unsigned i=l->actorIndex;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ return a->alive&&a->spawnCompletion.operation&&a->spawnCompletion.serial==l->serial&&
+    a->dynamicTargetApplied&&!a->placedTargetApplied&&a->turretMount.currentStack[0]==4&&
+    !a->goal.assignment&&!a->goal.assigned&&!a->positionAssignment&&!a->initialGoalAssignment&&
+    !a->goalGraphReceipt&&!a->pathGraphReceipt&&!a->pathPlanning&&!a->motion.active&&
+    !a->mapPath.push.selection&&!a->mapPath.push.frame&&!a->mapPath.push.tree&&
+    !a->mapPath.push.registration&&!a->mapPath.push.lower&&!a->mapPath.push.heldNode&&
+    !a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&!a->mapPath.contact.serial&&
+    !a->turretMount.claimedNode40&&!s->rawGoal.node0040&&!s->claimGraph&&
+    !s->rawGoal.entityGoal.epoch&&!s->rawGoal.entityGoal.slot&&!s->rawGoal.entityGoal.generation&&
+    !s->rawGoal.node004c&&!s->followPending&&
+    a->scriptedAux.link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a)&&
+    n->parent.epoch==l->entity.epoch&&ActorRefEqual(&n->parent,&cod1EntityLinks[l->entity.slot].parent)&&
+    n->value.firstUpdate&&n->updated==level.previousTime&&f->tick==n->updated&&
+    f->done&&!f->open&&!f->count&&!f->nextNote&&!f->poisoned&&f->identity==n->mapIdentity&&
+    ActorMapLiveRecord(r,&cod1ActorXAnim[i].tree,n);
+}
 /* An unlinked passenger may be given its first destination before the
  * queued replacement enters. Re-read the same cleared leaf, command and
  * record revisions on each side of the path node callbacks. */

@@ -16,7 +16,7 @@ FIXTURE = r"""
 #include "g_cod1_actor_state_consumer_core.h"
 #include "g_cod1_actor_scripted_queue_core.h"
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=4,COD1_ACTOR_LEASE_ACTOR=1,C1CTRL_SELECT=1,C1CTRL_UPDATE=2,
- FRESH_LINK_UNATTACHED=1,FRESH_LINK_ATTACHED=2,FRESH_PREFIX_QUEUE_COMMITTED=1,FRESH_AUX_EMPTY=1,FRESH_AUX_OWNED=2,C1XANIM_SET=1 };
+ FRESH_LINK_UNATTACHED=1,FRESH_LINK_ATTACHED=2,FRESH_PREFIX_UNUSED=0,FRESH_PREFIX_QUEUE_COMMITTED=1,FRESH_AUX_EMPTY=1,FRESH_AUX_OWNED=2,C1XANIM_SET=1 };
 typedef uint64_t U;
 typedef struct {U epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {U epoch;unsigned index,generation;} GscNodeRef;
@@ -54,7 +54,7 @@ typedef struct {U revision;unsigned live,capacity,count;c1XAnimRow_t rows[C1GA_C
 typedef struct {int importChecked,importedRevision,commandBaseValid,closureBaseValid;c1XAnimTree_t tree;} C1ActorXAnim;
 typedef struct {U serial,ownerIdentity,generation[C1GA_COUNT],pending[C1GA_COUNT];
  int pendingTick[C1GA_COUNT];unsigned nameCount;Flag flags[C1GA_COUNT];} Notify;
-typedef struct {U runtime,catalog,revision;int tick;Notify*notify;Clock*nodes;char (*names)[64];} C1GARecord;
+typedef struct {U runtime,catalog,revision;int tick,used;Notify*notify;Clock*nodes;char (*names)[64];} C1GARecord;
 typedef struct {int firstUpdate;unsigned clip;} Record;
 typedef struct {int present,created,updated;U revision,mapSlot,mapRegistration,mapSelection,mapIdentity,resources,runtime,catalog;
  U endOrdinal,endFrame,endSlot,endSelection,endTree,endRegistration,clockSelection;
@@ -76,7 +76,10 @@ typedef struct {
 } C1ControllerOperation;
 static struct {int time,previousTime,framenum;} level={7000,6950,136};
 static struct {int busy;} actorStop,cod1ControllerOperation;
-static struct {U id;} cod1GenericMapOwner;
+static struct {U id,epoch,program,early;} cod1GenericMapOwner;
+static U cod1GenericMapPeer;
+static struct {U revision;} cod1ScriptedResources;
+static struct {GscEntityRef parent;} cod1EntityLinks[631];
 static struct {struct {C1MapQueued queued;U tree,record;} projection[1];} cod1MapTrees;
 static struct {int children;} cod1GenericDefinitions[C1GA_COUNT];
 static struct {unsigned order[C1GA_COUNT];} cod1GenericSourceOrder;
@@ -157,7 +160,12 @@ static void ActorNormalReleaseOwned(unsigned i,cod1ActorScriptedAux_t*aux){
  assert(i==0&&cod1NormalRecords[i]&&aux->record==FRESH_AUX_OWNED);
  ++releases;cod1NormalRecords[i]=NULL;aux->record=FRESH_AUX_EMPTY;++aux->revision;
 }
-typedef struct {const C1NormalRecord*record;U tree,revision;} C1MapGoalOwner;
+typedef struct {const C1NormalRecord*record;U tree,revision,aux,program,bank,early,peer,resources,slot,registration;
+ cod1ActorScriptedController_t controller;} C1MapGoalOwner;
+#define ActorGenericMapMatches(p) ((p)==&cod1GenericMapOwner)
+#define ActorMapInitialGoalOwner(...) (assert(0),-1)
+#define ActorMapRunningGoalOwner(...) (assert(0),-1)
+#define GscMapControllerSource(source) ((source)!=4)
 typedef struct {int now;} PoseTick;
 typedef struct {struct {struct {cod1ActorLease_t lease;} owner;PoseTick*q;} clock;} C1MapPoseCall;
 static struct {struct {float currentOrigin[3];} r;} g_entities[631];
@@ -332,6 +340,47 @@ int main(int argc,char**argv){
    a->dynamicTargetApplied=0;assert(!ActorMapRestartPosition(&lease,a));a->dynamicTargetApplied=1;
   }
   a->scriptedAux.link=FRESH_LINK_ATTACHED;
+  /* The first group node can precede the passenger's unlink. The old
+   * clip and its parent stay live across both node callback reads. */
+  {
+   const cod1ActorRecord_t saved=*a;
+   const C1FaceFrame clock=*f;
+   C1MapGoalOwner first,check;
+   GscEntityRef*parent=&cod1EntityLinks[lease.entity.slot].parent;
+   *parent=rec.parent=(GscEntityRef){lease.entity.epoch,540,3};
+   cod1GenericMapOwner.program=19;cod1GenericMapOwner.epoch=lease.entity.epoch;
+   cod1ScriptedResources.revision=rec.resources;r->used=1;
+   a->alive=1;memset(&a->goal,0,sizeof(a->goal));a->initialGoalAssignment=a->goalGraphReceipt=0;
+   f->tick=level.previousTime;f->done=1;f->open=0;
+   const cod1ActorRecord_t idle=*a;
+   assert(ActorMapCaptureGoalOwner(&lease,&first,0)==4&&first.record==&rec&&first.tree==f->identity);
+   assert(ActorMapCaptureGoalOwner(&lease,&check,1)<0);
+   cod1ActorGoalBusy=1;
+   assert(ActorMapCaptureGoalOwner(&lease,&check,0)==4&&!memcmp(&first,&check,sizeof(first)));
+   ++rec.revision;
+   assert(ActorMapCaptureGoalOwner(&lease,&check,0)==4&&memcmp(&first,&check,sizeof(first)));
+   --rec.revision;cod1ActorGoalBusy=0;
+#define REJECT_PASSENGER(field) DENY(ActorMapCaptureGoalOwner(&lease,&check,0)==4,field)
+   REJECT_PASSENGER(parent->generation);REJECT_PASSENGER(rec.parent.epoch);REJECT_PASSENGER(rec.parent.slot);
+   REJECT_PASSENGER(expiredLink);REJECT_PASSENGER(rec.updated);REJECT_PASSENGER(rec.endOrdinal);
+   REJECT_PASSENGER(rec.mapSlot);REJECT_PASSENGER(rec.mapRegistration);REJECT_PASSENGER(rec.mapSelection);
+   REJECT_PASSENGER(f->tick);REJECT_PASSENGER(f->count);REJECT_PASSENGER(f->open);REJECT_PASSENGER(f->identity);
+   REJECT_PASSENGER(a->critical.command_count);REJECT_PASSENGER(a->critical.stack[0]);
+   REJECT_PASSENGER(a->scriptedAux.prefix);REJECT_PASSENGER(cod1MapTrees.projection[0].queued.selection);
+   REJECT_PASSENGER(a->spawnCompletion.serial);REJECT_PASSENGER(a->placedTargetApplied);
+   REJECT_PASSENGER(a->goal.assignment);REJECT_PASSENGER(a->initialGoalAssignment);
+   REJECT_PASSENGER(a->positionAssignment);REJECT_PASSENGER(a->goalGraphReceipt);
+   REJECT_PASSENGER(a->pathGraphReceipt);REJECT_PASSENGER(a->mapPath.push.selection);
+   REJECT_PASSENGER(a->mapPath.contact.serial);REJECT_PASSENGER(a->mapPath.frame);
+   REJECT_PASSENGER(s->claimGraph);REJECT_PASSENGER(s->followPending);REJECT_PASSENGER(s->rawGoal.entityGoal.slot);
+#undef REJECT_PASSENGER
+   rec.value.firstUpdate=0;assert(ActorMapCaptureGoalOwner(&lease,&check,0)<0);rec.value.firstUpdate=1;
+   assert(!memcmp(&idle,a,sizeof(idle))&&ActorMapCaptureGoalOwner(&lease,&check,0)==4);
+   a->goal=saved.goal;a->initialGoalAssignment=a->goal.assignment;a->goalGraphReceipt=saved.goalGraphReceipt;
+   assert(ActorMapCaptureGoalOwner(&lease,&check,0)<0&&ActorMapRestartPosition(&lease,a));
+   *a=saved;*f=clock;*parent=rec.parent=(GscEntityRef){0};r->used=0;
+   puts("PASS linked spawned passenger first node, live clip, parent and restart");
+  }
   assert(ActorMapRestartPosition(&lease,a));
   BAD_POS(expiredLink);BAD_POS(a->goal.assigned);BAD_POS(a->positionAssignment);
   BAD_POS(a->spawnCompletion.serial);BAD_POS(a->goal.node.generation);
@@ -678,7 +727,8 @@ def source():
         ("path_step", "ActorMapScriptedPositionOwner ActorMapScriptedPositionFrame"),
         ("map_previous", "ActorMapPrefixFrame"),
         ("map_queued", "ActorMapDisarmedLeaf ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
-        ("map_record", "ActorMapQueuedRebind ActorMapDetachedNode ActorMapQueuedPosition"),
+        ("map_record", "ActorMapQueuedRebind ActorMapDetachedNode ActorMapQueuedPosition ActorMapLinkedNode"),
+        ("scripted_controller", "ActorMapScriptedStack ActorMapScriptedGoalPath ActorMapCaptureGoalOwner"),
         ("map_previous", "ActorMapPreviousOwner ActorMapStageDisarm ActorMapPreviousCommit"),
         ("scripted_controller", "ActorControllerActualCommit"),
         ("map_previous", "ActorMapSequenceExit ActorMapSequencePop"),
