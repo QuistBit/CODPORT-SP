@@ -1,4 +1,5 @@
 """Run the actual CL configstring repacker against both paired SP layouts."""
+import argparse
 from pathlib import Path
 import re
 import subprocess
@@ -40,40 +41,48 @@ static void put(int slot, int n, int ch) {
     CL_ConfigstringModified();
 }
 int main(void) {
+    const int blocks=(MAX_GAMESTATE_CHARS-1002)/1000;
+    const int info=MAX_GAMESTATE_CHARS-1003-1000*blocks;
     cl.gameState.dataCount = 1;
-    assert(MAX_GAMESTATE_CHARS == 65536 && MAX_CONFIGSTRINGS > 66);
-    for (int i=2; i<66; ++i) put(i, 999, 'a'+i%26);
-    assert(!errors && cl.gameState.dataCount == 64001);
+    assert((MAX_GAMESTATE_CHARS == 65536 && MAX_CONFIGSTRINGS == 2560) ||
+           (MAX_GAMESTATE_CHARS == 196608 && MAX_CONFIGSTRINGS == 3072));
+    assert(blocks+2 < MAX_CONFIGSTRINGS && info>0 && info<999);
+    for (int i=2; i<blocks+2; ++i) put(i, 999, 'a'+i%26);
+    assert(!errors && cl.gameState.dataCount == blocks*1000+1);
     put(MAX_CONFIGSTRINGS-1, 1000, 'z');
-    put(CS_SYSTEMINFO, 533, 's');
+    put(CS_SYSTEMINFO, info, 's');
     assert(!errors && systemChanges == 1 && ambientChanges == 1);
     assert(cl.gameState.dataCount == MAX_GAMESTATE_CHARS);
     assert(!cl.gameState.stringOffsets[0] && !cl.gameState.stringData[0]);
-    assert(cl.gameState.stringOffsets[MAX_CONFIGSTRINGS-1] == 64535);
-    for (int i=2; i<66; ++i) {
+    assert(cl.gameState.stringOffsets[MAX_CONFIGSTRINGS-1] == MAX_GAMESTATE_CHARS-1001);
+    for (int i=2; i<blocks+2; ++i) {
         const char *p=cl.gameState.stringData+cl.gameState.stringOffsets[i];
         assert(strlen(p)==999 && p[998]=='a'+i%26);
     }
     saved=cl.gameState;
-    put(CS_SYSTEMINFO, 533, 's');
+    put(CS_SYSTEMINFO, info, 's');
     assert(!errors && systemChanges == 1);
-    put(CS_SYSTEMINFO, 534, 'x');
+    put(CS_SYSTEMINFO, info+1, 'x');
     put(-1, 4, 'x');
     put(MAX_CONFIGSTRINGS, 4, 'x');
     assert(errors == 3 && systemChanges == 1 && ambientChanges == 1);
     assert(!memcmp(&cl.gameState, &saved, sizeof(saved)));
     put(20, 0, 'x');
-    put(CS_SYSTEMINFO, 534, 'x');
+    put(CS_SYSTEMINFO, info+1, 'x');
     assert(errors == 3 && systemChanges == 2 && ambientChanges == 2);
-    assert(!cl.gameState.stringOffsets[20] && cl.gameState.dataCount == 64537);
+    assert(!cl.gameState.stringOffsets[20] && cl.gameState.dataCount == MAX_GAMESTATE_CHARS-999);
     assert(cl.gameState.stringData[cl.gameState.stringOffsets[MAX_CONFIGSTRINGS-1]] == 'z');
-    puts("PASS 64 KiB configstrings, exact fit, overflow rollback, system callbacks and deletion");
+    printf("PASS %d KiB configstrings, exact fit, overflow rollback, system callbacks and deletion\n",
+           MAX_GAMESTATE_CHARS/1024);
     return 0;
 }
 """
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    flags = ["/Od", "/fsanitize=address", "/Zi"] if parser.parse_args().asan else ["/O2"]
     client = (ROOT / "src/client/cl_cgame.c").read_text(encoding="utf-8")
     start = client.index("void CL_ConfigstringModified( void ) {")
     pack = client[start:client.index("\n}", start)+2]
@@ -86,7 +95,7 @@ def main():
             layout = source[source.rindex("typedef struct {", 0, end):end+len("} gameState_t;")]
             (Path(work) / "pack.c").write_text(
                 "\n".join([limits, layout, HOST, pack, TEST]), encoding="utf-8")
-            subprocess.run(["cl", "/nologo", "/std:c11", "/W3", "/O2", "/MT",
+            subprocess.run(["cl", "/nologo", "/std:c11", "/W3", *flags, "/MT",
                             "pack.c", "/link", "/incremental:no"], cwd=work, check=True)
             subprocess.run([Path(work) / "pack.exe"], cwd=work, check=True)
 

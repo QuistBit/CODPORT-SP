@@ -11,6 +11,7 @@ CHECK = r"""
 #include <limits.h>
 #include "q_shared.h"
 #include "bg_public.h"
+#include "bg_cod1_actor_runtime.h"
 #include "bg_cod1_unmounted_actor_wire.h"
 #include "bg_cod1_face_unmounted_actor_wire.h"
 #include "scripted_wire.h"
@@ -34,7 +35,18 @@ int main(void){
  entityState_t basic={0},normal,jump,run;
  assert(CS_COD1_TURRET_ACTORS==1750&&CS_COD1_JUMPER==1766&&CS_COD1_ALLY_INFO==1767);
  assert(COD1_ALLY_INFO_COUNT==25&&CS_COD1_SCRIPT_HINTS==1792);
- assert(MAX_COD1_ACTOR_CONFIGS==367&&CS_MAX<=CS_COD1_ACTOR_TAIL);
+ assert(MAX_COD1_ACTOR_LEGACY==367&&CS_MAX<=CS_COD1_ACTOR_TAIL);
+ assert(C1TAW_ConfigIndex(366)==1278&&!C1TAW_ConfigValid(2559));
+#ifdef TEST_CAMPAIGN
+ assert(MAX_COD1_ACTOR_CONFIGS==879&&MAX_CONFIGSTRINGS==3072);
+ assert(COD1_ACTOR_CGAME_ABI==70&&sizeof(gameState_t)==208900);
+ assert(C1TAW_ConfigIndex(367)==2560&&C1TAW_ConfigIndex(878)==3071);
+#else
+ assert(MAX_COD1_ACTOR_CONFIGS==367&&MAX_CONFIGSTRINGS==2560);
+ assert(COD1_ACTOR_CGAME_ABI==68&&sizeof(gameState_t)==75780);
+ assert(C1TAW_ConfigIndex(367)==-1&&!C1TAW_ConfigValid(2560));
+#endif
+ assert(!C1TAW_ConfigValid(MAX_CONFIGSTRINGS));
  assert(!C1TAW_ConfigValid(CS_MAX-1)&&!C1TAW_ConfigValid(CS_COD1_SHADERS));
  assert(C1TAW_ConfigIndex(255)==1406&&C1TAW_ConfigIndex(256)==1168);
  assert(C1TAW_ConfigIndex(MAX_COD1_ACTOR_CONFIGS)==-1&&C1TAW_ConfigIndex(UINT_MAX)==-1);
@@ -49,7 +61,8 @@ int main(void){
   if(i<16)assert(index==1750+(int)i);
   else if(i<128)assert(index==1407+(int)i-16);
   else if(i<256)assert(index==1279+(int)i-128&&index<CS_COD1_ACTOR_EXTRA);
-  else assert(index==1168+(int)i-256&&index>=CS_MAX&&index<CS_COD1_ACTOR_RESERVE);
+  else if(i<367)assert(index==1168+(int)i-256&&index>=CS_MAX&&index<CS_COD1_ACTOR_RESERVE);
+  else assert(index==2560+(int)i-367&&index>=CS_COD1_LOCALIZED_STRINGS+MAX_COD1_LOCALIZED_STRINGS);
   assert(C1TAW_ConfigSlot(index)==(int)i);
   used[index]=1;
  }
@@ -99,11 +112,13 @@ def main():
         code = CHECK.replace("/* production */", host[i:host.index("\n}", i) + 2])
         (path / "config.c").write_text(code, encoding="utf-8")
         flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
-        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
-                        "/DWIN32", "/D_WINDOWS", "/D_CRT_SECURE_NO_WARNINGS",
-                        "/I" + str(ROOT / "src/game"),
-                        "config.c", "/link", "/incremental:no"], check=True, cwd=path)
-        subprocess.run([path / "config.exe"], check=True, cwd=path)
+        lane = ROOT / "tools/source-revisions/campaign/src/game"
+        for extra in ([], ["/DTEST_CAMPAIGN", "/I" + str(lane)]):
+            subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
+                            "/DWIN32", "/D_WINDOWS", "/D_CRT_SECURE_NO_WARNINGS",
+                            *extra, "/I" + str(ROOT / "src/game"),
+                            "config.c", "/link", "/incremental:no"], check=True, cwd=path)
+            subprocess.run([path / "config.exe"], check=True, cwd=path)
 
 
 if __name__ == "__main__":

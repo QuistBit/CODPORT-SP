@@ -803,7 +803,7 @@ SAVE
 */
 
 #define SAVE_VERSION    25 /* R243: view-hands field changes raw saved client layout. */
-#define COD1_STATE_ABI 89 /* Paired brush-only inline contact query. No snapshot change. */
+#define COD1_STATE_ABI 90 /* Paired gameState_t for long campaign maps. */
 #define COD1_TURRET_RECOVERY 1
 #define COD1_STATE_PROTOCOL 61 /* Typed player view model slot on the snapshot wire. */
 #if defined(_WIN32) && defined(_MSC_VER)
@@ -1025,7 +1025,7 @@ typedef enum {
 #define MAX_MULTI_SPAWNTARGETS  16 // JPW NERVE
 
 //#define	MAX_CONFIGSTRINGS	1024
-#define MAX_CONFIGSTRINGS   2560 /* R129: original 2048 slots plus public 512-slot string namespace. */
+#define MAX_CONFIGSTRINGS   3072 /* Legacy, localized strings, additional actor compositions. */
 
 #define MAX_DLIGHT_CONFIGSTRINGS    128
 #define MAX_CLIPBOARD_CONFIGSTRINGS 64
@@ -1050,7 +1050,7 @@ typedef enum {
 
 /* SP map scripts publish resources, objectives and localized strings
  * throughout play. The client table is also copied to the paired CGAME. */
-#define MAX_GAMESTATE_CHARS 65536
+#define MAX_GAMESTATE_CHARS 196608
 typedef struct {
 	int stringOffsets[MAX_CONFIGSTRINGS];
 	char stringData[MAX_GAMESTATE_CHARS];

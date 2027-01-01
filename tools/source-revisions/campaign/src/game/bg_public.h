@@ -232,6 +232,13 @@ typedef enum {
 #define CS_COD1_PLAYER_SHOCK 1749
 #define CS_COD1_LOCALIZED_STRINGS 2048
 #define MAX_COD1_LOCALIZED_STRINGS 512
+/* Long defence missions keep introducing new combinations of equipment.
+ * Snapshots can retain any old ID until the end of the map. */
+#define CS_COD1_ACTOR_OVERFLOW (CS_COD1_LOCALIZED_STRINGS + MAX_COD1_LOCALIZED_STRINGS)
+#define MAX_COD1_ACTOR_OVERFLOW 512
+#if CS_COD1_ACTOR_OVERFLOW + MAX_COD1_ACTOR_OVERFLOW > MAX_CONFIGSTRINGS
+#error CoD1 actor configurations exceed the campaign configstring table
+#endif
 /* R225 selected script use hints. Value255 remains the generic-use marker. */
 #define CS_COD1_SCRIPT_HINTS 1792
 #define MAX_COD1_SCRIPT_HINTS 255

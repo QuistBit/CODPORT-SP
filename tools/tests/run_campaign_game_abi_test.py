@@ -14,7 +14,8 @@ def fixture():
     for path in (GAME, CAMPAIGN / "tools/source-revisions/118C/game",
                  CAMPAIGN / "tools/source-revisions/453A/game"):
         q = (path / "q_shared.h").read_bytes()
-        for name, value in ((b"COD1_STATE_ABI", b"89"), (b"COD1_STATE_PROTOCOL", b"61"),
+        for name, value in ((b"COD1_STATE_ABI", b"90"), (b"COD1_STATE_PROTOCOL", b"61"),
+                            (b"MAX_CONFIGSTRINGS", b"3072"), (b"MAX_GAMESTATE_CHARS", b"196608"),
                             (b"SAVE_VERSION", b"25")):
             assert re.findall(rb"(?m)^#define\s+" + name + rb"\s+(\d+)\b", q) == [value]
     server = (CAMPAIGN / "src/server/sv_game.c").read_text(encoding="latin-1")
@@ -85,7 +86,7 @@ static int fake_call(int *owner, int cmd, int ps, int user) {
     assert(owner==&module && cmd==GAME_COD1_STATE_ABI && !replies);
     ++replies;
     assert(ps==sizeof(playerState_t) && user==sizeof(usercmd_t));
-    if(abi!=89) return abi;
+    if(abi!=90) return abi;
     return accept(cmd,ps+psDelta,user+cmdDelta);
 }
 static void fake_free(int *owner) {
@@ -93,7 +94,7 @@ static void fake_free(int *owner) {
     ++releases;
 }
 static void fake_error(int code,const char *msg,int required) {
-    assert(code==ERR_DROP && required==89 && strstr(msg,"qagamex86.dll"));
+    assert(code==ERR_DROP && required==90 && strstr(msg,"qagamex86.dll"));
     assert(!gvm && releases==1);
     ++drops;
 }
@@ -136,17 +137,18 @@ int main(void) {
     gun.cod1TurretRecovery.phase=-1;assert(!C1TW_Valid(&gun,200));
     gun.cod1TurretRecovery.phase=0;gun.cod1TurretRecovery.weight=1.1f;assert(!C1TW_Valid(&gun,200));
     gun.cod1TurretRecovery.weight=0;gun.cod1TurretVersion=2;assert(!C1TW_Valid(&gun,200));
-    check(89,0,0,1);
+    check(90,0,0,1);
+    check(89,0,0,0);
     check(88,0,0,0);
     check(87,0,0,0);
     check(86,0,0,0);
     check(77,0,0,0);
     check(-1,0,0,0);
-    check(89,1,0,0);
-    check(89,0,-1,0);
-    check(89,0,0,1);
-    assert(accept(GAME_COD1_STATE_ABI,sizeof(playerState_t),sizeof(usercmd_t))==89);
-    puts("PASS campaign ABI 89 and stale GAME rejection before capabilities");
+    check(90,1,0,0);
+    check(90,0,-1,0);
+    check(90,0,0,1);
+    assert(accept(GAME_COD1_STATE_ABI,sizeof(playerState_t),sizeof(usercmd_t))==90);
+    puts("PASS campaign ABI 90 and stale GAME rejection before capabilities");
     return 0;
 }
 """
