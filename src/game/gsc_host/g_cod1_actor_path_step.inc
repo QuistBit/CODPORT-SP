@@ -580,7 +580,21 @@ static int ActorMapHiddenPoint(C1MapMovement*c,const cod1ActorRecord_t*a,int now
  if(!c->target.serial||c->target.sentientIndex>=COD1_SENTIENT_CAPACITY||now<0)return 0;
  row=a->observations.row[c->target.sentientIndex].word;
  memcpy(sample,row,sizeof(sample));
- if((sample[0]&255u)||!sample[2]||sample[2]>(unsigned)now)return 0;
+ if((sample[0]&255u)||sample[2]>(unsigned)now)return 0;
+ if(!sample[2]){
+  /* A newly selected opponent may have no sight sample yet. Never
+   * infer visibility from that row. Resolve an approach point on the
+   * graph for this live pair while pinning any retained slot history. */
+  const unsigned j=c->target.sentientIndex;
+  const uint64_t binding=a->observationTargets[j].serial;
+  const uint64_t retired=binding?0:ActorHistoryRead(a,j);
+  uint32_t before[C1PER14_WORDS];
+  if(sample[0]||sample[1]||!ActorLeaseValid(&c->target)||!ActorVisibilityBinding(a,&c->target))return 0;
+  memcpy(before,row,sizeof(before));
+  return ActorInterestPoint(c,origin,point)&&!memcmp(before,row,sizeof(before))&&
+      a->observationTargets[j].serial==binding&&ActorLeaseValid(&c->target)&&
+      ActorVisibilityBinding(a,&c->target)&&(binding||ActorHistoryRead(a,j)==retired);
+ }
  if(!a->observationTargets[c->target.sentientIndex].serial){
   /* A sidestep can still hold the previous heading when a new enemy
    * takes a retired Sentient slot. The retained row cannot supply

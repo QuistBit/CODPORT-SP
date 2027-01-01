@@ -134,6 +134,9 @@ static int ActorInterestPoint(C1MapMovement*c,float origin[3],const float**point
   if(query==-9)cod1History[0][1].releasedSerial--;
   if(query==-10)actor.observationTargets[1]=(Cod1ObservationTarget){opponent.entity,opponent.serial};
   if(query==-11)cod1Sentients[0].serial++;
+  if(query==-22)actor.observationTargets[1]=(Cod1ObservationTarget){opponent.entity,opponent.serial};
+  if(query==-23)actor.observations.row[1].word[9]++;
+  if(query==-24)alive=0;
   origin[0]=-10;origin[1]=20;origin[2]=5;*point=origin;
   return 1;
  }
@@ -173,7 +176,11 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  uint32_t *row=a->observations.row[1].word;
  row[0]=fraction>0;float visibility=.5f*fraction;memcpy(row+1,&visibility,4);
  row[2]=q->now-age;
- if(fault<=-5){
+ if(fault<=-19){
+  a->observationTargets[1]=(Cod1ObservationTarget){0};
+  if(fault==-20)a->observationTargets[1].owner=opponent.entity;
+  if(fault==-21)row[9]=0x44700000;
+ }else if(fault<=-5){
   /* The previous opponent has left a physical history row. The new
    * enemy has a valid lease and has not been sampled by this observer. */
   Cod1ObservationHistory*h=cod1History[0]+1;
@@ -494,6 +501,25 @@ int main(void){
  assert(exercise(1,202,500,0,7,0,1,4,0,0)&&!requests&&fabsf(result.desired-90.f)<.01f);
  assert(exercise(1,202,550,0,7,0,1,4,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
  assert(exercise(2,211,550,0,7,0,1,4,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
+ /* A fresh target may precede the first sample, including when a
+  * newly spawned ally reuses an opponent's retired Sentient slot. */
+ assert(exercise(1,202,279650,0,7,0,1,4,0,-19)&&requests==1&&fabsf(result.desired-180.f)<.01f);
+ assert(!actor.observationTargets[1].serial&&!actor.observations.row[1].word[2]);
+ assert(exercise(1,202,279650,0,7,0,1,4,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
+ assert(exercise(1,202,279650,0,7,0,1,4,0,-2)&&requests==1&&invariant());
+ {float seen;assert(!ActorMapSightFraction(&actor,&opponent,0,0,&seen));}
+ for(int fault=-20;fault>=-24;fault--){
+  assert(!exercise(1,202,279650,0,7,0,1,4,0,fault)&&requests==(fault<=-22));
+  assert(headingRefused&&!strcmp(headingRefused,"combat-node"));
+ }
+ for(int fault=1;fault<=3;fault++)
+  assert(!exercise(1,202,279650,0,7,0,1,4,0,fault)&&!requests);
+ assert(exercise(1,202,279650,0,7,0,1,4,0,-5)&&requests==1&&fabsf(result.desired-180.f)<.01f);
+ for(int fault=-7;fault>=-18;fault--){
+  assert(!exercise(1,202,279650,0,7,0,1,4,0,fault)&&requests==(fault>=-11));
+  assert(headingRefused&&!strcmp(headingRefused,"combat-node"));
+ }
+ puts("PASS unsampled combat target, graph lookup, empty or retired row and stale history rejection");
  /* A held stop during a sidestep resolves a node for the replacement,
   * without granting a live visibility fraction from the retired row. */
  assert(exercise(2,211,67400,0,7,2,0,4,0,-5)&&requests==1&&fabsf(result.desired-180.f)<.01f);
@@ -590,6 +616,7 @@ def source():
     registry=read(prefix+"registry.inc")
     history=take(registry,"typedef struct {\n    uint64_t observerSerial, releasedSerial, epoch;","/* Zero means no ownership")
     history+=take(read(prefix+"observation.inc"),"static uint64_t ActorHistoryRead(","/* 6AF28")
+    history+=fn(read(prefix+"observation.inc"),"ActorVisibilityBinding")
     return "\n".join((HEAD,history,fn(registry,"ActorQuantizeAngle"),facing,
                       fn(read(prefix+"map_combat.inc"),"ActorMapSightFraction"),notice,watch,code))
 
