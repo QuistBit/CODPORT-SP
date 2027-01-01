@@ -28,6 +28,7 @@ CHECK = r"""
 #include "bg_cod1_actor_look14.h"
 #define G_Printf(...) ((void)0)
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=14,BODY=13,FACE=12,NATIVE_TRIGGERS=4 };
+#define COD1_SENTIENT_CAPACITY 1
 static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT]={
  {0,5,0},{0,0,0},{0,2,0},{0,2,0},{0,3,0},{2,0,0},{2,0,0},
  {3,0,0},{3,0,0},{4,0,0},{4,0,0},{4,1,0},{11,0,0},{0,0,0}
@@ -50,9 +51,10 @@ typedef struct {
  int alive,initialized,nativeDataInitialized,dataInitialized,modelBusy,modelMethodBusy,scriptStateBusy;
  struct{int busy;}spatial;
  struct{int busy,present;}dobj;
- struct{int mounted,currentStack[2],currentTop,claimedNode40;}turretMount;
+ GscEntityRef owner;uint64_t serial;unsigned sentientIndex;
+ struct{int mounted,currentStack[2],currentTop,claimedNode40,claimedNode40Known;}turretMount;
  cod1ActorQueuedState_t critical;
- struct{int active;uint64_t receipt;GscEntityRef enemy;}combat;
+ struct{int active,coverRoot;uint64_t receipt;GscEntityRef enemy;}combat;
  struct{int assigned,changed;uint64_t assignment;}goal;
  uint64_t goalGraphReceipt,positionAssignment,initialGoalAssignment,pathGraphReceipt;
  int pathPlanning;
@@ -63,7 +65,7 @@ typedef struct {
  cod1ActorScriptedController_t scriptedController;
  cod1ActorScriptedAux_t scriptedAux;
 } cod1ActorRecord_t;
-typedef struct {struct{unsigned node0040;}rawGoal;int claimGraph,enemyKnown;GscEntityRef enemy;}cod1SentientRecord_t;
+typedef struct {struct{unsigned node0040;}rawGoal;int claimGraph,enemyKnown;GscEntityRef enemy,owner;uint64_t serial;}cod1SentientRecord_t;
 static cod1SentientRecord_t cod1Sentients[1];
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static uint64_t linkedSerial;
@@ -135,7 +137,7 @@ static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t s
  return a->scriptedController.actorSerial==serial&&!cod1NormalRecords[0]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
    (!a->combat.active||!a->critical.command_count)&&
-   !a->turretMount.currentTop&&a->turretMount.currentStack[0]==(a->combat.active?2:4);
+   !a->turretMount.currentTop&&a->turretMount.currentStack[0]==(a->combat.active?(a->combat.coverRoot?1:2):4);
 }
 /* The route controller has its own travel tests. Keep the actual pending
  * movement gate and scripted base here, with a controlled route peer. */
@@ -149,9 +151,11 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
    a->critical.top==1&&a->critical.stack[1]==9&&a->critical.command_count==1&&
    a->critical.commands[0].operation==2&&a->critical.commands[0].state==9;
 }
+static int ActorMapCoverFiring(const cod1ActorRecord_t*a);
 static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
  return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&a->goalGraphReceipt&&
-   a->mapPath.goal==a->goal.assignment&&a->critical.stack[0]==2&&!a->critical.command_count;
+   a->mapPath.goal==a->goal.assignment&&!a->critical.command_count&&
+   (a->critical.stack[0]==2||(a->critical.stack[0]==1&&ActorMapCoverFiring(a)));
 }
 static int ActorMapControllerStack(const cod1ActorRecord_t*a){
  return a->critical.command_count==1&&a->critical.top==1&&a->critical.stack[1]==8;
@@ -287,6 +291,13 @@ static int current(void*ctx){
   case 82:++linkedSerial;break;
   case 83:faceStepped=0;break;
   case 84:cod1FaceFrames->open=1;cod1FaceFrames->done=0;break;
+  case 85:++cod1Sentients->rawGoal.node0040;break;
+  case 86:++cod1Sentients->claimGraph;break;
+  case 87:++cod1Actors->combat.coverRoot;break;
+  case 88:cod1Actors->turretMount.claimedNode40=0;break;
+  case 89:++cod1Sentients->serial;break;
+  case 90:++cod1Sentients->owner.generation;break;
+  case 91:cod1Actors->scriptedController.timer28=100;break;
  default:abort();
  }
  return 1;
@@ -473,6 +484,19 @@ static void fighting(int source){
  cod1Actors->combat.active=1;cod1Actors->combat.receipt=cod1Actors->goalGraphReceipt;
  cod1Actors->combat.enemy=lease.entity;cod1Actors->combat.enemy.slot++;
  cod1Actors->turretMount.currentStack[0]=cod1Actors->critical.stack[0]=2;
+}
+static void coverLook(int root){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1SentientRecord_t*s=cod1Sentients;
+ fighting(GscMapCoverSource(root));
+ a->owner=s->owner=lease.entity;a->serial=s->serial=lease.serial;
+ a->combat.coverRoot=root;a->turretMount.currentStack[0]=a->critical.stack[0]=1;
+ a->turretMount.claimedNode40=a->turretMount.claimedNode40Known=1;
+ a->scriptedController.timer28=101;a->mapPath.category=3;a->mapPath.kind=1;
+ a->defaults.allocation.cell0120=1;
+ s->claimGraph=a->goalGraphReceipt;s->rawGoal.node0040=267;
+ s->enemyKnown=1;s->enemy=a->combat.enemy;
+ assert(ActorMapCoverFiring(a)&&ActorMapCombatRoot(a));
 }
 static void newSearchGoal(void){
  cod1ActorRecord_t*a=cod1Actors;
@@ -1067,6 +1091,31 @@ int main(void){
  }
  fighting(GSC_MAP_PAIN);check(0,0,0);
  fighting(GSC_MAP_COVER_FIRST);check(0,0,0);
+ for(int root=2;root<=11;++root){
+  coverLook(root);
+  const cod1ActorRecord_t before=*cod1Actors;
+  const cod1SentientRecord_t member=*cod1Sentients;
+  check(0,1,1);request(7,3,1);check(0,1,1);
+  assert(!memcmp(cod1Actors,&before,sizeof(before))&&!memcmp(cod1Sentients,&member,sizeof(member)));
+#define BAD_COVER(expr) do{coverLook(root);expr;check(0,0,0);}while(0)
+  BAD_COVER(cod1Sentients->rawGoal.node0040=0);BAD_COVER(cod1Sentients->rawGoal.node0040=2049);
+  BAD_COVER(++cod1Sentients->serial);BAD_COVER(++cod1Sentients->claimGraph);
+  BAD_COVER(cod1Actors->turretMount.claimedNode40Known=0);BAD_COVER(cod1Actors->turretMount.claimedNode40=0);
+  BAD_COVER(++cod1Actors->combat.coverRoot);BAD_COVER(cod1Actors->scriptedController.timer28=100);
+  BAD_COVER(cod1Actors->mapPath.kind=0);BAD_COVER(cod1Actors->defaults.allocation.cell0120=4);
+  BAD_COVER(++cod1Actors->goal.assignment);BAD_COVER(++cod1Actors->combat.receipt);
+  BAD_COVER(cod1Actors->critical.top=1);BAD_COVER(cod1Actors->turretMount.currentTop=1);
+  BAD_COVER(cod1Sentients->enemyKnown=0);BAD_COVER(++cod1Sentients->enemy.generation);
+  BAD_COVER(cod1FaceFrames->frame=11;cod1FaceFrames->gameFrame=level.framenum;
+            cod1FaceFrames->tick=cod1GenericActors->tick=level.time);
+#undef BAD_COVER
+  for(i=61;i<=68;++i){coverLook(root);fault=i;check(0,0,1);}
+  for(i=85;i<=91;++i){coverLook(root);fault=i;check(0,0,1);}
+  coverLook(root);fault=72;check(0,0,1);
+  coverLook(root);fault=75;check(0,0,1);
+ }
+ memset(cod1Sentients,0,sizeof(cod1Sentients));
+ puts("PASS 20 side look edits on closed cover poses, 170 stale inputs and 170 cancelled transactions");
  /* The trigger assigned a fresh goal after the previous search. Neither
   * of the two Look weights should consume it or advance that search. */
  newSearchGoal();check(0,1,1);
@@ -1207,6 +1256,10 @@ def production():
         part(actor("locomotion_select"), "ActorMapGoalReplaced"),
         part(actor("locomotion_select"), "ActorMapSearchStop"),
         part(actor("locomotion_select"), "ActorMapDisplacedSearch"),
+        next(line for line in read(BASE / "bg_cod1_path_follow.h").splitlines() if line.startswith("static int C1PFShort(")),
+        part(actor("registry"), "ActorCoverBinding"),
+        part(actor("locomotion_select"), "ActorMapCoverOwner"),
+        part(actor("locomotion_select"), "ActorMapCoverFiring"),
         section(actor("immediate_host"), "static int ActorMapUnroutedLook(", "/* Pin the previous pose"),
         part(route, "ActorMapPathApply"),
         section(mount, "typedef struct {", "static int ActorMapRestartSample("),

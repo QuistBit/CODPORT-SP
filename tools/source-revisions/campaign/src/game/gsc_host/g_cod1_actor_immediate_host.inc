@@ -293,6 +293,7 @@ static uint64_t ActorMapPathSideTask(const C1ActorMapCommand*m){
 }
 typedef struct C1MapLookBlend {
  uint64_t sideTask,scriptedTask,pathGoal,assignment,graph;
+ unsigned coverSlot;
  GscEntityRef combatEnemy;
  C1MapEyeRead eye;
  const C1NormalRecord*source;
@@ -442,7 +443,17 @@ static int ActorMapLookPathSource(const C1ActorMapCommand*m,C1MapLookBlend*saved
        (a->critical.command_count!=1||(!ActorMapControllerStack(a)&&!ActorMapLookPush(a,l))))||
      !ActorLocomotionControllerCurrent(a,l->serial))return 0;
   if(source>=1&&source<=3)return 1;
-  if(source!=GSC_MAP_COMBAT&&source!=GSC_MAP_REACQUIRE)return 0;
+  if(source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST){
+   /* A gaze task can wake on the last closed cover pose. Pin the
+    * physical claim as well as the selected direction and enemy.
+    * The side edit cannot transfer ownership to a different node. */
+   const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+   if(!m->triggerPose||a->turretMount.currentTop||a->critical.top||a->critical.command_count||
+      !ActorMapCoverFiring(a)||s->rawGoal.node0040>2048||!s->enemyKnown||
+      !ActorRefEqual(&s->enemy,&a->combat.enemy)||
+      (finish&&saved->coverSlot!=s->rawGoal.node0040))return 0;
+   if(!finish)saved->coverSlot=s->rawGoal.node0040;
+  }else if(source!=GSC_MAP_COMBAT&&source!=GSC_MAP_REACQUIRE)return 0;
   /* A USE notification can assign the next node before the independent
    * gaze task edits the previous search pose. Only that closed pose can
    * still supply the Look tracks. The retired route cannot move the actor. */
