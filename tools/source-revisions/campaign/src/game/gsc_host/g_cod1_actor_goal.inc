@@ -180,6 +180,7 @@ typedef struct {
 static int ActorMapGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapFollowCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapNodeGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
+static int ActorMapCombatMoving(const cod1ActorRecord_t*);
 /* Diagnose a refused command from its copy. A callback can change the
  * request, retire the actor or supply a more precise node error. */
 static int ActorGoalFailure(const GscActorGoalRequest*q,char*error,size_t size,const char*reason){
@@ -324,11 +325,19 @@ static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoa
     !next->assignment||next->assignment-1!=old->assignment||a->mapPath.goal!=old->assignment||
     memcmp(&old->node,&next->node,sizeof(next->node))||memcmp(old->position,next->position,12)||
     memcmp(prior->goal,next->position,12)||!graph||a->goalGraphReceipt!=graph||a->pathGraphReceipt!=graph||
-    prior->node8||prior->node4c||prior->node40||a->positionAssignment||a->combat.active||
+    prior->node8||prior->node4c||prior->node40||a->positionAssignment||
     (int16_t)prior->path6f4<=0||prior->path6f4!=a->defaults.pathWords[0x380/4]||
     a->mapPath.category!=1||a->mapPath.kind||(a->mapPath.source!=2&&a->mapPath.source!=3)||
-    a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4||
     a->critical.top!=1||a->critical.stack[1]!=COD1_CRITICAL_STATE)return 0;
+ /* A second order can name the same node while the actor is travelling
+  * in combat. Keep that live route only for the already selected 2/8
+  * gait on this graph. No cover claim or command may be pending. */
+ if(a->combat.active)
+  return a->turretMount.currentStack[0]==2&&a->critical.stack[0]==2&&
+     a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+     !a->critical.command_count&&!a->combat.coverRoot&&!a->turretMount.claimedNode40&&
+     a->combat.receipt==graph&&ActorMapCombatMoving(a);
+ if(a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4)return 0;
  if(a->turretMount.currentTop==1)
   return a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count;
  return !a->turretMount.currentTop&&a->critical.command_count==1&&
