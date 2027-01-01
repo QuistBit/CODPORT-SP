@@ -687,6 +687,10 @@ static void validateTravel(cod1ActorRecord_t src){
     assert(!ActorMapCriticalStopOwner(&q)&&ActorMapTravelStop(&q,level.time));
     assert(ActorMapOrdinaryStack(&q)&&ActorMapSelectedPath(&q)&&!ActorMapCombatWait(&q,level.time));
     assert(!ActorMapTravelStop(&q,level.time+1)&&!memcmp(&q,&prior,sizeof(q)));
+    cod1ActorRecord_t singlePain=q;
+    singlePain.critical.commands[0].state=singlePain.critical.stack[1]=7;
+    assert(ActorMapTravelStop(&singlePain,level.time)&&ActorMapOrdinaryStack(&singlePain));
+    assert(!ActorMapTravelStop(&singlePain,level.time+1));
 #define REFUSE_SINGLE(op) do{bad=q;op;assert(!ActorMapTravelStop(&bad,level.time));}while(0)
     REFUSE_SINGLE(bad.critical.command_count=0);
     REFUSE_SINGLE(bad.critical.commands[0].operation=1);
@@ -740,6 +744,29 @@ static void validateTravel(cod1ActorRecord_t src){
     REFUSE_QUEUED_STOP(bad.pair=-1);
     REFUSE_QUEUED_STOP(C1PFSetShort(bad.defaults.pathWords,0x38a,pair==1?22:0));
 #undef REFUSE_QUEUED_STOP
+    /* A player grenade can queue a reaction on the last tick of a
+     * paired stop. The path survives until ENTER7 consumes that PUSH. */
+    {
+     cod1ActorRecord_t injured=q,prior;
+     injured.critical.stack[1]=injured.critical.commands[0].state=7;
+     injured.mapPath.contact.serial=0;
+     injured.mapPath.timeout=15050;
+     injured.scriptedController.timer28=500;
+     injured.scriptedController.lastSelectionFrame=injured.mapPath.frame=285;
+     C1PFSetShort(injured.defaults.pathWords,0x380,2);
+     C1PFSetShort(injured.defaults.pathWords,0x382,2);
+     level.time=15050;prior=injured;
+     assert(ActorMapTravelStop(&injured,level.time)&&ActorMapOrdinaryStack(&injured));
+     assert(!ActorMapTravelStop(&injured,level.time+1)&&!memcmp(&prior,&injured,sizeof(prior)));
+#define PAIN_STOP_BAD(op) do{bad=injured;op;assert(!ActorMapTravelStop(&bad,level.time));}while(0)
+     PAIN_STOP_BAD(bad.critical.stack[1]=8);PAIN_STOP_BAD(bad.critical.commands[0].state=8);
+     PAIN_STOP_BAD(bad.critical.stack[1]=bad.critical.commands[0].state=9);
+     PAIN_STOP_BAD(bad.critical.commands[0].operation=1);PAIN_STOP_BAD(++bad.critical.command_count);
+     PAIN_STOP_BAD(++bad.mapPath.frame);PAIN_STOP_BAD(++bad.goal.assignment);
+     PAIN_STOP_BAD(++bad.pathGraphReceipt);PAIN_STOP_BAD(bad.pair=-1);
+#undef PAIN_STOP_BAD
+     level.time=q.mapPath.timeout;
+    }
     assert(ActorMapConsumeState(&q,level.time,0)&&ActorMapCriticalStopOwner(&q));
     assert(ActorMapOrdinaryStack(&q)&&!ActorMapCombatWait(&q,level.time));
     assert(q.mapPath.timeout==level.time&&!memcmp(saved,q.defaults.pathWords,sizeof(saved)));

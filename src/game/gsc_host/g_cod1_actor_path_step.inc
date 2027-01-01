@@ -259,12 +259,14 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
  if(pair<0)return 0;
  /* +11D0 can select a one-tick unpaired wait at 53545. Like a
   * pair, it still owns the outgoing MAIN at the +770 boundary when
-  * PUSH(8) awaits 4DC40. Retain the shape, never extend the wait. */
+  * PUSH(8) or the pending damage reaction PUSH(7) awaits 4DC40.
+  * ENTER7 will retire the path. Do not extend the wait past this tick. */
  const int entering=a->mapPath.timeout==now&&
     !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&
-    a->critical.stack[0]==4&&a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+    a->critical.stack[0]==4&&a->critical.top==1&&
+    (a->critical.stack[1]==COD1_CRITICAL_STATE||a->critical.stack[1]==7)&&
     a->critical.command_count==1&&a->critical.commands[0].operation==2&&
-    a->critical.commands[0].state==COD1_CRITICAL_STATE&&
+    a->critical.commands[0].state==a->critical.stack[1]&&
     a->scriptedController.selectionSerial&&a->scriptedController.currentSource==a->mapPath.source&&
     a->scriptedController.lastSelectionFrame==a->mapPath.frame;
  if(a->mapPath.timeout<=now&&!(a->mapPath.timeout>0&&(pair||a->mapPath.singleWait==1)&&
