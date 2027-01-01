@@ -1181,6 +1181,60 @@ static void validateStop(void){
     ActorMapSelectCategory(&x,0);ActorFinishCategory(&x);
     x.goal.assigned=0;x.positionAssignment=x.goal.assignment;
     assert(ActorMapOrdinaryStack(&x)&&ActorMapChangedTravelGoal(&x)&&!ActorMapSelectedPath(&x));
+    /* The first RUN can queue its transition before setgoalpos
+     * retires the path. Only the physical ENTER may hold that gait. */
+    if(source==2){
+     const int oldTime=level.time;
+     cod1ActorRecord_t p=x;
+     level.time=170600;
+     p.mapPath.goal=1;p.goal.assignment=p.positionAssignment=2;
+     p.scriptedController.selectionSerial=1;
+     p.defaults.allocation.cell0120=2;
+     C1PFSetShort(p.defaults.pathWords,0x38a,2047);
+     p.turretMount.currentTop=p.critical.top=0;
+     assert(Cod1ActorCriticalBegin(&p.critical,0)==COD1_CRITICAL_READ_LABEL);
+     assert(ActorMapChangedTravelGoal(&p)&&ActorMapOrdinaryStack(&p));
+     assert(!ActorMapSelectedPath(&p)&&!ActorMapHeldTravelGoal(&p)&&!ActorMapPendingPositionPop(&p));
+     for(int op=0;op<4;op++)for(int state=0;state<12;state++){
+      bad=p;bad.critical.commands[0].operation=op;bad.critical.commands[0].state=state;
+      assert(ActorMapOrdinaryStack(&bad)==(op==2&&state==COD1_CRITICAL_STATE));
+     }
+#define NO_POSITION_PUSH(change) do{bad=p;change;assert(!ActorMapChangedTravelGoal(&bad));}while(0)
+     NO_POSITION_PUSH(bad.turretMount.currentTop=1);NO_POSITION_PUSH(bad.critical.top=0);
+     NO_POSITION_PUSH(bad.critical.command_count=0);NO_POSITION_PUSH(bad.critical.command_count=2);
+     NO_POSITION_PUSH(bad.critical.stack[1]=7);NO_POSITION_PUSH(bad.turretMount.claimedNode40=1);
+     NO_POSITION_PUSH(bad.goal.changed=0);NO_POSITION_PUSH(bad.goal.assigned=1);
+     NO_POSITION_PUSH(--bad.positionAssignment);NO_POSITION_PUSH(++bad.goal.assignment;++bad.positionAssignment);
+     NO_POSITION_PUSH(bad.goalGraphReceipt=0);NO_POSITION_PUSH(bad.pathGraphReceipt=bad.goalGraphReceipt);
+     NO_POSITION_PUSH(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+     NO_POSITION_PUSH(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+     NO_POSITION_PUSH(C1PFSetShort(bad.defaults.pathWords,0x38a,0));
+     NO_POSITION_PUSH(C1PFSetShort(bad.defaults.pathWords,0x38a,407));
+     NO_POSITION_PUSH(bad.mapPath.timeout=level.time-1);NO_POSITION_PUSH(bad.mapPath.timeout=level.time);
+     NO_POSITION_PUSH(bad.mapPath.contact.serial=1);NO_POSITION_PUSH(bad.mapPath.singleWait=1);
+     NO_POSITION_PUSH(bad.defaults.cell0774=level.time+200);NO_POSITION_PUSH(bad.pair=1);
+     NO_POSITION_PUSH(bad.scriptedController.timer28=215);NO_POSITION_PUSH(bad.combat.receipt=1);
+     NO_POSITION_PUSH(++bad.scriptedController.actorSerial);NO_POSITION_PUSH(++bad.scriptedController.lastSelectionFrame);
+     NO_POSITION_PUSH(++bad.scriptedController.selectionSerial);NO_POSITION_PUSH(bad.mapPath.category=7);
+     NO_POSITION_PUSH(bad.scriptedController.currentSource=bad.mapPath.source=3);
+     NO_POSITION_PUSH(bad.defaults.allocation.cell0120=4);NO_POSITION_PUSH(bad.scriptedController.lastCategory258=7);
+     NO_POSITION_PUSH(bad.scriptedController.requestedCategory260=1);
+#undef NO_POSITION_PUSH
+     assert(ActorMapConsumeState(&p,level.time,0)&&p.turretMount.currentTop==1);
+     assert(p.scriptedController.criticalEnteredMs==level.time&&ActorMapChangedTravelGoal(&p));
+     ActorMapStageCritical(&p,p.mapPath.frame+1);
+     assert(ActorMapHeldTravelGoal(&p)&&!ActorMapSelectedPath(&p));
+     ActorMapSelectCategory(&p,1);ActorFinishCategory(&p);
+     p.scriptedController.lastSelectionFrame=p.mapPath.frame;level.time+=50;
+     assert(ActorMapOrdinaryStack(&p)&&ActorMapHeldTravelGoal(&p)&&!ActorMapSelectedPath(&p));
+     assert(Cod1ActorCriticalEnd(&p.critical,0)==COD1_CRITICAL_LEFT);
+     assert(ActorMapHeldTravelGoal(&p)&&ActorMapConsumeState(&p,level.time,0));
+     assert(!p.turretMount.currentTop&&!ActorMapChangedTravelGoal(&p)&&ActorMapGoalReplaced(&p));
+     assert(!ActorMapSelectedPath(&p)&&!p.pathGraphReceipt&&!p.mapPath.timeout);
+     assert(p.mapPath.goal==1&&p.goal.assignment==2&&p.positionAssignment==2);
+     level.time=oldTime;
+     puts("PASS first RUN retargeted to a position before PUSH, held STOP and physical POP");
+    }
     {
      cod1ActorRecord_t held=x;
 #define NO_POSITION_HOLD(change) do{bad=held;change;assert(!ActorMapChangedTravelGoal(&bad));}while(0)

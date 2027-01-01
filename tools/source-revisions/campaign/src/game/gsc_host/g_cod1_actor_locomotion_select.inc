@@ -409,15 +409,18 @@ static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
  if(a->combat.active)return ActorMapChangedCombatTravelGoal(a);
  if(!ActorMapChangedTravelSelection(a)){
   const cod1ActorScriptedController_t*m=&a->scriptedController;
-  /* A position order can arrive before the running MAIN has issued
-   * Leave. Only an already active 8 may carry that animation until
-   * POP. A queued Leave on the original gait stays a dispatch-only
-   * observation in ActorMapPendingPositionPop. */
+  /* The first RUN may already have queued Enter when a position
+   * replaces the goal. Admit dispatch with a clear path and no yield.
+   * Only the physical 8 can retain the gait. A queued Leave on the
+   * original gait still belongs to ActorMapPendingPositionPop. */
   if(a->goal.assigned||!a->positionAssignment||a->positionAssignment!=a->goal.assignment||
-     a->combat.receipt||a->combat.coverRoot||a->turretMount.currentTop!=1||
-     m->timer28!=500||!ActorMapChangedTravelShape(a)||
-     (a->mapPath.category==1&&(a->critical.command_count||m->lastCategory258!=1||
-                               m->requestedCategory260)))return 0;
+     a->combat.receipt||a->combat.coverRoot||m->timer28!=500||!ActorMapChangedTravelShape(a)||
+     (a->mapPath.category==1&&(m->lastCategory258!=1||m->requestedCategory260)))return 0;
+  if(!a->turretMount.currentTop){
+   if(m->selectionSerial!=1||m->currentSource!=2||a->defaults.allocation.cell0120!=2||
+      a->mapPath.timeout||a->defaults.cell0774||ActorMapYieldState(a)||
+      C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)!=2047)return 0;
+  }else if(a->mapPath.category==1&&a->critical.command_count)return 0;
  }
  if(!a->turretMount.currentTop)
   return a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
