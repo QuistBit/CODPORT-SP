@@ -127,6 +127,23 @@ static int StanceRouteCurrent(const cod1ActorRecord_t*a){
  if(!a->alive)return !a->pathPlanning&&ActorMapPendingCommand(a,NULL)&&ActorMapCombatShape(a);
  return a->combat.active?ActorMapSelectedPath(a):ActorMapStopped(a);
 }
+typedef struct {
+ GscActorCallable function;
+ uint64_t graph,revision,selection,frame,pushSelection,pushFrame,tree,registration;
+} R243CustomStanceOwner;
+static int StanceStoppedCustom(R243StanceGameFrame*f,R243CustomStanceOwner*out){
+ const cod1ActorRecord_t*a=cod1Actors+f->lease.actorIndex;
+ const cod1SentientRecord_t*s=cod1Sentients+f->lease.sentientIndex;
+ if(a->motion.active||a->motion.busy||s->rawGoal.node0040||s->claimGraph||
+    a->scriptedAux.link!=FRESH_LINK_UNATTACHED||!ActorCustomStoppedNode(a)||!ActorCustomCurrent(a)||
+    a->custom244.program!=f->source->program||a->custom244.runtime!=f->source->runtime||
+    !ActorMapRouteGoal(&f->lease,a))return 0;
+ out->function=a->custom244;out->graph=a->goalGraphReceipt;out->revision=a->scriptedAux.revision;
+ out->selection=a->scriptedController.selectionSerial;out->frame=a->scriptedController.lastSelectionFrame;
+ out->pushSelection=a->mapPath.push.selection;out->pushFrame=a->mapPath.push.frame;
+ out->tree=a->mapPath.push.tree;out->registration=a->mapPath.push.registration;
+ return 1;
+}
 static int StancePathMask(R243StanceGameFrame*f){
  const cod1ActorRecord_t*a=cod1Actors+f->lease.actorIndex;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
@@ -149,6 +166,15 @@ static int StancePathMask(R243StanceGameFrame*f){
   f->reading=2;
   result=G_Cod1NodeGraphStance(f->source,f->receipt,f->physical);
   f->reading=0;return result;
+ }
+ /* PUSH 10 can inherit the spawn node from STOP without acquiring
+  * a path or a claim. Pin that same ground MAIN across the Session
+  * callback. Only the Actor stance mask applies to this pose. */
+ if(a->scriptedController.currentSource==GSC_MAP_CUSTOM&&ActorCustomStoppedNode(a)){
+  R243CustomStanceOwner before={0},after={0};
+  if(!StanceStoppedCustom(f,&before)||!StanceCurrent(f)||!StanceStoppedCustom(f,&after)||
+     memcmp(&before,&after,sizeof(before)))return -1;
+  return 7;
  }
  /* A wait can resume between setgoalnode and the next Think. The new
   * node is a goal, not an occupied node. Check both the running MAIN

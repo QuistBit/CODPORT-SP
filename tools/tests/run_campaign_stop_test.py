@@ -229,6 +229,9 @@ typedef struct {
  uint16_t painHeldNode;
  uint64_t lastSelectionFrame,selectionSerial,actorSerial;
 } cod1ActorScriptedController_t;
+enum { FRESH_LINK_UNATTACHED=1,FRESH_LINK_ATTACHED=2 };
+typedef struct {uint64_t program,runtime;int module,function;} GscActorCallable;
+typedef struct {uint64_t program,runtime;} R243StanceRequest;
 typedef struct {
  struct {struct {float origin[3];unsigned nativeEntityFlags;} entity;struct {unsigned history[21];}orientation;} nativeData;
  uint64_t pathGraphReceipt,goalGraphReceipt,serial,positionAssignment;
@@ -241,7 +244,16 @@ typedef struct {
  struct {int currentTop,currentStack[6],claimedNode40,mounted;struct {uint64_t epoch;} occupiedGun,requestedGun;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120,cell0134,cell025c;} allocation;} defaults;
- struct {struct {uint64_t serial;}contact;uint64_t frame,goal,replacement,deathSelection,deathGoal;int deathFrom,kind,category,source,timeout,singleWait;} mapPath;
+ struct {struct {uint64_t serial;}contact;uint64_t frame,goal,replacement,deathSelection,deathGoal;
+  int deathFrom,kind,category,source,timeout,singleWait;
+  uint64_t directInit,directTree;
+  struct {uint64_t selection,frame,tree,registration;} push;
+ } mapPath;
+ struct {uint64_t operation,serial;} spawnCompletion;
+ struct {uint64_t revision;int link;} scriptedAux;
+ uint64_t initialGoalAssignment;
+ int dynamicTargetApplied,placedTargetApplied;
+ GscActorCallable custom244;
  struct {int assigned;uint64_t assignment;int changed;} goal;
  struct {int active,busy;} motion;
 } cod1ActorRecord_t;
@@ -267,13 +279,14 @@ typedef struct {
  struct {unsigned node0040,node004c;float position[3];} rawGoal;
  struct {float cell0020,goalradius,goalangletolerance;} defaults;
  int followPending;
+ uint64_t claimGraph;
 } cod1SentientRecord_t;
 static cod1SentientRecord_t cod1Sentients[1];
 static int ActorCoverBinding(const cod1ActorRecord_t*a){
  return !a->sentientIndex&&a->turretMount.claimedNode40&&cod1Sentients[0].rawGoal.node0040!=0;
 }
 typedef struct {unsigned actorIndex,sentientIndex;struct {unsigned slot;}entity;} cod1ActorLease_t;
-typedef struct {int reading,physical;uint64_t receipt;cod1ActorLease_t lease;void*source;} R243StanceGameFrame;
+typedef struct {int reading,physical;uint64_t receipt;cod1ActorLease_t lease;const R243StanceRequest*source;} R243StanceGameFrame;
 typedef struct {uint64_t selection;} C1MapGoalOwner;
 static int change,local,selection=37;
 static int StanceCurrent(R243StanceGameFrame*f){
@@ -304,10 +317,27 @@ static int StanceCurrent(R243StanceGameFrame*f){
  case 23:a->positionAssignment--;break;
  case 24:a->critical.commands[0].operation=1;break;
  case 25:a->mapPath.contact.serial=1;break;
+ case 26:a->scriptedController.selectionSerial++;break;
+ case 27:a->scriptedController.lastSelectionFrame=++a->mapPath.frame;break;
+ case 28:a->mapPath.push.tree++;break;
+ case 29:a->mapPath.push.registration++;break;
+ case 30:a->custom244.function++;break;
+ case 31:a->scriptedAux.revision++;break;
+ case 32:a->scriptedController.currentSource=1;break;
+ case 33:cod1Sentients[0].claimGraph=11;break;
+ case 34:a->scriptedAux.link=FRESH_LINK_ATTACHED;break;
+ case 35:a->mapPath.push.selection++;break;
+ case 36:a->mapPath.push.frame++;break;
  }
  return f->lease.actorIndex==0;
 }
 static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return l->actorIndex==0&&a->goal.assigned;}
+/* The full selected owner and its return run in the thread fixture. */
+static int ActorCustomCurrent(const cod1ActorRecord_t*a){
+ return a->alive&&!a->pathPlanning&&a->scriptedController.currentSource==GSC_MAP_CUSTOM&&
+    a->mapPath.source==GSC_MAP_CUSTOM&&a->mapPath.frame==a->scriptedController.lastSelectionFrame&&
+    a->turretMount.currentStack[1]==10&&!C1PFShort(a->defaults.pathWords,0x382);
+}
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*);
 static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int writing){
  const cod1ActorRecord_t*a=cod1Actors;
@@ -324,7 +354,7 @@ static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
  out->index=21;return 1;
 }
 static int StancePhysical(const unsigned char*p){return 21;}
-static int G_Cod1NodeGraphStance(void*s,uint64_t r,int i){assert(i==21&&r==11);return 3;}
+static int G_Cod1NodeGraphStance(const void*s,uint64_t r,int i){assert(i==21&&r==11);return 3;}
 """
 GUARDS = r"""
 typedef struct {uint64_t generation;int now;} C1MCRequest;
@@ -1160,6 +1190,56 @@ static void validateStop(void){
  puts("PASS state 8 across walking and running, retained and replaced routes, PUSH and POP");
  puts("PASS 4 replaced travel overlays, 192 command pairs and 120 stale state refusals");
  assert(ActorMapStopped(&src)&&ActorMapSelectedPath(&src));
+ {
+  R243StanceRequest request={7,9};
+  cod1ActorRecord_t custom=src;
+  custom.serial=custom.spawnCompletion.serial=17;custom.spawnCompletion.operation=2;
+  custom.initialGoalAssignment=custom.goal.assignment=custom.mapPath.goal=1;
+  custom.dynamicTargetApplied=1;
+  custom.turretMount.currentStack[0]=4;custom.turretMount.currentStack[1]=10;
+  custom.mapPath.source=custom.scriptedController.currentSource=GSC_MAP_CUSTOM;
+  custom.mapPath.kind=1;custom.mapPath.category=4;
+  custom.scriptedController.lastSelectionFrame=custom.mapPath.frame=3580;
+  custom.scriptedController.selectionSerial=9;
+  custom.mapPath.push.frame=3580;custom.mapPath.push.selection=8;
+  custom.mapPath.push.tree=4;custom.mapPath.push.registration=14;
+  custom.scriptedAux.link=FRESH_LINK_UNATTACHED;custom.scriptedAux.revision=15;
+  custom.custom244.program=request.program;custom.custom244.runtime=request.runtime;
+  custom.custom244.module=74;custom.custom244.function=955;
+  f.source=&request;cod1Actors[0]=custom;
+  cod1Sentients[0].rawGoal.node004c=22;
+  for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
+   int path=StancePathMask(&f);
+   assert(path==7&&!local&&!f.receipt&&!f.reading&&C1APS14_Allowed(mask,path,bit,&allowed));
+   assert(allowed==!!(mask&bit)&&!memcmp(cod1Actors,&custom,sizeof(custom)));
+  }
+  for(i=1;i<=36;i++){
+   if((i>9&&i<20)||(i>22&&i<26))continue;
+   change=i;
+   assert(StancePathMask(&f)<0&&!local);
+   cod1Sentients[0].rawGoal.node0040=0;cod1Sentients[0].claimGraph=0;cod1Actors[0]=custom;
+  }
+  change=0;
+  for(i=1;i<=10;i++){
+   cod1ActorRecord_t*a=cod1Actors;
+   *a=custom;
+   switch(i){
+   case 1:a->spawnCompletion.serial--;break;
+   case 2:a->initialGoalAssignment++;break;
+   case 3:a->mapPath.directInit=3;break;
+   case 4:a->mapPath.replacement=2;break;
+   case 5:a->placedTargetApplied=1;break;
+   case 6:a->turretMount.currentStack[1]=9;break;
+   case 7:a->custom244.runtime++;break;
+   case 8:a->custom244.program++;break;
+   case 9:a->pathGraphReceipt=11;break;
+   case 10:a->scriptedAux.link=FRESH_LINK_ATTACHED;break;
+   }
+   assert(StancePathMask(&f)<0);
+  }
+  cod1Sentients[0].rawGoal.node004c=0;local=0;f.source=NULL;cod1Actors[0]=src;
+  puts("PASS stopped spawn node under custom MAIN, actor masks=24, stale/refused=33");
+ }
  for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
   int path=StancePathMask(&f);
   assert(path==7&&C1APS14_Allowed(mask,path,bit,&allowed));
@@ -2354,7 +2434,10 @@ def stop_guard():
     guards = guards.replace("/* completed movement */", arrival)
     registry = (host / "g_cod1_actor_registry.inc").read_text(encoding="utf-8")
     category = registry[registry.index("static void ActorSelectCategory("):registry.index("static cod1ActorCriticalState_t ActorStateQueueKernel(")]
-    return STAGE + stop_owner + travel + select[a:b] + category + select[a0:b0] + pending + stance[c:d] + guards.replace("/* stop override */", override)
+    custom = (ROOT / "src/game/gsc_host/g_cod1_actor_custom_select.inc").read_text(encoding="utf-8")
+    node = custom.index("static int ActorCustomStoppedNode(")
+    stopped_node = custom[node:custom.index("\n}", node) + 2] + "\n"
+    return STAGE + stop_owner + travel + select[a:b] + category + select[a0:b0] + pending + stopped_node + stance[c:d] + guards.replace("/* stop override */", override)
 
 
 def main():
