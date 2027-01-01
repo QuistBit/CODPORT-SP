@@ -132,8 +132,11 @@ int main(void){
  }
  assert(ActorCustomCurrent(&a)&&!ActorCustomLinked(&a));
  /* A rooted, unlinked custom MAIN has a different predecessor from
-  * the passenger branch. Check entry and retention on both bases. */
- for(int base=1;base<=4;base+=3){
+  * the passenger branch. Check both bases and a spawned Actor keeping
+  * its initial node when STOP follows the release of a scripted clip. */
+ for(int variant=0;variant<3;variant++){
+  const int base=variant?4:1;
+  const int stoppedNode=variant==2;
   cod1ActorRecord_t x=a;
   cod1ActorScriptedController_t*c=&x.scriptedController;
   const GscEntityRef parent=cod1EntityLinks[1].parent;
@@ -150,6 +153,11 @@ int main(void){
   x.turretMount.claimedNode40=x.combat.coverRoot=base==1;
   x.mapPath.push.heldNode=base==1?354:0;
   c->currentSource=base==1?GSC_MAP_COVER_FIRST:1;c->lastSelectionFrame=31;
+  if(stoppedNode){
+   x.goal.assigned=x.goal.changed=x.dynamicTargetApplied=1;
+   x.initialGoalAssignment=x.goal.assignment;x.spawnCompletion.operation=17;
+   x.spawnCompletion.serial=x.serial;c->timer28=500;
+  }
   assert(ActorCustomGroundPush(&x)&&ActorCustomGroundOwner(&x)&&!ActorCustomCurrent(&x));
    for(unsigned face=0;face<6;++face)for(unsigned mode=0;mode<4;++mode){
     cod1ActorRecord_t b=x;
@@ -203,6 +211,13 @@ int main(void){
   STALE_GROUND(x.combat.coverRoot);STALE_GROUND(x.combat.receipt);
   STALE_GROUND(x.critical.stack[0]);STALE_GROUND(x.custom244.program);
   STALE_GROUND(x.mapPath.contact.serial);STALE_GROUND(x.mapPath.directInit);
+  if(stoppedNode){
+   STALE_GROUND(x.spawnCompletion.serial);STALE_GROUND(x.dynamicTargetApplied);
+   STALE_GROUND(x.placedTargetApplied);STALE_GROUND(x.initialGoalAssignment);
+   STALE_GROUND(x.positionAssignment);STALE_GROUND(x.mapPath.replacement);
+   STALE_GROUND(x.goal.assigned);STALE_GROUND(x.pathGraphReceipt);
+   x.spawnCompletion.operation=0;assert(!ActorCustomCurrent(&x));x.spawnCompletion.operation=17;
+  }else STALE_GROUND(x.goal.assigned);
 #undef STALE_GROUND
   {
    cod1ActorRecord_t exit=x;
@@ -227,6 +242,10 @@ int main(void){
    STALE_POP(exit.mapPath.push.frame);STALE_POP(exit.scriptedAux.revision);
    STALE_POP(exit.customReturn.frame);STALE_POP(exit.customReturn.selection);
    STALE_POP(exit.combat.coverRoot);
+   if(stoppedNode){
+    STALE_POP(exit.spawnCompletion.serial);STALE_POP(exit.initialGoalAssignment);
+    STALE_POP(exit.positionAssignment);STALE_POP(exit.mapPath.replacement);
+   }
    ++exit.mapPath.releasedTree;assert(!ActorCustomResumeSelection(&op,&exit));--exit.mapPath.releasedTree;
 #undef STALE_POP
    exit.mapPath.kind=b->nativeClass268=0;
@@ -2005,6 +2024,7 @@ def main():
                     read_function(controller, "static int ActorCustomGroundPush("),
                     read_function(select, "static int ActorCustomArrival("),
                     read_function(select, "static int ActorCustomArrivalPath("),
+                    read_function(select, "static int ActorCustomStoppedNode("),
                     read_function(actor / "g_cod1_actor_map_pain.inc", "static int ActorMapRetirePath("),
                     read_function(actor / "g_cod1_actor_map_pain.inc", "static void ActorMapRetireCommit("),
                     read_function(actor / "g_cod1_actor_map_pain.inc", "static int ActorMapClearPath("),

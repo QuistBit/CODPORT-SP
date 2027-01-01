@@ -119,7 +119,8 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
        m->timer28!=(a->turretMount.currentStack[0]==2?215:500)||
       (m->currentSource!=2&&m->currentSource!=3)||
       (a->defaults.pathWords[(0x6f8-0x374)/4]>>16)>32)goto done;
-  }else if(!ActorControllerUnrouted(a)||a->pathGraphReceipt||a->goal.assigned||
+  }else if(!ActorControllerUnrouted(a)||a->pathGraphReceipt||
+     (a->goal.assigned&&!ActorCustomStoppedNode(a))||
      a->mapPath.directInit||a->mapPath.directTree||!a->mapPath.releasedSerial)goto done;
  }else if(a->turretMount.currentStack[1]==9){
   const C1NormalRecord*n=cod1NormalRecords[i];

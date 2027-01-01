@@ -170,6 +170,16 @@ static int ActorCustomArrivalPath(const cod1ActorRecord_t*a){
      (a->defaults.pathWords[(0x6f4-0x374)/4]&0xffffu)&&ActorCustomGroundPush(a);
  return !a->pathGraphReceipt&&ActorControllerUnrouted(a);
 }
+/* STOP after a scripted clip can still own the spawned Actor's first
+ * target node. It has no path to retire. ActorMapRouteGoal verifies the
+ * raw goal, graph and node coordinates before and after the MAIN. */
+static int ActorCustomStoppedNode(const cod1ActorRecord_t*a){
+ return a->turretMount.currentStack[0]==4&&a->spawnCompletion.operation&&
+    a->spawnCompletion.serial==a->serial&&a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
+    a->goal.assigned==1&&a->goal.assignment==1&&a->initialGoalAssignment==a->goal.assignment&&
+    !a->positionAssignment&&!a->mapPath.replacement&&a->mapPath.goal==a->goal.assignment&&
+    !a->mapPath.directInit&&!a->mapPath.directTree&&!a->pathGraphReceipt;
+}
 /* PUSH 10 from a stationary MAIN retains that MAIN's tree. There is
  * no EXIT9 and no passenger link. The prior released clip remains the
  * registration floor, including while SUSPEND releases a cover node. */
@@ -186,7 +196,7 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
     a->stationaryGoal||a->pathPlanning||a->motion.busy||a->motion.model||
     a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
     (arrival?(replacing||!ActorCustomArrivalPath(a)):
-      (a->goal.assigned||!ActorControllerUnrouted(a)||a->pathGraphReceipt||
+      ((a->goal.assigned&&!ActorCustomStoppedNode(a))||!ActorControllerUnrouted(a)||a->pathGraphReceipt||
        !a->mapPath.releasedSerial||!a->mapPath.releasedLeaf||!a->mapPath.releasedSlot||
        !a->mapPath.releasedTree||!a->mapPath.releasedFrame||!a->mapPath.releasedSelection||
        a->mapPath.push.selection<=a->mapPath.releasedSelection||
@@ -328,7 +338,8 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
      a->turretMount.occupiedGun.epoch||a->turretMount.requestedGun.epoch||
      a->mapPath.releasedSelection||a->mapPath.releasedSerial||a->mapPath.releasedTree||
      a->mapPath.releasedFrame||a->mapPath.releasedSlot||a->mapPath.releasedLeaf)return 0;
- }else if(!a->mapPath.releasedTree||!a->mapPath.releasedSerial||
+ }else if((!attached&&a->goal.assigned&&!ActorCustomStoppedNode(a))||
+    !a->mapPath.releasedTree||!a->mapPath.releasedSerial||
     !a->mapPath.releasedSelection||a->mapPath.releasedSelection>=a->customReturn.selection)return 0;
  if(!attached&&(a->customReturn.parent.epoch||a->customReturn.parent.slot||a->customReturn.parent.generation||
     (!gunner&&!arrival&&(!a->mapPath.releasedFrame||a->mapPath.releasedFrame>=a->customReturn.frame||
