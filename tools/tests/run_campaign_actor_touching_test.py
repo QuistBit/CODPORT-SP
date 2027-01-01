@@ -76,6 +76,9 @@ static int ScriptMotionParent(const GscEntityRef*r){return 0;}
 static int PlayerNativePlayer(const GscEntityRef*r){
  return !r->slot&&EntityValidate(NULL,r)&&g_entities->client;
 }
+static gentity_t *localOwner;
+#define G_Cod1CompletedLocalPlayer() localOwner
+@FREEZE@
 @SPATIAL@
 static clipHandle_t SV_ClipHandleForEntity(const sharedEntity_t*e){
  assert(e->r.linked&&e->r.bmodel);return e->s.modelindex;
@@ -288,6 +291,25 @@ int main(void){
   e->classname="script_origin";e->r.svFlags=0;
   VectorClear(e->r.mins);VectorClear(e->r.maxs);expect(1);
   playerTouch(reverse,-1,0,0);expect(1);assert(!modelQueries);
+  for(int stance=0;stance<3;stance++){
+   pmove_t move={0};
+   playerTouch(reverse,-1,0,0);
+   move.ps=&client.ps;
+   localOwner=g_entities;
+   g_entities->r.maxs[2]=stance==0?46:stance==1?26:6;
+   move.ps->pm_type=PM_NORMAL;G_Cod1FrozenBounds(&move,g_entities);
+   assert(!move.mins[2]&&!move.maxs[2]);
+   move.ps->pm_type=PM_FREEZE;
+   localOwner=NULL;G_Cod1FrozenBounds(&move,g_entities);
+   assert(!move.mins[2]&&!move.maxs[2]);
+   localOwner=g_entities;g_entities->r.linked=qfalse;G_Cod1FrozenBounds(&move,g_entities);
+   assert(!move.mins[2]&&!move.maxs[2]);g_entities->r.linked=qtrue;
+   G_Cod1FrozenBounds(&move,g_entities);
+   assert(!memcmp(move.mins,g_entities->r.mins,12)&&!memcmp(move.maxs,g_entities->r.maxs,12));
+   VectorCopy(move.mins,g_entities->r.mins);VectorCopy(move.maxs,g_entities->r.maxs);
+   expect(1);assert(!modelQueries);
+   move.ps->pm_type=PM_NORMAL;
+  }
   playerTouch(reverse,-1,360,1.34e-12f);expect(1);assert(modelQueries==1);
   playerTouch(reverse,120,-32,41);expect(0);assert(modelQueries==1);
   playerTouch(reverse,-1,0,21);expect(1);assert(modelQueries==1);
@@ -432,6 +454,7 @@ def sources():
     contact = function(source("server/sv_game.c"), "qboolean    SV_EntityContact(")
     test = HOST.replace("@OWNERS@", "\n".join(owners)).replace("@CONTACT@", contact)
     test = test.replace("@SPATIAL@", spatial)
+    test = test.replace("@FREEZE@", function(source("game/g_active.c"), "static void G_Cod1FrozenBounds("))
     cm = source("qcommon/cm_trace.c")
     math = source("game/q_math.c")
     helpers = [function(math, name) for name in

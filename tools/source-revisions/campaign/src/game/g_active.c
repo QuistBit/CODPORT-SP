@@ -54,6 +54,14 @@ global pain sound events for all clients.
 ===============
 */
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* PmoveSingle returns before stance calculation for PM_FREEZE. Keep the
+ * exact linked capsule, including crouch or prone, while input is frozen
+ * and level scripts still query player contacts during a camera or fade. */
+static void G_Cod1FrozenBounds(pmove_t *move,const gentity_t *ent){
+    if(move->ps->pm_type!=PM_FREEZE||!ent->r.linked||ent!=G_Cod1CompletedLocalPlayer())return;
+    VectorCopy(ent->r.mins,move->mins);
+    VectorCopy(ent->r.maxs,move->maxs);
+}
 /* GAME 0E910 uses positive angles for both byte fields. The vertical
  * special case includes coincident viewKick source and player origins. */
 static void G_Cod1FeedbackAngles(const vec3_t from,int *yawByte,int *pitchByte){
@@ -1152,6 +1160,7 @@ void ClientThink_real( gentity_t *ent ) {
         pm.cmd.cod1StanceTemporary=0;
     }
     cod1PreMoveTime=pm.ps->commandTime;
+    G_Cod1FrozenBounds(&pm,ent);
 #endif
 	monsterslick = Pmove( &pm );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
