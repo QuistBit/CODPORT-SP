@@ -189,6 +189,14 @@ int main(void){
   assert(ActorCustomGroundOwner(&x)&&!ActorCustomCurrent(&x));
   c->currentSource=GSC_MAP_CUSTOM;c->lastSelectionFrame=32;c->selectionSerial++;
   assert(ActorCustomCurrent(&x)&&!ActorCustomLinked(&x));
+  /* The selected MAIN can set a fixed angle on the spawn node
+   * while keeping the suspended STOP orientation in the base. */
+  x.defaults.allocation.cell0120=5;
+  for(unsigned mode=0;mode<5;mode++){
+   x.defaults.allocation.cell0134=mode;
+   assert(ActorCustomGroundFacing(&x)==(stoppedNode&&mode==1));
+  }
+  x.defaults.allocation.cell0134=1;
   {
    cod1ActorRecord_t y=x;
    y.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
@@ -203,7 +211,7 @@ int main(void){
 #undef BAD_CHAIN
    assert(ActorCustomScriptOwner(&y,42)&&!ActorCustomScriptOwner(&y,43));
   }
-#define STALE_GROUND(v) do{++(v);assert(!ActorCustomCurrent(&x));--(v);}while(0)
+#define STALE_GROUND(v) do{++(v);assert(!ActorCustomCurrent(&x)&&!ActorCustomGroundFacing(&x));--(v);}while(0)
   STALE_GROUND(x.mapPath.push.selection);STALE_GROUND(x.mapPath.push.tree);
   STALE_GROUND(x.mapPath.push.heldNode);STALE_GROUND(x.mapPath.push.lower);
   STALE_GROUND(x.mapPath.push.frame);STALE_GROUND(x.mapPath.releasedSelection);
@@ -216,7 +224,11 @@ int main(void){
    STALE_GROUND(x.placedTargetApplied);STALE_GROUND(x.initialGoalAssignment);
    STALE_GROUND(x.positionAssignment);STALE_GROUND(x.mapPath.replacement);
    STALE_GROUND(x.goal.assigned);STALE_GROUND(x.pathGraphReceipt);
-   x.spawnCompletion.operation=0;assert(!ActorCustomCurrent(&x));x.spawnCompletion.operation=17;
+   x.spawnCompletion.operation=0;
+   assert(!ActorCustomCurrent(&x)&&!ActorCustomGroundFacing(&x));x.spawnCompletion.operation=17;
+   assert(ActorCustomGroundFacing(&x));
+   c->timer28=215;assert(!ActorCustomGroundFacing(&x));c->timer28=500;
+   assert(ActorCustomGroundFacing(&x));
   }else STALE_GROUND(x.goal.assigned);
 #undef STALE_GROUND
   {
@@ -485,7 +497,17 @@ int main(void){
   assert(c->force250&&ActorCustomGroundOwner(&x));
   c->currentSource=GSC_MAP_CUSTOM;c->nativeClass268=1;c->lastSelectionFrame=51;
   c->selectionSerial++;c->force250=0;
-  assert(ActorCustomCurrent(&x)&&ActorCustomPop(&x,2600)&&resumes==count+1);
+  assert(ActorCustomCurrent(&x));
+  for(unsigned mode=0;mode<5;mode++){
+   x.defaults.allocation.cell0134=mode;
+   assert(ActorCustomGroundFacing(&x)==(mode==1));
+  }
+  x.defaults.allocation.cell0134=1;
+  invalid=x;invalid.mapPath.directTree++;assert(!ActorCustomGroundFacing(&invalid));
+  invalid=x;invalid.mapPath.push.frame++;assert(!ActorCustomGroundFacing(&invalid));
+  invalid=x;invalid.rawGoalCell078f=0;assert(!ActorCustomGroundFacing(&invalid));
+  invalid=x;invalid.scriptedController.timer28=215;assert(!ActorCustomGroundFacing(&invalid));
+  assert(ActorCustomPop(&x,2600)&&resumes==count+1&&!ActorCustomGroundFacing(&x));
   assert(ActorCustomReturned(&x,51)&&!ActorCustomReturned(&x,32));resumes=count;
   cod1EntityLinks[1].parent=parent;
  }

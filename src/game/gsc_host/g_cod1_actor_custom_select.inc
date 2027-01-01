@@ -522,9 +522,13 @@ static int ActorCustomGroundFacing(const cod1ActorRecord_t*a){
  const unsigned base=a->defaults.allocation.cell0120,mode=a->defaults.allocation.cell0134;
  return a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
     (base==1||((base==3||base==4)&&(mode==1||mode==3))||
-     /* On direct arrival ENTER10 retires the path but keeps its mode 2.
-      * Only a selected custom MAIN with a fixed script angle bypasses it. */
-     (base==2&&mode==1&&a->turretMount.currentStack[0]==4&&ActorCustomArrival(a)&&ActorCustomCurrent(a)));
+     /* ENTER10 can retain a path heading or the STOP heading at
+      * the original node after a clip or direct arrival. Only the
+      * selected MAIN can supply a fixed angle. Motion checks its producer. */
+     (mode==1&&a->turretMount.currentStack[0]==4&&
+      (base==2?ActorCustomArrival(a):
+       base==5&&a->scriptedController.timer28==500&&
+        (ActorCustomStoppedNode(a)||ActorCustomArrival(a)))&&ActorCustomCurrent(a)));
 }
 static int ActorCustomTransition(void*ctx,int phase,int state,int related,int*out){
  C1ControllerOperation*o=ctx;
