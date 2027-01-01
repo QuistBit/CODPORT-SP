@@ -326,7 +326,13 @@ static int ActorMapReleasedGait(const cod1ActorRecord_t*a,const cod1SentientReco
    ActorRefEqual(&t->enemy,&empty)&&ActorRefEqual(&a->combat.enemy,&empty)&&
    a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
    a->defaults.allocation.cell0120==4&&a->defaults.allocation.cell0134==mode&&mode<=2&&
-   ActorMapCombatMoving(a)&&ActorMapSelectedPath(a);
+   (ActorMapCombatMoving(a)||
+     /* The last cover waypoint can already be consumed when a later
+      * death clears the target. STOP under state 8 still owns mode 4.
+      * Only a selected, empty route may use the stationary scan here. */
+     (ActorMapCriticalStopOwner(a)&&a->defaults.allocation.cell025c==7&&
+      a->combat.receipt==a->goalGraphReceipt&&ActorMapCombatTravel(a)&&ActorMapStopped(a)))&&
+   ActorMapSelectedPath(a);
 }
 static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
  const cod1ActorLease_t*l=&c->owner->clock.owner.lease;
@@ -1281,7 +1287,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
   if(!from->enemy.epoch&&aiming&&ActorMapReleasedFacing(a,from,orientation,c.overrideMode)){
    c.releasedFacing=orientation;
-  }else if(!from->enemy.epoch&&!aiming&&moving&&ActorMapReleasedGait(a,from,c.overrideMode)){
+  }else if(!from->enemy.epoch&&!aiming&&ActorMapReleasedGait(a,from,c.overrideMode)){
    c.releasedGait=1;
   }else{
    if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||

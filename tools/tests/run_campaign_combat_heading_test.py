@@ -56,14 +56,14 @@ typedef struct {
  unsigned sentientIndex;uint64_t serial;Ref owner;
  int alive;
  struct {int currentTop,currentStack[2];}turretMount;
- struct {int source,category,kind;uint64_t frame,goal;}mapPath;
+ struct {int source,category,kind;uint64_t frame,goal;struct {uint64_t serial;} contact;}mapPath;
  struct {uint64_t assignment;}goal;
  uint64_t pathGraphReceipt,goalGraphReceipt;
- struct {int active;Ref enemy;} combat;
- struct {struct {int cell0120,cell0134;} allocation;unsigned char pathWords[C1PF_BYTES];} defaults;
+ struct {int active;Ref enemy;uint64_t receipt;} combat;
+ struct {struct {int cell0120,cell0134,cell025c;} allocation;unsigned char pathWords[C1PF_BYTES];} defaults;
  struct {cod1ActorOrientationDefaults_t orientation;} nativeData;
  float orientAngles138[3];uint32_t orientWord130;
- struct {int timer28;} scriptedController;
+ struct {int timer28,currentSource;uint64_t lastSelectionFrame,selectionSerial;} scriptedController;
 } cod1ActorRecord_t;
 typedef struct {
  int enemyKnown;Ref enemy;struct {unsigned team;} defaults;
@@ -97,7 +97,8 @@ static int rootValid,query,requests;
 static int ActorMapCombatRoot(const cod1ActorRecord_t*a){return rootValid&&a->alive&&a->combat.active;}
 /* The source-selector gates are independent of target lifetime.
  * Use the real path and action predicates for moving state 2. */
-static int ActorMapCoverTravel(const cod1ActorRecord_t*a){assert(0);return 0;}
+static int claim;
+static int ActorCoverBinding(const cod1ActorRecord_t*a){return claim;}
 static int ActorMapSelectedPath(const cod1ActorRecord_t*a){return rootValid;}
 @RELEASED@
 static int current(const C1MapMovement*c,const cod1ActorRecord_t*a,const cod1ActorLease_t*l){
@@ -127,7 +128,7 @@ static int ActorInterestPoint(C1MapMovement*c,float origin[3],const float**point
   origin[0]=-10;origin[1]=20;origin[2]=5;*point=origin;
   return 1;
  }
- assert(c->releasedFacing);
+ assert(c->releasedFacing||c->releasedGait);
  requests++;*point=NULL;
  if(query==15)cod1Sentients[0].enemy=opponent.entity;
  if(query==14)return 0;
@@ -187,6 +188,15 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  memcpy(a->defaults.pathWords,c.path,sizeof(c.path));a->pathGraphReceipt=a->goalGraphReceipt=9;
  a->mapPath.frame=5;a->mapPath.goal=a->goal.assignment=8;
  a->turretMount.currentStack[0]=2;
+ claim=0;
+ if(action==100&&category==7){
+  claim=1;a->turretMount.currentStack[0]=1;
+  a->mapPath.source=a->scriptedController.currentSource=1;
+  a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+  a->scriptedController.selectionSerial=41;a->defaults.allocation.cell025c=7;
+  a->combat.receipt=a->goalGraphReceipt;
+  if(!remaining)a->pathGraphReceipt=0;
+ }
  c.history.direction[0][0]=-1;
  query=fault;requests=0;rootValid=1;
  if(fault>=12){
@@ -230,11 +240,18 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
   plan.heading=120;t->category=category;
   if(c.releasedGait){
    const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
-   C1PathStepFacing(&plan,o->pitch,o->yaw,o->yawCopy,t->base);
+   if(category==7){t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=o->yawCopy;}
+   else C1PathStepFacing(&plan,o->pitch,o->yaw,o->yawCopy,t->base);
    t->desired=t->base[2];memcpy(t->alternate,a->orientAngles138,12);
    const int held=0,changedTravel=0;
    if(plan.traverse)goto fail;
    @DISPATCH@
+   if(!mode&&ActorMapInterestMode(remaining,remaining?55:0,0)){
+    const float*point=NULL;float origin[3];
+    if(!ActorInterestPoint(&c,origin,&point)||!ActorMapMovementCurrent(&c))goto fail;
+    if(point&&!ActorVisibleAngles(position,point,0,t->base))goto fail;
+    t->desired=t->base[2];
+   }
   }else if(!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t,&headingRefused))goto fail;
  }
  return 1;
@@ -309,6 +326,26 @@ int main(void){
    assert(!exercise(2,action,0,0,7,2,0,4,mode,12));
   }
  }
+ /* Pegasus Day, STOP at cover with no path after target retirement.
+  * Keep the old angles without a point, or face a current point. */
+ assert(exercise(2,100,0,0,7,0,0,4,0,12)&&same()&&requests==1&&invariant());
+ assert(bound.releasedGait&&!bound.target.serial&&!bound.releasedFacing);
+ STALE(claim=0,claim=1);
+ STALE(--actor.combat.receipt,++actor.combat.receipt);
+ STALE(++actor.turretMount.currentStack[0],--actor.turretMount.currentStack[0]);
+ STALE(++actor.pathGraphReceipt,--actor.pathGraphReceipt);
+ STALE(++actor.defaults.allocation.cell025c,--actor.defaults.allocation.cell025c);
+ STALE(++actor.scriptedController.timer28,--actor.scriptedController.timer28);
+ STALE(--actor.scriptedController.currentSource,++actor.scriptedController.currentSource);
+ STALE(actor.scriptedController.selectionSerial=0,actor.scriptedController.selectionSerial=41);
+ STALE(actor.mapPath.frame+=2,actor.mapPath.frame-=2);
+ STALE(++actor.mapPath.goal,--actor.mapPath.goal);
+ STALE(++actor.defaults.pathWords[0x382],--actor.defaults.pathWords[0x382]);
+ assert(exercise(2,100,0,0,7,0,0,4,0,13)&&same()&&requests==1&&result.desired==90);
+ for(int fault=14;fault<=21;fault++)assert(!exercise(2,100,0,0,7,0,0,4,0,fault));
+ assert(!exercise(2,100,0,0,7,2,0,4,0,12));
+ assert(!exercise(2,100,0,0,7,0,0,3,0,12));
+ assert(!exercise(2,100,0,0,7,0,0,4,3,12));
  assert(exercise(2,101,0,0,4,0,1,1,0,0)&&same()&&!requests&&result.desired==39);
  assert(exercise(2,101,0,0,3,0,1,1,3,12)&&same()&&requests==1&&result.desired==171);
  assert(!memcmp(result.base,(float[]){5,38,39},12)&&!memcmp(result.alternate,(float[]){10,170,171},12));
@@ -409,7 +446,10 @@ def source():
     angles=take(step,"  f.useAlternate=c.overrideMode!=0;","  memcpy(plan.path,c.path,sizeof(plan.path));")
     code=CALL.replace("@SIGHT_FIELD@","C1MapHeadingSight sight;")
     select=read(prefix+"locomotion_select.inc")
-    gait="\n".join(fn(select,k) for k in ("ActorMapCombatTravel","ActorMapCombatGaitSelection","ActorMapCombatMoving"))
+    gait="\n".join(fn(select,k) for k in ("ActorMapCriticalStopOwner","ActorMapStopGait","ActorMapStopShape",
+                                           "ActorMapStopped","ActorMapCoverTravel","ActorMapCombatTravel",
+                                           "ActorMapCombatGaitSelection","ActorMapCombatMoving"))
+    gait+="\n"+fn(step,"ActorMapInterestMode")
     code=code.replace("@RELEASED@","\n".join((gait,fn(step,"ActorMapReleasedFacing"),fn(step,"ActorMapReleasedGait"),fn(step,"ActorMapFixedHeading"))))
     dispatch=take(step[step.index(" if(!rootMotion){"):],"  }else if(c.overrideMode==2){","  if(!plan.traverse&&c.notice.target.serial)")
     code=code.replace("@DISPATCH@",dispatch.lstrip()[1:])
