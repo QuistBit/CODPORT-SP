@@ -35,16 +35,27 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Briefings | All six transitions into playable missions verified with both full and skipped briefings |
 | Pathfinder → Burnville | All five objectives completed in a Windows test build. Inventory and health carried into Burnville and survived a mission restart |
 | Burnville → Dawnville | With invulnerability enabled, the player destroyed all three flak guns, completed both objectives and entered Dawnville with player and script state carried over |
-| Dawnville | With invulnerability enabled, the player destroyed two tanks and defended the church. Allies destroyed the western tank. The game completed objective 7 after both mortar crews were killed. Foley did not reach Parker in this run, so objective 8 remained locked |
+| Dawnville | With invulnerability enabled, the player defended the church and cleared the mortar crews. Completing objective 7 activated objective 8. Boarding the car and changing maps still need verification |
 | CarRide → Brecourt | A separate run without invulnerability completed all four objectives. Brecourt started after the victory screen |
 | Brecourt → Chateau | With invulnerability enabled, the player completed all five objectives, including covering the evacuation, destroying three flak guns and recovering the documents. Chateau started after the victory screen |
-| Chateau | With invulnerability enabled, the player opened the secret passage and destroyed the radios. The game marked the first five objectives complete |
+| Chateau → POW Camp | With invulnerability enabled, the player opened the secret passage, destroyed the radios and completed all seven objectives. POW Camp loaded |
 | POW Camp → uk_6ab | With invulnerability enabled, the player completed all three objectives and entered the British campaign briefing |
-| Pegasus Night | With invulnerability enabled, the squad took the bunker and reached the bridge. Mills repaired the gun after the player pressed F to give the order. The game completed objective 4 and activated objective 5 |
+| Pegasus Night | With invulnerability enabled, the squad took the bunker and reached the bridge. Mills repaired the gun on command. Destroying the tank completed objective 5 |
+| Pegasus Day | With invulnerability enabled, the player met the west bank defense requirement, completed objective 2, fell back and manned the machine gun |
+| Dam → Truckride | With invulnerability enabled, the player planted 13 charges and completed all four objectives |
+| Truckride → Airfield | With invulnerability enabled, the truck reached the end of the route and Airfield loaded |
+| Airfield → Ship | With invulnerability enabled, the player destroyed the dive bombers. Price boarded the plane, and the game recorded both objectives as complete |
+| Ship → ru_stalingrad | With invulnerability enabled, the player completed all seven objectives and reached the Soviet campaign briefing |
+| Trainstation → Sewer | With invulnerability enabled, the player cleared the station and reached the first autosave in Sewer |
+| Sewer → Pavlov | With invulnerability enabled, the player completed objective 1 and reached the next mission |
+| Pavlov | With invulnerability enabled, the player killed the first sniper. Squad movement still needs verification |
+| Railyard → Tank Drive Country | With invulnerability enabled, the squad killed all six required enemies. The captain reached the meeting point and the tank mission began after the dialogue |
+| Tank Drive Country | Without invulnerability, the player and allies destroyed all eight tanks in the first group and opened the next stretch of road |
 | Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
-| Remaining campaign | Unresolved blockers; not yet fully investigated or playable |
+| Remaining campaign | Full runs of the remaining missions still need verification |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
-| Audio and entity events | Native-style reconstruction in experimental review patches |
+| Rifle butt | A head strike in Burnville killed an enemy. A subsequent miss dealt no damage |
+| Audio | Gameplay audio waits for the click on the loading screen. Pausing freezes playback and resuming continues from the same position |
 | Performance and client timing | Optimization ongoing; parity with the original not achieved |
 | Android | Early gameplay tested on REDMAGIC 11 Pro via DroidDeck; native Android build remains a goal |
 
