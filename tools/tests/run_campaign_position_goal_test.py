@@ -641,6 +641,26 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   sessionAccept=1;*cod1Actors=savedActor;*cod1FaceFrames=savedFace;
  }
 #define BAD_PUSH(x) do{ ++x;assert(!ActorControllerRecordDomain(&op,&a));--x; }while(0)
+ if(aim&&!arrived&&a.goal.assigned){
+  cod1ActorRecord_t savedAim=a;
+  cod1ActorActualState_t entered=actual;
+  cod1ActorCriticalState_t pending=queue;
+  a.goal.assigned=0;memset(&a.goal.node,0,sizeof(a.goal.node));a.goal.changed=1;
+  a.positionAssignment=++a.goal.assignment;a.initialGoalAssignment=0;
+  assert(!ActorControllerRecordDomain(&op,&a));before=a;
+  assert(ActorControllerRecordDomain(&op,&a));
+  assert(ActorMapMovementBeforePush(l,&a,f.frame,op.treeOwnerIdentity,op.map.bank.program));
+  BAD_PUSH(a.positionAssignment);BAD_PUSH(a.mapPath.replacement);BAD_PUSH(a.pathGraphReceipt);
+  BAD_PUSH(a.defaults.pathWords[0x380/4]);BAD_PUSH(m->timer28);BAD_PUSH(a.mapPath.category);
+  BAD_PUSH(a.turretMount.currentTop);BAD_PUSH(a.mapPath.frame);
+  a.goal.changed=0;before=a;assert(!ActorControllerRecordDomain(&op,&a));
+  a.goal.changed=1;++a.goal.assignment;++a.positionAssignment;before=a;
+  assert(!ActorControllerRecordDomain(&op,&a));
+  --a.goal.assignment;--a.positionAssignment;before=a;
+  assert(ActorControllerScriptStart(&op,&entered,&pending)&&entered.top==1&&entered.stack[1]==9);
+  assert(a.positionAssignment==a.goal.assignment&&!a.mapPath.frame&&!a.mapPath.goal);
+  before=a=savedAim;
+ }
  BAD_PUSH(a.goal.assignment);BAD_PUSH(a.initialGoalAssignment);BAD_PUSH(a.goalGraphReceipt);
  BAD_PUSH(a.mapPath.frame);BAD_PUSH(a.mapPath.source);BAD_PUSH(a.mapPath.goal);
  BAD_PUSH(a.scriptedAux.admitted);BAD_PUSH(a.scriptedAux.prefix);BAD_PUSH(a.critical.command_count);

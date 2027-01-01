@@ -839,6 +839,15 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
  const int custom=!before&&ActorCustomGroundPush(a);
  const int pain=m->currentSource==GSC_MAP_PAIN;
  const int retarget=a->mapPath.goal!=a->goal.assignment;
+ /* A script can issue SetGoalPos and AnimScripted in the same visit.
+  * A stationary shooter still owns the preceding selection until PUSH
+  * consumes it. Only accept its next published position. The checks
+  * below still validate the live goal, idle path and combat stack. */
+ const int positionPush=!writing&&m->currentSource==GSC_MAP_COMBAT&&
+    !a->turretMount.currentTop&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    !a->goal.assigned&&a->goal.changed==1&&a->goal.assignment>1&&
+    a->positionAssignment==a->goal.assignment&&!a->initialGoalAssignment&&
+    a->mapPath.goal==a->goal.assignment-1&&!a->mapPath.replacement;
  const C1GARecord*r;
  if(l->actorIndex>=COD1_ACTOR_CAPACITY||!frame||!tree||!program||cod1NormalRecords[l->actorIndex]||
     !l->serial||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||
@@ -921,7 +930,7 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
   }
  if(a->mapPath.frame!=m->lastSelectionFrame||
     a->mapPath.source!=m->currentSource||a->mapPath.kind!=m->nativeClass268||
-    !a->mapPath.goal||(retarget&&!ActorMapTravelPushNode(a,frame,1))||
+    !a->mapPath.goal||(retarget&&!positionPush&&!ActorMapTravelPushNode(a,frame,1))||
     /* A stationary aiming MAIN can finish its blend after PUSH 9 or
      * replacement of a retained 8. State 2 has no pending cover or path. */
     (m->currentSource==GSC_MAP_COMBAT&&(a->turretMount.currentStack[0]!=2||
