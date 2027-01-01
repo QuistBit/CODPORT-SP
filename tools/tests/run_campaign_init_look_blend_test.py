@@ -538,6 +538,11 @@ static void check(int facial,int success,int reached){
   assert(!memcmp(nodes+BODY,before+BODY,sizeof(nodes[BODY]))&&
          !memcmp(nodes+FACE,before+FACE,sizeof(nodes[FACE]))&&
          !memcmp(nodes,before,sizeof(nodes[0]))&&ActorMapFaceBound(0));
+ }else if(eye.eye.tick==level.time){
+  assert(eye.eye.initTask==18&&eye.eye.initRevision==22&&!eye.eye.initGeneration&&!eye.eye.initInstance);
+  assert(ActorMapFaceBound(0)&&cod1GenericActors->tick==level.time&&cod1FaceFrames->tick==level.time&&
+         !cod1FaceFrames->frame&&!cod1FaceFrames->done&&!cod1FaceFrames->open&&
+         cod1ActorLookClocks->tick==level.time&&!cod1Actors->mapPath.frame);
  }else{
   assert(eye.eye.initTask==18&&eye.eye.initRevision==22&&eye.eye.initGeneration==1);
   assert(ActorMapFaceBound(0)&&cod1GenericActors->tick==700&&cod1FaceFrames->tick==700&&
@@ -615,6 +620,86 @@ static void initial_face_request(void){
  strcpy(issued.notify,"animscript faceanim");
  assert(ActorMapInitFaceRestart(&command)&&!ActorMapUnroutedLook(&command));
 }
+/* A spawn callback can queue a body, then start a named face on the
+ * committed INIT tree in the same game tick. There is no STEP to borrow. */
+static void birth_face_request(int push){
+ cod1ActorRecord_t*a=cod1Actors;
+ initial_face_request();
+ cod1FaceFrames->gameFrame=level.framenum;
+ cod1FaceFrames->tick=cod1GenericActors->tick=cod1ActorLookClocks->tick=a->scriptedController.entered_ms=level.time;
+ a->dobj.present=1;
+ a->turretMount.currentStack[0]=a->critical.stack[0]=4;
+ a->scriptedAux.actorSerial=lease.serial;
+ a->scriptedAux.link=FRESH_LINK_UNATTACHED;
+ a->scriptedAux.record=FRESH_AUX_EMPTY;
+ a->scriptedAux.prefix=push?FRESH_PREFIX_QUEUE_COMMITTED:FRESH_PREFIX_UNUSED;
+ a->scriptedAux.revision=50;
+ if(push){
+  a->scriptedAux.admitted=1;
+  a->critical.command_count=a->critical.top=1;a->critical.stack[1]=9;
+  a->critical.commands[0].operation=2;a->critical.commands[0].state=9;
+ }
+ ActorMapFaceProject(0);
+ assert(ActorMapInitFaceRestart(&command)&&!ActorMapUnroutedLook(&command));
+}
+static void birth_face_cases(void){
+ const int faults[]={1,2,3,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,
+   26,27,28,29,30,31,34,36,41,42,43,44,45,46,54,56,57,58,59,60,71,76};
+ cod1ActorRecord_t*a=cod1Actors;
+ for(int push=0;push<=1;push++){
+  birth_face_request(push);
+  const cod1ActorQueuedState_t queue=a->critical;
+  const cod1ActorScriptedAux_t aux=a->scriptedAux;
+  const C1FaceFrame frame=*cod1FaceFrames;
+  const C1ActorLookClock clock=*cod1ActorLookClocks;
+  const cod1ActorScriptedController_t controller=a->scriptedController;
+  assert(ActorMapBeforeBody(cod1GenericActors));
+  for(unsigned n=1;n<=2;n++){
+   check(1,1,1);
+   const c1XAnimRow_t*row=C1XAnimGet(&cod1ActorXAnim->tree,FACE);
+   assert(row&&row->flag.token==FACE+1&&row->registrationGeneration==n);
+   assert(notes.nameCount==1&&notes.serial==n&&notes.generation[FACE]==n);
+   assert(!notes.pending[FACE]&&!notes.pendingTick[FACE]);
+   assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),GSC_MAP_FACE_NOTIFY));
+   assert(ActorMapBeforeBody(cod1GenericActors)&&!cod1NormalRecords[0]);
+   assert(!memcmp(&queue,&a->critical,sizeof(queue))&&!memcmp(&aux,&a->scriptedAux,sizeof(aux)));
+   assert(!memcmp(&frame,cod1FaceFrames,sizeof(frame))&&!memcmp(&clock,cod1ActorLookClocks,sizeof(clock)));
+   assert(!memcmp(&controller,&a->scriptedController,sizeof(controller)));
+  }
+ }
+ for(unsigned i=0;i<sizeof(faults)/sizeof(faults[0]);i++){
+  birth_face_request(1);fault=faults[i];check(1,0,1);
+ }
+#define DENY_BIRTH(expr) do{birth_face_request(1);expr;check(1,0,0);}while(0)
+ DENY_BIRTH(a->critical.commands[0].operation=1);
+ DENY_BIRTH(a->critical.commands[0].state=10);
+ DENY_BIRTH(a->critical.stack[1]=8);
+ DENY_BIRTH(a->critical.stack[0]=2);
+ DENY_BIRTH(a->turretMount.currentTop=1);
+ DENY_BIRTH(a->scriptedAux.admitted=0);
+ DENY_BIRTH(a->scriptedAux.actorSerial++);
+ DENY_BIRTH(a->scriptedAux.prefix=FRESH_PREFIX_UNUSED);
+ DENY_BIRTH(a->scriptedAux.record=FRESH_AUX_OWNED);
+ DENY_BIRTH(a->scriptedAux.link=FRESH_LINK_ATTACHED);
+ DENY_BIRTH(a->combat.active=1);
+ DENY_BIRTH(a->scriptedController.entered_ms--);
+ DENY_BIRTH(a->scriptedController.initTask=0);
+ DENY_BIRTH(cod1FaceFrames->gameFrame--);
+ DENY_BIRTH(cod1FaceFrames->open=1);
+ DENY_BIRTH(cod1FaceFrames->done=1);
+ DENY_BIRTH(cod1GenericActors->tick++);
+ DENY_BIRTH(cod1ActorLookClocks->tick--);
+ DENY_BIRTH(cod1ActorLookClocks->lease++);
+ DENY_BIRTH(issued.notify[0]='X');
+ DENY_BIRTH(issued.animation[0].ordinal=BODY);
+ DENY_BIRTH(issued.animation[1].ordinal=BODY);
+ DENY_BIRTH(issued.method=GSC_ACTOR_ANIMATION_SET;issued.notify[0]=0);
+ DENY_BIRTH(notes.pending[FACE]=1);
+ DENY_BIRTH(notes.serial=1);
+ DENY_BIRTH(clips[FACE].frequencyBits=0);
+#undef DENY_BIRTH
+ puts("PASS same-tick INIT facial restart, idle and PUSH9, unchanged body and clocks, stale callbacks and queues");
+}
 static void initial_face_cases(void){
  const c1XAnimRow_t*row;
  initial_face_request();
@@ -691,6 +776,7 @@ int main(void){
  metadata.notes[0].phase=1;strcpy(metadata.payload[0],"end");
  assert(C1AGM14_Valid(&metadata)&&C1AGF14_Build(cod1GenericDefinitions,C1GA_COUNT,order,&topology));
  initial_face_cases();
+ birth_face_cases();
  setup();
  ++cod1ActorLookClocks->lease;ActorMapIdleLookClock(&lease,750);assert(cod1ActorLookClocks->tick==700);
  --cod1ActorLookClocks->lease;cod1Actors->scriptedController.selectionSerial=1;
@@ -1084,6 +1170,7 @@ def production():
         part(controller, "ActorMapMovementBeforePush"),
         part(update, "ActorMapFaceRegistration"),
         part(update, "ActorMapFaceTrack"),
+        part(update, "ActorMapBeforeBody"),
         part(update, "ActorMapRecordTracks"),
         part(update, "ActorMapRegisteredLeaf"),
         part(update, "ActorMapLiveRecord"),

@@ -253,7 +253,7 @@ static int ActorMapUnroutedLook(const C1ActorMapCommand*m){
     (q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialPose(q));
 }
 /* A named facial restart may reach a freshly entered Actor in the
- * trigger wave before its first STEP. This predicate only routes the
+ * spawn or trigger wave before STEP. This predicate only routes the
  * request. The complete INIT lease, clock and resource checks run on
  * both sides of current() in ActorMapLookBlendReview. */
 static int ActorMapInitFaceRestart(const C1ActorMapCommand*m){
@@ -261,7 +261,10 @@ static int ActorMapInitFaceRestart(const C1ActorMapCommand*m){
  const GscActorAnimationRequest*q=m->q;
  return q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&
     !cod1Actors[i].mapPath.frame&&!cod1FaceFrames[i].frame&&
-    cod1GenericActors[i].tick<m->now&&ActorMapFacialPose(q);
+    (cod1GenericActors[i].tick<m->now||
+     (cod1GenericActors[i].tick==m->now&&cod1FaceFrames[i].tick==m->now&&
+      cod1FaceFrames[i].gameFrame==level.framenum&&
+      !memcmp(q->notify,GSC_MAP_FACE_NOTIFY,sizeof(GSC_MAP_FACE_NOTIFY))))&&ActorMapFacialPose(q);
 }
 /* Use the declared Look groups and the VM's current task, never an
  * animation name, mission or entity number. MAIN commands retain the
@@ -527,7 +530,8 @@ static int ActorMapIdleLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
  /* INIT can publish Look nodes and set their weights synchronously.
   * No previous pose or completed face step exists in that frame. */
  if(!f->selected||!f->scripted||f->open||f->suppressed||
-    (f->frame?!f->done:(p||f->done||clock->tick!=f->tick||!ActorMapIdleLookBase(a,l)))||
+    (f->frame?!f->done:(p||f->done||clock->tick!=f->tick||
+     (!ActorMapIdleLookBase(a,l)&&!(ActorMapInitFaceRestart(m)&&ActorMapLookPush(a,l)))))||
     clock->lease!=l->serial||clock->epoch!=l->entity.epoch||
     (clock->tick!=f->tick&&(p||clock->tick!=level.previousTime||
      clock->tick>=f->tick||(!ActorMapLookPush(a,l)&&!ActorMapIdleLookBase(a,l))))||
@@ -561,7 +565,7 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
  c1al14State_t look;
  unsigned n,root,used=facial?1:2;
  const int restart=facial&&q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
- const int initFace=facial&&q&&q->method==GSC_ACTOR_ANIMATION_SET&&!p&&
+ const int initFace=facial&&q&&(q->method==GSC_ACTOR_ANIMATION_SET||restart)&&!p&&
     r->tick==m->now&&!cod1FaceFrames[i].frame;
  const int idle=!facial&&q&&q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
     (cod1FaceFrames[i].frame||r->tick==m->now)&&
@@ -588,7 +592,10 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
  if(!finish)saved->look=look;
  /* Speech is owned by the map facial bank. The ordinary facial
   * resource guard validates the token, cursor, generation, pending
-  * delivery, binding and the complete clip before and after the edit. */
+  * delivery, binding and the complete clip before and after the edit.
+  * The initial body can inherit one named face on this tree. */
+ if(initFace&&restart&&(!ActorMapBeforeBody(r)||
+    (r->notify->nameCount&&r->names[0].ordinal!=q->animation[0].ordinal)))return 0;
  if(facial)return (restart||q->method==GSC_ACTOR_ANIMATION_SET)&&
     (!initFace||ActorMapIdleLookOwner(m,saved,0,edit))&&ActorMapFacialResources(m,clip,finish);
  n=q->animation[0].ordinal;root=q->animation[1].ordinal;
