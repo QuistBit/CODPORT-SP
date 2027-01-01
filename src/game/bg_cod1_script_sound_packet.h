@@ -17,14 +17,15 @@ typedef struct {
  uint32_t entity,channel;
  float origin[3],gain,pitch,dist_min,dist_max;
 } Cod1SoundPacket;
-static int C1S_Valid(const Cod1SoundPacket *s) {
+static int C1S_ValidPlayback(const Cod1SoundPacket *s,int streamLoop) {
  char path[COD1_SS_PATH_BYTES];int i;
  if(!s||!Cod1SS_Length(s->path,sizeof(s->path),NULL)||!s->epoch||!s->sequence||s->entity>=COD1_ENTITY_SLOTS||s->channel>5||
-    strncmp(s->path,"sound/",6)||!Cod1SS_PlaybackPath(s->path+6,path,s->channel==5)||strcmp(path,s->path))return 0;
+    strncmp(s->path,"sound/",6)||!Cod1SS_PlaybackPath(s->path+6,path,s->channel==5||streamLoop)||strcmp(path,s->path))return 0;
  for(i=0;i<3;++i)if(!CQ_Finite(s->origin[i]))return 0;
  return CQ_Finite(s->gain)&&s->gain>=0&&s->gain<=C1S_GAIN_MAX&&CQ_Finite(s->pitch)&&s->pitch>0&&s->pitch<=4&&
   CQ_Finite(s->dist_min)&&s->dist_min>=0&&CQ_Finite(s->dist_max)&&(s->dist_max==0||s->dist_max>=s->dist_min);
 }
+static int C1S_Valid(const Cod1SoundPacket *s) {return C1S_ValidPlayback(s,0);}
 static int C1S_Encode(char *out,size_t cap,const Cod1SoundPacket *s) {
  char b[C1S_CAPACITY];uint32_t f[9];size_t n,len;int i,quoted;
  if(!out||!C1S_Valid(s))return 0;

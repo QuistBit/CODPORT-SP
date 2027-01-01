@@ -83,7 +83,9 @@ static int C1L_Valid(const C1LPacket*p){
  if(p->live){Cod1SoundPacket v=p->sound;C1LRange z;memset(&z,0,sizeof(z));
   if(p->native_parameters){if(!C1L_RangeValid(&p->range)||CQ_FloatBits(v.gain)||CQ_FloatBits(v.pitch)||CQ_FloatBits(p->refresh_gain)!=CQ_FloatBits((float)((double)p->range.volume_min*(double).8f)))return 0;v.pitch=1;}
   else if(memcmp(&z,&p->range,sizeof(z)))return 0;
-  return C1S_Valid(&v)&&(!v.channel||(v.channel==3&&p->native_parameters))&&Cod1SS_Token(p->alias,sizeof(p->alias))&&CQ_Finite(p->refresh_gain)&&p->refresh_gain>=0&&p->refresh_gain<=C1S_GAIN_MAX;
+  return C1S_ValidPlayback(&v,p->native_parameters==1||p->native_parameters==C1L_STREAM_MASTER||
+      p->native_parameters==C1L_STREAM_SLAVE)&&(!v.channel||(v.channel==3&&p->native_parameters))&&
+      Cod1SS_Token(p->alias,sizeof(p->alias))&&CQ_Finite(p->refresh_gain)&&p->refresh_gain>=0&&p->refresh_gain<=C1S_GAIN_MAX;
  }
  memset(&zero,0,sizeof(zero));zero.epoch=p->sound.epoch;zero.sequence=p->sound.sequence;zero.entity=p->sound.entity;
  {C1LRange z;memset(&z,0,sizeof(z));return !memcmp(&zero,&p->sound,sizeof(zero))&&!p->alias[0]&&CQ_FloatBits(p->refresh_gain)==0&&!p->native_parameters&&!memcmp(&z,&p->range,sizeof(z));}

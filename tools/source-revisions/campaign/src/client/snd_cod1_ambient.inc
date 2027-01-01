@@ -176,37 +176,46 @@ static int SCA_PCM(const unsigned char header[44],int length,wavinfo_t *info) {
 #ifdef C1_AMBIENT_WARM
 #include "snd_cod1_ambient_warm.inc"
 #endif
-static int SCA_Path(const char *source,char result[MAX_QPATH],const cod1AmbientSoundLease_t *lease) {
+/* Ambient tracks and positional loops share the local decode cache.
+ * Keep their ownership checks and the ambient warm slot separate. */
+static int SCA_DecodedPath(const char *source,char result[MAX_QPATH],const cod1AmbientSoundLease_t *lease,
+                           int (*current)(void *),void *context) {
     void *input=NULL;unsigned char *wav,header[44];fileHandle_t file=0;
     int length,size,existing,got;unsigned int checksum;wavinfo_t info;
-    length=(int)strlen(source);if(length>=MAX_QPATH || !SCA_Current(lease))return 0;
+    length=(int)strlen(source);if(length>=MAX_QPATH || !current(context))return 0;
     Q_strncpyz(result,source,MAX_QPATH);
     if(length<4 || Q_stricmp(source+length-4,".mp3"))return 1;
     length=FS_ReadFile(source,NULL);
-    if(!SCA_Current(lease) || length<=0 || length>COD_MP3_MAX_INPUT)return 0;
+    if(!current(context) || length<=0 || length>COD_MP3_MAX_INPUT)return 0;
     got=FS_ReadFile(source,&input);
-    if(!SCA_Current(lease) || got!=length || !input) {if(input)FS_FreeFile(input);return 0;}
+    if(!current(context) || got!=length || !input) {if(input)FS_FreeFile(input);return 0;}
     checksum=Com_BlockChecksum(input,length);
     Com_sprintf(result,MAX_QPATH,"cod1cache/mp3_v1_%08x_%x.wav",checksum,length);
     existing=FS_FOpenFileRead(result,&file,qtrue);got=0;
-    if(file && SCA_Current(lease))got=FS_Read(header,44,file);
+    if(file && current(context))got=FS_Read(header,44,file);
     if(file)FS_FCloseFile(file);
-    if(!SCA_Current(lease)) {FS_FreeFile(input);return 0;}
+    if(!current(context)) {FS_FreeFile(input);return 0;}
 #ifdef C1_AMBIENT_WARM
     /* Keep the normal probe, including its loose-file RNG effect. */
-    if(file&&scaWarm.file.stream&&!strcmp(source,scaWarm.source))SCA_WarmCancel();
-    if(!file&&SCA_WarmTake(source,result,input,length,lease)){
-        FS_FreeFile(input);return SCA_Current(lease);
+    if(lease&&file&&scaWarm.file.stream&&!strcmp(source,scaWarm.source))SCA_WarmCancel();
+    if(lease&&!file&&SCA_WarmTake(source,result,input,length,lease)){
+        FS_FreeFile(input);return current(context);
     }
-    if(!SCA_Current(lease)){FS_FreeFile(input);return 0;}
+    if(!current(context)){FS_FreeFile(input);return 0;}
 #endif
-    if(got==44 && SCA_PCM(header,existing,&info)) {FS_FreeFile(input);return SCA_Current(lease);}
+    if(got==44 && SCA_PCM(header,existing,&info)) {FS_FreeFile(input);return current(context);}
     wav=CodMP3_Decode((const unsigned char *)input,length,&size);FS_FreeFile(input);
-    if(!SCA_Current(lease) || !wav) {free(wav);return 0;}
+    if(!current(context) || !wav) {free(wav);return 0;}
     file=FS_FOpenFileWrite(result);
-    if(!file || !SCA_Current(lease)) {if(file)FS_FCloseFile(file);free(wav);return 0;}
+    if(!file || !current(context)) {if(file)FS_FCloseFile(file);free(wav);return 0;}
     existing=FS_Write(wav,size,file);FS_FCloseFile(file);free(wav);
-    return SCA_Current(lease) && existing==size;
+    return current(context) && existing==size;
+}
+static int SCA_DecodeCurrent(void *context){
+    return SCA_Current((const cod1AmbientSoundLease_t *)context);
+}
+static int SCA_Path(const char *source,char result[MAX_QPATH],const cod1AmbientSoundLease_t *lease) {
+    return SCA_DecodedPath(source,result,lease,SCA_DecodeCurrent,(void *)lease);
 }
 /* Discover the actual PCM extent, even in a PK3. FS_Seek supports absolute
  * zero for every backing store. Pass other offsets via bounded reads only. */

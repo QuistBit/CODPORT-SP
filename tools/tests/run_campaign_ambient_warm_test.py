@@ -176,8 +176,26 @@ static int play(void){
     cls.state=CA_ACTIVE;
     return SCA_Path(source,path,&lease);
 }
+static int currentLoop(void *user){
+    int *left=user;
+    return --*left>0;
+}
+static void loopPlayback(void){
+    char path[MAX_QPATH];int left=64;
+    init();cls.state=CA_ACTIVE;leaseOK=0;
+    assert(SCA_DecodedPath(source,path,NULL,currentLoop,&left));
+    assert(strstr(path,"cod1cache/")&&decode==1&&written==1&&!scaWarm.input);
+    existing=1;
+    assert(SCA_DecodedPath(source,path,NULL,currentLoop,&left)&&decode==1&&written==1);
+    for(int i=1;i<=5;i++){
+        init();left=i;
+        assert(!SCA_DecodedPath(source,path,NULL,currentLoop,&left));
+        assert(!written&&!scaWarm.input);
+    }
+}
 int main(void){
     int i;
+    loopPlayback();
     assert(FS_WarmCRC((const unsigned char*)"123456789",9)==0xcbf43926u);
     for(i=1;i<=22;i++){init();fault=i;deny();}
     init();loose=1;deny();

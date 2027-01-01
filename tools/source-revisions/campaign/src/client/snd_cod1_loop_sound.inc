@@ -167,7 +167,19 @@ int S_Cod1LoopStream(const struct cod1LoopStreamRequest_s*input){
   gain=p.gain;pitch=p.pitch;
  }
  slot=replace;for(i=MAX_STREAMING_SOUNDS-1;!slot&&i>0;i--)if(!SCA_Reserved(i)&&!SCL_Reserved(i)&&!streamingSounds[i].file)slot=i;if(!slot)goto done;
- length=FS_FOpenFileRead(r.packet.sound.path,&file,qtrue);l.file=file;if(!file||length<44||!SCL_Current(&l))goto done;
+ {
+  const char *path=r.packet.sound.path;
+  const size_t n=strlen(path);
+  char decoded[MAX_QPATH];
+  if(n>=4&&!Q_stricmp(path+n-4,".mp3")){
+   /* Keep the authored path as the packet identity. The streaming
+    * reader consumes the decoded PCM under this loop's own lease. */
+   if(!SCA_DecodedPath(path,decoded,NULL,SCL_Current,&l)||!SCL_Current(&l))goto done;
+   path=decoded;
+  }
+  length=FS_FOpenFileRead(path,&file,qtrue);l.file=file;
+ }
+ if(!file||length<44||!SCL_Current(&l))goto done;
  io.user=&l;io.current=SCL_Current;io.read_at=SCL_ReadAt;if(!C1V_Inspect(&io,(uint32_t)length,&pcm)||!SCL_Current(&l))goto done;
  rate=(int)((double)pcm.rate*pitch+.5);if(rate<1000||rate>768000||!SCL_Position(&l,pcm.offset)||!SCL_Current(&l))goto done;
  memset(&pending,0,sizeof(pending));pending.file=file;pending.info.format=1;pending.info.channels=pcm.channels;pending.info.width=pcm.width;pending.info.rate=pcm.rate;pending.info.samples=pcm.frames;pending.samples=pcm.frames;pending.entnum=r.packet.sound.entity;pending.channel=r.packet.sound.channel==3?CHAN_VOICE:CHAN_AUTO;Q_strncpyz(pending.name,r.packet.sound.path,sizeof(pending.name));

@@ -66,6 +66,32 @@ static void residentVoice(void){
  p.sound.dist_min=v.dist_min;p.sound.dist_max=v.dist_max;
  p.range.volume_min=v.volume_min;p.range.volume_max=v.volume_max;
  p.range.pitch_min=v.pitch_min;p.range.pitch_max=v.pitch_max;p.refresh_gain=.8f;
+ {
+  C1LPacket stream=p;
+  const char table[]="name,file,channel,type,loop,loadspec\n"
+     "room,env/take 1.MP3,voice,streamed,looping,alpha\n"
+     "loaded,env/test.mp3,voice,loaded,looping,alpha\n";
+  Cod1SSPlan m={0};
+  assert(Cod1LoopSoundParseTable(table,strlen(table),"room","alpha",&m,&diag)==1&&m.count==1);
+  assert(Cod1LoopSoundParseTable(table,strlen(table),"loaded","alpha",&a,&diag)==-1&&
+         diag.reason==COD1_SS_REASON_PATH);
+  assert(Cod1ScriptSoundParseTableMode(table,strlen(table),"room","alpha",&a,&diag,
+                                      0,COD1_SS_BLEND_LOOP)==-1);
+  memset(stream.sound.path,0,sizeof(stream.sound.path));
+  strcpy(stream.sound.path,m.variants[0].path);
+  stream.native_parameters=GscLoopSoundProfile(m.variants);
+  assert(stream.native_parameters==1);
+  check(&stream,"c1o 4 ");
+  stream.sound.channel=0;check(&stream,"c1o 3 ");
+  stream.native_parameters=C1L_STREAM_SLAVE;check(&stream,"c1o a ");
+  stream.native_parameters=C1L_SAMPLE;assert(!C1L_Valid(&stream));
+  stream.native_parameters=C1L_SAMPLE_MASTER;assert(!C1L_Valid(&stream));
+  stream.sound.pitch=1;stream.sound.gain=1;
+  assert(!C1S_Valid(&stream.sound));
+  stream.sound.channel=3;assert(!C1S_Valid(&stream.sound));
+  stream.sound.channel=5;assert(C1S_Valid(&stream.sound));
+  strcpy(stream.sound.path,"sound/../test.mp3");assert(!C1S_Valid(&stream.sound));
+ }
  for(int stream=0;stream<2;stream++)for(int role=1;role<=2;role++)for(int voice=0;voice<2;voice++){
   char table[256];Cod1SSPlan m={0};
   int len=snprintf(table,sizeof(table),"name,file,channel,type,loop,masterslave\nfall,env/first take.wav,%s,%s,looping,%s\n",
