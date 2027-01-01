@@ -2,8 +2,9 @@
  * This receipt certifies lifetime only, never a model resource, pose, collision
  * or method result. Motion and model changes retain identity; free/reuse and
  * an observed role change cannot revive a former thread. */
-typedef struct {GscEntityRef owner;int born,broken,kind;unsigned nativeContents;int loading,releasing,editing;cod1ScriptParts_t parts;GscTreeModel tree;GscScriptPlayback playback;} ScriptModelThreadOwner;
+typedef struct {GscEntityRef owner;int born,broken,kind;unsigned nativeContents;int loading,releasing,editing;float angleLerpRate;cod1ScriptParts_t parts;GscTreeModel tree;GscScriptPlayback playback;} ScriptModelThreadOwner;
 static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
+static int recordVisiting;
 /* One bit per allocated tree with a clock. Membership outlives STOP.
  * Read the next word afresh after a callback, including on the same slot. */
 static uint32_t scriptPlaying[(MAX_GENTITIES+31)/32];
@@ -92,6 +93,7 @@ static void ScriptModelThreadBorn(const GscEntityRef *ref){
     /* A second birth cannot replace/revive an existing receipt for this allocation. */
     if((row->born||row->kind==SCRIPT_TREE_PLACED)&&!memcmp(&row->owner,ref,sizeof(*ref)))return;
     memset(row,0,sizeof(*row));row->owner=*ref;row->born=1;row->kind=kind;row->nativeContents=kind==1?C1SM_MODEL_CONTENTS:0;
+    row->angleLerpRate=540.f;
 }
 static int ScriptModelThreadCurrent(const GscEntityRef *ref,uint64_t serial){
     ScriptModelThreadOwner *row;

@@ -31,7 +31,7 @@ static int cod1EntityRetired[MAX_GENTITIES],cod1EntityActive=1,cod1EntityReady=1
 static int (*cod1CarbineSpawn)(const char*,const float*,int32_t,GscEntityRef*,char*,size_t);
 static int active=1,items,linked,freed,fault;
 typedef struct {GscEntityRef owner;int born,broken,kind;unsigned nativeContents;
-    int loading,releasing,editing;GscTreeModel tree;struct {unsigned count;} parts;} ScriptModelThreadOwner;
+    int loading,releasing,editing;float angleLerpRate;GscTreeModel tree;struct {unsigned count;} parts;} ScriptModelThreadOwner;
 static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
 static int G_Cod1VehicleBodyPublished(const GscEntityRef*r){return 0;}
 static int G_Cod1GscNativeCampaignActive(void){return active;}
@@ -131,6 +131,7 @@ int main(void){
     assert(EntitySpawnWithFlags(NULL,"script_origin",here,0,&r,err,sizeof(err)));
     assert(!G_Cod1SoundBlendCurrent(&r)&&G_Cod1RuntimeScriptContents(&r)==0);G_FreeEntity(e);
     assert(EntitySpawnWithFlags(NULL,"script_model",here,0,&r,err,sizeof(err)));
+    assert(scriptModelThreads[r.slot].angleLerpRate==540.f);
     assert(!G_Cod1SoundBlendCurrent(&r)&&G_Cod1RuntimeScriptContents(&r)==0x2080);G_FreeEntity(e);
     assert(!items);puts("sound_blend lifetime PASS origin thread delete role-loss remote-child generation-reuse");
     return 0;

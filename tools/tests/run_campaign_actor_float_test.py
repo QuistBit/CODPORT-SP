@@ -88,6 +88,18 @@ static int cod1ActorByEntity[2]={0,1};
 static cod1ActorRecord_t cod1Actors[1];
 static cod1SentientRecord_t cod1Sentients[1];
 static gentity_t g_entities[2];
+typedef struct {
+ int kind,loading,releasing,editing;
+ float angleLerpRate;
+ struct {int pending;} playback;
+} ScriptModelThreadOwner;
+#define MAX_GENTITIES 2
+static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
+static int recordVisiting;
+static const GscEntityRef model={100,0,9};
+static int ScriptModelThreadCurrent(const GscEntityRef*ref,uint64_t serial){
+ return !memcmp(ref,&model,sizeof(model))&&serial==model.generation;
+}
 
 #define Q_stricmp _stricmp
 #define EntityError(e,n,s) snprintf(e,n,"%s",s)
@@ -219,6 +231,21 @@ static void controls(void){
   assert(rate.stored.anglelerprateBits==UINT32_C(0x43160000));
   v.type=4;v.number=540.f;
   assert(write_field(&owner,"anglelerprate",&v)&&rate.stored.anglelerprateBits==UINT32_C(0x44070000));
+  ScriptModelThreadOwner*m=scriptModelThreads+model.slot;
+  stale=model;stale.generation++;
+  m->kind=1;m->angleLerpRate=540;
+  v=integer_value(150);
+  assert(write_field(&model,"angleLerpRate",&v)&&m->angleLerpRate==150);
+  assert(rate.stored.anglelerprateBits==UINT32_C(0x44070000));
+  v=integer_value(30);
+  assert(!write_field(&stale,"anglelerprate",&v));
+  recordVisiting=1;assert(!write_field(&model,"anglelerprate",&v));recordVisiting=0;
+  m->editing=1;assert(!write_field(&model,"anglelerprate",&v));m->editing=0;
+  m->playback.pending=1;assert(!write_field(&model,"anglelerprate",&v));m->playback.pending=0;
+  m->kind=2;assert(!write_field(&model,"anglelerprate",&v));m->kind=1;
+  v=integer_value(-1);assert(!write_field(&model,"anglelerprate",&v));
+  assert(m->angleLerpRate==150);
+  v=integer_value(0);assert(write_field(&model,"anglelerprate",&v)&&!m->angleLerpRate);
   v=integer_value(100000000);
  }
  /* Sight, travel and firing parameters follow the live actor. */
@@ -311,7 +338,7 @@ def source():
     host.extend(function(fields, name) for name in (
         "ActorScriptLease", "ActorPoseLease", "ActorScriptExactFloat", "ActorScriptFloat",
         "ActorScriptFlagCell", "ActorScriptInt32Cell", "ActorScriptShort16Cell", "ActorScriptByteCell",
-        "ActorScriptInteger", "ActorScriptHealthWrite", "ActorScriptFlagWrite", "ActorScriptFieldWrite"))
+        "ActorScriptInteger", "ActorScriptHealthWrite", "ActorScriptFlagWrite", "ScriptModelAngleRate", "ActorScriptFieldWrite"))
     host.append(function(weapons, "ActorTrainingWrite"))
     return code.replace("@HOST@", "\n".join(host))
 

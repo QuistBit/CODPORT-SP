@@ -43,10 +43,12 @@ HOST = r"""
 typedef struct {
     GscEntityRef owner;
     int kind,loading,releasing,editing,born;
+    float angleLerpRate;
     GscTreeModel tree;
     GscScriptPlayback playback;
 } ScriptModelThreadOwner;
 static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
+static int recordVisiting;
 static C1EntityLink cod1EntityLinks[MAX_GENTITIES];
 typedef struct {
     GscEntityRef owner;
@@ -231,6 +233,7 @@ int main(void){
     ScriptMotionRetireAllocation(&former);
     assert(!scriptMotion[child.slot][0].owner.epoch);
     model->owner=child;model->kind=1;model->tree.topology=9;
+    model->angleLerpRate=540;
     play->cursor=2;play->space.definition=4;play->clip=4;play->recordLive=1;
     assert(C1ASR14_NormalBasis(&record,4,0,start,zero));
     memcpy(play->record,&record,sizeof(record));
@@ -286,10 +289,14 @@ int main(void){
     assert(replacement.firstUpdate==1&&replacement.positionCorrection[0]==30);
     assert(replacement.angleCorrection[1]==27&&self->r.currentOrigin[0]==40);
     assert(fabs(self->r.currentAngles[1]-27)<0.001&&edge->reference[9]==-151);
+    /* A live field write changes the remaining correction on the next tick. */
+    model->angleLerpRate=150;
     p->r.currentOrigin[0]+=3;
     assert(G_Cod1ScriptRecordVisit(self)==1&&links==7);
     memcpy(&replacement,play->record,sizeof(replacement));
-    assert(replacement.positionCorrection[0]==15&&!replacement.angleCorrection[1]);
+    assert(replacement.positionCorrection[0]==15&&replacement.angleCorrection[1]==19.5f);
+    assert(fabs(self->r.currentAngles[1]-19.5)<.001);
+    model->angleLerpRate=540;
     assert(self->r.currentOrigin[0]==28&&edge->local[9]==-126);
     /* Even a callback replacing the old record with the exact next
      * corrected sample is foreign to this visit. Do not publish it. */

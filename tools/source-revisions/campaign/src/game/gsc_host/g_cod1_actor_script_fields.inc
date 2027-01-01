@@ -234,6 +234,17 @@ static const char *ActorScriptTeamName(uint32_t team){
     default:return NULL;
     }
 }
+/* Spawned models can play soldier clips without an Actor. The rate
+ * belongs to the allocation and survives a change of animation. */
+static float *ScriptModelAngleRate(const GscEntityRef *ref){
+    ScriptModelThreadOwner *r;
+    if(!ref||ref->slot>=MAX_GENTITIES||!cod1EntityReady||level.spawning||
+       level.restarted||recordVisiting)return NULL;
+    r=scriptModelThreads+ref->slot;
+    if(r->kind!=1||r->loading||r->releasing||r->editing||r->playback.pending||
+       !ScriptModelThreadCurrent(ref,ref->generation))return NULL;
+    return &r->angleLerpRate;
+}
 static int ActorScriptFieldReadSelected(int runtime,void *user,const GscEntityRef *input,const char *name,
     GscStringCastValue *out,char *error,size_t size) {
     cod1ActorLease_t lease;GscStringCastValue copy;float *number;void *cell;uint16_t *shortCell;uint8_t *byteCell;(void)user;
@@ -278,6 +289,16 @@ static int ActorScriptFieldReadSelected(int runtime,void *user,const GscEntityRe
         if(!s){EntityError(error,size,"ignoreme requires the current sentient");return 0;}
         memset(&copy,0,sizeof(copy));copy.type=5;copy.integer=s->ignoreMe30;
         *out=copy;return 1;
+    }
+    if(!Q_stricmp(name,"anglelerprate")){
+        if(ActorOverlap(out,sizeof(*out),scriptModelThreads,sizeof(scriptModelThreads))||
+           ActorOverlap(error,size,scriptModelThreads,sizeof(scriptModelThreads)))return 0;
+        number=ScriptModelAngleRate(input);
+        if(number){
+            if(!isfinite(*number)||*number<0.f||*number>10000.f)return 0;
+            memset(&copy,0,sizeof(copy));copy.type=4;copy.number=*number;
+            *out=copy;return 1;
+        }
     }
     if(!(runtime?ActorPoseLease(input,&lease):ActorScriptLease(input,&lease))&&
        !ActorDamageFieldOwner(input,name,&lease)&&!ActorRetainedFieldOwner(input,name,&lease)){EntityError(error,size,"native field read requires a current owned actor in a ready map");return 0;}
@@ -458,12 +479,19 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
         /* Use the allocation cell sampled by both the prediction and
          * record UPDATE. Match the rate domain of C1ASR14_UpdatePose. */
         cod1EntityNativeStaticRecord_t *record;
+        float *modelRate;
         if(ActorOverlap(value,sizeof(*value),cod1EntityNativeStatic,sizeof(cod1EntityNativeStatic))||
-           ActorOverlap(error,size,cod1EntityNativeStatic,sizeof(cod1EntityNativeStatic)))return 0;
-        if(!ActorPoseLease(input,&lease)||!ActorScriptExactFloat(&copy,&converted)||
-           converted<0.f||converted>10000.f||
+           ActorOverlap(error,size,cod1EntityNativeStatic,sizeof(cod1EntityNativeStatic))||
+           ActorOverlap(value,sizeof(*value),scriptModelThreads,sizeof(scriptModelThreads))||
+           ActorOverlap(error,size,scriptModelThreads,sizeof(scriptModelThreads)))return 0;
+        if(!ActorScriptExactFloat(&copy,&converted)||converted<0.f||converted>10000.f){
+            EntityError(error,size,"anglelerprate requires a rate in [0,10000]");return 0;
+        }
+        modelRate=ScriptModelAngleRate(input);
+        if(modelRate){*modelRate=converted;return 1;}
+        if(!ActorPoseLease(input,&lease)||
            !(record=NativeStaticFind(&lease.entity))||!record->extrasPresent){
-            EntityError(error,size,"anglelerprate requires a current Actor and a rate in [0,10000]");
+            EntityError(error,size,"anglelerprate requires a current Actor or script_model");
             return 0;
         }
         memcpy(&record->stored.anglelerprateBits,&converted,4);

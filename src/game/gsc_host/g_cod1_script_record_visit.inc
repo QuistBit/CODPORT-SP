@@ -1,7 +1,6 @@
 /* A normal or deathplant script_model. The existing entity visit owns the
  * update, including retirement after the first terminal pose. */
 #include "../../qcommon/cod1_actor_scripted_record14.h"
-static int recordVisiting;
 static int RecordEdgeCurrent(const GscEntityRef *ref,const C1EntityLink *edge){
     if(!edge)return !ScriptMotionParent(ref);
     return EntityLinkSame(&edge->owner,ref) && EntityLinkCapable(ref) &&
@@ -145,10 +144,10 @@ static int RecordVisitOwned(gentity_t *entity) {
         /* UpdatePose consumes part of the position and angle correction.
          * Callbacks must still see the original, unpublished record. */
         prior=record;
-        /* GAME 45F87 writes 540 for a fresh normal entity. Actor has
-         * a separate writer and cannot enter through this owner. */
+        /* Script models retain their allocation's angle correction rate
+         * across clips. Other script tree owners keep the GAME default. */
         if (sample.clip!=record.clip || sample.present!=!!p->cursor ||
-            !C1ASR14_UpdatePose(&record,sample.q,sample.translation,540.f,&pose))return -1;
+            !C1ASR14_UpdatePose(&record,sample.q,sample.translation,r->kind==1?r->angleLerpRate:540.f,&pose))return -1;
         if (plant && (!RecordDeathPlant(&ref,&pose) ||
             !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,plant,&seal,now,frame,edge) ||
             !p->recordLive || memcmp(&prior,p->record,sizeof(prior)) ||
