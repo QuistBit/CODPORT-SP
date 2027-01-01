@@ -489,6 +489,14 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
     observer->observations.row[retiringIndex].word[0] = 0;
     if (freeAllocation) {
         Cod1ObservationTarget *b=observer->observationTargets+retiringIndex;
+        /* A pending pain or death report can outlive its attacker.
+         * Keep the +200 hit identity until the report consumes it.
+         * Only final release removes the matching Sentient binding. */
+        if (retiring->kind==COD1_ACTOR_LEASE_ACTOR && retiring->serial &&
+            retiring->owner.epoch==observer->owner.epoch && retiring->owner.generation &&
+            observer->damageAttacker.serial==retiring->serial &&
+            ActorRefEqual(&observer->damageAttacker.owner,&retiring->owner))
+            observer->damageAttacker.serial=0;
         /* An unused replacement can itself retire. It did not author a
          * row and must neither relabel nor destroy the earlier witness. */
         if (b->serial || b->owner.epoch || b->owner.slot || b->owner.generation) {

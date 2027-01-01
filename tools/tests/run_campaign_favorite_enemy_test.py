@@ -42,7 +42,7 @@ typedef struct {
     int activation,alive,nativeDataInitialized,initialized,modelBusy,modelMethodBusy;
     struct {int busy,linked;} motion,spatial,dobj;
     struct {int command_count;} critical;
-    Cod1ObservationTarget avoidance77c,avoidance778,observationTargets[COD1_SENTIENT_CAPACITY];
+    Cod1ObservationTarget avoidance77c,avoidance778,observationTargets[COD1_SENTIENT_CAPACITY],damageAttacker;
     Cod1ActorSuppressionPlane suppressionPlanes[1];
     struct {struct {uint64_t serial;GscEntityRef entity;} contact;} mapPath;
     struct {struct {int word[1];} row[COD1_SENTIENT_CAPACITY];} observations;

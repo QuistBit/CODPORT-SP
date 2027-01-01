@@ -21,7 +21,7 @@ typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
 typedef struct {int timer28,timer2c,timer34,invalid,currentSource;uint64_t revision,lastSelectionFrame,selectionSerial;} cod1ActorScriptedController_t;
 typedef struct {unsigned since;GscEntityRef source;int friendly;} Cod1ActorSuppressionPlane;
 typedef struct {
- int activation, nativeEnemyDeadline38;
+ int activation, nativeEnemyDeadline38,enemyKnown;
  unsigned actorIndex,kind,nativeAttackers3c,observation54;
  unsigned char observation58;
  uint64_t serial;
@@ -40,15 +40,22 @@ typedef struct {
  struct {int linked,busy;} spatial;
  struct {int active;GscEntityRef enemy;} combat;
  c1per14Memory_t observations;
- Cod1ObservationTarget observationTargets[C1PER14_SLOTS],avoidance778,avoidance77c;
+ Cod1ObservationTarget observationTargets[C1PER14_SLOTS],avoidance778,avoidance77c,damageAttacker;
+ uint64_t damageWorldEpoch,damageReportedEpoch;
+ int damageStateUnavailable,damageLocation230,damageTaken21c;
+ struct {struct {int health;} entity;} nativeData;
+ struct {int stack[2],top,command_count;struct {int operation,state;} commands[1];} critical;
+ struct {int busy;} grenadePreparation;
  struct {cod1ActorLease_t contact;int timeout,singleWait,source,kind,category;uint64_t frame;} mapPath;
- struct {int currentTop,currentStack[2];} turretMount;
+ struct {int currentTop,currentStack[2],claimedNode40;} turretMount;
  struct {uint32_t pathWords[244],lifeWords[65];struct {unsigned cell0120,cell0134;} allocation;} defaults;
  struct {struct {GscEntityRef ref;uint64_t actorSerial;} hit,ground;} contacts;
  Cod1ActorSuppressionPlane suppressionPlanes[4];
  cod1ActorScriptedController_t scriptedController;
 } cod1ActorRecord_t;
 static struct {int time,framenum,spawning,restarted;} level;
+static struct {int integer;} g_debugMove;
+#define ENTITYNUM_WORLD 1022
 static struct {struct {float currentOrigin[3];} r;GscEntityRef owner;} g_entities[MAX_GENTITIES];
 static int cod1EntityReady=1;
 static int ActorMapAvailable(void){return 1;}
@@ -453,8 +460,59 @@ static void releaseDuringTravel(void){
  }
  puts("PASS target detach during critical travel, stale generations, timers and independent combat owner");
 }
+static void delayedImpact(void){
+ cod1ActorLease_t source,hurt,ally,replacement,other,dying;
+ cod1ActorRecord_t *a=cod1Actors+1,*peer=cod1Actors+2,*b=cod1Actors+3;
+ cod1ActorRecord_t *victim=cod1Actors+4;
+ C1ImpactNotice live={0},gone={0};
+ c1per14Row_t prior;
+ reset();
+ source=spawn(0,0,164,6,1);
+ hurt=spawn(1,1,118,2,2);
+ ally=spawn(2,2,119,4,2);
+ other=spawn(3,3,121,3,2);
+ dying=spawn(4,4,123,1,2);
+ cod1Sentients[1].enemyKnown=cod1Sentients[3].enemyKnown=cod1Sentients[4].enemyKnown=1;
+ ActorDamageAttacker(a,&source,NULL);
+ ActorDamageAttacker(peer,&source,NULL);peer->damageAttacker.owner.generation++;
+ ActorDamageAttacker(b,&source,NULL);b->damageAttacker.serial++;
+ ActorDamageAttacker(victim,&source,NULL);
+ victim->alive=0;victim->damageLocation230=1;victim->damageTaken21c=96;
+ victim->turretMount.currentStack[0]=2;victim->critical.stack[0]=6;
+ victim->critical.command_count=victim->critical.commands[0].operation=1;
+ victim->critical.commands[0].state=6;
+ assert(ActorDeathLifetime(victim));
+ level.time+=450;
+ ActorDetachSentientRelations(0,0);
+ assert(a->damageAttacker.serial==source.serial&&victim->damageAttacker.serial==source.serial);
+ assert(ActorImpactAudience(&hurt,level.time,1,&live)&&live.target.serial==source.serial&&live.count);
+ retire(&source);
+ assert(!a->damageAttacker.serial&&ActorRefEqual(&a->damageAttacker.owner,&source.entity));
+ assert(!a->damageReportedEpoch&&!a->damageWorldEpoch);
+ assert(!victim->damageAttacker.serial&&ActorRefEqual(&victim->damageAttacker.owner,&source.entity));
+ assert(ActorDeathLifetime(victim));
+ assert(peer->damageAttacker.serial==source.serial&&b->damageAttacker.serial==source.serial+1);
+ replacement=spawn(0,0,source.entity.slot,source.entity.generation+1,1);
+ prior=peer->observations.row[0];
+ level.time+=50;
+ assert(!ActorPainRelay(&other,level.time)&&b->damageAttacker.serial);
+ victim->turretMount.currentStack[0]=6;victim->critical.command_count=0;
+ assert(ActorDeathLifetime(victim)&&ActorImpactAudience(&dying,level.time,0,&gone));
+ assert(!gone.count&&!gone.target.serial);
+ victim->damageAttacker.owner.generation=0;assert(!ActorDeathLifetime(victim));
+ victim->damageAttacker.owner=source.entity;
+ assert(ActorPainRelay(&hurt,level.time)&&!a->damageAttacker.owner.epoch&&
+        a->damageReportedEpoch==hurt.entity.epoch&&!a->damageWorldEpoch);
+ assert(!memcmp(&prior,&peer->observations.row[0],sizeof(prior))&&!peer->observationTargets[0].serial);
+ assert(ActorPainRelay(&hurt,level.time)&&!peer->observationTargets[0].serial);
+ ActorDamageAttacker(a,&replacement,NULL);
+ assert(!a->damageReportedEpoch&&ActorPainRelay(&hurt,level.time));
+ assert(ActorLeaseValid(&ally)&&peer->observationTargets[0].serial==replacement.serial);
+ puts("PASS delayed pain and lethal hits retain the original entity across attacker retirement and slot reuse");
+}
 int main(void){
  unsigned j,team,cases=0;
+ delayedImpact();
  releaseDuringTravel();
  retirementPath();
  retirementYield();
@@ -503,6 +561,11 @@ def source():
         body(read("goal"), "static void ActorGoalReleasePoint("),
         body(read("entity_goal"), "static cod1SentientRecord_t *ActorFollowTarget("),
         part(observation, "static int ActorPerceptionTailTeam(", "typedef struct C1MapPerception"),
+        body(registry, "static int SentientLeaseForEntity("),
+        body(registry, "static int ActorDeathLifetime("),
+        body(observation, "static int ActorThreatTimerReady("),
+        body(read("damage_finish"), "static void ActorDamageAttacker("),
+        part(read("map_death"), "static int ActorImpactRefresh(", "/* GAME 59510."),
         body(read("map_combat"), "static int ActorMapSightFraction("),
         body(read("map_combat"), "static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,"),
         part((ROOT / "src/game/gsc_host/g_cod1_actor_map_turret.inc").read_text(encoding="utf-8"),

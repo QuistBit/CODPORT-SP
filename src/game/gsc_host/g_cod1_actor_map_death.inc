@@ -105,7 +105,8 @@ static int ActorImpactAudience(const cod1ActorLease_t*l,int now,int pain,C1Impac
      !ActorObservationCurrentPose(&plan->target.entity,target))return 0;
   j=plan->target.sentientIndex;
  }else if(a->damageAttacker.owner.epoch){
-  /* A vehicle hit names an entity but offers no Sentient to the squad. */
+  /* A vehicle or a retired attacker identifies the hit without
+   * supplying a live Sentient to the squad. */
   if(a->damageAttacker.owner.epoch!=l->entity.epoch||a->damageWorldEpoch||
      !a->damageAttacker.owner.slot||a->damageAttacker.owner.slot>=ENTITYNUM_WORLD||
      !a->damageAttacker.owner.generation)return 0;

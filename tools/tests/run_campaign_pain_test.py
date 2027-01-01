@@ -19,7 +19,7 @@ typedef struct {unsigned next;float direction[10][2];} C1PathHeading;
 #include "g_cod1_actor_critical_core.h"
 #include "g_cod1_actor_state_consumer_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
-enum { COD1_ACTOR_CAPACITY=1 };
+enum { COD1_ACTOR_CAPACITY=1, COD1_SENTIENT_CAPACITY=1 };
 typedef struct {uint64_t cache,entry;} GscNodeScriptRef;
 typedef struct {uint64_t receipt,sessionId;GscNodeScriptRef script;unsigned beginPhysical,endPhysical;} cod1NegotiationPair_t;
 static struct {uint64_t id;} cod1GenericMapOwner={3};
@@ -68,7 +68,7 @@ typedef struct {GscEntityRef owner;uint64_t serial;void(*current)(void);}GscEnti
 typedef struct {int kind;}C1AC14Node;
 typedef struct {unsigned count;}C1ImpactNotice;
 static cod1ActorRecord_t cod1Actors[1];
-static cod1SentientRecord_t cod1Sentients[1];
+static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
 static struct {struct {float currentOrigin[3];int linked;}r;}g_entities[2];
 static struct {int time;}level;
 static struct {int integer;}g_debugMove;
