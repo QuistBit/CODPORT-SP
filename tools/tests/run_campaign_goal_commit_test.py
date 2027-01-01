@@ -25,8 +25,9 @@ typedef struct {
  int alive;
  struct {int active,coverRoot;uint64_t receipt;} combat;
  struct {int currentStack[4],currentTop,mounted,claimedNode40;} turretMount;
- struct {struct {uint64_t serial;} contact;uint64_t goal,replacement,frame;int category,kind,source;} mapPath;
- struct {int timer28;} scriptedController;
+ struct {struct {uint64_t serial;} contact;uint64_t goal,replacement,frame;int category,kind,source,timeout,singleWait;} mapPath;
+ struct {int timer28,currentSource;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
+ struct {GscEntityRef owner;int pair;} avoidance77c;
  cod1ActorGoalSnapshot_t goal;
  cod1ActorMotion_t motion;
  struct {uint32_t pathWords[246],cell0774;struct {int cell0120;} allocation;} defaults;
@@ -58,6 +59,8 @@ static GscActorGoalRequest request;
 static cod1ActorLease_t lease={{71,21,3},0,0,45};
 static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->combat.active;}
 #define ActorMapCoverTravel(a) 0
+#define ActorMapCriticalStopOwner(a) 0
+#define ActorMapYieldState(a) ((a)->avoidance77c.pair)
 static int C1PFShort(const unsigned char*p,unsigned off){int16_t n;memcpy(&n,p+off,2);return n;}
 typedef struct {unsigned index;} C1AC14Node;
 static int released;
@@ -232,7 +235,7 @@ static int vectorInvoke(void){
 static void repeatedTravel(void){
  cod1ActorRecord_t*a=cod1Actors;
  const int faults[]={1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,30};
- for(int active=0;active<=2;active++)for(int gait=2;gait<=3;gait++)
+ for(int active=0;active<=3;active++)for(int gait=2;gait<=3;gait++)
  for(unsigned k=0;k<=sizeof(faults)/sizeof(*faults);k++){
   cod1ActorGoalSnapshot_t next;
   C1PostinitPosition prior;
@@ -248,8 +251,14 @@ static void repeatedTravel(void){
   a->mapPath.goal=a->goal.assignment;
   a->mapPath.category=1;a->mapPath.source=gait;
   a->turretMount.currentStack[0]=4;
-  assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
-  if(active){
+  if(active!=3)assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+  if(active==3){
+   a->alive=1;a->mapPath.category=7;a->mapPath.source=1;a->mapPath.frame=29;
+   a->mapPath.timeout=level.time+250;
+   a->mapPath.singleWait=gait==2;a->avoidance77c.pair=gait==3;
+   a->avoidance77c.owner.slot=24;
+   a->defaults.pathWords[0x388/4]=(gait==2?2047u:24u)<<16;
+  }else if(active){
    a->turretMount.currentTop=1;a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
    a->critical.command_count=0;
   }
@@ -276,7 +285,7 @@ static void repeatedTravel(void){
   NO_REPEAT(++bad.goalGraphReceipt);NO_REPEAT(++bad.pathGraphReceipt);NO_REPEAT(bad.combat.active=!a->combat.active);
   NO_REPEAT(p.node8=1);NO_REPEAT(p.node4c=1);NO_REPEAT(p.node40=1);
   NO_REPEAT(bad.defaults.pathWords[0x380/4]=0);NO_REPEAT(p.path6f4=bad.defaults.pathWords[0x380/4]=0);
-  NO_REPEAT(bad.mapPath.category=7);NO_REPEAT(bad.mapPath.source=1);NO_REPEAT(bad.mapPath.kind=1);
+  NO_REPEAT(bad.mapPath.category=active==3?1:7);NO_REPEAT(bad.mapPath.source=active==3?2:1);NO_REPEAT(bad.mapPath.kind=1);
   NO_REPEAT(++bad.critical.stack[0]);NO_REPEAT(++bad.turretMount.currentStack[0]);
   if(active==2){
    NO_REPEAT(++bad.combat.receipt);NO_REPEAT(bad.combat.coverRoot=7);
@@ -284,9 +293,19 @@ static void repeatedTravel(void){
    NO_REPEAT(bad.defaults.allocation.cell0120=3);NO_REPEAT(bad.scriptedController.timer28=200);
    NO_REPEAT(bad.mapPath.frame=0);
   }
-  NO_REPEAT(bad.critical.top=0);NO_REPEAT(bad.critical.stack[1]=7);
+  if(active==3){
+   NO_REPEAT(bad.alive=0);NO_REPEAT(bad.mapPath.timeout=level.time);
+   NO_REPEAT(bad.mapPath.timeout=level.time+501);NO_REPEAT(bad.pathPlanning=1);
+   NO_REPEAT(bad.turretMount.claimedNode40=1);NO_REPEAT(bad.turretMount.mounted=1);
+   NO_REPEAT(bad.critical.top=1);NO_REPEAT(bad.turretMount.currentTop=1);
+   NO_REPEAT(bad.avoidance77c.pair=-1);NO_REPEAT(bad.mapPath.singleWait=!a->mapPath.singleWait);
+   if(gait==3)NO_REPEAT(++bad.avoidance77c.owner.slot);
+  }else{
+   NO_REPEAT(bad.critical.top=0);NO_REPEAT(bad.critical.stack[1]=7);
+   if(active)NO_REPEAT(bad.turretMount.currentStack[1]=7);
+  }
   NO_REPEAT(bad.critical.command_count=2);
-  if(active){NO_REPEAT(bad.turretMount.currentStack[1]=7);NO_REPEAT(bad.critical.command_count=1);}
+  if(active){NO_REPEAT(bad.critical.command_count=1);}
   else{NO_REPEAT(bad.critical.commands[0].operation=1);NO_REPEAT(bad.critical.commands[0].state=7);}
 #undef NO_REPEAT
   for(unsigned serial=8;serial<=9;serial++){
@@ -294,6 +313,7 @@ static void repeatedTravel(void){
    assert(cod1Sentients->defaults.cell0020==-96&&a->pathGraphReceipt==source.receipt);
    assert(a->defaults.pathWords[0x380/4]==prior.path6f4&&a->defaults.cell0774==49&&a->rawGoalCell07e4==98&&a->rawGoalCell078f);
    assert(a->defaults.pathWords[0x384/4]==(2u<<16));
+   if(active==3)assert(a->mapPath.timeout==level.time+250&&ActorMapTravelStop(a,level.time));
   }
   request.node.index=repeatNode=730;cod1Nodes[730].type=1;source.position[0]+=64;
   assert(invoke()&&a->mapPath.goal==9&&a->goal.assignment==10&&a->goal.changed);
@@ -301,7 +321,7 @@ static void repeatedTravel(void){
   repeatNode=731;
  }
  memset(g_entities[lease.entity.slot].r.currentOrigin,0,12);
- puts("PASS repeated RUN and WALK orders during PUSH, travel and combat state 8, 108 changed callbacks");
+ puts("PASS repeated orders in state 8 and during paired and unpaired travel delays, 144 changed callbacks");
 }
 static void pushedGoals(void){
  cod1ActorRecord_t*a=cod1Actors;
@@ -556,11 +576,13 @@ def main():
     rel = "gsc_host/g_cod1_actor_goal.inc"
     goal = ((overlay / rel) if (overlay / rel).is_file() else (base / rel)).read_text(encoding="utf-8")
     locomotion = (overlay / "gsc_host/g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
+    step = (base / "gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     def get(source, name):
         start = source.index(("static void " if name in ("ActorGoalPublishPosition", "ActorGoalReleasePoint") else "static int ") + name + "(")
         return source[start:source.index("\n}", start) + 2]
     methods = "\n".join(get(locomotion, name) for name in (
-        "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving"))
+        "ActorMapStopGait", "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving"))
+    methods += "\n" + get(step, "ActorMapTravelStop")
     methods += "\n" + "\n".join(get(goal, name) for name in (
         "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorMapSetDestination", "ActorMapRepeatTravelNode", "ActorGoalInvoke"))
     graph = (overlay / "g_cod1_node_registry.inc").read_text(encoding="utf-8")

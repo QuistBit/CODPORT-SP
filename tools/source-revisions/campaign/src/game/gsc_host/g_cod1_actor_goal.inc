@@ -181,6 +181,7 @@ static int ActorMapGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapFollowCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapNodeGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
+static int ActorMapTravelStop(const cod1ActorRecord_t*,int);
 /* Diagnose a refused command from its copy. A callback can change the
  * request, retire the actor or supply a more precise node error. */
 static int ActorGoalFailure(const GscActorGoalRequest*q,char*error,size_t size,const char*reason){
@@ -317,7 +318,7 @@ done:
 /* 739A0 leaves a live route untouched for equal XYZ. The host still
  * assigns a fresh serial. Carry the retained route to that serial only
  * after revalidating the same mapped node, Sentient and graph, while
- * the ordinary controller owns the current or incoming state 8. */
+ * the ordinary controller owns state 8 or a live travel delay. */
 static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
                                     const C1PostinitPosition*prior,uint64_t graph){
  const cod1ActorGoalSnapshot_t*old=&a->goal;
@@ -326,8 +327,16 @@ static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoa
     memcmp(&old->node,&next->node,sizeof(next->node))||memcmp(old->position,next->position,12)||
     memcmp(prior->goal,next->position,12)||!graph||a->goalGraphReceipt!=graph||a->pathGraphReceipt!=graph||
     prior->node8||prior->node4c||prior->node40||a->positionAssignment||
-    (int16_t)prior->path6f4<=0||prior->path6f4!=a->defaults.pathWords[0x380/4]||
-    a->mapPath.category!=1||a->mapPath.kind||(a->mapPath.source!=2&&a->mapPath.source!=3)||
+    (int16_t)prior->path6f4<=0||prior->path6f4!=a->defaults.pathWords[0x380/4]||a->mapPath.kind)return 0;
+ /* Another actor can finish first and wake the caller during this
+  * actor's yield. Rebind the unchanged path, keeping its old deadline
+  * and peer. Do not treat the stop as arrival at the node. */
+ if(a->mapPath.category==7)
+  return !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&
+     !a->critical.top&&a->critical.stack[0]==4&&!a->critical.command_count&&
+     !a->turretMount.claimedNode40&&!a->turretMount.mounted&&!a->pathPlanning&&
+     a->mapPath.timeout>level.time&&ActorMapTravelStop(a,level.time);
+ if(a->mapPath.category!=1||(a->mapPath.source!=2&&a->mapPath.source!=3)||
     a->critical.top!=1||a->critical.stack[1]!=COD1_CRITICAL_STATE)return 0;
  /* A second order can name the same node while the actor is travelling
   * in combat. Keep that live route only for the already selected 2/8
