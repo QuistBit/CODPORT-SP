@@ -708,6 +708,29 @@ int main(void){
   STALE(q->expected.identity);STALE(q->generation);STALE(q->previous);STALE(gscTestStopRequested);
   if(named){w->next=1;q->expected=w->owners[1];q->slot=(int)child.slot;}
   assert(h->current(&r));
+  /* A delayed death waiter can wake on either the current or a later
+   * prepared row. It owns neither an expired bucket nor a pending note. */
+  {
+   cod1ActorRecord_t saved=*a;
+   cod1ActorDeleteReceipt_t route=r;
+   cod1SentientRecord_t living=*s;
+   memset(s,0,sizeof(*s));s->defaults.team=4;
+   a->alive=0;deathSource=1;a->scriptedController.timer28=401;
+   a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_DEATH;
+   a->nativeData.entity.nativeContents=CONTENTS_CORPSE;
+   a->turretMount.claimedNode40=0;a->pathGraphReceipt=0;
+   C1PFSetShort(p,0x380,0);C1PFSetShort(p,0x382,0);
+   assert(!h->current(&route)&&h->admit(&child,&l,&r)&&h->current(&r));
+   STALE(f->tick);STALE(f->gameFrame);STALE(f->frame);STALE(f->suppressed);
+   STALE(f->count);STALE(f->nextNote);STALE(f->done);STALE(f->open);
+   STALE(gscMapClockCall);STALE(w->owners[1].identity);STALE(w->owners[1].lease.serial);
+   STALE(w->owners[1].body);STALE(q->generation);STALE(q->binding.resources.look);
+   STALE(a->scriptedController.timer28);STALE(s->defaults.team);STALE(a->pathGraphReceipt);
+   gscMapClockBucket=NULL;assert(!h->current(&r));gscMapClockBucket=w;
+   assert(FactoryRetireQuiesce(&child,&l,current,&r)&&h->current(&r));
+   *a=saved;*s=living;deathSource=0;r=route;
+   assert(h->current(&r));
+  }
   assert(!FactoryRetireQuiesce(&child,&l,changedRoute,&r));
   --a->scriptedController.selectionSerial;
   assert(FactoryRetireQuiesce(&child,&l,current,&r)&&h->current(&r));

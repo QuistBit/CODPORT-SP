@@ -70,15 +70,19 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
  if(!a->alive){
   const cod1ActorScriptedController_t *m=&a->scriptedController;
   const unsigned char *p=(const unsigned char*)a->defaults.pathWords;
-  /* The outgoing goal is historical. The corpse must own a completed
-   * death clock, no pending gesture, path, gun, attachment or target.
-   * Do not consult a former goal entity which may itself be retired. */
+  /* The delayed delete can wake while the next animation frame is
+   * suspended in the scheduler. Only that bucket may release its own
+   * unconsumed row. The former goal entity may already have retired. */
   if(initial||!m->initTask||m->force250||m->resumed4||m->lastSelectionFrame!=a->mapPath.frame||
      !ActorLocomotionControllerCurrent(a,l->serial)||!ActorMapFaceBound(i)||
      !ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=ref->epoch||
      cod1MapTrees.projection[i].queued.selection||cod1ActorGoalBusy||
-     frame->open||!frame->done||frame->count||frame->nextNote||frame->tick>level.time||
-     frame->frame!=a->mapPath.frame)return "death clock";
+     !a->mapPath.frame||frame->count||frame->nextNote||frame->tick>level.time||
+     (frame->open?
+       (frame->open!=1||frame->done||frame->suppressed||frame->tick!=level.time||
+        frame->gameFrame!=level.framenum||frame->frame<=a->mapPath.frame||
+        frame->frame-a->mapPath.frame!=1||!G_Cod1GscMapPathPartial(l,frame->identity,frame->frame)):
+       (!frame->done||frame->frame!=a->mapPath.frame)))return "death clock";
   if(a->turretMount.mounted||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
      a->motion.model||a->stationaryGoal||a->pathGraphReceipt||C1PFShort(p,0x380)||
      s->enemy.epoch||a->combat.enemy.epoch||s->rawGoal.node0040||s->claimGraph||
