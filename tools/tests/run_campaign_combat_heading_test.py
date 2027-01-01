@@ -189,11 +189,11 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  a->mapPath.frame=5;a->mapPath.goal=a->goal.assignment=8;
  a->turretMount.currentStack[0]=2;
  claim=0;
- if(action==100&&category==7){
+ if(action==100&&(category==7||category==1)){
   claim=1;a->turretMount.currentStack[0]=1;
-  a->mapPath.source=a->scriptedController.currentSource=1;
+  a->mapPath.source=a->scriptedController.currentSource=category==7?1:2;
   a->scriptedController.lastSelectionFrame=a->mapPath.frame;
-  a->scriptedController.selectionSerial=41;a->defaults.allocation.cell025c=7;
+  a->scriptedController.selectionSerial=41;a->defaults.allocation.cell025c=category;
   a->combat.receipt=a->goalGraphReceipt;
   if(!remaining)a->pathGraphReceipt=0;
  }
@@ -366,7 +366,6 @@ int main(void){
  assert(!exercise(2,101,0,0,3,0,0,1,3,12)&&!requests);
  assert(!exercise(2,101,0,0,3,0,1,1,1,12)&&!requests);
  assert(!exercise(2,202,0,0,7,0,1,4,0,12)&&!requests);
- #undef STALE
  assert(exercise(2,202,800,1,7,0,1,4,0,0)&&!invariant()&&fabsf(result.desired-90.f)<.01f);
  assert(exercise(2,202,50,0,7,0,1,3,0,0)&&fabsf(result.desired-90.f)<.01f);
  assert(exercise(1,202,50,0,7,0,1,4,0,0)&&fabsf(result.desired-90.f)<.01f);
@@ -402,9 +401,21 @@ int main(void){
  /* A moving opponent on Red Square can spend 1050 ms out of sight.
   * Expiration drops only visibility. Future and stale-owner rows fail. */
  for(unsigned age=1001;age<=1250;age++){
-  for(int visible=0;visible<=1;visible++)
+  for(int visible=0;visible<=1;visible++){
    assert(exercise(1,215,age,visible,1,3,0,4,0,0)&&result.desired==120);
+   assert(exercise(2,215,age,visible,1,3,0,4,0,0)&&result.desired==120&&bound.sight.path);
+   assert(exercise(2,100,age,visible,1,3,0,4,0,0)&&result.desired==120&&bound.sight.path);
+  }
  }
+ assert(exercise(2,100,1000,1,1,3,0,4,0,0)&&!bound.sight.path);
+ assert(exercise(2,100,1050,1,1,3,0,4,0,0)&&bound.sight.path&&same());
+ STALE(claim=0,claim=1);
+ STALE(++actor.observationTargets[1].serial,--actor.observationTargets[1].serial);
+ STALE(actor.observations.row[1].word[1]=0,actor.observations.row[1].word[1]=0x3f000000);
+ STALE(++actor.pathGraphReceipt,--actor.pathGraphReceipt);
+#undef STALE
+ assert(!exercise(2,100,1050,1,1,0,0,4,0,0));
+ for(int fault=1;fault<=11;fault++)assert(!exercise(2,100,1050,1,1,3,0,4,0,fault));
  for(int fault=1;fault<=11;fault++)
   if(fault<=4||fault>=9)assert(!exercise(1,215,1050,0,1,3,0,4,0,fault));
  assert(exercise(2,215,550,0,7,0,0,4,0,0)&&invariant());
@@ -438,7 +449,8 @@ def source():
     facing=take(movement[movement.index('#include "../bg_cod1_actor_body_turn14.h"'):],
                 'typedef struct {','/* The prediction class')
     direct=take(step,'static int ActorMapDirectFacing(','/* 553E0.')
-    watch=take(step,'typedef struct {\n unsigned stamp,seen;','static int ActorMapSightFraction(')+fn(step,'ActorMapHeadingSight')
+    watch='static int ActorMapCombatMoving(const cod1ActorRecord_t*);\n'
+    watch+=take(step,'typedef struct {\n unsigned stamp,seen;','static int ActorMapSightFraction(')+fn(step,'ActorMapHeadingSight')
     notice=take(step,"typedef struct C1MapNotice {","} C1MapNotice;")+"} C1MapNotice;\n"+fn(step,'ActorMapNoticeRead')
     target=take(step," if(combat){\n  const cod1SentientRecord_t*from="," ActorReserveTransfer(&c.fields")
     live=take(step,"  cod1ActorLease_t current;\n  const cod1SentientRecord_t*t=",

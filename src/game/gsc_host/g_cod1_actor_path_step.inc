@@ -91,13 +91,17 @@ static int ActorMapHeadingSight(const cod1ActorLease_t*l,const cod1ActorRecord_t
     !ActorRefEqual(&a->combat.enemy,&target->entity)||from->defaults.team!=2||
     target->kind!=COD1_ACTOR_LEASE_ACTOR||target->sentientIndex==l->sentientIndex||
     a->defaults.allocation.cell0120!=4||a->defaults.allocation.cell0134||
-    a->scriptedController.timer28==211||
-    !ActorMapSightFraction(a,target,now,1000,&v.fraction)||
+    a->scriptedController.timer28==211||now<0||
     cod1Sentients[target->sentientIndex].defaults.team!=1)return 0;
  v.stamp=a->observations.row[target->sentientIndex].word[2];
+ /* A traveller can keep walking to cover after losing sight. Keep
+  * the original fraction for the second read, but use the path for
+  * facing once the one-second observation window has elapsed. */
+ if(v.stamp>(unsigned)now||!ActorMapSightFraction(a,target,(int)v.stamp,0,&v.fraction))return 0;
+ if((unsigned)now-v.stamp>1000&&!ActorMapCombatMoving(a))return 0;
  v.seen=a->observations.row[target->sentientIndex].word[0]&255u;
  v.action=a->scriptedController.timer28;
- v.path=v.fraction==0;
+ v.path=v.fraction==0||(unsigned)now-v.stamp>1000;
  *out=v;
  return 1;
 }
