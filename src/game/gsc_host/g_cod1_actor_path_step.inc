@@ -313,7 +313,13 @@ static int ActorMapPositionOnGraph(const cod1ActorLease_t*,const cod1ActorRecord
 static int ActorMapReleasedFacing(const cod1ActorRecord_t*a,const cod1SentientRecord_t*t,
                                   int orientation,unsigned mode){
  const GscEntityRef empty={0};
- return (mode==3||(!mode&&orientation==3))&&
+ /* A stationary combat MAIN can still own the fixed script angles at
+  * +138 after the enemy retires. Do not apply this to cover or travel. */
+ const int fixed=mode==1&&orientation==3&&a->turretMount.currentStack[0]==2&&
+   a->scriptedController.timer28==200&&a->scriptedController.currentSource==GSC_MAP_COMBAT&&
+   a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
+   a->defaults.allocation.cell025c==4&&!a->pathGraphReceipt&&ActorMapCombatStationary(a);
+ return (fixed||mode==3||(!mode&&orientation==3))&&
    (orientation==1||orientation==3||orientation==4)&&
    a->defaults.allocation.cell0120==orientation&&a->defaults.allocation.cell0134==mode&&
    t->enemyKnown&&ActorRefEqual(&t->enemy,&empty)&&ActorRefEqual(&a->combat.enemy,&empty)&&
@@ -1363,7 +1369,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   f.body=linked?linkPose.yaw:e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
   f.duration=c.turn[2];f.now=q->now;f.from=position;f.enemy=c.enemy;
   f.useAlternate=c.overrideMode!=0;
-  if(c.releasedFacing){
+  if(c.releasedFacing&&c.overrideMode!=1){
    /* Resolve the point before the x87 calculation. The angle producer
     * runs after applying the root rotation, even with no point selected. */
    if(!ActorInterestPoint(&c,interestOrigin,&f.enemy)||!ActorMapMovementCurrent(&c))goto fail;
