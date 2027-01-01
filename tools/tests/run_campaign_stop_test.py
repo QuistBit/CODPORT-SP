@@ -2198,6 +2198,50 @@ static void validateStop(void){
      REJECT_COVER_ORDER(broken.critical.command_count=1);
      REJECT_COVER_ORDER(broken.pathGraphReceipt=broken.goalGraphReceipt);
      REJECT_COVER_ORDER(C1PFSetShort((unsigned char*)broken.defaults.pathWords,0x380,1));
+     /* A script node can replace the order during the same cover
+      * transition. Only the owner's SELECT may bind the new node. */
+     next.goal.assigned=1;next.positionAssignment=0;
+     next.mapPath.replacement=next.goal.assignment;
+     next.mapPath.timeout=next.mapPath.singleWait=next.pair=0;
+     next.defaults.cell0774=next.mapPath.contact.serial=0;
+     next.scriptedController.actorSerial=next.serial=8;
+     next.scriptedController.selectionSerial=92;
+     next.scriptedController.lastSelectionFrame=next.mapPath.frame;
+     next.scriptedController.nativeClass268=1;
+     next.scriptedController.lastCategory258=next.defaults.allocation.cell025c=next.mapPath.category;
+     next.scriptedController.requestedCategory260=0;
+     for(int root=2;root<=11;root++){
+      next.combat.coverRoot=root;
+      next.scriptedController.currentSource=next.mapPath.source=GscMapCoverSource(root);
+      cod1ActorRecord_t held=next;
+      assert(ActorMapRetainedCombatShape(&next)&&ActorMapOrdinaryStack(&next));
+      assert(!ActorMapCoverFiring(&next)&&!ActorMapCombatRoot(&next)&&!ActorMapSelectedPath(&next));
+      assert(!memcmp(&held,&next,sizeof(next)));
+      REJECT_COVER_ORDER(--broken.mapPath.replacement);
+      REJECT_COVER_ORDER(broken.positionAssignment=broken.goal.assignment);
+      REJECT_COVER_ORDER(broken.goal.assigned=2);
+      REJECT_COVER_ORDER(broken.goal.changed=0);
+      REJECT_COVER_ORDER(++broken.scriptedController.actorSerial);
+      REJECT_COVER_ORDER(++broken.scriptedController.lastSelectionFrame);
+      REJECT_COVER_ORDER(broken.scriptedController.selectionSerial=0);
+      REJECT_COVER_ORDER(++broken.scriptedController.currentSource);
+      REJECT_COVER_ORDER(++broken.scriptedController.nativeClass268);
+      REJECT_COVER_ORDER(++broken.scriptedController.lastCategory258);
+      REJECT_COVER_ORDER(++broken.scriptedController.requestedCategory260);
+      REJECT_COVER_ORDER(++broken.defaults.allocation.cell025c);
+      REJECT_COVER_ORDER(++broken.mapPath.contact.serial);
+      REJECT_COVER_ORDER(++broken.mapPath.singleWait);
+      REJECT_COVER_ORDER(++broken.pair);
+      REJECT_COVER_ORDER(++broken.defaults.cell0774);
+      REJECT_COVER_ORDER(broken.turretMount.claimedNode40=0);
+      REJECT_COVER_ORDER(++broken.combat.receipt);
+      REJECT_COVER_ORDER(++broken.critical.command_count);
+      REJECT_COVER_ORDER(++broken.pathGraphReceipt);
+      REJECT_COVER_ORDER(C1PFSetShort((unsigned char*)broken.defaults.pathWords,0x382,1));
+      ActorMapStageCritical(&held,held.mapPath.frame+1);
+      assert(held.mapPath.goal==held.goal.assignment&&ActorMapCoverFiring(&held)&&ActorMapSelectedPath(&held));
+     }
+     puts("PASS held cover node order, ten cover sources and 210 rejected mutations");
 #undef REJECT_COVER_ORDER
      next.mapPath.goal=next.goal.assignment;
      assert(ActorMapCoverFiring(&next)&&ActorMapSelectedPath(&next));

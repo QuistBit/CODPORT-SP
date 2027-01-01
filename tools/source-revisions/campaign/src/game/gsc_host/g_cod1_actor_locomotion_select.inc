@@ -499,7 +499,7 @@ static int ActorMapCombatShape(const cod1ActorRecord_t*a){
    ActorMapCombatSearching(a)||ActorMapCoverFiring(a)||ActorMapCoverCritical(a);
 }
 /* 593BE retains the active source while state 8 owns the clock. A
- * changed setgoalpos has already retired the route. Keep the existing
+ * changed position or node has already retired the route. Keep the existing
  * claim only through the owner's checks and SELECT. Neither movement
  * nor firing may use that selection until SELECT binds the new order. */
 static int ActorMapRetainedCombatShape(const cod1ActorRecord_t*a){
@@ -514,8 +514,19 @@ static int ActorMapRetainedCombatShape(const cod1ActorRecord_t*a){
     a->goal.changed==1&&ActorMapGoalReplaced(a)&&ActorMapSearchStop(a)&&
     (a->goal.assigned==1?!a->positionAssignment:
       !a->goal.assigned&&a->positionAssignment==a->goal.assignment))return 1;
- return a->alive&&a->mapPath.goal<a->goal.assignment&&
-   !a->goal.assigned&&a->goal.changed==1&&a->positionAssignment==a->goal.assignment&&
+ if(a->goal.assigned){
+  /* The node writer records the serial of the replacement. Bind the
+   * previous cover selection before 593BE advances its frame. */
+  const cod1ActorScriptedController_t*m=&a->scriptedController;
+  if(a->goal.assigned!=1||a->positionAssignment||!ActorMapGoalReplaced(a)||
+     a->mapPath.replacement!=a->goal.assignment||a->mapPath.contact.serial||
+     a->mapPath.singleWait||a->mapPath.timeout||a->defaults.cell0774||
+     !a->serial||m->actorSerial!=a->serial||!m->selectionSerial||
+     m->lastSelectionFrame!=a->mapPath.frame||m->nativeClass268!=a->mapPath.kind||
+     m->lastCategory258!=a->mapPath.category||m->requestedCategory260||
+     a->defaults.allocation.cell025c!=a->mapPath.category||ActorMapYieldState(a))return 0;
+ }else if(a->positionAssignment!=a->goal.assignment)return 0;
+ return a->alive&&a->mapPath.goal<a->goal.assignment&&a->goal.changed==1&&
    a->combat.receipt==a->goalGraphReceipt&&!a->pathGraphReceipt&&
    a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
    a->critical.top==1&&a->critical.stack[0]==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
