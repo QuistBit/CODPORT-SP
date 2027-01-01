@@ -278,7 +278,7 @@ static int Cod1ContactAreas(const cod1ActorLease_t*lease,unsigned team,int(*curr
     * skips its narrow phase for this non-player actor. The whole
     * linked item remains in every unfiltered and ownership check. */
    if(Cod1ContactPickup(v->kind)&&notify)continue;
-   if(!notify||(v->kind!=25&&v->kind!=22&&v->kind!=36&&v->kind!=33))goto done;
+   if(!notify||!Cod1ContactBrushKind(v))goto done;
    ++brushes;
   }
   if(!pass){

@@ -116,6 +116,8 @@ static int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*b){
 }
 static int damageOwner;
 int G_Cod1PathTriggerRole(const GscEntityRef*q){
+ if(G_Cod1PathTriggerMultipleCurrent(q)&&g_entities[4].classname&&
+    !strcmp(g_entities[4].classname,"trigger_friendlychain"))return 14;
  if(q->slot==4&&gen[4]==q->generation&&linked&&g_entities[4].inuse&&
    g_entities[4].r.contents==0x405c0008u&&g_entities[4].classname&&
    !strcmp(g_entities[4].classname,"trigger_hurt"))return 16;
@@ -168,6 +170,13 @@ static int GscMapTriggerOffer(const GscEntityRef*r,const GscEntityRef*a,int from
  assert(fromVm==actorMode);return issue(r,a,2);
 }
 static int world(void*ctx){return ctx==&active&&active&&gen[2]==1;}
+static int chainWrites;
+enum { C1TQ_CAPACITY=256 };
+static struct {unsigned count;} gscTriggerQueue;
+int G_Cod1ActorTouchChain(uint64_t id,const GscEntityRef*b,const GscEntityRef*a,uint64_t serial){
+ assert(actorMode&&claim&&id==gscTestId&&a->slot==2&&serial==71&&b->slot==4&&!steps);
+ ++chainWrites;return fail!=12;
+}
 int G_Cod1MapActorTriggerClaim(const GscEntityRef*a,uint64_t serial,int now,
  const GscEntityRef*b,int(*current)(void*),void*ctx){
  if(!actorMode||claim||a->slot!=2||b->slot!=4||serial!=71||now!=level.time||
@@ -428,6 +437,20 @@ int main(void){
   puts("PASS player activation before and after VM start, flag zero, idle timer and retired player");
  }
  actorMode=1;
+ for(i=0;i<=5;i++){
+  GscEntityRef src={2,1,91},brush={4,1,91};
+  e=reset();e->spawnflags=10;e->classname="trigger_friendlychain";chainWrites=0;
+  if(i==1)fail=12;
+  if(i==2)fail=1;
+  if(i==3)changes=4;
+  if(i==4)active=0;
+  gscTriggerQueue.count=i==5?C1TQ_CAPACITY:C1TQ_CAPACITY-1;
+  assert(G_Cod1MapActorTriggerOffer(&src,71,level.time,&brush,world,&active)==(i==0));
+  assert(claim==(i!=4)&&chainWrites==(i<4)&&steps==(i!=1&&i<4));
+  gscTriggerQueue.count=0;
+  if(steps)assert(emitted[0]==2&&receiver[0]==4&&source[0]==2);
+  assert(!draws&&!e->activator&&!e->think&&!e->nextthink);
+ }
  for(i=1;i<=4;i*=2)for(int mask=0;mask<=24;mask+=8){
   GscEntityRef sourceRef={2,1,91},brushRef={4,1,91};
   e=reset();e->spawnflags=mask|i;

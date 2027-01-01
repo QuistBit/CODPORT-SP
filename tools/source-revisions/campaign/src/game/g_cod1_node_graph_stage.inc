@@ -1072,19 +1072,36 @@ static C1SentientNode Cod1TouchChainNode(const C1DPGraphCandidate*g,uint64_t rec
     }
     return empty;
 }
+static C1SentientNode Cod1NamedTouchChain(uint64_t receipt,const char*name,
+    uint64_t previousGraph,unsigned previousSlot){
+    C1SentientNode empty={0};
+    for(unsigned i=0;i<cod1GraphPrepared->tokenCount;i++){
+        if(!strcmp(name,cod1GraphPrepared->tokens[i]))
+            return Cod1TouchChainNode(cod1GraphStaged,receipt,i+1,previousGraph,previousSlot);
+    }
+    return empty;
+}
+/* A confirmed Actor contact runs inside UPDATE. The VM already owns
+ * the Session. Resolve the name synchronously on the published graph,
+ * without callbacks or a second Session graph transaction. */
+extern uint64_t G_Cod1PositionGoalGraph(uint64_t);
+C1SentientNode G_Cod1NodeActorTouchChain(uint64_t epoch,uint64_t id,const char*target,
+    uint64_t previousGraph,unsigned previousSlot){
+    C1SentientNode empty={0};
+    uint64_t receipt=G_Cod1PositionGoalGraph(epoch);
+    if(!receipt||!id||cod1GraphPrepared->sessionId!=id||!target||!*target||
+       (previousGraph&&previousGraph!=receipt))return empty;
+    return Cod1NamedTouchChain(receipt,target,previousSlot?previousGraph:0,previousSlot);
+}
 C1SentientNode G_Cod1NodeTouchChain(GscSession*s,uint64_t id,const char*target,
     uint64_t previousGraph,unsigned previousSlot){
     Cod1RouteGraphPin pin={0};
     C1SentientNode empty={0},node={0};
-    char name[128];size_t length;unsigned i;
+    char name[128];size_t length;
     if(!target||!Cod1NodeText(target,sizeof(name),&length)||!length)return empty;
     memcpy(name,target,length+1);
     if(!Cod1RouteGraphBegin(s,id,level.time,&pin))return empty;
-    for(i=0;i<cod1GraphPrepared->tokenCount;i++){
-        if(strcmp(name,cod1GraphPrepared->tokens[i]))continue;
-        node=Cod1TouchChainNode(cod1GraphStaged,pin.receipt,i+1,previousGraph,previousSlot);
-        break;
-    }
+    node=Cod1NamedTouchChain(pin.receipt,name,previousGraph,previousSlot);
     return Cod1RouteGraphEnd(&pin)?node:empty;
 }
 

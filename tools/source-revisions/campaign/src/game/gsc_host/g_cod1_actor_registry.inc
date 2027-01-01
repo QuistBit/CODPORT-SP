@@ -935,6 +935,30 @@ static const char*SentientChainWrite(const cod1ActorLease_t*lease,C1SentientNode
 extern C1SentientNode G_Cod1NodeTouchChain(GscSession*,uint64_t,const char*,uint64_t,unsigned);
 extern int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef*);
 extern vmCvar_t g_cod1SpawnAI;
+extern C1SentientNode G_Cod1NodeActorTouchChain(uint64_t,uint64_t,const char*,uint64_t,unsigned);
+/* 43B50 uses a separate channel for each Actor team. Only the chain
+ * anchor changes on contact. Leave the scripted goal and radius alone. */
+int G_Cod1ActorTouchChain(uint64_t id,const GscEntityRef*trigger,
+    const GscEntityRef*actor,uint64_t serial){
+    cod1ActorLease_t lease;
+    const cod1SentientRecord_t*s;
+    const gentity_t*e;
+    unsigned team;
+    C1SentientNode node;
+    if(!id||!trigger||!actor||!serial||!actor->epoch||actor->epoch!=trigger->epoch||
+       g_cod1SpawnAI.handle<0||
+       !G_Cod1PathTriggerMultipleCurrent(trigger)||
+       !SentientLeaseForEntity(actor,&lease)||lease.kind!=COD1_ACTOR_LEASE_ACTOR||
+       lease.serial!=serial||!ActorLeaseValid(&lease))return 0;
+    e=g_entities+trigger->slot;
+    s=cod1Sentients+lease.sentientIndex;
+    team=s->defaults.team;
+    if(team<1||team>3||!(e->spawnflags&(1u<<(team-1)))||!e->classname||
+       strcmp(e->classname,"trigger_friendlychain")||!e->target||!*e->target)return 0;
+    if(!g_cod1SpawnAI.integer)return 1;
+    node=G_Cod1NodeActorTouchChain(actor->epoch,id,e->target,s->chainGraph,s->node0044);
+    return node.receipt&&node.slot&&SentientChainWrite(&lease,node,0)==NULL;
+}
 int G_Cod1SentientTouchChain(GscSession*session,uint64_t id,
     const GscEntityRef*trigger,const GscEntityRef*player){
     cod1ActorLease_t lease;

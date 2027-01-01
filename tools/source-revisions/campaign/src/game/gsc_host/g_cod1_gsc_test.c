@@ -3039,6 +3039,7 @@ int G_Cod1GscTestPreparePlacedResources(void){
  * recurse into Session notification if the queue is full. */
 static int GscHurtActorActivate(const GscEntityRef *,uint64_t,
     const GscEntityRef *,int (*)(void *),void *);
+extern int G_Cod1ActorTouchChain(uint64_t,const GscEntityRef*,const GscEntityRef*,uint64_t);
 extern int G_Cod1MapActorTriggerClaim(const GscEntityRef*,uint64_t,int,
  const GscEntityRef*,int(*)(void*),void*);
 int G_Cod1MapActorTriggerOffer(const GscEntityRef*actor,uint64_t serial,int now,
@@ -3048,6 +3049,13 @@ int G_Cod1MapActorTriggerOffer(const GscEntityRef*actor,uint64_t serial,int now,
        !G_Cod1MapActorTriggerClaim(actor,serial,now,brush,world,contact))return 0;
     if(G_Cod1PathTriggerRole(brush)==16)
         return GscHurtActorActivate(actor,serial,brush,world,contact);
+    if(G_Cod1PathTriggerRole(brush)==14)
+        /* This invocation is inside the VM. Refuse a full ring before
+         * changing the anchor, even if the contact is a repeat. */
+        return world(contact)==1&&gscTriggerQueue.count<C1TQ_CAPACITY&&
+            G_Cod1ActorTouchChain(gscTestId,brush,actor,serial)&&
+            GscMapTriggerOffer(brush,actor,1)&&world(contact)==1&&
+            G_Cod1PathTriggerMultipleCurrent(brush);
     if(!G_Cod1PathTriggerMultipleCurrent(brush))return 0;
     before=g_entities[brush->slot];
     if(!before.classname||(strcmp(before.classname,"trigger_multiple")&&strcmp(before.classname,"trigger_once"))||

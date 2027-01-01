@@ -18,7 +18,7 @@ typedef struct {int contents,linked,bmodel;vec3_t currentOrigin,currentAngles,mi
 typedef struct {int modelindex;} State;
 typedef struct ent {
  State s;Shape r;int client,touch,use,spawnflags;
- const char*classname;float wait,random;int nextthink;void(*think)(struct ent*);
+ const char*classname,*target;float wait,random;int nextthink;void(*think)(struct ent*);
 } gentity_t;
 void multi_wait(gentity_t*e){e->nextthink=0;}
 void G_FreeEntity(gentity_t*e){e->r.linked=0;}
@@ -180,6 +180,34 @@ static int trap_Cod1SpatialArea(cod1SpatialAreaQuery_t*q,int*ids,int cap,int*n){
 }
 @AREA@
 static void area(void){
+ /* A team chain still accepts Actor touches with player touch disabled.
+  * A box match alone must not queue activation or change the chain. */
+ for(int bad=0;bad<=15;bad++){
+  reset(1,2,3);multiple(0,bad==2?2:10);
+  C1NWRow*v=cod1ContactWorld.rows;
+  gentity_t*e=g_entities+1;
+  v->kind=34;e->classname="trigger_friendlychain";e->target="red";
+  areaFault=0;maskedPasses=0;hit=bad==1?0:2;
+  cod1ActorLease_t a=cod1ContactWorld.lease;
+  a.kind=COD1_ACTOR_LEASE_ACTOR;
+  if(bad==2||bad==6)e->touch=1;
+  if(bad==3)e->target=NULL;
+  if(bad==4)e->target="";
+  if(bad==5)e->classname="trigger_multiple";
+  if(bad==7)e->think=multi_wait;
+  if(bad==8)e->nextthink=1100;
+  if(bad==9)e->r.currentOrigin[1]++;
+  if(bad==10)fail=2;
+  if(bad==11)generation[1]++;
+  if(bad==12)v->kind=22;
+  if(bad==13)fail=10;
+  if(bad==14)fail=11;
+  if(bad==15)fail=12;
+  assert(G_Cod1MapActorContacts(&a,2,current,&clockOk,deliver)==(bad>2?0:bad==1?1:2));
+  assert(!cod1ContactWorld.pending&&!cod1ContactWorld.busy&&!cod1ContactWorld.used);
+  assert(offers==(bad==0||bad==2||bad>=13)&&queued==(bad==0||bad==2));
+  if(bad<=2)assert(probes==14&&maskedPasses==2);
+ }
  for(int i=0;i<=6;i++){
   for(int solid=0;solid<=1;solid++){
    reset(1,2,3);multiple(0,10);

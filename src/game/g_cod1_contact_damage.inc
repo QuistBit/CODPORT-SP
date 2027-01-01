@@ -40,6 +40,12 @@ static int Cod1ContactDoorSolid(const C1NWRow*v){
  e=g_entities+v->ref.slot;
  return !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r));
 }
+static int Cod1ContactActivates(const C1NWRow*v){
+ return v->kind==22||v->kind==34||v->kind==36;
+}
+static int Cod1ContactBrushKind(const C1NWRow*v){
+ return v->kind==25||v->kind==33||Cod1ContactActivates(v);
+}
 static int Cod1ContactBrush(const C1NWRow*v){
  const gentity_t*e;
  if(v&&v->kind==33){
@@ -58,11 +64,21 @@ static int Cod1ContactBrush(const C1NWRow*v){
    return !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r))&&
       Cod1ContactRotation(e);
  }
- if(!v||v->kind!=22)return Cod1ContactDamage(v);
+ if(!v||(v->kind!=22&&v->kind!=34))return Cod1ContactDamage(v);
  if(v->state.modelindex<=0||!v->shape.linked||!v->shape.bmodel||
     !(v->nativeContents&0x1c0000u)||v->nativeContents!=(unsigned)v->shape.contents||
     !G_Cod1PathTriggerMultipleCurrent(&v->ref))return 0;
  e=g_entities+v->ref.slot;
+ if(v->kind==34){
+  /* The team bits still select a friendly chain when flag 8 has
+   * disabled player touch. Its action has no multiple-use timer. */
+  return !e->client&&!e->use&&!e->think&&!e->nextthink&&e->classname&&
+     !strcmp(e->classname,"trigger_friendlychain")&&e->target&&*e->target&&
+     !!e->touch==!(e->spawnflags&8)&&
+     v->nativeContents==G_Cod1TriggerMultipleContents(e->spawnflags)&&
+     !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r))&&
+     Cod1ContactRotation(e);
+ }
  return !e->client&&!e->use&&e->classname&&
    (!strcmp(e->classname,"trigger_multiple")||!strcmp(e->classname,"trigger_once"))&&
    v->nativeContents==G_Cod1TriggerMultipleContents(e->spawnflags)&&
@@ -116,7 +132,7 @@ int G_Cod1MapTouchOwned(const GscEntityRef*actor,uint64_t serial,int now,
 int G_Cod1MapActorTriggerClaim(const GscEntityRef*actor,uint64_t serial,int now,
  const GscEntityRef*brush,int(*world)(void*),void*contact){
  C1CWContact*c=cod1ContactWorld.pending;
- if(!c||contact!=c||c->delivering!=C1CW_ACTIVATE||(c->row->kind!=22&&c->row->kind!=36)||
+ if(!c||contact!=c||c->delivering!=C1CW_ACTIVATE||!Cod1ContactActivates(c->row)||
     !Cod1ContactOwned(actor,serial,now,brush,world,contact))return 0;
  c->delivering=C1CW_CLAIMED;
  return 1;
@@ -148,7 +164,7 @@ static int Cod1ContactBrushesCurrent(const C1CWWorld*w){
  int i;
  for(i=0;i<w->used;i++){
   const C1NWRow*v=w->rows+i;
-  if((v->kind==25||v->kind==22||v->kind==36||v->kind==33)&&(v->nativeContents&w->teamMask)&&!Cod1ContactBrush(v))return 0;
+  if(Cod1ContactBrushKind(v)&&(v->nativeContents&w->teamMask)&&!Cod1ContactBrush(v))return 0;
  }
  return 1;
 }
@@ -171,7 +187,7 @@ static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNoti
   const C1NWRow*v;
   if(slot>=MAX_GENTITIES||!bySlot[slot])return 0;
   v=w->rows+bySlot[slot]-1;bySlot[slot]=0;
-  if((v->kind!=25&&v->kind!=22&&v->kind!=36&&v->kind!=33)||!(v->nativeContents&w->teamMask))continue;
+  if(!Cod1ContactBrushKind(v)||!(v->nativeContents&w->teamMask))continue;
   if(v->kind==22||v->kind==36){
    if(!Cod1ContactBrush(v))return 0;
    if(g_entities[slot].think==G_FreeEntity)continue;
@@ -186,12 +202,12 @@ static int Cod1ContactBrushes(C1CWWorld*w,int(*current)(void*),void*ctx,C1CWNoti
   C1CWContact c={w,hit,hit->ref,current,ctx,0,0};
   int ok;
   gentity_t before;
-  if(hit->kind==22||hit->kind==36)before=g_entities[hit->ref.slot];
+  if(Cod1ContactActivates(hit))before=g_entities[hit->ref.slot];
   w->pending=&c;c.delivering=C1CW_TOUCH;
   ok=notify(ctx,&c.brush,Cod1ContactCurrent,&c);
   c.delivering=0;
   if(ok!=1||!Cod1ContactCurrent(&c))ok=0;
-  if(ok&&(hit->kind==22||hit->kind==36)){
+  if(ok&&Cod1ContactActivates(hit)){
    c.delivering=C1CW_ACTIVATE;
    ok=!memcmp(&before,g_entities+hit->ref.slot,sizeof(before))&&
       G_Cod1MapActorTriggerOffer(&w->lease.entity,w->lease.serial,w->now,
