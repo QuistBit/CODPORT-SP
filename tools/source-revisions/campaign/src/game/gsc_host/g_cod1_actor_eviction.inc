@@ -6,7 +6,7 @@ typedef struct {
     const GscEntityFieldInheritance *request;
     GscEntityRef viewer;
     cod1DirectFogVisibility_t fog;
-    int now,previous,frame,count;
+    int now,previous,frame,count,wrapper,flags;
     uint64_t operation,intake;
     vec3_t eye,angles,position;
     unsigned index;
@@ -31,7 +31,8 @@ static int ActorRoomCurrent(const ActorRoom *room) {
        G_Cod1SpawnerIntakeIdentity(&q->source)!=room->intake||
        !gsc_session_spawn_unissued_current(f->session,f->id,&q->source,room->now,1)||
        g_entities[q->source.slot].count!=room->count||
-       !(g_entities[q->destination.slot].spawnflags&2)||
+       f->request.wrapper!=room->wrapper||g_entities[q->destination.slot].spawnflags!=room->flags||
+       (!(room->flags&2)&&room->wrapper!=GSC_ACTOR_SPAWN_STALINGRAD)||
        memcmp(g_entities[q->destination.slot].r.currentOrigin,room->position,sizeof(vec3_t))||
        !(p=G_Cod1CompletedLocalPlayer())||!p->client||p!=g_entities+room->viewer.slot||
        !ActorPlayerEye(&room->viewer,eye)||memcmp(eye,room->eye,sizeof(eye))||
@@ -86,6 +87,12 @@ static int ActorProjectedRoom(ActorProjectedEntryContext *c,const GscEntityField
     const cod1ActorLease_t *victim;
     unsigned i;
     int selected;
+    /* A mandatory scripted spawn can have only the spawner bit in BSP.
+     * Make room for it through the same full-pool search as flag 2.
+     * Ordinary unforced spawns continue to the usual no-slot refusal. */
+    room.flags=g_entities[q->destination.slot].spawnflags;
+    room.wrapper=cod1ActorFactory.request.wrapper;
+    if(!(room.flags&2)&&room.wrapper!=GSC_ACTOR_SPAWN_STALINGRAD)return 1;
     if(gsc_session_model_starting(c->session,c->session_id,level.time)){
         EntityError(error,size,"no free Actor during level startup");return 0;
     }

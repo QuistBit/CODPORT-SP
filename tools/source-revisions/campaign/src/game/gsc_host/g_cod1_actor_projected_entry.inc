@@ -100,7 +100,7 @@ static int ActorProjectedPrepare(void *user,const GscEntityFieldInheritance *req
      * projected into the port model string/resource/configstring namespace. */
     record->stored.modelByte=0;
     if(context->session&&!ActorProjectedFloor(context,request,&floor,error,size))return 0;
-    if(context->session&&(flags&2u)&&ActorPickActor()<0&&
+    if(context->session&&ActorPickActor()<0&&
        !ActorProjectedRoom(context,request,error,size))return 0;
     return ActorInheritedPrepareCommon(&context->base,request,certificate,error,size,
         ActorProjectedAfterNative,context,

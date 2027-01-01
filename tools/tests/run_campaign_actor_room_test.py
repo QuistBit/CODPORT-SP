@@ -13,6 +13,7 @@ CHECK = r"""
 #include <string.h>
 #include <stdint.h>
 enum { COD1_ACTOR_CAPACITY=32, COD1_SPATIAL_VERSION=33, COD1_ACTOR_LEASE_ACTOR=1 };
+enum {GSC_ACTOR_SPAWN_DOSPAWN=1,GSC_ACTOR_SPAWN_STALINGRAD};
 typedef float vec3_t[3];
 #define VectorCopy(a,b) memcpy((b),(a),sizeof(vec3_t))
 typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
@@ -29,7 +30,7 @@ typedef struct {
     int busy,phase,cancelled;
     uint64_t program,operation,intake,id;
     int *session;
-    struct { GscEntityRef spawner; } request;
+    struct { GscEntityRef spawner; int wrapper; } request;
     cod1ActorLease_t lease;
 } C1ActorFactory;
 static struct { int time,previousTime,framenum,spawning,restarted; } level={200,150,4};
@@ -44,7 +45,8 @@ static ActorProjectedEntryContext context={&token,23};
 static int f,loading,deleted,freeIndex,queries;
 enum { NORMAL, LOADING, PROTECTED, RAY_ERROR, FOG, VIEW, SOURCE, DEST, STALE, MOVE, TIME,
        NO_DELETE, NOT_RETIRED, WRONGLY_FREED, STALE_AFTER, BROKEN_PEER, NO_VIEW, FIRST_VISIBLE,
-       NAMED, DEAD, ENEMY, CHANGED_REF, LOST_VM, ALL_NAMED, REAL_FLAGS };
+       NAMED, DEAD, ENEMY, CHANGED_REF, LOST_VM, ALL_NAMED, REAL_FLAGS,
+       REQUIRED, OPTIONAL, CHANGED_WRAPPER, CHANGED_FORCE, REQUIRED_PROTECTED };
 
 static void EntityError(char *p,size_t n,const char*s){snprintf(p,n,"%s",s);}
 static int ActorMapAvailable(void){return 1;}
@@ -95,6 +97,8 @@ static int ActorPointBlocked(const cod1SpatialTraceQuery_t *t,int *blocked){
         if(f==TIME)level.time+=50;
         if(f==VIEW)viewer.ps.viewangles[1]++;
         if(f==REAL_FLAGS)g_entities[32].spawnflags|=4;
+        if(f==CHANGED_WRAPPER)cod1ActorFactory.request.wrapper=GSC_ACTOR_SPAWN_DOSPAWN;
+        if(f==CHANGED_FORCE)g_entities[38].spawnflags=2;
     }
     ++queries;
     *blocked=!(f==FIRST_VISIBLE&&t->passEntity[1]==32);
@@ -118,7 +122,7 @@ static int ActorPickActor(void){return freeIndex;}
 #include "gsc_host/g_cod1_actor_eviction.inc"
 
 int main(void){
-    for(f=0;f<=REAL_FLAGS;++f){
+    for(f=0;f<=REQUIRED_PROTECTED;++f){
         char msg[256]={0};
         unsigned i;
         int ok;
@@ -128,6 +132,8 @@ int main(void){
         a->busy=a->phase=1;a->program=11;a->operation=98;a->intake=96;
         a->id=23;a->session=&token;a->request.spawner=q.source;
         g_entities[0].client=&viewer;g_entities[37].count=2;g_entities[38].spawnflags=2;
+        a->request.wrapper=f>=REQUIRED&&f!=OPTIONAL?GSC_ACTOR_SPAWN_STALINGRAD:GSC_ACTOR_SPAWN_DOSPAWN;
+        if(f>=REQUIRED)g_entities[38].spawnflags=0;
         for(i=0;i<32;++i){
             gentity_t *e=&g_entities[i+1];
             cod1ActorRecord_t *actor=&cod1Actors[i];
@@ -135,11 +141,14 @@ int main(void){
             actor->sentientIndex=i+1;actor->serial=i+30;
             actor->alive=!(f==DEAD&&i==31);
             cod1Sentients[i+1].defaults.team=f==ENEMY&&i==31?1:2;
-            e->spawnflags=f==PROTECTED||(i!=1&&i!=31)?4:0;
+            e->spawnflags=f==PROTECTED||f==REQUIRED_PROTECTED||(i!=1&&i!=31)?4:0;
             e->r.currentOrigin[0]=i==31?300:i==1?150:700;
         }
         ok=ActorProjectedRoom(&context,&q,msg,sizeof(msg));
-        assert(ok==(f==NORMAL||f==FIRST_VISIBLE||f==NAMED||f==DEAD||f==ENEMY));
+        if(f==OPTIONAL){assert(ok&&!deleted&&!queries&&!msg[0]&&freeIndex==-1);continue;}
+        if(f==REQUIRED)assert(!g_entities[38].spawnflags&&freeIndex==31);
+        if(f==REQUIRED_PROTECTED)assert(!queries&&!deleted);
+        assert(ok==(f==NORMAL||f==FIRST_VISIBLE||f==NAMED||f==DEAD||f==ENEMY||f==REQUIRED));
         if(f==NAMED)assert(!g_entities[32].spawnflags);
         assert((!ok)==(msg[0]!=0));
         assert(deleted==(ok||(f>=NO_DELETE&&f<=BROKEN_PEER)));
