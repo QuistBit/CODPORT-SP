@@ -189,6 +189,18 @@ static void ActorDamageAttacker(cod1ActorRecord_t*a,const cod1ActorLease_t*sourc
     if(source){a->damageAttacker.serial=source->serial;a->damageAttacker.owner=source->entity;}
     else if(vehicle)a->damageAttacker.owner=*vehicle;
 }
+/* A lethal hit can unwind 8 after setgoalnode retired the route. The
+ * ordinary POP will never consume the replacement. Transfer the node
+ * revision while the outgoing combat selection and claim are still
+ * verifiable. SET 6 keeps the pose and releases the claim on EXIT. */
+static void ActorDamageExitTravel(cod1ActorRecord_t*a){
+    if(a->goal.assigned==1&&a->mapPath.replacement==a->goal.assignment&&
+       a->mapPath.frame==a->scriptedController.lastSelectionFrame&&
+       ActorMapChangedCombatTravelGoal(a)){
+        a->mapPath.goal=a->goal.assignment;
+        a->mapPath.replacement=0;
+    }
+}
 static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
     const float *point,const C1ScriptDamage *p,int killed,
     const cod1ActorLease_t *source,const GscEntityRef *vehicle,unsigned location,int physical,C1GunPain*hit){
@@ -243,6 +255,8 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
         return 1;
     }
     while(m->currentTop>0){
+        if(m->currentTop==1&&m->currentStack[1]==COD1_CRITICAL_STATE)
+            ActorDamageExitTravel(a);
         if(m->currentStack[m->currentTop]==7){
             cod1ActorLease_t victim;
             /* The shared field writer invalidated the previous source.

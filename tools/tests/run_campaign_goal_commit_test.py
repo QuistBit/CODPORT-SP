@@ -353,6 +353,25 @@ static void repeatedTravel(void){
  memset(g_entities[lease.entity.slot].r.currentOrigin,0,12);
  puts("PASS repeated orders in state 8 and during travel and combat stops, 180 changed callbacks");
 }
+/* A fatal hit replaces 8 with SET 6. Only the matching node revision
+ * passes to the pending death pose. The cover claim stays with EXIT1. */
+static void lethalTravel(const cod1ActorRecord_t*owner){
+ cod1ActorRecord_t a=*owner,before;
+ a.mapPath.category=a.defaults.allocation.cell025c=7;
+ assert(ActorMapChangedCombatTravelGoal(&a));
+#define NO_DEATH_CARRY(change) do{cod1ActorRecord_t bad=a;change;before=bad; \
+ ActorDamageExitTravel(&bad);assert(!memcmp(&before,&bad,sizeof(bad)));}while(0)
+ NO_DEATH_CARRY(bad.goal.changed=0);NO_DEATH_CARRY(++bad.mapPath.replacement);
+ NO_DEATH_CARRY(++bad.mapPath.frame);NO_DEATH_CARRY(bad.pathGraphReceipt=bad.goalGraphReceipt);
+ NO_DEATH_CARRY(bad.defaults.pathWords[0x380/4]=1|(1u<<16));
+ NO_DEATH_CARRY(++bad.combat.receipt);NO_DEATH_CARRY(++bad.scriptedController.actorSerial);
+ NO_DEATH_CARRY(bad.turretMount.currentTop=0);NO_DEATH_CARRY(bad.critical.stack[1]=7);
+ NO_DEATH_CARRY(bad.alive=0);NO_DEATH_CARRY(bad.goal.assigned=0);
+#undef NO_DEATH_CARRY
+ before=a;before.mapPath.goal=a.goal.assignment;before.mapPath.replacement=0;
+ ActorDamageExitTravel(&a);
+ assert(!memcmp(&before,&a,sizeof(a))&&!ActorMapChangedCombatTravelGoal(&a));
+}
 /* Two setgoalnode calls can run in one wake before EXIT8. A cover
  * claim and the selected gait survive both writes, but the path does not. */
 static void repeatedCover(void){
@@ -379,6 +398,7 @@ static void repeatedCover(void){
   a->critical.command_count=0;
   assert(ActorMapCombatMoving(a)&&invoke());
   assert(a->mapPath.goal==7&&a->goal.assignment==8&&a->mapPath.replacement==8);
+  lethalTravel(a);
   assert(a->goal.changed&&ActorMapChangedCombatTravelGoal(a)&&!ActorMapCombatMoving(a));
   assert(ActorGoalReadPosition(&lease,&prior,&enemy,0));
   next=a->goal;next.changed=0;++next.assignment;
@@ -395,11 +415,12 @@ static void repeatedCover(void){
 #undef NO_CARRY
   fault=28;assert(!invoke()&&a->goal.assignment==8&&a->mapPath.replacement==8);fault=0;
   assert(invoke()&&a->goal.assignment==9&&a->mapPath.replacement==9&&a->mapPath.goal==7);
+  lethalTravel(a);
   assert(a->goal.changed&&ActorMapChangedCombatTravelGoal(a)&&!ActorMapCombatMoving(a));
   assert(!a->pathGraphReceipt&&!a->defaults.pathWords[0x380/4]&&a->defaults.pathWords[0x384/4]==(2u<<16));
   assert(!released&&s->rawGoal.node0040==11&&s->claimGraph==source.receipt&&s->defaults.cell0020==source.yaw);
  }
- puts("PASS repeated cover orders preserve the claim and outgoing gait after route retirement");
+ puts("PASS repeated cover orders preserve the claim and hand off retired nodes on lethal EXIT8");
 }
 static void pushedGoals(void){
  cod1ActorRecord_t*a=cod1Actors;
@@ -655,8 +676,9 @@ def main():
     goal = ((overlay / rel) if (overlay / rel).is_file() else (base / rel)).read_text(encoding="utf-8")
     locomotion = (overlay / "gsc_host/g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     step = (base / "gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+    damage = (base / "gsc_host/g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8")
     def get(source, name):
-        start = source.index(("static void " if name in ("ActorGoalPublishPosition", "ActorGoalReleasePoint") else "static int ") + name + "(")
+        start = source.index(("static void " if name in ("ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorDamageExitTravel") else "static int ") + name + "(")
         return source[start:source.index("\n}", start) + 2]
     methods = "\n".join(get(locomotion, name) for name in (
         "ActorMapCriticalStopOwner", "ActorMapStopGait", "ActorMapStopShape",
@@ -664,6 +686,7 @@ def main():
         "ActorMapCombatMoving", "ActorMapGoalReplaced", "ActorMapChangedTravelOwner",
         "ActorMapChangedCombatTravelOwner", "ActorMapChangedCombatTravelGoal"))
     methods += "\n" + get(step, "ActorMapTravelStop")
+    methods += "\n" + get(damage, "ActorDamageExitTravel")
     methods += "\n" + "\n".join(get(goal, name) for name in (
         "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorMapSetDestination",
         "ActorMapSameTravelNode", "ActorMapRepeatCoverGoal", "ActorMapRepeatTravelNode", "ActorGoalInvoke"))
