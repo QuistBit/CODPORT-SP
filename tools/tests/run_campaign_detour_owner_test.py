@@ -21,6 +21,7 @@ FIXTURE = r"""
 enum {COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_ACTOR_CAPACITY=32,
       COD1_SENTIENT_CAPACITY=36,COD1_SPATIAL_ACTOR_CONTENTS=0x2000000,CONTENTS_CORPSE=0x4000000};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct {float position[3];} C1AC14Node;
 typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
 typedef struct {GscEntityRef ref;uint64_t actorSerial;} C1ContactOwner;
 static int cod1SentientByEntity[1024];
@@ -484,14 +485,42 @@ static void blockedBend(void){
   assert(a->mapPath.category==7&&a->mapPath.source==1&&a->defaults.allocation.cell0120==4);
   assert(ActorMapRouteQuery(&owner,a,38499)==C1_ROUTE_WAIT);
   assert(ActorMapRouteQuery(&owner,a,38500)==C1_ROUTE_QUERY);
-  assert(ActorMapCoverWait(a,38050));
+  assert(ActorMapCoverWait(a,38050,NULL,NULL));
   if(!reverse){
    cod1ActorRecord_t copy;
-   copy=*a;copy.pathGraphReceipt=9;assert(!ActorMapCoverWait(&copy,38050));
-   copy=*a;copy.defaults.cell0774=38100;assert(!ActorMapCoverWait(&copy,38050));
-   copy=*a;C1PFSetShort(copy.defaults.pathWords,0x382,3);assert(!ActorMapCoverWait(&copy,38050));
-   copy=*a;copy.avoidance77c.serial++;assert(!ActorMapCoverWait(&copy,38050));
-   copy=*a;copy.mapPath.singleWait=1;assert(!ActorMapCoverWait(&copy,38050));
+   copy=*a;copy.pathGraphReceipt=9;assert(!ActorMapCoverWait(&copy,38050,NULL,NULL));
+   copy=*a;copy.defaults.cell0774=38100;assert(!ActorMapCoverWait(&copy,38050,NULL,NULL));
+   copy=*a;C1PFSetShort(copy.defaults.pathWords,0x382,3);assert(!ActorMapCoverWait(&copy,38050,NULL,NULL));
+   copy=*a;copy.avoidance77c.serial++;assert(!ActorMapCoverWait(&copy,38050,NULL,NULL));
+   copy=*a;copy.mapPath.singleWait=1;assert(!ActorMapCoverWait(&copy,38050,NULL,NULL));
+   /* Reproduce a live yield whose timer expired before the one-point
+    * approach to the current cover claim. Validation must be read only. */
+   const C1AC14Node node={{1501,254,146.125f}};
+   float at[]={1501.76f,254.74f,146.125f};
+   copy=*a;copy.combat.active=1;copy.combat.receipt=copy.pathGraphReceipt=copy.goalGraphReceipt;
+   copy.turretMount.currentStack[0]=1;copy.scriptedController.timer28=101;
+   copy.defaults.allocation.cell0120=1;
+   unsigned char*route=copy.defaults.pathWords;
+   memset(route,0,C1PF_BYTES);
+   memcpy(route,node.position,12);memcpy(route+0x38c,node.position,12);
+   C1PFSetShort(route,0x380,1);C1PFSetShort(route,0x382,1);
+   const cod1ActorRecord_t saved=copy;
+   assert(ActorMapCoverWait(&copy,39600,at,&node)&&!memcmp(&copy,&saved,sizeof(copy)));
+   assert(!ActorMapCoverWait(&copy,38499,at,&node));
+   assert(!ActorMapCoverWait(&copy,39600,(float[3]){1504,254,146.125f},&node));
+#define BAD_ARRIVAL(expr) do{copy=saved;expr;assert(!ActorMapCoverWait(&copy,39600,at,&node));}while(0)
+   BAD_ARRIVAL(copy.avoidance77c.serial++);
+   BAD_ARRIVAL(copy.mapPath.singleWait=1);
+   BAD_ARRIVAL(copy.scriptedController.timer28=202);
+   BAD_ARRIVAL(copy.turretMount.currentStack[0]=2);
+   BAD_ARRIVAL(copy.defaults.cell0774=39700);
+   BAD_ARRIVAL(copy.pathGraphReceipt++);
+   BAD_ARRIVAL(copy.combat.receipt++);
+   BAD_ARRIVAL(C1PFSetFloat(route,0x390,255));
+   BAD_ARRIVAL(C1PFSetFloat(route,0,1500));
+   BAD_ARRIVAL(C1PFSetShort(route,0x382,2));
+   BAD_ARRIVAL(C1PFSetShort(route,0x386,1));
+#undef BAD_ARRIVAL
   }
  }
  puts("PASS blocked player, Actor and reverse waits, six staged retirements, six refused and twenty stale cover reads");
@@ -1001,6 +1030,7 @@ def main():
         + route[route.index("static int ActorMapCombatYield("):route.index("extern uint64_t G_Cod1PositionGoalGraph(")]
         + contact(route, "ActorMapContactDispatch") + contact(select, "ActorMapStopShape")
         + contact(select, "ActorMapRetainedStop") + contact(select, "ActorMapCombatStopped")
+        + contact(combat, "ActorMapAtCover") + contact(combat, "ActorMapCoverPath")
         + combat[combat.index("static int ActorMapCoverWait("):combat.index("static int ActorMapCoverThink(")]
     )
     with tempfile.TemporaryDirectory() as temp:

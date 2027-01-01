@@ -800,12 +800,24 @@ static int ActorMapCoverRetry(C1MapEngagement*,const cod1ActorLease_t*,int*);
 /* 58F04 tests the route count, not the +778 pointer. 5470C can
  * retire the prefix while 54711 starts an ordinary wait. In that case
  * 58A40 still decides whether to re-enter cover or take the node. */
-static int ActorMapCoverWait(const cod1ActorRecord_t*a,int now){
+static int ActorMapCoverWait(const cod1ActorRecord_t*a,int now,const float*origin,const C1AC14Node*n){
  const int pair=ActorMapYieldState(a);
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  if(!pair)return 1;
  if(pair<0||now<0||a->mapPath.singleWait||a->mapPath.timeout<=0||a->mapPath.timeout-now>500)return 0;
- if(C1PFShort(p,0x380)>0)return a->scriptedController.timer28==100;
+ if(C1PFShort(p,0x380)>0){
+  if(a->scriptedController.timer28==100)return 1;
+  /* ENTER 1 can arrive immediately after a search placed the final
+   * point at the claimed node. An expired yield still owns its pair
+   * until the next scan. Keep both owners and the path intact here. */
+  return a->scriptedController.timer28==101&&a->mapPath.timeout<=now&&
+     !a->defaults.cell0774&&a->defaults.allocation.cell0120==1&&
+     a->combat.active&&a->turretMount.currentStack[0]==1&&a->goalGraphReceipt&&
+     a->combat.receipt==a->goalGraphReceipt&&
+     C1PFShort(p,0x380)==1&&C1PFShort(p,0x382)==1&&origin&&n&&
+     ActorMapAtCover(origin,n)&&ActorMapCoverPath(a,origin,n)&&
+     C1PFFloat(p,0)==n->position[0]&&C1PFFloat(p,4)==n->position[1]&&C1PFFloat(p,8)==n->position[2];
+ }
  return !C1PFWord(p,0x380)&&!a->pathGraphReceipt&&!a->defaults.cell0774;
 }
 /* A stop can report arrival while a different actor is still yielding.
@@ -832,7 +844,7 @@ static int ActorMapCoverThink(C1MapEngagement*c){
     !ActorMapOrdinaryStack(a)||!ActorRefEqual(&a->combat.enemy,&c->member->enemy)||
     !SentientLeaseForEntity(&c->member->enemy,&target)||target.sentientIndex==l->sentientIndex||
     !ActorClaimRead(l,c->now,&n)||!C1AC14Valid(&n)||!C1AC14Position(origin)||
-    !ActorMapCoverWait(a,c->now)||
+    !ActorMapCoverWait(a,c->now,origin,&n)||
     (m->timer28!=100&&m->timer28!=101))goto fail;
  stage=2;
  if(m->timer28==101||!C1PFShort(p,0x380)){
