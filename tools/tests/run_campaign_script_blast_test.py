@@ -6,6 +6,63 @@ import tempfile
 
 from run_campaign_vehicle_event_test import ROOT, CAMPAIGN, stage
 
+# Exercise the physical query on isolated copies of both live VM layouts.
+# Training binds its epoch through the turret program, with no WORLD host
+# or script toggle. Do not mutate the running ordinary map for these probes.
+TRAINING_VM = r"""
+#include "gsc_fixture.c"
+#include <assert.h>
+void trainingRuntime(GscRuntime **out,GscProgram **program,int fault){
+ GscRuntime *r=malloc(sizeof(*r));
+ GscProgram *p=malloc(sizeof(*p));
+ assert(r&&p);
+ *r=**out;*p=**program;r->program=p;
+ p->training_opening_selected=fault!=1;
+ p->blast_filter_selected=fault==2;
+ r->native_turret_events_enabled=fault!=3;
+ r->blast_world_enabled=fault==4;
+ r->blast_ignore_player=fault==5;
+ r->advancing=fault==6;
+ if(fault==7)r->world_epoch=42;
+ *out=r;*program=p;
+}
+"""
+
+TRAINING_SESSION = r"""
+#include "gsc_session.c"
+#include <assert.h>
+void trainingRuntime(GscRuntime **,GscProgram **,int);
+static int trainingPlan(void *p,uint64_t epoch,uint64_t receipt){
+ return epoch==41&&receipt==3;
+}
+void trainingFilter(const GscSession *source,uint64_t id){
+ GscSession *s=malloc(sizeof(*s));
+ assert(s);
+ for(int fault=0;fault<=18;++fault){
+  *s=*source;
+  s->root_map_enabled=fault==8;
+  s->blast_world_enabled=fault==9;
+  s->blast_filter_enabled=fault==10;
+  s->training_opening_enabled=fault!=11;
+  s->turret_program_enabled=fault!=12;
+  s->turret_program_admitted=fault!=13;
+  s->turret_program.epoch=fault==14?42:41;
+  s->turret_program.current=fault==15?NULL:trainingPlan;
+  s->turret_program.receipt=fault==16?0:3;
+  s->native_turret_events_enabled=fault!=17;
+  s->abort_requested=fault==18;
+  trainingRuntime(&s->runtime,&s->program,fault);
+  assert(gsc_session_blast_player_filter(s,id,41)==(fault?-1:0));
+  assert(gsc_session_blast_player_filter(s,id,s->turret_program.epoch+1)<0);
+  assert(gsc_session_blast_player_filter(s,id+1,41)<0);
+  s->busy=1;assert(gsc_session_blast_player_filter(s,id,41)<0);
+  free(s->runtime);free(s->program);
+ }
+ free(s);
+ puts("PASS Training physical radius, idle Session, current epoch and 18 invalid profiles");
+}
+"""
+
 CHECK = r"""
 #include <assert.h>
 #include <stdio.h>
@@ -16,6 +73,7 @@ CHECK = r"""
 #include "gsc_session.h"
 #include "gsc_world_event.h"
 #include "g_cod1_entity_host.h"
+void trainingFilter(const GscSession *,uint64_t);
 
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
 enum { ACTOR_SLOT=MAX_CLIENTS+1 };
@@ -535,6 +593,8 @@ static void trial(int stack,int bad){
    if(stack)MUST(gsc_session_select_stack_vm(s,gscTestId,error,sizeof(error)));
    MUST(gsc_session_start(s,gscTestId,level.time,error,sizeof(error)));
    MUST(G_Cod1MapBlastPlayerFilter(41)==0&&gsc_session_blast_player_filter(s,old,41)<0);
+   trainingFilter(s,gscTestId);
+   MUST(G_Cod1MapBlastPlayerFilter(41)==0);
    gscTestBusy=1;
   }else if(bad==10||bad==15||bad==18||bad==29){
    uint64_t gen;
@@ -612,6 +672,8 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         stage(path)
+        (path / "training_vm.c").write_text(TRAINING_VM, encoding="utf-8")
+        (path / "training_session.c").write_text(TRAINING_SESSION, encoding="utf-8")
         math = (ROOT / "src/game/q_math.c").read_text(encoding="utf-8")
         a = math.index("int VectorCompare(")
         game = (CAMPAIGN / "src/game/gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
@@ -621,7 +683,7 @@ def main():
                         "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
                         "/I", CAMPAIGN / "src/game", "/I", ROOT / "src/game", "/I", ROOT / "src/qcommon",
                         "/I", ROOT / "src/game/gsc_host", "/I", CAMPAIGN / "src/game/gsc_host",
-                        "blast.c", "src/game/cod1_gsc/gsc_fixture.c", "src/game/cod1_gsc/gsc_session.c",
+                        "blast.c", "training_vm.c", "training_session.c",
                         "src/game/cod1_gsc/gsc_native_imports.c",
                         "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
         subprocess.run([path / "blast.exe"], cwd=path, check=True)

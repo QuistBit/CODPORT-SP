@@ -12,9 +12,17 @@ int gsc_session_select_blast_world_events(GscSession*s){
 }
 int gsc_session_blast_player_filter(const GscSession*s,uint64_t id,uint64_t epoch){
     if(!s||s->busy||s->abort_requested||s->view.error[0]||!id||id!=s->view.session_id||
-       s->view.state!=GSC_SESSION_RUNNING||!s->root_map_enabled||!s->root_map.current||
-       !epoch||epoch!=s->root_map.receipt||!s->blast_world_enabled||s->blast_world_active||
-       !s->blast_filter_enabled||!s->blast_enabled||!s->blast.radius)return -1;
+       s->view.state!=GSC_SESSION_RUNNING||!epoch||s->blast_world_active||
+       !s->blast_enabled||!s->blast.radius)return -1;
+    /* Training owns its map through the admitted turret program. It can
+     * throw physical grenades but has no setPlayerIgnoreRadiusDamage. */
+    if(s->training_opening_enabled){
+        if(!s->turret_program_enabled||!s->turret_program_admitted||
+           !s->turret_program.current||!s->turret_program.receipt||s->turret_program.epoch!=epoch||
+           !s->native_turret_events_enabled||s->root_map_enabled||
+           s->blast_world_enabled||s->blast_filter_enabled)return -1;
+    }else if(!s->root_map_enabled||!s->root_map.current||epoch!=s->root_map.receipt||
+             !s->blast_world_enabled||!s->blast_filter_enabled)return -1;
     return gsc_runtime_blast_player_filter(s->runtime,s->program,epoch);
 }
 uint64_t gsc_session_blast_world_identity(const GscSession*s,uint64_t id,uint64_t epoch,int logical){
