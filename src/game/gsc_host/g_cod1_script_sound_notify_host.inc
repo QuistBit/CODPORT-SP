@@ -11,6 +11,9 @@ typedef struct {
 typedef struct {GscEntityRef owner;Cod1ScriptSoundState state;C1NPending pending;uint64_t session,pendingVehicleLease;C1NPacket voicePacket;int voiceActive,voiced,loadedCaption,voiceFailed,voiceHasNotify,pendingSeparate,pendingAuto;} GscSoundOwner;
 static GscSoundOwner gscSoundOwners[MAX_GENTITIES];
 static C1VAutoStreams gscSoundAuto;
+/* Positive until CGAME acknowledges this particular stream. The
+ * deadline is in map time, so pauses cannot consume it. */
+static int64_t gscSoundAutoReplyBy[C1V_AUTO_TRACKS];
 static char gscSoundIndices[256][128];
 static uint64_t gscSoundEpoch;
 static uint32_t gscSoundRandom=1;
@@ -256,8 +259,16 @@ static void GscSoundAutoSweep(int all){
  unsigned i;
  for(i=0;i<gscSoundAuto.used;i++){
   C1NIdentity id=gscSoundAuto.slot[i];
-  if(id.sequence&&(all||!GscSoundNotifyCurrent(NULL,&id))&&C1V_AutoClose(&gscSoundAuto,&id))
-   GscSoundStopPacket(id);
+  if(!id.sequence)continue;
+  if(all||!GscSoundNotifyCurrent(NULL,&id)){
+   if(C1V_AutoClose(&gscSoundAuto,&id))GscSoundStopPacket(id);
+  }else if(gscSoundAutoReplyBy[i]&&level.time>=gscSoundAutoReplyBy[i]){
+   /* Without a mixer, a stream reset can be unavailable for an
+    * entire mission. Retire only the unanswered reservation. The
+    * original waiter still belongs to C1N_Frame. No stop or extra
+    * script event is warranted without an acknowledged start. */
+   C1V_AutoClose(&gscSoundAuto,&id);
+  }
  }
 }
 static void GscSoundNotifyReset(void){unsigned i;GscSoundAutoSweep(1);GscSoundCatalogReset();Cod1SS_ReadReset56(&gscSoundRead56);Cod1SS_AbsentReset56(&gscSoundAbsence56);gscSoundNotifySelected=0;gscSoundStreamedSelected=0;for(i=0;i<MAX_GENTITIES;i++)GscSoundVoiceStop(&gscSoundOwners[i]);memset(gscSoundOwners,0,sizeof(gscSoundOwners));memset(gscSoundEvents,0,sizeof(gscSoundEvents));gscSoundEventCount=0;}
@@ -299,6 +310,10 @@ void G_Cod1GscSoundDurationReply(int clientNum){
  if(clientNum!=0||gscTestBusy||!gscTestSession||!g_entities[0].client||g_entities[0].client->pers.connected!=CON_CONNECTED||trap_Argc()!=C1D_ARGC)return;
  for(i=0;i<C1D_ARGC;i++){memset(copied[i],0,sizeof(copied[i]));trap_Argv(i,copied[i],sizeof(copied[i]));argv[i]=copied[i];}
  if(!C1D_Decode(C1D_ARGC,argv,&report)||!GscSoundNotifyCurrent(NULL,&report.identity))return;
+ /* Even an optional effect or a superseded waiter may still be
+  * audible. Keep that identity until a drain, stop or owner change. */
+ i=C1V_AutoFind(&gscSoundAuto,&report.identity);
+ if(i>=0&&report.duration>0)gscSoundAutoReplyBy[i]=0;
  ops=GscSoundNotifyOps();(void)C1N_Report(&gscSoundOwners[report.identity.entity].pending,&report.identity,report.duration,level.time,&ops);
 }
 void G_Cod1GscVoiceReply(int clientNum){
@@ -449,7 +464,11 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
     !GscSoundCurrent(&c)||!GscTestQuakeAdmission(&c.scene))goto refuse;
  trap_GetConfigstring(CS_COD1_SCRIPT_EFFECTS,actual,sizeof(actual));
  if(!GscSoundCurrent(&c)||strcmp(actual,marker)||gscTestQuake.sequence!=next)goto refuse;
- if(autoId.sequence&&C1V_AutoOpen(&gscSoundAuto,&autoId)<0)goto refuse;
+ if(autoId.sequence){
+  int index=C1V_AutoOpen(&gscSoundAuto,&autoId);
+  if(index<0)goto refuse;
+  gscSoundAutoReplyBy[index]=(int64_t)level.time+C1N_FALLBACK_MS;
+ }
  gscTestQuake.sequence=packet.sequence;trap_SendServerCommand(0,command);
  if(!GscSoundCurrent(&c)||gscTestQuake.sequence!=packet.sequence)goto refuse;
  if(side->voiceActive && side->pending.pending && GscSoundSeparateEffect(&c))

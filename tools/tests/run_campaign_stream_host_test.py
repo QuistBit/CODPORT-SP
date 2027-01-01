@@ -232,7 +232,38 @@ static void vehicle_effect(void){
  }
  puts("PASS all five loaded skid variants, moving hull death, queued replacement, retirement and channel guards");
 }
+static void no_mixer_reply(void){
+ reset();
+ /* Without a mixer reset CGAME accepts no streams. Leave the script
+  * timer to deliver its own notification even when the pool fills. */
+ C1NIdentity first=play("implicit",1),longRun=play("effect",-1);
+ report(longRun,0,29000);
+ for(int i=2;i<C1V_AUTO_TRACKS;i++)play("effect",-1);
+ assert(gscSoundAuto.used==C1V_AUTO_TRACKS&&!stops&&!count);
+ assert(frame(1000+C1N_FALLBACK_MS-1)&&!count&&!stops);
+ assert(C1V_AutoFind(&gscSoundAuto,&first)==0);
+ assert(frame(1000+C1N_FALLBACK_MS)&&count==1&&!stops&&!s->pending.pending);
+ assert(C1V_AutoFind(&gscSoundAuto,&first)<0&&C1V_AutoFind(&gscSoundAuto,&longRun)==1);
+ C1NIdentity next=play("implicit",1);
+ assert(C1V_AutoFind(&gscSoundAuto,&next)==0);
+ report(first,0,19000);report(first,1,0);
+ assert(!s->voiceFailed&&s->pending.duration==-1);
+ assert(frame(1000+2*C1N_FALLBACK_MS)&&count==2&&!stops);
+ assert(C1V_AutoFind(&gscSoundAuto,&next)<0&&C1V_AutoFind(&gscSoundAuto,&longRun)==1);
+ report(longRun,1,29000);
+ assert(!gscSoundAuto.used&&frame(31000)&&count==2&&!stops);
+ /* An acknowledged dialog can outlast the fallback and drain after
+  * the script resumes. It retains its stream until the matching reply. */
+ reset();first=play("effect",1);
+ report(first,0,11500);
+ assert(frame(6000)&&!count&&frame(12499)&&!count&&C1V_AutoFind(&gscSoundAuto,&first)==0);
+ assert(frame(12500)&&count==1&&frame(31000)&&count==1&&gscSoundAuto.used==1);
+ report(first,1,11500);assert(!gscSoundAuto.used&&!stops);
+ reset();
+ puts("PASS unacknowledged auto stream expiry, 129 starts, reused slots and long acknowledged streams");
+}
 int main(void){
+ no_mixer_reply();
  vehicle_effect();
  reset();
  g_debugMove.integer=1;
