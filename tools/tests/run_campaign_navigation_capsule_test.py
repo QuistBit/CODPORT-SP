@@ -28,11 +28,13 @@ PROBE = r"""
 #include "bg_cod1_actor_move_api.h"
 #include "cod1_capsule_read.h"
 #include "cod1_world_contact.h"
+#include "g_cod1_mesh_contact.h"
+gentity_t g_entities[MAX_GENTITIES];
 enum { BASE, FIRST, OLD, PREDICTION, ENTITY, ENTITY_BAD, DIAG, FLUSH, CHANGE, REFUSE,
  FAILED, REBOUND, PAUSE, COUNT, EPOCH, LOST, CANCEL, TAMPER, MOUNTED, STALE, MUTATE,
  NO_MODEL, WRONG_SIZE, AFTER, TARGET_ERROR, FRESH_TICK, BAD_PASS, SECOND, RESET_DLL,
  FENCE, INACTIVE, IGNORED, TARGET_NO_MASK, CLIPPED, BAD_RESULT, INTRO,
- INSET, INSET_LIMIT, INSET_ENTITY, INSET_LONG, INSET_PLANE, INSET_MASK, INSET_SOLID, INSET_NAN, END_CASES };
+ INSET, INSET_LIMIT, INSET_MESH, INSET_ENTITY, INSET_LONG, INSET_PLANE, INSET_MASK, INSET_SOLID, INSET_NAN, END_CASES };
 static int mode,calls,replays,captures,queries,targets,ownerChecks,events,legacy,qualified,body,original;
 static int epoch=41,g_cod1MapEntities=1,cod1PathWorldPhase;
 level_locals_t level;
@@ -139,7 +141,8 @@ static int QDECL mockSyscall(int which,...){
  status=SV_Cod1NavigationCapsule(in,out);
   if(mode>=INSET&&mode<END_CASES){
    assert(status==COD1_CAPSULE_READ_WORLD);
-   out->entityNum=mode==INSET_ENTITY?10:ENTITYNUM_WORLD;
+   out->entityNum=mode==INSET_ENTITY?10:mode==INSET_MESH?MAX_CLIENTS+1:ENTITYNUM_WORLD;
+   if(mode==INSET_MESH)status=COD1_SPATIAL_OK;
    out->fraction=mode==INSET_LIMIT?-C1_V59_MESH_EPSILON:-6.81621e-8f;
    if(mode==INSET_LONG)out->fraction=nextafterf(-C1_V59_MESH_EPSILON,-1.f);
    out->endpos[2]=15.00002f;
@@ -184,6 +187,11 @@ static void run(int scenario,unsigned ownerMask){
  C1APTrace tr={0},old;
  int ok,expected;
  mode=scenario;epoch=41;level.time=700;level.num_entities=80;
+ if(mode==INSET_MESH){
+  gentity_t*mesh=g_entities+MAX_CLIENTS+1;level.num_entities=MAX_CLIENTS+2;
+  mesh->inuse=mesh->r.linked=mesh->r.bmodel=qtrue;
+  mesh->s.number=MAX_CLIENTS+1;mesh->s.modelindex=5;mesh->r.contents=1;
+ }
  calls=replays=captures=queries=targets=ownerChecks=events=legacy=qualified=body=original=0;
  cod1PathWorldPhase=cod1NavigationWorld.cancelled=cod1NavigationWorld.busy=0;
  cod1NavigationWorld.receipt=0;diagWasEnabled=mode==FLUSH;cod1Diag=mode==INACTIVE?NULL:&diag;
@@ -206,6 +214,7 @@ static void run(int scenario,unsigned ownerMask){
    mode==BAD_PASS||mode==FENCE||mode==BAD_RESULT||mode==INTRO||mode>=INSET_ENTITY);
   if(mode==INSET||mode==INSET_LIMIT)
    assert(ok&&tr.fraction==0&&tr.entity==2046&&tr.end[2]==15.00002f&&tr.normal[2]==.999f&&!tr.startsolid);
+  if(mode==INSET_MESH)assert(ok&&tr.fraction==0&&tr.entity==MAX_CLIENTS+1&&tr.end[2]==15.00002f&&tr.normal[2]==.999f);
  if(ok!=expected){fprintf(stderr,"unexpected verdict %d case %d checks %d\n",ok,mode,replays);abort();}
  if(!ok)assert(!memcmp(&tr,&old,sizeof(old)));
  if(mode==BAD_PASS){assert(!calls&&!ownerChecks&&!captures);return;}
@@ -220,7 +229,7 @@ static void run(int scenario,unsigned ownerMask){
  if(mode==DIAG||mode==CHANGE||mode==TARGET_ERROR)assert(events==1);else assert(!events);
  switch(mode){
  case OLD:case RESET_DLL:case PREDICTION:case MOUNTED:case STALE:case MUTATE:case NO_MODEL:case WRONG_SIZE:
- case INTRO:case ENTITY:case ENTITY_BAD:case DIAG:case CHANGE:case FLUSH:case REBOUND:case INACTIVE:case FENCE:
+ case INTRO:case ENTITY:case ENTITY_BAD:case DIAG:case CHANGE:case FLUSH:case REBOUND:case INACTIVE:case FENCE:case INSET_MESH:
   assert(replays==2);break;
  default:assert(replays==1);
  }

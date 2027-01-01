@@ -1,6 +1,7 @@
 /* GAME 5A670. The graph operation, visibility cache and movement
  * traces must belong to this same ordinary visit and target lease. */
 #include "../bg_cod1_actor_reacquire.h"
+#include "../g_cod1_mesh_contact.h"
 typedef struct {
  C1MapEngagement*c;
  cod1ActorLease_t target;
@@ -76,6 +77,7 @@ static int ActorMapReachTrace(void*ctx,int(*current)(void*),int capsule,const fl
     (hit&&(!ActorMayMoveHit(tr.entityNum,pass,&after)||memcmp(&before,&after,sizeof(before)))))return 0;
  memset(out,0,sizeof(*out));
  out->world=tr.entityNum==ENTITYNUM_WORLD;
+ out->inlineMesh=hit&&G_Cod1InlineMeshContact(&tr,mask);
  out->fraction=tr.fraction;out->startsolid=tr.startsolid;out->allsolid=tr.allsolid;
  memcpy(out->end,tr.endpos,12);memcpy(out->normal,tr.plane.normal,12);
  if(hit){out->sentient=before.sentient;out->sentientPass=before.pass;}

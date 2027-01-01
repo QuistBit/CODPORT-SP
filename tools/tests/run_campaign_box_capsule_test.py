@@ -12,6 +12,7 @@ FIXTURE = r"""
 #include <math.h>
 #include <string.h>
 #include "v59/v59_internal.h"
+#include "cod1_world_contact.h"
 /* comparator */
 typedef int clipHandle_t;
 typedef unsigned char byte;
@@ -25,7 +26,7 @@ static struct {int active,flags,hasDObj;} cod1SpatialActors[2];
 static const float vec3_origin[3];
 enum {SVF_CAPSULE=512,COD1_SPATIAL_NATIVE_CAPSULE_FLAG=4,COD1_SPATIAL_NATIVE_DOBJ_FLAG=8,
       COD1_SPATIAL_OK=1,COD1_SPATIAL_INVALID=-1,COD1_SPATIAL_UNAVAILABLE=-2,
-      ENTITYNUM_NONE=2047,qtrue=1};
+      ENTITYNUM_WORLD=2046,ENTITYNUM_NONE=2047,MAX_INLINE_MODELS=510,qtrue=1};
 #define VectorCompare(a,b) ((a)[0]==(b)[0]&&(a)[1]==(b)[1]&&(a)[2]==(b)[2])
 #define CM_TempBoxModelContents(a,b,c,d) 1
 #define CM_NumInlineModels() 4
@@ -134,7 +135,7 @@ def main():
     narrow = (cm / "v59/v59_narrow.c").read_text(encoding="utf-8")
     ref = narrow[narrow.index("static void brush_sweep("):narrow.index("static int plane_inside(")]
     parts = []
-    for name in ("CS_Finite", "CS_Bounds", "CS_TraceValid", "CS_TargetTrace"):
+    for name in ("CS_Finite", "CS_Bounds", "CS_TraceValid", "CS_WorldTraceValid", "CS_TargetTrace"):
         a = src.index("static int " + name + "(")
         parts.append(src[a:src.index("\n}", a) + 2])
     code = FIXTURE.replace("/* comparator */", ref).replace("/* target */", "\n".join(parts))

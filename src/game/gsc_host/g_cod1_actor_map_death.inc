@@ -21,13 +21,14 @@ static int ActorDeathGroundCurrent(void*ctx,const Ground6Request*request){
     !memcmp(request->origin,e->r.currentOrigin,12)&&!memcmp(&request->yaw,e->r.currentAngles+1,4)&&
     a->spatial.linked&&e->r.linked&&!a->pathPlanning&&BodyPoseUnattached(&l->entity);
 }
+#include "../g_cod1_mesh_contact.h"
 /* Ground6Sample only distinguishes a touch from an empty segment.
- * Keep the V59 endpoint (including its inset) and report a touch at
- * the start of this sample. Never extend that rule to an entity hit. */
+ * Keep the V59 mesh endpoint (including its inset) and report a touch at
+ * the start of this sample, both on world terrain and on inline terrain. */
 static int ActorDeathGroundContact(const trace_t*t,unsigned mask,float*sample){
  if(!isfinite(t->fraction)||t->fraction>1)return 0;
  if(t->fraction<0){
-  if(t->entityNum!=ENTITYNUM_WORLD||t->allsolid||!(t->contents&mask)||
+  if((t->entityNum!=ENTITYNUM_WORLD&&!G_Cod1InlineMeshContact(t,mask))||t->allsolid||!(t->contents&mask)||
      !isfinite(t->plane.dist)||!C1WorldMeshInset(t->fraction,t->plane.normal))return 0;
   for(int j=0;j<3;j++)
    if(!isfinite(t->endpos[j])||!isfinite(t->plane.normal[j]))return 0;

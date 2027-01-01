@@ -1,4 +1,5 @@
 #include "../../qcommon/cod1_actor_may_move14.h"
+#include "../g_cod1_mesh_contact.h"
 /* Read-only hit projection: no callbacks and no borrowed actor pointers.
  * Compare again after Current, which may retire/reuse or mutate a hit owner. */
 typedef struct {GscEntityRef entity;cod1ActorLease_t actor,chain;Cod1ObservationTarget avoidance;unsigned sentientIndex;int sentient,category,pass,contents,hitDeathBase,chainDeathBase;} C1MayMoveHit;
@@ -97,6 +98,7 @@ static int ActorMayMoveQuery(void*ctx,int capsule,const float*start,const float*
  }
  memset(&v,0,sizeof(v));v.fraction=tr.fraction;memcpy(v.end,tr.endpos,12);memcpy(v.normal,tr.plane.normal,12);
  v.world=tr.entityNum==ENTITYNUM_WORLD;
+ v.inlineMesh=hit&&capsule&&G_Cod1InlineMeshContact(&tr,mask);
  v.allsolid=tr.allsolid;v.startsolid=tr.startsolid;
  if(hit){v.sentient=before.sentient;v.sentientPass=before.pass;
   if(v.sentient&&g_debugMove.integer>1)G_Printf("[418 maymove sentient] owner=%u tick=%d hit=%d category=%d pass=%d fraction=%.7g\n",m->call->entity.slot,m->call->now,tr.entityNum,before.category,before.pass,tr.fraction);

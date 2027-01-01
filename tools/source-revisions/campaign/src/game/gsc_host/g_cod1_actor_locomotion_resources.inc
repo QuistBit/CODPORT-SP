@@ -998,6 +998,7 @@ static unsigned ActorPredictionMask(const unsigned char*life){
     unsigned mask=C1APU(life,0x64);
     return mask==0x00820011u || mask==0x02820011u ? mask:0;
 }
+#include "../g_cod1_mesh_contact.h"
 static int ActorCapsuleMoveTrace(uint64_t *world,unsigned slot,unsigned ownerMask,
                                  int (*current)(void *),void *ctx,
                                  const float *start,const float *end,const float *lo,
@@ -1047,11 +1048,11 @@ static int ActorCapsuleMoveTrace(uint64_t *world,unsigned slot,unsigned ownerMas
        (replay&&!G_Cod1NavigationWorldCurrent(*world)) || !current(ctx) ||
        tr.entityNum<0 || tr.entityNum>ENTITYNUM_NONE ||
        (unsigned)tr.allsolid>1 || (unsigned)tr.startsolid>1)return 0;
-    /* A V59 world edge or vertex can report its inset just behind
+    /* A V59 mesh edge or vertex can report its inset just behind
      * the start of this step. Retain the actual endpoint and plane,
      * but consume zero movement time on that contact. */
     if(tr.fraction<0){
-        if(tr.entityNum!=ENTITYNUM_WORLD||tr.allsolid||!(tr.contents&mask)||
+        if((tr.entityNum!=ENTITYNUM_WORLD&&!G_Cod1InlineMeshContact(&tr,mask))||tr.allsolid||!(tr.contents&mask)||
            !isfinite(tr.plane.dist)||!C1WorldMeshInset(tr.fraction,tr.plane.normal)||
            !C1APVec(tr.endpos)||!C1APVec(tr.plane.normal))return 0;
         tr.fraction=0;

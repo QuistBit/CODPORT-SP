@@ -224,8 +224,8 @@ static int CS_TraceValid( const trace_t *trace ) {
         trace->plane.dist>=-FLT_MAX && trace->plane.dist<=FLT_MAX;
 }
 
-/* The native world sweep can back up to just before its start on a
- * terrain edge. A dynamic target does not get this exception. */
+/* A native V59 mesh can back up to just before its start on a terrain
+ * edge. The raw collision result still names WORLD for an inline mesh. */
 static int CS_WorldTraceValid( const trace_t *trace, uint32_t mask ) {
     if (trace->fraction>=0) return CS_TraceValid(trace);
     return trace->entityNum==ENTITYNUM_WORLD && !trace->allsolid &&
@@ -315,6 +315,15 @@ static int CS_TargetTrace( trace_t *trace, int slot, const sharedEntity_t *ent,
     }
     CM_Cod1NativeTransformedBoxTrace(trace,start,end,mins,maxs,model,(int)mask,
         ent->r.currentOrigin,angles,capsule);
+    /* Inline terrain uses the same V59 capsule kernel as the world. Check
+     * the raw contact before the nearest-hit merge assigns an entity slot.
+     * Keep its signed fraction for ordering, including ties with the world.
+     * No primitive, brush-only model or fallback shape gets this exception. */
+    if (trace->fraction<0 && ent->r.bmodel && capsule &&
+        ent->s.modelindex<MAX_INLINE_MODELS && !angles[0] && !angles[2] &&
+        maxs[0]>mins[0] && maxs[2]>mins[2] && maxs[0]-mins[0]==maxs[1]-mins[1] &&
+        !CM_Cod1InlineBrushModel(ent->s.modelindex) && CS_WorldTraceValid(trace,mask))
+        return COD1_SPATIAL_OK;
     if (!CS_TraceValid(trace)) return COD1_SPATIAL_UNAVAILABLE;
     return COD1_SPATIAL_OK;
 }
