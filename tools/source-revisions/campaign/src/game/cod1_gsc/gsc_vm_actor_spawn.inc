@@ -183,6 +183,23 @@ int gsc_actor_spawn_unissued_current(const GscRuntime*r,const GscActorSpawnReque
         !r->entity_certificate_busy&&!r->entity_inheritance_busy&&!r->entity_field_busy&&
         !r->entity_method_busy&&state_ref_equal(&q->spawner,&r->actor_spawn_preparing_source);
 }
+/* A mission can keep a named squad member for later dialogue even when
+ * the current encounter has left him out of sight. Read only direct level
+ * fields, never transient locals, arrays, entity fields or host callbacks. */
+int gsc_actor_spawn_level_ref(const GscRuntime *r,const GscActorSpawnRequest *q,
+    const GscEntityRef *owner,int logical){
+    int i,end;
+    if(!gsc_actor_spawn_unissued_current(r,q,logical,1)||!owner||
+       !gsc_runtime_storage_separate(r,owner,sizeof(*owner))||
+       !owner->generation||owner->epoch!=q->spawner.epoch||owner->slot==q->spawner.slot)return -1;
+    end=state_fields_scan_end(r);
+    for(i=0;i<end;++i){
+        const StateField *field=r->state_fields+i;
+        if(field->used&&field->owner_kind==V_LEVEL&&field->value.kind==V_ENTITY&&
+           state_ref_equal(&field->value.entity,owner))return 1;
+    }
+    return 0;
+}
 /* One inherited spawn may have to retire a different Actor before
  * reservation. Only the borrowed post-copy prepare has this authority.
  * Keep entity_sequence_busy for the entire operation, including death

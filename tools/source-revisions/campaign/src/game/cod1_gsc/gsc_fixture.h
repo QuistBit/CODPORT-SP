@@ -1850,6 +1850,8 @@ int gsc_execute_spawn_init(GscRuntime *,const GscEntityRef *,const GscEntityRef 
 int gsc_actor_spawn_call_current(const GscRuntime *,const GscActorSpawnRequest *,int);
 /* Read-only. The entry privilege has been consumed and no owner was issued. */
 int gsc_actor_spawn_unissued_current(const GscRuntime *,const GscActorSpawnRequest *,int,int);
+/* Direct level field only. Outside the unissued prepare window return -1. */
+int gsc_actor_spawn_level_ref(const GscRuntime *,const GscActorSpawnRequest *,const GscEntityRef *,int);
 /* Only the post-inheritance spawn callback may retire a different owner. */
 int gsc_actor_spawn_retire(GscRuntime *,const GscActorSpawnRequest *,const GscEntityFieldInheritance *,
                            const GscEntityRef *,int);

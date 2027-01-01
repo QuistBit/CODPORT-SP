@@ -122,6 +122,12 @@ int gsc_session_spawn_unissued_current(const GscSession*s,uint64_t id,const GscE
         gsc_actor_spawn_unissued_current(s->runtime,q,s->view.logical_ms,preparing);
 }
 
+int gsc_session_spawn_level_ref(const GscSession *s,uint64_t id,const GscEntityRef *source,
+    const GscEntityRef *owner,int host){
+    if(!gsc_session_spawn_unissued_current(s,id,source,host,1)||!owner||
+       !gsc_session_spawn_entry_storage_separate(s,owner,sizeof(*owner)))return -1;
+    return gsc_actor_spawn_level_ref(s->runtime,s->actor_spawn_prepare_request,owner,s->view.logical_ms);
+}
 int gsc_session_spawn_retire(GscSession *s,uint64_t id,const GscEntityFieldInheritance *q,
     const GscEntityRef *victim,int host){
     if(!s||!q||!victim||

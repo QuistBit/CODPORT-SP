@@ -52,6 +52,7 @@ int gsc_session_spawn_entry_storage_separate(const GscSession *,const void *,siz
 int gsc_session_execute_spawn_init(GscSession *,uint64_t,const GscEntityRef *,const GscEntityRef *,uint64_t,GscEntityScriptRun *,char *,size_t);
 int gsc_session_spawn_call_current(const GscSession *,uint64_t,const GscActorSpawnRequest *,int);
 int gsc_session_spawn_unissued_current(const GscSession *,uint64_t,const GscEntityRef *,int,int);
+int gsc_session_spawn_level_ref(const GscSession *,uint64_t,const GscEntityRef *,const GscEntityRef *,int);
 int gsc_session_spawn_retire(GscSession *,uint64_t,const GscEntityFieldInheritance *,const GscEntityRef *,int);
 uint64_t gsc_session_spawn_prepare_program(const GscSession *,uint64_t,const GscActorSpawnRequest *);
 uint64_t gsc_session_spawn_commit_program(const GscSession *,uint64_t,const GscActorSpawnTicket *);

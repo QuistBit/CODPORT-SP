@@ -72,10 +72,19 @@ static int prepare(void *u,const GscEntityFieldInheritance *q,GscEntityExecution
                    char *e,size_t n){
     GscEntityFieldInheritance copy=*q;
     GscEntityRef foreign=victim;
+    GscEntityRef reused=victim;
     GscActorSpawnRequest other=*request;
     int ok;
     foreign.epoch++;other.spawner.generation++;
     assert(gsc_actor_spawn_unissued_current(vm,request,100,1));
+    ++reused.generation;
+    assert(gsc_actor_spawn_level_ref(vm,request,&victim,100)==1);
+    assert(gsc_actor_spawn_level_ref(vm,request,&reused,100)==0);
+    assert(gsc_actor_spawn_level_ref(vm,request,&foreign,100)==-1);
+    assert(gsc_actor_spawn_level_ref(vm,request,&source,100)==-1);
+    assert(gsc_actor_spawn_level_ref(vm,&other,&victim,100)==-1);
+    assert(gsc_actor_spawn_level_ref(vm,request,&victim,150)==-1);
+    assert(gsc_actor_spawn_level_ref(vm,request,NULL,100)==-1);
     assert(!gsc_actor_spawn_retire(vm,request,&copy,&victim,100));
     assert(!gsc_actor_spawn_retire(vm,request,q,&source,100));
     assert(!gsc_actor_spawn_retire(vm,request,q,&dest,100));
@@ -102,8 +111,10 @@ static int spawn(void *u,const GscActorSpawnRequest *r,GscActorSpawnTicket *tick
     strcpy(q.entry.module,"maps/room");strcpy(q.entry.function,"born");
     assert(!gsc_actor_spawn_retire(vm,r,&q.inheritance,&victim,100));
     request=r;
+    assert(gsc_actor_spawn_level_ref(vm,r,&victim,100)==-1);
     ok=gsc_execute_projected_spawn_entry(vm,&q,&h,&run,error,cap);
     request=NULL;
+    assert(gsc_actor_spawn_level_ref(vm,r,&victim,100)==-1);
     assert(!gsc_actor_spawn_retire(vm,r,&q.inheritance,&victim,100));
     if(!ok)return 0;
     assert(run.projected&&run.inherited.stage==GSC_INHERITED_ENTRY_ENTERED&&entries==1);
@@ -134,7 +145,7 @@ static void trial(int stack,int mode){
     assert(gsc_program_select_delete_transactions(g));
     check(gsc_module_compile(g,"maps/room",
         "main(){ s=getent(\"source\",\"targetname\"); a=getent(\"victim\",\"targetname\");"
-        " thread observe(a,s); thread cancel(a,s); wait 0.1;"
+        " level.officer=a; thread observe(a,s); thread cancel(a,s); wait 0.1;"
         " b=s dospawn(); b setorigin((2,0,0)); }"
         "observe(a,s){ a waittill(\"death\"); s setorigin((3,0,0)); }"
         "cancel(a,s){ a endon(\"death\"); wait 0.5; s setorigin((9,0,0)); }"

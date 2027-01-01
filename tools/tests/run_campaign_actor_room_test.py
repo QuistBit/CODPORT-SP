@@ -19,7 +19,8 @@ typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
 typedef struct { GscEntityRef source,destination; } GscEntityFieldInheritance;
 typedef struct { float squared; } cod1DirectFogVisibility_t;
 typedef struct { GscEntityRef entity; uint64_t serial; unsigned kind,actorIndex,sentientIndex; } cod1ActorLease_t;
-typedef struct { GscEntityRef owner; uint64_t serial; unsigned sentientIndex; } cod1ActorRecord_t;
+typedef struct { GscEntityRef owner; uint64_t serial; unsigned sentientIndex; int alive; } cod1ActorRecord_t;
+static struct { struct { int team; } defaults; } cod1Sentients[33];
 typedef struct { int version,bytes,contentsMask,passEntity[2]; vec3_t start,end; } cod1SpatialTraceQuery_t;
 typedef struct { struct { vec3_t viewangles; } ps; } Client;
 typedef struct { int spawnflags,count; Client *client; struct { vec3_t currentOrigin; } r; } gentity_t;
@@ -42,7 +43,8 @@ static GscEntityFieldInheritance q={{4,37,8},{4,38,1}};
 static ActorProjectedEntryContext context={&token,23};
 static int f,loading,deleted,freeIndex,queries;
 enum { NORMAL, LOADING, PROTECTED, RAY_ERROR, FOG, VIEW, SOURCE, DEST, STALE, MOVE, TIME,
-       NO_DELETE, NOT_RETIRED, WRONGLY_FREED, STALE_AFTER, BROKEN_PEER, NO_VIEW, FIRST_VISIBLE };
+       NO_DELETE, NOT_RETIRED, WRONGLY_FREED, STALE_AFTER, BROKEN_PEER, NO_VIEW, FIRST_VISIBLE,
+       NAMED, DEAD, ENEMY, CHANGED_REF, LOST_VM, ALL_NAMED, REAL_FLAGS };
 
 static void EntityError(char *p,size_t n,const char*s){snprintf(p,n,"%s",s);}
 static int ActorMapAvailable(void){return 1;}
@@ -57,6 +59,15 @@ static int gsc_session_spawn_unissued_current(int *s,uint64_t id,const GscEntity
     return s==&token&&id==23&&ActorRefEqual(ref,&q.source)&&now==200&&preparing==1;
 }
 static int gsc_session_model_starting(int *s,uint64_t id,int now){return loading;}
+static int gsc_session_spawn_level_ref(int *s,uint64_t id,const GscEntityRef *src,
+                                        const GscEntityRef *r,int now){
+    assert(gsc_session_spawn_unissued_current(s,id,src,now,1)&&r->epoch==4&&r->generation==1);
+    assert(r->slot==2||r->slot==32);
+    if(r->slot==2)return f==ALL_NAMED;
+    assert(f!=DEAD&&f!=ENEMY);
+    if(f==LOST_VM)return -1;
+    return f==NAMED||f==ALL_NAMED||f==REAL_FLAGS||(f==CHANGED_REF&&!queries);
+}
 static gentity_t *G_Cod1CompletedLocalPlayer(void){return f==NO_VIEW?NULL:g_entities;}
 static int G_Cod1EntityCapture(const gentity_t *p,GscEntityRef *ref){
     assert(p==g_entities);ref->epoch=4;ref->slot=0;ref->generation=2;return 1;
@@ -83,6 +94,7 @@ static int ActorPointBlocked(const cod1SpatialTraceQuery_t *t,int *blocked){
         if(f==MOVE)g_entities[4].r.currentOrigin[0]++;
         if(f==TIME)level.time+=50;
         if(f==VIEW)viewer.ps.viewangles[1]++;
+        if(f==REAL_FLAGS)g_entities[32].spawnflags|=4;
     }
     ++queries;
     *blocked=!(f==FIRST_VISIBLE&&t->passEntity[1]==32);
@@ -91,7 +103,7 @@ static int ActorPointBlocked(const cod1SpatialTraceQuery_t *t,int *blocked){
 static int gsc_session_spawn_retire(int *s,uint64_t id,const GscEntityFieldInheritance *x,
                                      const GscEntityRef *r,int now){
     assert(s==&token&&id==23&&x==&q&&now==200&&queries&&!deleted);
-    assert(r->slot==(f==FIRST_VISIBLE?2u:32u)&&r->generation==1&&r->epoch==4);
+    assert(r->slot==((f==FIRST_VISIBLE||f==NAMED)?2u:32u)&&r->generation==1&&r->epoch==4);
     ++deleted;
     if(f==NO_DELETE)return 0;
     if(f==STALE_AFTER)++cod1ActorFactory.operation;
@@ -106,7 +118,7 @@ static int ActorPickActor(void){return freeIndex;}
 #include "gsc_host/g_cod1_actor_eviction.inc"
 
 int main(void){
-    for(f=0;f<=FIRST_VISIBLE;++f){
+    for(f=0;f<=REAL_FLAGS;++f){
         char msg[256]={0};
         unsigned i;
         int ok;
@@ -121,14 +133,17 @@ int main(void){
             cod1ActorRecord_t *actor=&cod1Actors[i];
             actor->owner.epoch=4;actor->owner.slot=i+1;actor->owner.generation=1;
             actor->sentientIndex=i+1;actor->serial=i+30;
+            actor->alive=!(f==DEAD&&i==31);
+            cod1Sentients[i+1].defaults.team=f==ENEMY&&i==31?1:2;
             e->spawnflags=f==PROTECTED||(i!=1&&i!=31)?4:0;
             e->r.currentOrigin[0]=i==31?300:i==1?150:700;
         }
         ok=ActorProjectedRoom(&context,&q,msg,sizeof(msg));
-        assert(ok==(f==NORMAL||f==FIRST_VISIBLE));
+        assert(ok==(f==NORMAL||f==FIRST_VISIBLE||f==NAMED||f==DEAD||f==ENEMY));
+        if(f==NAMED)assert(!g_entities[32].spawnflags);
         assert((!ok)==(msg[0]!=0));
         assert(deleted==(ok||(f>=NO_DELETE&&f<=BROKEN_PEER)));
-        if(f==LOADING||f==PROTECTED||f==NO_VIEW)assert(!queries);
+        if(f==LOADING||f==PROTECTED||f==NO_VIEW||f==LOST_VM||f==ALL_NAMED)assert(!queries);
     }
     puts("PASS GAME forced spawn visibility, disabled slots, stale inputs, invalid retirement and changed peers");
     return 0;

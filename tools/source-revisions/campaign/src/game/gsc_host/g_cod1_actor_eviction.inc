@@ -11,6 +11,7 @@ typedef struct {
     vec3_t eye,angles,position;
     unsigned index;
     cod1ActorLease_t leases[C1_EVICTION_CAPACITY];
+    unsigned spawnFlags[C1_EVICTION_CAPACITY];
     c1EvictionActor actors[C1_EVICTION_CAPACITY];
 } ActorRoom;
 
@@ -38,12 +39,28 @@ static int ActorRoomCurrent(const ActorRoom *room) {
        !G_Cod1DirectFogVisibility(&fog)||memcmp(&room->fog,&fog,sizeof(fog)))return 0;
     return 1;
 }
+/* Keep a living mission ally that the script still addresses by name.
+ * The protection bit is local to this selection, never set on the entity. */
+static int ActorRoomFlags(const ActorRoom *room,unsigned i,unsigned *flags) {
+    const cod1ActorLease_t *l=room->leases+i;
+    const ActorProjectedEntryContext *c=room->projected;
+    *flags=(unsigned)g_entities[l->entity.slot].spawnflags;
+    if(!(*flags&4u)&&cod1Actors[i].alive&&cod1Sentients[l->sentientIndex].defaults.team==2){
+        int held=gsc_session_spawn_level_ref(c->session,c->session_id,&room->request->source,
+                                             &l->entity,room->now);
+        if(held<0)return 0;
+        if(held)*flags|=4u;
+    }
+    return 1;
+}
 static int ActorRoomCandidate(const ActorRoom *room,unsigned i) {
     const cod1ActorLease_t *l=room->leases+i;
     const gentity_t *e;
+    unsigned flags;
     if(!ActorLeaseValid(l))return 0;
     e=g_entities+l->entity.slot;
-    return (unsigned)e->spawnflags==room->actors[i].flags&&
+    return (unsigned)e->spawnflags==room->spawnFlags[i]&&
+        ActorRoomFlags(room,i,&flags)&&flags==room->actors[i].flags&&
         !memcmp(e->r.currentOrigin,room->actors[i].point,sizeof(vec3_t));
 }
 static int ActorRoomSample(void *ctx,const float eye[3],const float sample[3],int *blocked) {
@@ -92,7 +109,8 @@ static int ActorProjectedRoom(ActorProjectedEntryContext *c,const GscEntityField
         if(!ActorLeaseValid(l))goto changed;
         e=g_entities+l->entity.slot;
         VectorCopy(e->r.currentOrigin,room.actors[i].point);
-        room.actors[i].flags=(unsigned)e->spawnflags;
+        room.spawnFlags[i]=(unsigned)e->spawnflags;
+        if(!ActorRoomFlags(&room,i,&room.actors[i].flags))goto changed;
     }
     selected=C1EvictionSelect(0,room.actors,room.eye,room.angles,ActorRoomSight,&room,&choice);
     if(selected<0||!ActorRoomCurrent(&room))goto changed;
