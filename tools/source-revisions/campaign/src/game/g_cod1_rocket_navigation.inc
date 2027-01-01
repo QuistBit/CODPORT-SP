@@ -37,8 +37,8 @@ static int HandheldRocketBorn(const GscEntityRef *owner, gentity_t *e, int defin
     p.owner=*owner;p.hash=w->hash;p.definition=definition;
     if(!owner->slot){
         p.spawn=g_clients->ps.persistant[PERS_SPAWN_COUNT];
-        p.binding=G_Cod1PlayerVehicleLink(owner,&p.vehicle);
     }
+    p.binding=G_Cod1PassengerVehicleLink(owner,&p.vehicle);
     p.position=e->s.pos;p.due=e->nextthink;
     cod1HandheldRockets[p.ref.slot]=p;
     return 1;
@@ -170,19 +170,19 @@ int G_Cod1RocketNavigation(const GscEntityRef *ref) {
 }
 
 /* The launch point can be inside the moving hull that carries the
- * player. Only retry the initial segment when a point trace identifies
+ * shooter. Only retry the initial segment when a point trace identifies
  * that same hull. The second trace still sees everything beyond it. */
-static void PlayerRocketRetrace(gentity_t *e,const vec3_t end,trace_t *hit){
+static void PassengerRocketRetrace(gentity_t *e,const vec3_t end,trace_t *hit){
     GscEntityRef ref,vehicle;
     const C1HandheldRocket *p;
     gentity_t *hull;
     trace_t point,flight;
     int contents;
-    if(!hit->startsolid||e->s.eType!=ET_MISSILE||e->s.weapon!=WP_PANZERFAUST||e->r.ownerNum||
+    if(!hit->startsolid||e->s.eType!=ET_MISSILE||e->s.weapon!=WP_PANZERFAUST||
        !VectorCompare(e->r.currentOrigin,e->s.pos.trBase)||
        !G_Cod1EntityCapture(e,&ref)||!G_Cod1RocketNavigation(&ref))return;
     p=cod1HandheldRockets+ref.slot;
-    if(!p->binding||p->owner.slot||G_Cod1PlayerVehicleLink(&p->owner,&vehicle)!=p->binding||
+    if(!p->binding||G_Cod1PassengerVehicleLink(&p->owner,&vehicle)!=p->binding||
        memcmp(&vehicle,&p->vehicle,sizeof(vehicle)))return;
     hull=g_entities+vehicle.slot;
     contents=hull->r.contents;
@@ -195,6 +195,6 @@ static void PlayerRocketRetrace(gentity_t *e,const vec3_t end,trace_t *hit){
     trap_Trace(&flight,e->r.currentOrigin,e->r.mins,e->r.maxs,end,e->r.ownerNum,e->clipmask);
     if(!G_Cod1EntitySameAllocation(&vehicle))return;
     hull->r.contents=contents;
-    if(G_Cod1RocketNavigation(&ref)&&G_Cod1PlayerVehicleLink(&p->owner,&vehicle)==p->binding&&
+    if(G_Cod1RocketNavigation(&ref)&&G_Cod1PassengerVehicleLink(&p->owner,&vehicle)==p->binding&&
        !memcmp(&vehicle,&p->vehicle,sizeof(vehicle)))*hit=flight;
 }

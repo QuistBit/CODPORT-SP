@@ -19,12 +19,12 @@ static uint64_t passenger;
 static GscEntityRef carrier;
 static int hullProbes,hullContact;
 static uint64_t passengerLink(const GscEntityRef*r,GscEntityRef*out){
- if(!passenger||!valid(r,0)||!valid(&carrier,LAUNCHER))return 0;
+ if(!passenger||(!valid(r,0)&&!valid(r,VICTIM))||!valid(&carrier,LAUNCHER))return 0;
  *out=carrier;return passenger;
 }
 static void passengerTrace(trace_t*t,const vec3_t start,const vec3_t mins,const vec3_t maxs,
                            const vec3_t end,int skip,int mask){
- assert(!skip&&mask==g_entities[SHOT].clipmask);
+ assert(skip==g_entities[SHOT].r.ownerNum&&mask==g_entities[SHOT].clipmask);
  memset(t,0,sizeof(*t));++hullProbes;
  if(VectorCompare(start,end)){
   assert(g_entities[LAUNCHER].r.contents==CONTENTS_SOLID);
@@ -34,11 +34,11 @@ static void passengerTrace(trace_t*t,const vec3_t start,const vec3_t mins,const 
   t->entityNum=ENTITYNUM_WORLD;t->fraction=0.5f;
  }
 }
-#define G_Cod1PlayerVehicleLink passengerLink
+#define G_Cod1PassengerVehicleLink passengerLink
 #define trap_Trace passengerTrace
 @ROCKETNAV@
 #undef trap_Trace
-#undef G_Cod1PlayerVehicleLink
+#undef G_Cod1PassengerVehicleLink
 #include "cod1_exact_bytes_r242.h"
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
 typedef struct {int completion;} cod1PlayerLifetime_t;
@@ -280,18 +280,30 @@ int main(int argc,char **argv){
   trace_t hit={0};
   vec3_t end={296,0,20};
   hit.startsolid=qtrue;hit.fraction=1;hit.entityNum=ENTITYNUM_NONE;
-  player();PlayerRocketRetrace(e,end,&hit);
+  player();PassengerRocketRetrace(e,end,&hit);
   assert(!hullProbes&&hit.startsolid);
   passenger=19;player();hullContact=LAUNCHER;
-  ++passenger;PlayerRocketRetrace(e,end,&hit);--passenger;
-  ++generation[LAUNCHER];PlayerRocketRetrace(e,end,&hit);--generation[LAUNCHER];
-  e->r.currentOrigin[0]+=1;PlayerRocketRetrace(e,end,&hit);e->r.currentOrigin[0]-=1;
+  ++passenger;PassengerRocketRetrace(e,end,&hit);--passenger;
+  ++generation[LAUNCHER];PassengerRocketRetrace(e,end,&hit);--generation[LAUNCHER];
+  e->r.currentOrigin[0]+=1;PassengerRocketRetrace(e,end,&hit);e->r.currentOrigin[0]-=1;
   assert(!hullProbes&&hit.startsolid);
-  hullContact=VICTIM;PlayerRocketRetrace(e,end,&hit);
+  hullContact=VICTIM;PassengerRocketRetrace(e,end,&hit);
   assert(hullProbes==1&&hit.startsolid&&hit.entityNum==ENTITYNUM_NONE);
-  hullContact=LAUNCHER;PlayerRocketRetrace(e,end,&hit);
+  hullContact=LAUNCHER;PassengerRocketRetrace(e,end,&hit);
   assert(hullProbes==3&&!hit.startsolid&&hit.entityNum==ENTITYNUM_WORLD&&hit.fraction==0.5f);
   assert(g_entities[LAUNCHER].r.contents==CONTENTS_SOLID);
+  GscEntityRef shooter,rocket={0};
+  const vec3_t start={40,50,60},dir={0,3,4};
+  G_FreeEntity(e);
+  assert(G_Cod1EntityCapture(allocate(VICTIM),&shooter));
+  assert(G_Cod1ActorRocketLaunch(&shooter,0,start,dir,&rocket)&&valid(&rocket,SHOT));
+  hit.startsolid=qtrue;hit.entityNum=LAUNCHER;
+  ++passenger;PassengerRocketRetrace(e,end,&hit);--passenger;
+  ++generation[VICTIM];PassengerRocketRetrace(e,end,&hit);--generation[VICTIM];
+  assert(hullProbes==3&&hit.startsolid);
+  PassengerRocketRetrace(e,end,&hit);
+  assert(hullProbes==5&&!hit.startsolid&&hit.entityNum==ENTITYNUM_WORLD);
+  assert(g_entities[LAUNCHER].r.contents==CONTENTS_SOLID&&e->r.ownerNum==VICTIM);
   passenger=0;
  }
  {

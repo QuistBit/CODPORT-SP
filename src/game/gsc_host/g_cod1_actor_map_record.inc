@@ -469,6 +469,7 @@ static int ActorMapUnlinkRecord(const GscEntityLinkRequest*input,const GscEntity
   cod1LinkTags[child->slot]=replacement;
   cod1EntityLinkHeads[edge.parent.slot]=child->slot+1;
   aux->link=FRESH_LINK_ATTACHED;++aux->revision;
+  link->actorBinding=aux->revision;
  }
  /* The queued clip survives either kind of link edit. Its current
   * record is now in the new parent frame or in world space. */

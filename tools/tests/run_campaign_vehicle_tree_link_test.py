@@ -39,7 +39,7 @@ def source():
         "CHECK": part(links, "static int EntityLinkScripted(", "static int EntityLinkScriptedFrame("),
         "RELINK": (part(links, "/* GAME 450C0", "void G_Cod1EntityLinkPlayerBorn(")
                    + part(links, "int G_Cod1EntityLinkPlayerBound(", "/* Free can unlink")
-                   + part(links, "uint64_t G_Cod1PlayerVehicleLink(", "\n}\n") + "\n}\n"
+                   + part(links, "uint64_t G_Cod1PassengerVehicleLink(", "\n}\n") + "\n}\n"
                    + part(links, "uint64_t G_Cod1VehicleSeatBinding(", "\n}\n") + "\n}\n"),
         "SELECT": (part(game, "static int GscVehicleTreeCurrent(", "static int GscTreeCommit(")
                    + part(game, "static int GscTreeModelSelect(", '#include "g_cod1_record_replace.inc"')),
@@ -64,13 +64,20 @@ static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
 @RETAINED@
 @LINKS@
 enum {FRESH_LINK_UNATTACHED=1,FRESH_LINK_ATTACHED,SLOT_LEFT=CAR+1,SLOT_RIGHT,SLOT_ORIGIN};
+typedef struct {int link;uint64_t actorSerial,revision;} cod1ActorScriptedAux_t;
 typedef struct {
  GscEntityRef owner;
  uint64_t serial;
- struct {int link;uint64_t actorSerial;} scriptedAux;
+ cod1ActorScriptedAux_t scriptedAux;
 } LinkActor;
 #define cod1ActorRecord_t LinkActor
 static LinkActor actors[2];
+static cod1ActorScriptedAux_t *EntityLinkActorAux(const GscEntityRef*r,uint64_t serial){
+ if(r->slot!=SLOT_LEFT&&r->slot!=SLOT_RIGHT)return NULL;
+ LinkActor *a=actors+(r->slot-SLOT_LEFT);
+ return serial&&serial==a->serial&&serial==a->scriptedAux.actorSerial&&
+        EntityLinkSame(&a->owner,r)?&a->scriptedAux:NULL;
+}
 static int EntityLinkCapable(const GscEntityRef*r){
  return G_Cod1EntitySameAllocation(r)&&EntityLinkOwner(r)&&
         (!r->slot||r->slot==SLOT_LEFT||r->slot==SLOT_RIGHT||r->slot==SLOT_ORIGIN);
@@ -155,6 +162,7 @@ static void child(unsigned slot,unsigned next,const char*name,int index){
   LinkActor *a=actors+(slot-SLOT_LEFT);
   a->owner=edge->owner;a->serial=a->scriptedAux.actorSerial=edge->actorSerial=slot+100;
   a->scriptedAux.link=FRESH_LINK_ATTACHED;
+  edge->actorBinding=a->scriptedAux.revision=41;
   edge->local[9]=(float)index;edge->reference[11]=(float)slot;
  }
  tag->vehicle=1;tag->index=index;strcpy(tag->name,name);
@@ -176,9 +184,25 @@ static void check(void){
  assert(G_Cod1VehicleSeatBinding(&cod1EntityLinks[0].owner,&car,&model,2)==19);
  {
   GscEntityRef parent={0};
-  assert(G_Cod1PlayerVehicleLink(&cod1EntityLinks[0].owner,&parent)==19&&EntityLinkSame(&car,&parent));
+  assert(G_Cod1PassengerVehicleLink(&cod1EntityLinks[0].owner,&parent)==19&&EntityLinkSame(&car,&parent));
+  assert(G_Cod1PassengerVehicleLink(&actors->owner,&parent)==41&&EntityLinkSame(&car,&parent));
+  actors->scriptedAux.link=FRESH_LINK_UNATTACHED;
+  assert(!G_Cod1PassengerVehicleLink(&actors->owner,&parent));
+  actors->scriptedAux.link=FRESH_LINK_ATTACHED;
+  ++actors->scriptedAux.revision;
+  assert(G_Cod1PassengerVehicleLink(&actors->owner,&parent)==41);
+  ++cod1EntityLinks[SLOT_LEFT].actorBinding;
+  assert(G_Cod1PassengerVehicleLink(&actors->owner,&parent)==42);
+  --actors->scriptedAux.revision;
+  assert(!G_Cod1PassengerVehicleLink(&actors->owner,&parent));
+  --cod1EntityLinks[SLOT_LEFT].actorBinding;
+  ++cod1EntityLinks[SLOT_LEFT].actorSerial;
+  assert(!G_Cod1PassengerVehicleLink(&actors->owner,&parent));
+  --cod1EntityLinks[SLOT_LEFT].actorSerial;
+  assert(!G_Cod1PassengerVehicleLink(&cod1EntityLinks[SLOT_ORIGIN].owner,&parent));
   ++cod1EntityLinkParents[CAR].generation;
-  assert(!G_Cod1PlayerVehicleLink(&cod1EntityLinks[0].owner,&parent));
+  assert(!G_Cod1PassengerVehicleLink(&actors->owner,&parent));
+  assert(!G_Cod1PassengerVehicleLink(&cod1EntityLinks[0].owner,&parent));
   --cod1EntityLinkParents[CAR].generation;
   assert(EntityLinkSame(&parent,&car));
  }

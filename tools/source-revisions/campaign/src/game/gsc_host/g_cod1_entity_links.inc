@@ -2,7 +2,7 @@
  * raw native pointer/flags or Actor bootstrap certificate is manufactured. */
 #include "../bg_cod1_scripted_link.h"
 #include "g_cod1_script_record_edge.h"
-typedef struct {GscEntityRef owner,parent;uint32_t next;float local[12],reference[12];int named,brushIndex,triggerKind,triggerDue,placed,suspendedHealth;uint64_t actorSerial;} C1EntityLink;
+typedef struct {GscEntityRef owner,parent;uint32_t next;float local[12],reference[12];int named,brushIndex,triggerKind,triggerDue,placed,suspendedHealth;uint64_t actorSerial,actorBinding;} C1EntityLink;
 /* Owned by the same edge as local[]. Keep the name out of the hot
  * entity snapshot. A reused model index cannot renew this binding. */
 typedef struct {
@@ -635,23 +635,34 @@ uint64_t G_Cod1VehicleSeatBinding(const GscEntityRef *driver,const GscEntityRef 
     return cod1PlayerBinding[driver->slot];
 }
 
-/* A passenger using a personal weapon has no driver controller. Pin the
- * actual playerlinkto edge, including the parent allocation and vehicle
- * model, without assuming the local orientation is the driver's. */
-uint64_t G_Cod1PlayerVehicleLink(const GscEntityRef *player,GscEntityRef *vehicle){
+/* A passenger firing a personal weapon need not be driving. Detaching
+ * and reattaching invalidates the shot even on the same pair of slots. */
+uint64_t G_Cod1PassengerVehicleLink(const GscEntityRef *owner,GscEntityRef *vehicle){
     const C1EntityLink *edge;
     const C1LinkTag *tag;
-    if(!player||player->slot||!vehicle||cod1EntityLinkBusy||!cod1PlayerBinding[0]||
-       !G_Cod1EntityLinkPlayerBound(player)||!EntityLinkCapable(player)||
-       !G_Cod1EntitySameAllocation(player))return 0;
-    edge=cod1EntityLinks;tag=cod1LinkTags;
-    if(!edge->named||!tag->vehicle||tag->index<0||strcmp(tag->name,"tag_player")||
+    uint64_t binding;
+    if(!owner||owner->slot>=ENTITYNUM_MAX_NORMAL||!vehicle||cod1EntityLinkBusy||
+       !G_Cod1EntitySameAllocation(owner))return 0;
+    edge=cod1EntityLinks+owner->slot;tag=cod1LinkTags+owner->slot;
+    if(!edge->named||!tag->vehicle||tag->index<0||!EntityLinkOwner(owner))return 0;
+    if(!owner->slot){
+        if(!cod1PlayerBinding[0]||!G_Cod1EntityLinkPlayerBound(owner)||strcmp(tag->name,"tag_player"))return 0;
+        binding=cod1PlayerBinding[0];
+    }else{
+        const cod1ActorScriptedAux_t *aux=EntityLinkActorAux(owner,edge->actorSerial);
+        if(owner->slot<MAX_CLIENTS||!aux||aux->link!=FRESH_LINK_ATTACHED)return 0;
+        /* Starting a new animation also advances the aux revision.
+         * Use the revision captured by the link itself. */
+        binding=edge->actorBinding;
+        if(!binding||binding>aux->revision)return 0;
+    }
+    if(!EntityLinkCapable(owner)||
        edge->parent.slot<MAX_CLIENTS||edge->parent.slot>=ENTITYNUM_MAX_NORMAL||
-       edge->parent.epoch!=player->epoch||!G_Cod1EntitySameAllocation(&edge->parent)||
+       edge->parent.epoch!=owner->epoch||!G_Cod1EntitySameAllocation(&edge->parent)||
        !EntityLinkSame(&edge->parent,cod1EntityLinkParents+edge->parent.slot)||
        !EntityLinkModelCurrent(&edge->parent,tag))return 0;
     *vehicle=edge->parent;
-    return cod1PlayerBinding[0];
+    return binding;
 }
 
 /* Same edge as a structural child. A player uses the physical tail,
@@ -798,7 +809,7 @@ static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,s
        aux->record!=FRESH_AUX_EMPTY||aux->link!=FRESH_LINK_UNATTACHED||
        aux->revision==UINT64_MAX-1)goto done;
     aux->link=FRESH_LINK_ATTACHED;++aux->revision;
-    l->owner=q.child;l->actorSerial=actorSerial;
+    l->owner=q.child;l->actorSerial=actorSerial;l->actorBinding=aux->revision;
  }
  if(!l->owner.epoch){
     l->owner=q.child; /* dynamic model, turret or suspended BSP kit */

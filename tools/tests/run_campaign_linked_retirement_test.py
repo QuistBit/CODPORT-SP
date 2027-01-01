@@ -40,7 +40,7 @@ typedef struct {
  int (*commit)(const cod1ActorDeleteReceipt_t*);
  void (*fail)(const cod1ActorDeleteReceipt_t*);
 } cod1ActorDeleteOwnerHooks_t;
-typedef struct {GscEntityRef owner,parent;uint32_t next;int named;uint64_t actorSerial;float local[12];} C1EntityLink;
+typedef struct {GscEntityRef owner,parent;uint32_t next;int named;uint64_t actorSerial,actorBinding;float local[12];} C1EntityLink;
 typedef struct {int model;} C1LinkTag;
 typedef struct {uint64_t actorSerial,revision;int prefix,record,link;} cod1ActorScriptedAux_t;
 typedef struct {uint64_t ownerIdentity;} Notes;
