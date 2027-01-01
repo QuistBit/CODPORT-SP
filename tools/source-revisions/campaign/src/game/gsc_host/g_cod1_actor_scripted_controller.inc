@@ -542,12 +542,17 @@ static int ActorMapScriptedBase(const cod1ActorLease_t*l,const cod1ActorRecord_t
  if(base==4)return !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch;
  if((base!=2&&base!=1)||a->combat.active!=1||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
      /* The first assignment may have no explicit positionAssignment.
-      * Its search or stationary fire MAIN still has to prove the exact
-      * selection, tree and pending PUSH before entry. */
+      * A vehicle passenger can retain this same position through its
+      * custom MAIN. The outgoing owner must still prove the selection,
+      * tree and pending command before entry. */
     !a->goal.assignment||(!a->goal.assigned&&a->positionAssignment!=a->goal.assignment&&
       (a->goal.assignment!=1||a->positionAssignment||a->initialGoalAssignment||
        (base!=1&&a->scriptedController.currentSource!=GSC_MAP_REACQUIRE&&
          a->scriptedController.currentSource!=GSC_MAP_COMBAT&&!a->mapPath.push.selection&&
+         !(a->scriptedController.currentSource==GSC_MAP_CUSTOM&&
+           a->scriptedAux.link==FRESH_LINK_ATTACHED&&a->spawnCompletion.operation&&
+           a->spawnCompletion.serial==l->serial&&a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
+           a->mapPath.releasedSerial&&a->mapPath.releasedTree&&a->mapPath.source==GSC_MAP_CUSTOM)&&
         !(a->mapPath.directInit&&a->mapPath.directTree&&
           a->scriptedController.currentSource>=1&&a->scriptedController.currentSource<=3))))||
     !ActorLeaseValid(l))return 0;

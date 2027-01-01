@@ -127,7 +127,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
    memcpy(a->goal.position,t->rawGoal.position,12);
    a->goal.assignment=1;a->goalGraphReceipt=graph;
   }
- }else if(!ActorCustomCurrent(a)||cod1NormalRecords[i])goto done;
+ }else if(!ActorCustomSelectionOwner(a,1)||cod1NormalRecords[i])goto done;
  gate="goal";
  if(!ActorMapRouteGoal(l,a)||!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l))goto done;
  gate="critical";

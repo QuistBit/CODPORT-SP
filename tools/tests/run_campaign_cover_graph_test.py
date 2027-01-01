@@ -22,6 +22,8 @@ static int calls,stale;
 static int Cod1PlacedGraphCurrent(void){return ++calls!=stale;}
 #include "g_cod1_actor_cover_graph.inc"
 #define GSC_MAP_COMBAT 5
+#define GSC_MAP_CUSTOM 19
+#define FRESH_LINK_ATTACHED 2
 #define GSC_MAP_REACQUIRE 6
 typedef struct {uint64_t graph;unsigned slot;unsigned char valid,fallback;float origin[3];} C1SentientPosition;
 typedef struct {uint64_t receipt;unsigned slot[2];unsigned char refresh[2],replace[2],fallback[2];int visible;} C1EnemyNodeResult;
@@ -71,7 +73,9 @@ typedef struct {
  Ref owner;
  struct {int busy,model;}motion;
  struct {int top,stack[2],command_count;}critical;
- struct {unsigned frame,goal,source,kind;uint64_t directInit,directTree;struct {uint64_t frame,tree,selection,registration;unsigned heldNode;}push;}mapPath;
+ struct {unsigned frame,goal,source,kind;uint64_t directInit,directTree,releasedSerial,releasedTree;struct {uint64_t frame,tree,selection,registration;unsigned heldNode;}push;}mapPath;
+ struct {uint64_t operation,serial;}spawnCompletion;
+ int dynamicTargetApplied,placedTargetApplied;
  struct {int active;uint64_t receipt;Ref enemy;}combat;
  struct {int record,link;}scriptedAux;
  struct {int mounted,currentStack[2],currentTop,claimedNode40;}turretMount;

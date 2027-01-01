@@ -57,7 +57,9 @@ typedef struct {
  uint64_t goalGraphReceipt,positionAssignment,initialGoalAssignment,pathGraphReceipt;
  int pathPlanning;
  struct{struct{int cell0120;}allocation;unsigned pathWords[246];}defaults;
- struct{uint64_t frame,goal,directInit,directTree;int source,category,kind;struct{uint64_t selection,frame,tree,registration;unsigned heldNode;}push;}mapPath;
+ struct{uint64_t frame,goal,directInit,directTree,releasedSerial,releasedTree;int source,category,kind;struct{uint64_t selection,frame,tree,registration;unsigned heldNode;}push;}mapPath;
+ struct{uint64_t operation,serial;}spawnCompletion;
+ int dynamicTargetApplied,placedTargetApplied;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorScriptedAux_t scriptedAux;
 } cod1ActorRecord_t;

@@ -24,7 +24,8 @@ typedef struct {
 } cod1ActorScriptedController_t;
 typedef struct {
  uint64_t serial,pathGraphReceipt,positionAssignment,initialGoalAssignment,goalGraphReceipt;
- int alive,pathPlanning,stationaryGoal;
+ int alive,pathPlanning,stationaryGoal,dynamicTargetApplied,placedTargetApplied;
+ struct {uint64_t operation,serial;} spawnCompletion;
  GscEntityRef owner;
  GscActorCallable custom244;
  char customLabel248[9];
@@ -38,8 +39,8 @@ typedef struct {
          uint64_t serial;GscEntityRef requestedGun,occupiedGun;}turretMount;
  struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;}combat;
  struct {int busy,model;}motion;
- struct {int assigned;uint64_t assignment;}goal;
- struct {int kind,source;uint64_t goal,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
+ struct {int assigned,changed;uint64_t assignment;}goal;
+ struct {int kind,source;uint64_t goal,replacement,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
          uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux;GscEntityRef releasedParent;
           struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;}push;}mapPath;
  struct {uint64_t serial;}mapTraverse;
@@ -312,6 +313,67 @@ int main(void){
   }
   q.positionAssignment=q.initialGoalAssignment=0;
   assert(ActorCustomCurrent(&q));
+  /* The first position can come directly from combat, without a
+   * scripted setgoalpos. Only the original spawned passenger owns it. */
+  {
+   cod1ActorRecord_t next=q;
+   next.spawnCompletion.serial=next.serial;next.spawnCompletion.operation=9;next.dynamicTargetApplied=1;
+   next.critical.native_cell02a4=1;
+   assert(Cod1ActorScriptedQueuePush(&next.critical)==1);
+   next.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
+   assert(ActorCustomScriptOwner(&next,42));
+#define BAD_FIRST(v) do{++(v);assert(!ActorCustomScriptOwner(&next,42));--(v);}while(0)
+   BAD_FIRST(next.spawnCompletion.serial);BAD_FIRST(next.dynamicTargetApplied);
+   BAD_FIRST(next.placedTargetApplied);BAD_FIRST(next.goal.assignment);BAD_FIRST(next.goal.assigned);
+   BAD_FIRST(next.initialGoalAssignment);BAD_FIRST(next.mapPath.goal);BAD_FIRST(next.mapPath.frame);
+#undef BAD_FIRST
+   next.spawnCompletion.operation=0;assert(!ActorCustomScriptOwner(&next,42));
+  }
+  /* The node order lands after the previous linked custom visit. The
+   * old selection can be read at entry only, even inside state 8. */
+  for(int critical=0;critical<=1;critical++){
+   cod1ActorRecord_t next=q,prior,bad;
+   next.spawnCompletion.serial=next.serial;next.spawnCompletion.operation=9;next.dynamicTargetApplied=1;
+   next.goal.changed=next.goal.assigned=1;
+   next.mapPath.replacement=++next.goal.assignment;
+   if(critical){
+    next.turretMount.currentTop=next.critical.top=2;
+    next.turretMount.currentStack[2]=next.critical.stack[2]=COD1_CRITICAL_STATE;
+   }
+   prior=next;
+   assert(ActorCustomSelectionOwner(&next,1)&&!ActorCustomCurrent(&next));
+   assert(!ActorCustomPop(&next,1650)&&!memcmp(&next,&prior,sizeof(prior)));
+#define BAD_RETARGET(edit) do{bad=next;edit;assert(!ActorCustomSelectionOwner(&bad,1));}while(0)
+   BAD_RETARGET(bad.spawnCompletion.operation=0);BAD_RETARGET(bad.spawnCompletion.serial++);
+   BAD_RETARGET(bad.dynamicTargetApplied++);BAD_RETARGET(bad.placedTargetApplied=1);
+   BAD_RETARGET(bad.goal.changed=0);BAD_RETARGET(bad.goal.assigned=0);
+   BAD_RETARGET(bad.mapPath.goal=0);BAD_RETARGET(bad.mapPath.goal=bad.goal.assignment+1);
+   BAD_RETARGET(bad.mapPath.replacement=0);BAD_RETARGET(bad.mapPath.replacement++);
+   BAD_RETARGET(bad.positionAssignment++);BAD_RETARGET(bad.initialGoalAssignment++);
+   BAD_RETARGET(bad.mapPath.frame++);BAD_RETARGET(bad.scriptedController.actorSerial++);
+   BAD_RETARGET(bad.combat.receipt++);BAD_RETARGET(bad.combat.coverRoot=1);
+   BAD_RETARGET(bad.turretMount.claimedNode40=1);BAD_RETARGET(bad.mapPath.push.heldNode=1);
+   BAD_RETARGET(bad.mapPath.push.selection=1);BAD_RETARGET(bad.mapPath.contact.serial=1);
+   BAD_RETARGET(bad.pathGraphReceipt=bad.goalGraphReceipt);BAD_RETARGET(bad.pathPlanning=1);
+   BAD_RETARGET(bad.scriptedAux.link=FRESH_LINK_UNATTACHED);
+   BAD_RETARGET(bad.turretMount.currentStack[0]=bad.critical.stack[0]=4);
+   BAD_RETARGET(bad.mapPath.releasedSerial=0);BAD_RETARGET(bad.mapPath.releasedTree=0);
+   BAD_RETARGET(bad.mapPath.releasedFrame=bad.scriptedController.lastSelectionFrame);
+   BAD_RETARGET(bad.critical.stack[next.critical.top]=9);
+#undef BAD_RETARGET
+   next.mapPath.goal=next.goal.assignment;
+   next.mapPath.frame=++next.scriptedController.lastSelectionFrame;
+   assert(ActorCustomCurrent(&next));
+   if(!critical){
+    next.critical.native_cell02a4=1;
+    assert(Cod1ActorScriptedQueuePush(&next.critical)==1);
+    next.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
+    assert(ActorCustomScriptOwner(&next,42));
+    next.mapPath.goal=prior.mapPath.goal;
+    assert(!ActorCustomScriptOwner(&next,42));
+   }
+  }
+  puts("PASS linked custom combat node handoff with and without critical state 8");
   q.mapPath.releasedFrame=32;assert(!ActorCustomCurrent(&q));q.mapPath.releasedFrame=21;
   before=q;
   q.scriptedController.currentSource=4;
@@ -1522,7 +1584,7 @@ def main():
                     read_function(select, "static int ActorCustomGroundTransition("),
                     read_function(select, "static int ActorCustomGroundFacing(")]
         imported += [read_function(select, "static int " + name + "(") for name in
-                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBase", "ActorCustomScriptQueue", "ActorCustomGroundDomain", "ActorCustomScriptOwner", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomCurrent",
+                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomPassengerNode", "ActorCustomBase", "ActorCustomScriptQueue", "ActorCustomGroundDomain", "ActorCustomScriptOwner", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomSelectionOwner", "ActorCustomCurrent",
                       "ActorCustomResumeOwner", "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
         imported += [read_function(visit, "static int " + name + "(") for name in
                      ("ActorCustomPopState", "ActorCustomPop")]

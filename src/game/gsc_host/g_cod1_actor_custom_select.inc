@@ -29,11 +29,13 @@ static int ActorCustomScriptOwner(const cod1ActorRecord_t*a,uint64_t program){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
  /* A linked passenger can replace 10 with 9 while combat stays suspended.
-  * Keep the original position and released clip through EXIT10. ENTER9
+  * Keep its position or replacement node and released clip through EXIT10. ENTER9
   * records its own selection on the same tree. */
  if(base==2&&(a->scriptedAux.link!=FRESH_LINK_ATTACHED||!EntityLinkScripted(a)||
     a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
-    !ActorCustomBase(a)||a->goal.assigned||!a->positionAssignment||
+    !ActorCustomBase(a)||(!a->goal.assigned&&!a->positionAssignment&&
+      (!a->spawnCompletion.operation||a->spawnCompletion.serial!=a->serial||
+       a->dynamicTargetApplied!=1||a->placedTargetApplied))||
     a->turretMount.claimedNode40||a->combat.coverRoot||a->mapPath.push.heldNode||
     a->mapPath.contact.serial||!a->mapPath.releasedTree||
     a->mapPath.goal!=a->goal.assignment||a->mapPath.source!=GSC_MAP_CUSTOM||
@@ -85,6 +87,16 @@ static int ActorCustomShape(const cod1ActorRecord_t*a){
    a->custom244.program&&a->custom244.runtime&&a->custom244.module>=0&&a->custom244.function>=0&&
    !memcmp(a->customLabel248,"<custom>",sizeof(a->customLabel248));
 }
+/* The vehicle still owns the pose when a group order supersedes the
+ * passenger's position. No node claim or movement path is transferred. */
+static int ActorCustomPassengerNode(const cod1ActorRecord_t*a){
+ return a->alive&&a->spawnCompletion.operation&&a->spawnCompletion.serial==a->serial&&
+   a->dynamicTargetApplied==1&&!a->placedTargetApplied&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
+   a->turretMount.currentStack[0]==2&&a->combat.active==1&&
+   a->goal.assigned==1&&a->goal.assignment>1&&!a->initialGoalAssignment&&!a->positionAssignment&&
+   !a->turretMount.claimedNode40&&!a->combat.coverRoot&&!a->mapPath.push.heldNode&&
+   !a->mapPath.contact.serial&&!a->pathPlanning&&!a->pathGraphReceipt;
+}
 /* REPLACE(9,10) does not pop or resume a suspended combat base.
  * Before EXIT9 use the same PUSH witness as a linked clip restart.
  * Once the custom MAIN is installed, that witness is retired and
@@ -97,7 +109,8 @@ static int ActorCustomBase(const cod1ActorRecord_t*a){
  if(a->turretMount.currentStack[0]!=2||a->combat.active!=1||
     !a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
     !a->goal.assignment||a->initialGoalAssignment!=a->positionAssignment||
-    (a->positionAssignment?a->positionAssignment!=a->goal.assignment:a->goal.assignment!=1)||
+    (a->goal.assigned?!ActorCustomPassengerNode(a):
+     (a->positionAssignment?a->positionAssignment!=a->goal.assignment:a->goal.assignment!=1))||
     a->mapPath.push.lower)return 0;
  if(m->currentSource==4)
   return a->mapPath.push.registration&&ActorMapScriptedPush(a,a->mapPath.push.tree,0);
@@ -207,20 +220,27 @@ static int ActorCustomBody(const cod1ActorRecord_t*a){
   !a->mapPath.directInit&&!a->mapPath.directTree&&
   !a->mapPath.contact.serial&&!a->mapTraverse.serial&&!a->mapTurret.source&&
   !a->pathPlanning&&!a->pathGraphReceipt&&!a->motion.busy&&!a->motion.model&&
-  !a->stationaryGoal&&!a->goal.assigned&&
+  !a->stationaryGoal&&(!a->goal.assigned||a->turretMount.currentStack[0]==2)&&
   a->scriptedAux.actorSerial==a->serial&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
   a->scriptedAux.link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a);
 }
-static int ActorCustomCurrent(const cod1ActorRecord_t*a){
+/* Only the next visit can adopt a replacement between frames. The
+ * retained MAIN and motion still require the exact selected order. */
+static int ActorCustomSelectionOwner(const cod1ActorRecord_t*a,int visiting){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return m->entered&&!m->invalid&&m->actorSerial==a->serial&&m->runtime==a->custom244.runtime&&
   m->currentSource==GSC_MAP_CUSTOM&&m->selectionSerial&&m->lastSelectionFrame&&
   !m->force250&&!m->resumed4&&m->nativeClass268==1&&
   a->turretMount.currentStack[1]==10&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
   a->mapPath.kind==1&&a->mapPath.source==GSC_MAP_CUSTOM&&a->mapPath.frame==m->lastSelectionFrame&&
-   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+   a->mapPath.goal&&(a->mapPath.goal==a->goal.assignment||
+     (visiting&&a->goal.changed==1&&a->mapPath.goal<a->goal.assignment&&
+      a->mapPath.replacement==a->goal.assignment&&ActorCustomPassengerNode(a)))&&
    (a->turretMount.currentStack[0]==3||(a->mapPath.releasedSerial&&a->mapPath.releasedTree))&&
    a->custom244.program==cod1GenericMapOwner.program&&ActorCustomBody(a);
+}
+static int ActorCustomCurrent(const cod1ActorRecord_t*a){
+ return ActorCustomSelectionOwner(a,0);
 }
 /* Match the callable and the attachment revision that completed EXIT10.
  * A passenger keeps that parent for later updates. The ground actor
