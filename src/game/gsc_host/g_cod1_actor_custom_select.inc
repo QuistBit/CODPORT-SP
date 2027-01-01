@@ -15,7 +15,7 @@ static int ActorCustomScriptQueue(const cod1ActorRecord_t*a){
  const int top=a->turretMount.currentTop;
  const int base=a->turretMount.currentStack[0];
  const cod1ActorStateCommand_t*cmd=a->critical.commands;
- if((top!=1&&top!=2)||(base!=4&&base!=1&&!(base==2&&top==1))||
+ if((top!=1&&top!=2)||(base!=4&&base!=1&&base!=2)||
     a->turretMount.currentStack[1]!=10||a->critical.top!=1||
     a->critical.stack[0]!=base||a->critical.stack[1]!=9||
     a->critical.command_count!=top)return 0;
@@ -30,8 +30,10 @@ static int ActorCustomScriptOwner(const cod1ActorRecord_t*a,uint64_t program){
  const int base=a->turretMount.currentStack[0];
  /* A linked passenger can replace 10 with 9 while combat stays suspended.
   * Keep its position or replacement node and released clip through EXIT10. ENTER9
-  * records its own selection on the same tree. */
+  * records its own selection on the same tree. A queued POP 8 must
+  * leave a transition entered on this combat base, before the SET 9. */
  if(base==2&&(a->scriptedAux.link!=FRESH_LINK_ATTACHED||!EntityLinkScripted(a)||
+    (a->turretMount.currentTop==2&&m->criticalEnteredMs<m->base_entered_ms)||
     a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
     !ActorCustomBase(a)||(!a->goal.assigned&&!a->positionAssignment&&
       (!a->spawnCompletion.operation||a->spawnCompletion.serial!=a->serial||

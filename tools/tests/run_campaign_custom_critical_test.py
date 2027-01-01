@@ -141,7 +141,8 @@ static void exercise(int timeout,int repeat){
 }
 int main(void){
  int n;
- for(int base=1;base<=4;base+=3)for(int top=1;top<=2;top++){
+ for(int base=1;base<=4;base++)for(int top=1;top<=2;top++){
+  if(base==3)continue;
   cod1ActorRecord_t a={0};
   a.turretMount.currentStack[0]=base;a.turretMount.currentStack[1]=10;
   a.turretMount.currentTop=top;a.turretMount.currentStack[2]=8;

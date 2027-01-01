@@ -27,7 +27,7 @@ typedef struct {
  uint64_t serial;
  GscEntityRef occupiedGun,requestedGun;
 } cod1ActorTurretMount_t;
-typedef struct {int nativeClass268,initialized,initTask,entered,resumed4,invalid,force250,currentSource,timer28,lastCategory258,requestedCategory260,painHeldNode;uint64_t selectionSerial,actorSerial,lastSelectionFrame,runtime,catalog;} cod1ActorScriptedController_t;
+typedef struct {int nativeClass268,initialized,initTask,entered,resumed4,invalid,force250,currentSource,timer28,criticalEnteredMs,base_entered_ms,lastCategory258,requestedCategory260,painHeldNode;uint64_t selectionSerial,actorSerial,lastSelectionFrame,runtime,catalog;} cod1ActorScriptedController_t;
 typedef struct {
  struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
  uint64_t claimGraph,chainGraph;unsigned followPending;

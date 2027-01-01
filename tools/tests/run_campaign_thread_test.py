@@ -329,14 +329,33 @@ int main(void){
    BAD_PASSENGER(bad.mapPath.releasedFrame=bad.scriptedController.lastSelectionFrame);
    BAD_PASSENGER(bad.mapPath.goal++);BAD_PASSENGER(bad.mapPath.frame++);
    BAD_PASSENGER(bad.mapPath.source=4);BAD_PASSENGER(bad.mapPath.kind=0);
+   /* A transition can still be active when the passenger changes clips.
+    * The old critical clock cannot predate the selected combat base. */
+   next=q;next.critical.native_cell02a4=1;
+   next.turretMount.currentTop=next.critical.top=2;
+   next.turretMount.currentStack[2]=next.critical.stack[2]=COD1_CRITICAL_STATE;
+   assert(Cod1ActorScriptedQueuePush(&next.critical)==1);
+   next.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
+   assert(next.critical.command_count==2&&next.critical.commands[0].operation==3&&
+          !next.critical.commands[0].state&&next.critical.commands[1].operation==1&&
+          next.critical.commands[1].state==9);
+   assert(!ActorCustomScriptOwner(&next,42));
+   next.scriptedController.criticalEnteredMs=250;
+   prior=next;
+   assert(ActorCustomScriptQueue(&next)&&ActorCustomScriptOwner(&next,42));
+   assert(!ActorCustomCurrent(&next)&&!ActorCustomScriptOwner(&next,43));
+   assert(!ActorCustomPop(&next,1650)&&!memcmp(&prior,&next,sizeof(next)));
+   BAD_PASSENGER(bad.critical.commands[0].operation=2);BAD_PASSENGER(bad.critical.commands[0].state=8);
+   BAD_PASSENGER(bad.critical.commands[1].operation=2);BAD_PASSENGER(bad.critical.commands[1].state=10);
+   BAD_PASSENGER(bad.critical.command_count--);BAD_PASSENGER(bad.turretMount.currentStack[2]=7);
+   BAD_PASSENGER(bad.scriptedController.criticalEnteredMs=bad.scriptedController.base_entered_ms-1);
+   BAD_PASSENGER(bad.scriptedAux.link=FRESH_LINK_UNATTACHED);
+   BAD_PASSENGER(bad.scriptedAux.prefix=FRESH_PREFIX_UNUSED);BAD_PASSENGER(bad.scriptedAux.record++);
+   BAD_PASSENGER(bad.mapPath.releasedSerial=0);BAD_PASSENGER(bad.combat.receipt++);
+   BAD_PASSENGER(bad.mapPath.frame++);BAD_PASSENGER(bad.mapPath.goal++);
+   BAD_PASSENGER(bad.positionAssignment++);BAD_PASSENGER(bad.turretMount.claimedNode40=1);
 #undef BAD_PASSENGER
-   bad=q;bad.critical.native_cell02a4=1;
-   bad.turretMount.currentTop=bad.critical.top=2;
-   bad.turretMount.currentStack[2]=bad.critical.stack[2]=COD1_CRITICAL_STATE;
-   assert(Cod1ActorScriptedQueuePush(&bad.critical)==1);
-   bad.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
-   assert(!ActorCustomScriptQueue(&bad)&&!ActorCustomScriptOwner(&bad,42));
-   puts("PASS linked combat passenger SET9 replaces custom 10 on base 2");
+   puts("PASS linked combat passenger SET9 and POP8 + SET9 replace custom 10 on base 2");
   }
   q.positionAssignment=q.initialGoalAssignment=0;
   assert(ActorCustomCurrent(&q));
