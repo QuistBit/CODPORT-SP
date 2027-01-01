@@ -70,7 +70,7 @@ static int ActorMapRecordOwner(C1NormalOperation*o,C1MapStartSeal*s,int finish){
  r=cod1GenericActors+i;f=cod1FaceFrames+i;x=cod1ActorXAnim+i;ent=g_entities+l->entity.slot;
  if(!m->initialized||!m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||
     m->runtime!=q->runtime_identity||m->catalog!=q->catalog_identity||m->currentSource!=4||
-    !m->selectionSerial||m->lastSelectionFrame!=f->frame||!ActorMapScriptedStartDomain(l,a)||
+    !m->selectionSerial||m->lastSelectionFrame!=f->frame||!ActorMapScriptedStartDomain(l,a,NULL)||
     !ActorMapScriptedStack(l,a,s->identity,0)||
     (a->nativeData.entity.nativeEntityFlags&0x30000u)!=0x20000u||a->nativeData.entity.nativeKind!=0x0bu||
     ent->health<=0||a->modelBusy||a->modelMethodBusy||a->dobj.busy||a->spatial.busy||!ActorMapLookModel(l,a)||

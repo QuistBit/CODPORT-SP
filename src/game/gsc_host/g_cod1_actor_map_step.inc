@@ -61,7 +61,7 @@ static int ActorMapStepOwner(const C1ControllerAnimationOperation*o){
   return !memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))&&ActorMapOrdinaryFrame(o);
  if(!a->dobj.present||a->dobj.busy||memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))||
     a->modelBusy||a->modelMethodBusy||a->spatial.busy||a->nativeData.entity.nativeEntityFlags&0x10000u||
-    !ActorMapScriptedStartDomain(l,a)||memcmp(&a->goal,&m->goal,sizeof(a->goal))||
+    !ActorMapScriptedStartDomain(l,a,r)||memcmp(&a->goal,&m->goal,sizeof(a->goal))||
     a->goalGraphReceipt!=m->goalGraph||a->initialGoalAssignment!=m->initialGoal||
     c->currentSource!=4||c->revision!=o->controllerRevision||
     c->selectionSerial!=m->selection||c->lastSelectionFrame!=live.generation||

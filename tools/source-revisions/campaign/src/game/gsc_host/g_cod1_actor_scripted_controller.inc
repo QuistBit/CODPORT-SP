@@ -688,19 +688,31 @@ static int ActorControllerFreshDomain(const cod1ActorRecord_t*a){
  return !a->goal.assigned&&!a->positionAssignment&&ActorControllerUnrouted(a);
 }
 static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+/* A spawned crew member can receive a new node after a vector order
+ * while the same scripted state is still running. Neither order was
+ * the INIT node and there is no displaced gait to carry into REPLACE. */
+static int ActorMapRevisedCrewNode(const cod1ActorRecord_t*a){
+ return a->alive&&a->spawnCompletion.operation&&a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
+    a->goal.assigned==1&&a->goal.assignment>1&&!a->initialGoalAssignment&&!a->positionAssignment&&
+    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    a->turretMount.currentStack[0]==4&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9&&
+    a->critical.stack[0]==4&&a->critical.top==1&&a->critical.stack[1]==9&&
+    !a->turretMount.claimedNode40&&!a->mapPath.push.heldNode&&!a->mapPath.push.selection&&
+    !a->mapPath.push.frame&&!a->mapPath.push.tree&&!a->mapPath.push.registration&&!a->mapPath.push.lower;
+}
 /* PUSH 9 clears the route count and retains the Sentient position
  * and the script's node from INIT or the intervening ordinary MAIN. */
-static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,int heldContact){
  return (a->goal.assigned==1||(!a->goal.assigned&&(a->positionAssignment==a->goal.assignment||
       (a->combat.active&&a->goal.assignment==1&&!a->initialGoalAssignment&&!a->positionAssignment&&
        a->mapPath.push.selection))))&&
     a->goal.assignment&&
    (a->initialGoalAssignment==a->goal.assignment||
-    /* A spawned crewman may have received a new vector between two
-     * scripted clips, with no route and no intervening ordinary MAIN. */
+    /* A new vector or node can arrive between two scripted clips,
+     * with no route and no intervening ordinary MAIN. */
     (a->spawnCompletion.operation&&a->spawnCompletion.serial==l->serial&&
      a->dynamicTargetApplied&&!a->placedTargetApplied&&!a->initialGoalAssignment&&
-     !a->goal.assigned&&a->positionAssignment==a->goal.assignment&&
+     ((!a->goal.assigned&&a->positionAssignment==a->goal.assignment)||ActorMapRevisedCrewNode(a))&&
      !a->mapPath.push.selection&&a->scriptedController.currentSource==4&&
      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame)||
     (a->mapPath.push.selection&&a->scriptedController.currentSource==4&&
@@ -709,11 +721,20 @@ static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t
     a->serial==l->serial&&l->serial&&ActorRefEqual(&a->owner,&l->entity)&&
     !cod1ActorGoalBusy&&!a->stationaryGoal&&!a->pathPlanning&&!a->pathGraphReceipt&&
     !a->motion.busy&&!a->motion.model&&ActorMapScriptedBase(l,a)&&
-    !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&!a->mapPath.contact.serial&&
+    !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&(!a->mapPath.contact.serial||heldContact)&&
     ActorControllerUnrouted(a)&&ActorMapStoredGoal(l,a);
 }
-static int ActorMapScriptedStartDomain(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
- return ActorControllerFreshDomain(a)||ActorMapScriptedGoal(l,a);
+static int ActorMapScriptedStartDomain(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const C1NormalRecord*registered){
+ /* ENTER 9 clears the route, not the physical separation peer. Only
+  * the live, newly selected combat overlay may carry it to record start
+  * and its first STEP. Registration consumes the queued prefix. */
+ const int held=a->mapPath.contact.serial&&a->turretMount.currentStack[0]==2&&
+    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->mapPath.push.registration&&
+    ActorMapContactHeld(l,a)&&(registered?ActorMapScriptedClockOwner(l,a,registered):
+     (a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&
+      ActorMapScriptedStack(l,a,cod1FaceFrames[l->actorIndex].identity,0)));
+ return ActorControllerFreshDomain(a)||ActorMapScriptedGoal(l,a,held);
 }
 static int ActorMapFirstRecordGoal(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  const cod1ActorLease_t*l=&o->lease;
@@ -732,7 +753,7 @@ static int ActorMapFirstRecordGoal(const C1ControllerOperation*o,const cod1Actor
     a->critical.command_count==1&&a->critical.commands[0].operation==2&&a->critical.commands[0].state==9&&
     a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.admitted==1&&
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&
-    EntityLinkScripted(a)&&ActorMapScriptedGoal(l,a);
+    EntityLinkScripted(a)&&ActorMapScriptedGoal(l,a,0);
 }
 /* A script goal may change during CURRENT, before the next controller choice.
  * Preserve the committed destination while the existing script record owns
@@ -783,7 +804,7 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
      a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapStoredGoal(l,a);
  if(a->initialGoalAssignment==g->assignment)
    return a->initialGoalAssignment==o->before->initialGoalAssignment&&
-      a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapScriptedGoal(l,a);
+      a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapScriptedGoal(l,a,0);
   if(a->initialGoalAssignment)return 0;
   cod1NodeGoalSource_t node=G_Cod1NodeActorGoalSource(&g->node);
   if(node.status!=1||node.receipt!=a->goalGraphReceipt||memcmp(node.position,g->position,12)||
@@ -875,8 +896,14 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
     !m->entered||!m->initialized||!m->initTask||m->invalid||m->force250||m->resumed4||
     m->actorSerial!=l->serial||!m->selectionSerial||m->selectionSerial==UINT64_MAX||
     !m->lastSelectionFrame||m->lastSelectionFrame>=frame||m->currentSource<1||
-    (pain&&(a->turretMount.currentStack[0]!=4||a->turretMount.claimedNode40||m->painHeldNode||
-      m->timer28!=500||m->lastSelectionFrame!=frame-1))||
+    /* ENTER 7 retires travel but preserves the base action. The queued
+     * script can replace pain over combat without an intermediate RESUME.
+     * Cover claims and mounted/linked actions need their own handoff. */
+    (pain&&(a->turretMount.claimedNode40||m->painHeldNode||m->lastSelectionFrame!=frame-1||
+      (a->turretMount.currentStack[0]==4?m->timer28!=500:
+       (a->turretMount.currentStack[0]!=2||a->combat.coverRoot||
+        a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+        (m->timer28!=200&&!ActorMapCombatTravel(a))))))||
     (m->currentSource>3&&!pain&&m->currentSource!=GSC_MAP_CUSTOM&&
       ((m->currentSource!=GSC_MAP_REACQUIRE&&m->currentSource!=GSC_MAP_COMBAT)||!a->combat.active)&&
       !(a->turretMount.currentStack[0]==1&&m->currentSource>=GSC_MAP_COVER_FIRST&&
@@ -894,20 +921,32 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
        (a->turretMount.currentStack[0]==1&&!ActorMapCoverFiring(a))):
       (a->scriptedAux.admitted!=1||a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||
        a->critical.stack[1]!=9)))return 0;
- /* A stopped passenger can still touch its neighbour when the script
-  * queues a dismount. The physical contact survives route retirement
-  * in ENTER 9. Check the live actor and both SELECT images. 4E187
-  * owns separation and the reciprocal reference on the other actor. */
+ /* A combat walk can enter a critical stop near its script position.
+  * SET 9 replaces that physical 8. The outgoing selection still owns
+  * category 7 and any retained waypoints until ENTER clears them. */
+ const int combatStop=!writing&&m->lastSelectionFrame==frame-1&&
+    (m->currentSource==1||m->currentSource==3)&&a->turretMount.currentTop==1&&
+    a->turretMount.currentStack[0]==2&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    !a->combat.coverRoot&&ActorMapCombatTravel(a)&&
+    (a->mapPath.push.selection?
+     (a->turretMount.currentStack[1]==9&&!a->pathGraphReceipt):
+     (a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&!retarget&&ActorMapCombatStopped(a)));
+ /* A stopped passenger or a combat walker can still touch a neighbour.
+  * 4E187 owns separation. Check the contact against the live allocation
+  * and both SELECT images, before and after route retirement. */
  if(a->mapPath.contact.serial||(before&&before->mapPath.contact.serial)){
   const cod1ActorRecord_t*live=cod1Actors+l->actorIndex;
-  if(!before||writing||m->currentSource!=1||m->lastSelectionFrame!=frame-1||
-     a->turretMount.currentStack[0]!=4||a->pathGraphReceipt||
-     live->scriptedController.selectionSerial!=m->selectionSerial||live->pathGraphReceipt||
+  if(!before||writing||m->lastSelectionFrame!=frame-1||
+     (!combatStop&&(m->currentSource!=1||a->turretMount.currentStack[0]!=4||a->pathGraphReceipt))||
+     live->scriptedController.selectionSerial!=m->selectionSerial||live->pathGraphReceipt!=a->pathGraphReceipt||
+     (combatStop&&(memcmp(&before->mapPath,&a->mapPath,sizeof(a->mapPath))||
+        memcmp(&live->mapPath,&a->mapPath,sizeof(a->mapPath))||
+        memcmp(live->defaults.pathWords,a->defaults.pathWords,sizeof(a->defaults.pathWords))))||
      (a->mapPath.push.selection?
        (live->mapPath.frame||live->mapPath.goal||live->mapPath.source||
         memcmp(&a->mapPath.push,&live->mapPath.push,sizeof(a->mapPath.push))):
-       (live->mapPath.source!=1||live->mapPath.frame!=m->lastSelectionFrame||
-        live->mapPath.push.selection||!ActorMapSelectedPath(live)))||
+       (live->mapPath.source!=m->currentSource||live->mapPath.frame!=m->lastSelectionFrame||
+        live->mapPath.push.selection||(combatStop?!ActorMapCombatStopped(live):!ActorMapSelectedPath(live))))||
      memcmp(&before->mapPath.contact,&a->mapPath.contact,sizeof(a->mapPath.contact))||
      memcmp(&live->mapPath.contact,&a->mapPath.contact,sizeof(a->mapPath.contact))||
      !ActorMapContactHeld(l,live))return 0;
@@ -930,8 +969,8 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
      (a->mapPath.push.selection&&(a->mapPath.push.tree!=tree||
       a->mapPath.push.registration>r->notify->serial||m->lastSelectionFrame!=frame-1)))return 0;
   }else if(pain){
-   /* A timed animscripted can replace a live injury reaction. Only
-    * the selected 4/7 with its retired path can enter 9 this way. */
+   /* Only a selected injury reaction with its retired path can
+    * be replaced. ActorMapScriptedBase still checks the combat pair. */
    if(!ActorMapPainSource(a)||a->critical.command_count!=1||
       a->critical.commands[0].state!=9||a->critical.commands[0].operation!=1)return 0;
   }else{
@@ -939,14 +978,23 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
    if(a->turretMount.currentTop){
     if(a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
        a->critical.commands[0].operation!=1)return 0;
-    /* A goal notification can resume a script before the last travel
-     * action has popped. Replace 8 with 9 on that same arrival, keeping
-     * the underlying 4 for RESUME after the scripted animation. */
-    if(a->turretMount.currentStack[0]!=1&&m->currentSource!=GSC_MAP_COMBAT&&
+    /* A goal notification can resume the script during the last gait
+     * or its STOP animation. Only a selected, pathless arrival can
+     * replace STOP. A node replacement can remain recorded after travel
+     * has bound the new assignment. It must name that same node.
+     * ActorMapSelectedPath checks both cleared counts. */
+    const int stopped=m->currentSource==1&&m->timer28==500&&
+       a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!a->mapPath.contact.serial&&
+       (!a->mapPath.replacement||(!retarget&&a->goal.assignment>1&&a->goal.assigned==1&&
+         a->goal.changed==1&&!a->positionAssignment&&!a->initialGoalAssignment&&
+         a->mapPath.replacement==a->goal.assignment))&&
+       !a->pathGraphReceipt&&a->mapPath.category==7&&
+       a->defaults.allocation.cell025c==7&&a->defaults.allocation.cell0120==4;
+    if(a->turretMount.currentStack[0]!=1&&m->currentSource!=GSC_MAP_COMBAT&&!combatStop&&
        (a->turretMount.currentStack[0]!=4||a->combat.active||a->turretMount.claimedNode40||
-        a->rawGoalCell078f!=1||m->lastSelectionFrame!=frame-1||
-        (m->currentSource!=2&&m->currentSource!=3)||a->mapPath.kind||
-        a->mapPath.category!=1||a->pathGraphReceipt!=a->goalGraphReceipt))return 0;
+        a->rawGoalCell078f!=1||m->lastSelectionFrame!=frame-1||a->mapPath.kind||
+        (!stopped&&((m->currentSource!=2&&m->currentSource!=3)||
+          a->mapPath.category!=1||a->pathGraphReceipt!=a->goalGraphReceipt))))return 0;
    }else if(a->critical.commands[0].operation!=2)return 0;
   }
  if(a->mapPath.frame!=m->lastSelectionFrame||
@@ -1121,13 +1169,18 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
         !a->mapPath.push.frame||a->mapPath.push.frame!=a->scriptedController.lastSelectionFrame):
        (a->mapPath.push.frame||a->mapPath.push.tree||a->mapPath.push.registration)))return 0;
  }else if(a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->mapPath.push.selection){
-  /* INIT may issue several positions before the first MAIN. A spawned
-   * actor can retain the final one over either base. Only combat may
-   * instead retain a later script position after INIT was superseded. */
+  /* A spawned actor can retain the last INIT position over either
+   * base. A walk to an authored INIT node can likewise suspend base
+   * 4. In both cases the live PUSH still owns the selected tree. */
   const int initial=a->initialGoalAssignment==a->goal.assignment;
   const int combat=base==2&&a->combat.active&&a->dynamicTargetApplied==1&&
       (initial||(!a->initialGoalAssignment&&a->goal.assignment>1));
-  if(!(base==4?initial:combat)||!spawned||a->goal.assigned||a->positionAssignment!=a->goal.assignment||
+  const int node=base==4&&initial&&a->alive&&a->dynamicTargetApplied==1&&
+      a->goal.assigned==1&&!a->positionAssignment&&!a->turretMount.claimedNode40&&
+      a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9&&
+      a->critical.top==1&&a->critical.stack[1]==9;
+  if(!(base==4?initial:combat)||!spawned||
+     (!node&&(a->goal.assigned||a->positionAssignment!=a->goal.assignment))||
      !EntityLinkScripted(a)||a->mapPath.push.lower||a->mapPath.push.heldNode||
      !ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0))return 0;
  }else if(a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
@@ -1135,11 +1188,13 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
     a->mapPath.push.registration||a->mapPath.push.lower)return 0;
  else if(a->spawnCompletion.operation){
   if(!spawned||!EntityLinkScripted(a)||
-     ((a->initialGoalAssignment||a->goal.assigned)&&!initialNode))return 0;
+     ((a->initialGoalAssignment||a->goal.assigned)&&!initialNode&&!ActorMapRevisedCrewNode(a)))return 0;
  }else if(!a->placedTargetApplied||a->dynamicTargetApplied||
     a->initialGoalAssignment!=a->goal.assignment)return 0;
- if(!ActorMapScriptedGoal(l,a))return 0;
+ if(!ActorMapScriptedGoal(l,a,0))return 0;
  s=cod1Sentients+l->sentientIndex;
+ if(s->rawGoal.node004c&&base==4&&a->goal.assigned&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    (a->mapPath.push.selection||ActorMapRevisedCrewNode(a)))return 0;
  return !s->rawGoal.entityGoal.epoch&&!s->followPending&&!s->rawGoal.node0040&&!s->claimGraph;
 }
 static int ActorMapQueuedSelection(const C1ControllerOperation*,const C1GARecord*);
@@ -1508,7 +1563,7 @@ static int ActorControllerStateCallback(void*context,int phase,int state,int rel
   if(phase==COD1_ACTOR_STATE_EXIT&&state==COD1_CRITICAL_STATE&&related==9&&
       a->turretMount.currentTop==1&&
       (a->turretMount.currentStack[0]==1||a->turretMount.currentStack[0]==4||
-       (a->turretMount.currentStack[0]==2&&a->scriptedController.currentSource==GSC_MAP_COMBAT))){
+       a->turretMount.currentStack[0]==2)){
     *out=0;return 1;
    }
   if(phase==COD1_ACTOR_STATE_SUSPEND&&state==a->turretMount.currentStack[0]&&related==9){*out=0;return 1;}
@@ -1558,9 +1613,10 @@ static int ActorControllerScriptStart(C1ControllerOperation*o,cod1ActorActualSta
  const int base=actual->stack[0];
  cod1ActorStateCallbacks_t cb={o,ActorControllerStateCallback};
  if(actual->top==1&&actual->stack[1]==7){
-  if(base!=4||a->scriptedController.currentSource!=GSC_MAP_PAIN||!ActorMapRouteScript(o,a))return 0;
+  if((base!=4&&base!=2)||base!=a->turretMount.currentStack[0]||
+     a->scriptedController.currentSource!=GSC_MAP_PAIN||!ActorMapRouteScript(o,a))return 0;
  }else if(actual->top&&(actual->top!=1||actual->stack[1]!=COD1_CRITICAL_STATE||
-     (base!=1&&((base!=4&&(base!=2||a->scriptedController.currentSource!=GSC_MAP_COMBAT))||
+     (base!=1&&((base!=4&&base!=2)||base!=a->turretMount.currentStack[0]||
                 !ActorMapRouteScript(o,a)))))return 0;
  if(queue->command_count!=1||queue->commands[0].operation!=(actual->top?1:2)||queue->commands[0].state!=9||
     queue->top!=1||queue->stack[0]!=base||queue->stack[1]!=9||

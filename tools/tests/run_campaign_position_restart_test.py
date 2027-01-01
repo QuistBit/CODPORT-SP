@@ -192,7 +192,9 @@ int main(int argc,char**argv){
  const int stopPosition=argc==2&&!strcmp(argv[1],"stopped-position");
  const int seated=argc==2&&!strcmp(argv[1],"placed-position");
  const int stopped=stopPosition||(argc==2&&!strcmp(argv[1],"stopped-passenger"));
- const int spawned=stopped||(argc==2&&!strcmp(argv[1],"spawn-node"));
+ const int crew=argc==2&&!strcmp(argv[1],"crew-node");
+ const int walked=argc==2&&!strcmp(argv[1],"walk-node");
+ const int spawned=walked||crew||stopped||(argc==2&&!strcmp(argv[1],"spawn-node"));
  const int passenger=argc==2&&!strcmp(argv[1],"passenger-node");
  const U initial=argc==2&&!strcmp(argv[1],"combat-initial")?1:
      argc==2&&!strcmp(argv[1],"combat-initial-revised")?2:0;
@@ -499,6 +501,46 @@ int main(int argc,char**argv){
  a->positionAssignment=a->initialGoalAssignment=0;assert(ActorControllerFreshDomain(a));
  a->positionAssignment=a->initialGoalAssignment=1;
  if(spawned){*a=initialSpawn;expectNode=1;}
+ if(walked){
+  /* The first walk reached the authored INIT node. PUSH 9 suspended
+   * base 4 and still owns the selected tree on the second loop. */
+  a->alive=1;a->initialGoalAssignment=a->goal.assignment=2;
+  a->mapPath.push.tree=f->identity;a->mapPath.push.frame=m->lastSelectionFrame;
+  a->mapPath.push.selection=1;rec.mapSelection=m->selectionSerial=2;
+  a->mapPath.push.registration=17;
+  rec.mapRegistration=notes.serial=notes.generation[n]=row->registrationGeneration=18;
+  assert(ActorMapRestartPosition(&lease,a)&&ActorMapScriptedPush(a,1,18));
+  BAD_POS(a->goal.node.generation);BAD_POS(a->goalGraphReceipt);BAD_POS(a->goal.position[1]);
+  BAD_POS(a->goal.assigned);BAD_POS(a->goal.assignment);BAD_POS(a->positionAssignment);
+  BAD_POS(a->initialGoalAssignment);BAD_POS(a->placedTargetApplied);BAD_POS(a->dynamicTargetApplied);
+  BAD_POS(a->spawnCompletion.serial);BAD_POS(a->mapPath.push.selection);BAD_POS(a->mapPath.push.frame);
+  BAD_POS(a->mapPath.push.tree);BAD_POS(a->mapPath.push.lower);BAD_POS(a->mapPath.push.heldNode);
+  BAD_POS(a->combat.active);BAD_POS(a->combat.receipt);BAD_POS(a->turretMount.claimedNode40);
+  BAD_POS(a->mapPath.frame);BAD_POS(a->pathGraphReceipt);BAD_POS(a->pathPlanning);BAD_POS(expiredLink);
+  BAD_POS(s->rawGoal.node0040);BAD_POS(s->rawGoal.node004c);BAD_POS(s->claimGraph);BAD_POS(s->followPending);
+  a->scriptedAux.link=FRESH_LINK_ATTACHED;assert(!ActorMapRestartPosition(&lease,a));
+  a->scriptedAux.link=FRESH_LINK_UNATTACHED;
+  a->initialGoalAssignment=0;assert(!ActorMapRestartPosition(&lease,a));a->initialGoalAssignment=2;
+ }
+ if(crew){
+  /* The crew received setgoalpos during the first clip and a node
+   * while a later clip was still running. Neither order owns a route. */
+  a->alive=1;a->initialGoalAssignment=0;a->goal.assignment=2;
+  assert(ActorMapRestartPosition(&lease,a));
+  BAD_POS(a->goal.assigned);BAD_POS(a->goal.node.generation);BAD_POS(a->goalGraphReceipt);
+  BAD_POS(a->goal.position[1]);BAD_POS(a->positionAssignment);BAD_POS(a->initialGoalAssignment);
+  BAD_POS(a->spawnCompletion.serial);BAD_POS(a->placedTargetApplied);BAD_POS(a->dynamicTargetApplied);
+  BAD_POS(a->mapPath.push.selection);BAD_POS(a->mapPath.push.heldNode);BAD_POS(a->mapPath.push.tree);
+  BAD_POS(a->mapPath.push.frame);BAD_POS(a->mapPath.push.registration);BAD_POS(a->mapPath.push.lower);
+  BAD_POS(a->combat.active);BAD_POS(a->combat.receipt);BAD_POS(a->turretMount.claimedNode40);
+  BAD_POS(a->mapPath.frame);BAD_POS(a->pathGraphReceipt);BAD_POS(a->pathPlanning);BAD_POS(expiredLink);
+  BAD_POS(a->critical.top);BAD_POS(a->turretMount.currentTop);BAD_POS(a->turretMount.currentStack[1]);
+  BAD_POS(s->rawGoal.node0040);BAD_POS(s->rawGoal.node004c);BAD_POS(s->claimGraph);BAD_POS(s->followPending);
+  a->scriptedAux.link=FRESH_LINK_ATTACHED;assert(!ActorMapRestartPosition(&lease,a));
+  a->scriptedAux.link=FRESH_LINK_UNATTACHED;
+  a->goal.assignment=1;assert(!ActorMapRestartPosition(&lease,a));a->goal.assignment=2;
+  a->alive=0;assert(!ActorMapRestartPosition(&lease,a));a->alive=1;
+ }
  if(stopped){
   /* A spawned ally reached a later node and was linked during STOP.
    * Keep the node, tree and exact live parent for the next idle. */
@@ -625,6 +667,7 @@ int main(int argc,char**argv){
  assert(ActorMapPreviousOwner(&c,&old,0)&&c.previousRecord==&rec&&old.dispatch==113);
 #define BAD_PRE(x) DENY(ActorMapPreviousOwner(&c,&old,1),x)
  if(moving){BAD_PRE(a->mapPath.push.registration);BAD_PRE(a->combat.enemy.generation);}
+ if(walked){BAD_PRE(a->mapPath.push.registration);BAD_PRE(a->mapPath.push.frame);}
  if(stopped||seated){
   BAD_PRE(a->mapPath.push.registration);BAD_PRE(rec.parent.generation);
   BAD_PRE(cod1EntityLinks[lease.entity.slot].parent.generation);
@@ -833,6 +876,12 @@ int main(int argc,char**argv){
   assert(a->initialGoalAssignment==initial&&a->positionAssignment==(stopPosition?3:position)&&
          a->goal.assigned==(!vector&&!stopPosition));
   assert(ActorMapScriptedPush(a,1,19)&&!ActorMapScriptedPush(a,1,18));
+ }else if(walked){
+  assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==2&&a->initialGoalAssignment==2);
+  assert(a->goal.assigned&&!a->positionAssignment&&ActorMapScriptedPush(a,1,19)&&!ActorMapScriptedPush(a,1,18));
+ }else if(crew){
+  assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==2&&!a->initialGoalAssignment);
+  assert(a->goal.assigned&&!a->positionAssignment&&!a->mapPath.push.selection);
  }else assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==1&&a->initialGoalAssignment==1);
  DENY(ActorMapStartPredecessor(&seal,&lease,a,r,f),seal.queued.selection);
  DENY(ActorMapStartPredecessor(&seal,&lease,a,r,f),aux->revision);
@@ -842,7 +891,8 @@ int main(int argc,char**argv){
  printf("PASS retained %s, queued 9 -> EXIT9 -> ENTER9 -> next MAIN, %d rejected mutations\n",
          stopPosition?"stopped passenger position":seated?"placed passenger position":
          initial==2?"spawn combat revised INIT":initial?"spawn combat INIT":vector?"spawn combat position":
-         stopped?"linked stopped passenger node":passenger?"linked combat passenger node":moving?"placed combat node":spawned?"spawn node":"INIT position",negative);
+         stopped?"linked stopped passenger node":passenger?"linked combat passenger node":moving?"placed combat node":
+         walked?"walked INIT node":crew?"revised crew node":spawned?"spawn node":"INIT position",negative);
  return 0;
 }
 """
@@ -859,7 +909,7 @@ def source():
 
     parts = []
     for name, functions in (
-        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapStoppedPassengerGoal ActorMapRenewPush ActorMapRestartPosition ActorMapRestartSelection ActorMapScriptedPredecessor ActorControllerRecordDomain"),
+        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapRevisedCrewNode ActorMapScriptedGoal ActorMapStoppedPassengerGoal ActorMapRenewPush ActorMapRestartPosition ActorMapRestartSelection ActorMapScriptedPredecessor ActorControllerRecordDomain"),
         ("map_route", "ActorMapPositionFields ActorMapPositionOnGraph ActorMapPositionBound ActorMapStoredGoal"),
         ("map_update", "ActorMapRecordTracks ActorMapRegisteredLeaf ActorMapLiveRecord"),
         ("path_step", "ActorMapScriptedPositionOwner ActorMapScriptedPositionFrame"),
@@ -889,7 +939,7 @@ def main():
                         "/I" + str(ROOT / "src/game"), *flags, "work.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "work.exe"], cwd=path, check=True)
-        for mode in ("spawn-node", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node", "stopped-passenger", "stopped-position", "placed-position"):
+        for mode in ("spawn-node", "crew-node", "walk-node", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node", "stopped-passenger", "stopped-position", "placed-position"):
             subprocess.run([path / "work.exe", mode], cwd=path, check=True)
 
 if __name__ == "__main__":
