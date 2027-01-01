@@ -32,8 +32,8 @@ enum {ET_GENERAL,C1T_CAPACITY};
 typedef struct {int used,modelIndex;GscEntityRef owner,actor;struct {int index;} placed;} C1TRecord;
 static uint64_t cod1TurretProneEpoch;
 static int TurretRecordModule(const C1TRecord*r,char *s,size_t n){
- const char*name="animscripts/mg42/prone";
- if(r->placed.index!=2||bad==25||strlen(name)>=n)return 0;
+ const char*name=r->placed.index==2?"animscripts/mg42/prone":"animscripts/mg42/stand";
+ if((unsigned)r->placed.index>2||bad==25||strlen(name)>=n)return 0;
  strcpy(s,name);return 1;
 }
 typedef struct {int actorIndex;GscEntityRef entity;uint64_t serial;} cod1ActorLease_t;
@@ -142,7 +142,7 @@ static void run(int stack,int fault){
  memset(row,0,sizeof(*row));cod1TurretAnimationSerial=0;
  level.time=750;level.framenum=7;
  *cod1Turrets=(C1TRecord){1,0,ref,owner};cod1Actors->turretMount=bad!=1;
- cod1Turrets->placed.index=bad>=22?2:0;
+ cod1Turrets->placed.index=bad>=22&&bad<=37?2:0;
  cod1TurretProneEpoch=bad==23?cod1EntityEpoch+1:cod1EntityEpoch;
  strcpy(names.names[0],"generic_human");strcpy(names.names[1],bad==2?"other":"mg42");names.count=2;
  def=gsc_animation_catalog_parse("generic_human",atr,strlen(atr),error,sizeof(error));
@@ -168,9 +168,10 @@ static void run(int stack,int fault){
     "e shared\\gun::apply();}",error,sizeof(error)));
  snprintf(script,sizeof(script),"#using_animtree(\"%s\"); apply(){%s"
     "self %s(%%aim); wait .05; self useanimtree(#animtree); wait .05;"
-    "self setanimknobrestart(%%%s,.75,0,1.5); wait .05; self stopuseanimtree(); self stopuseanimtree();}",
+    "self setanimknobrestart(%%%s%s); wait .05; self stopuseanimtree(); self stopuseanimtree();}",
     names.names[1],bad==3?"":"self useanimtree(#animtree);",bad==4?"setanim":"setanimknobrestart",
-    bad==28?"aim":bad>=29?"recover":"fire");
+    bad>=38?(bad==39?"fire":"aim"):bad==28?"aim":bad>=29?"recover":"fire",
+    bad<38?",.75,0,1.5":bad==40?",.75":bad==41?",1,0":bad==42?",1,.2,1.5":"");
  MUST(gsc_module_compile(g,"shared/gun",script,error,sizeof(error))&&
       gsc_program_link_with_dynamic_randomfloat(g,"caller",error,sizeof(error)));
  rt=gsc_runtime_new_with_dynamic_randomfloat(g,onfog,NULL,&entities,&access,&controls,
@@ -231,6 +232,19 @@ static void run(int stack,int fault){
      if(bad==35)cod1TurretAnimationDeclarations[2][2].flags++;
      if(bad==36)cod1TurretRecoverRoot=NULL;
      if(bad==37)memset(row,0,sizeof(*row));
+      /* Detached standing guns may only return from an existing burst
+       * to the default aim. Preserve the retained clock on every refusal. */
+      if(bad>=39)MUST(TurretAnimationGunRestart(row->gunNode,1,1,.2f,1));
+      if(bad==43)row->catalog++;
+      if(bad==44)row->runtime++;
+      if(bad==45)row->gun.generation++;
+      if(bad==46)row->treeSerial=0;
+      if(bad==47)cod1Turrets->placed.index=3;
+      if(bad==48)cod1TurretAnimationDeclarations[1][0].flags++;
+      if(bad==49)row->gunNode[0].goalWeight=1;
+      if(bad==50)row->gunNode[2].goalWeight=1;
+      if(bad==51)row->gunNode[1].goalWeight=.5f;
+      if(bad==52)cod1Turrets->placed.index=2;
     }
     old=*row;
    }
@@ -257,8 +271,8 @@ static void run(int stack,int fault){
 }
 int main(void){
  for(int s=0;s<2;s++){
-  for(int b=0;b<=37;b++)run(s,b);
-  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, standing and prone, new mount transfer, 35 refusals\n",s);
+  for(int b=0;b<=52;b++)run(s,b);
+  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, standing and prone, new mount transfer, 50 refusals\n",s);
  }
  return 0;
 }

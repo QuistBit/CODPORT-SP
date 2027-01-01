@@ -472,9 +472,9 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
  index=TurretAnimationRow(&q.entity,&r,&isActor);if(index<0||!q.catalog_identity||!q.animation.runtime_identity||q.now_ms!=level.time||q.precision_bits!=53||q.rounding!=0||!TurretAnimationMapCurrent(cod1TurretAnimationReceipt))goto done;
  before=*r;saved=next=cod1TurretAnimations[index];
  if(!isActor&&!r->actor.epoch){
-  /* A queued end-of-burst recovery can run between StopUseTurret and
-   * the gun's killanimscript cleanup. Only the live prone gun clock
-   * may finish that transition. It cannot attach, aim or fire here. */
+  /* A queued end-of-burst task can run between StopUseTurret and the
+   * gun's killanimscript cleanup. The prone gun plays recovery. The
+   * standing gun returns from fire to aim on the retained tree. */
   gunBody=g_entities[r->owner.slot];
   if(!TurretGunOnly(&saved,r,q.now_ms)||(saved.gunActive&&
      (saved.runtime!=q.animation.runtime_identity||saved.catalog!=q.catalog_identity)))goto done;
@@ -482,9 +482,20 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
    if(q.tree[0]||q.animation.tree[0]||q.animation.name[0]||q.animation.ordinal||
       q.animation.flags||q.weight_bits||q.blend_bits||q.rate_bits)goto done;
    if(saved.gunActive)memset(&next,0,sizeof(next));
-  }else if(!saved.gunActive||q.method!=GSC_ANIMATION_SET_KNOB_RESTART||
-           TurretAnimationClip(&q,r,0,epoch)!=2||!TurretAnimationAdvance(&next,q.now_ms)||
-           !TurretAnimationRestart(&q,&next,0,2))goto done;
+  }else{
+   char module[64];
+   if(!saved.gunActive||q.method!=GSC_ANIMATION_SET_KNOB_RESTART)goto done;
+   which=TurretAnimationClip(&q,r,0,epoch);
+   if(which!=2){
+    /* Only the default restart from the firing leaf, once. This
+     * never grants an actor lease, another shot or a new tree. */
+    if(which!=0||!TurretRecordModule(r,module,sizeof(module))||strcmp(module,"animscripts/mg42/stand")||
+       saved.gunNode[0].goalWeight||saved.gunNode[1].goalWeight!=1||saved.gunNode[2].goalWeight||
+       q.weight_bits!=UINT32_C(0x3f800000)||q.blend_bits!=UINT32_C(0x3e4ccccd)||
+       q.rate_bits!=UINT32_C(0x3f800000))goto done;
+   }
+   if(!TurretAnimationAdvance(&next,q.now_ms)||!TurretAnimationRestart(&q,&next,0,which))goto done;
+  }
   if(current(context)!=1||!TurretAnimationOpCurrent(epoch,op,q.now_ms)||
      !TurretAnimationBuffers(input,sizeof(*input),error,cap)||memcmp(input,&q,sizeof(q))||
      memcmp(&cod1TurretAnimations[index],&saved,sizeof(saved))||
