@@ -274,10 +274,18 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
    if(a->mapPath.kind||(a->mapPath.category!=1&&a->mapPath.category!=7)||
       a->defaults.allocation.cell0120!=4||a->pathPlanning||a->stationaryGoal||
       m->force250||m->resumed4)return 0;
-  }else if(m->currentSource!=GSC_MAP_PAIN||
-     a->mapPath.category!=4||a->mapPath.kind||a->defaults.allocation.cell0120!=1||
-     a->pathGraphReceipt||a->pathPlanning||C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)||
-     a->stationaryGoal||m->force250||m->resumed4)return 0;
+  }else{
+   /* The combat MAIN can still own the end of a stance transition
+    * when a blast has queued SET 6 on this very animation tick. Only
+    * an unmounted, stationary combat base can finish it here. */
+   if(m->currentSource==GSC_MAP_COMBAT){
+    if(a->turretMount.currentStack[0]!=2||m->timer28!=200||
+       a->defaults.allocation.cell0120!=3)return 0;
+   }else if(m->currentSource!=GSC_MAP_PAIN||a->defaults.allocation.cell0120!=1)return 0;
+   if(a->mapPath.category!=4||a->mapPath.kind||a->pathGraphReceipt||a->pathPlanning||
+      C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)||
+      a->stationaryGoal||m->force250||m->resumed4)return 0;
+  }
  }else if(f->done!=1)return 0;
  if(!a->spatial.linked||!e->r.linked||
     e->r.contents||e->clipmask||e->client||e->r.bmodel||e->physicsObject||e->neverFree||

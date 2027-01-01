@@ -146,19 +146,20 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEn
  /* The retained death MAIN can also wake between two other actors'
   * notes. A closed actor row does not imply a drained map clock. */
  const int death=source==GSC_MAP_DEATH;
- /* A fatal hit can leave a combat stance transition waiting for its
-  * final timed note. Only a drained clock can finish that pose here. */
+ /* A final combat stance note can wake in its own STEP or after the
+  * last row has drained. Do not borrow the STEP of a different actor. */
  const int complete=(death||source==GSC_MAP_PAIN||source==GSC_MAP_COMBAT)&&!partial&&!gscMapClockBucket&&
      gscFrameCursor.mapClock.next==gscFrameCursor.mapClock.count;
  /* Combat delegates the stance change to a member of its selected
   * MAIN family. Retain the same family check used on a closed prefix. */
- const int rootOnly=death||(complete&&source==GSC_MAP_PAIN)||partial;
+ const int rootOnly=death||(complete&&source==GSC_MAP_PAIN)||(partial&&source!=GSC_MAP_COMBAT);
  GscSessionTiming t;
  if(!entity||!value||!runtime||!catalog||!G_Cod1ScriptFrameEntered()||
     !gscVehicleFramesSelected||g_gametype.integer!=GT_SINGLE_PLAYER||
     gscTestMapEpoch!=b->bank.epoch||gscFrameCursor.nativeStage!=NATIVE_BEGIN||
     frame!=GscActorMethodFrame()||b->key.runtime!=runtime||b->key.catalog!=catalog||
-    (partial?(partial!=1||((source<1||source>3)&&source!=GSC_MAP_PAIN&&source!=GSC_MAP_DEATH)||
+    (partial?(partial!=1||((source<1||source>3)&&source!=GSC_MAP_PAIN&&
+              source!=GSC_MAP_DEATH&&source!=GSC_MAP_COMBAT)||
               !GscMapCurrentPoseRow(l,identity,frame)):
               !GscMapSteppedActor(l,identity,frame,complete,death))||memcmp(entity,&l->entity,sizeof(*entity))||
     !gsc_session_timing(gscTestSession,&t)||t.session_id!=gscTestId||!t.busy||t.has_error||

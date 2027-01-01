@@ -108,13 +108,17 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
   w->owners[0].lease.entity.slot=40;w->owners[2].lease.entity.slot=42;q->slot=41;
 #define PAIN_HERE pain(81,GSC_MAP_PAIN,1)
 #define DEATH_HERE pain(81,GSC_MAP_DEATH,1)
+#define COMBAT_HERE pain(81,GSC_MAP_COMBAT,1)
   assert(DEATH_HERE&&!pain(80,GSC_MAP_DEATH,1)&&!pain(88,GSC_MAP_DEATH,1));
   assert(!pain(81,GSC_MAP_DEATH,0)&&!pain(81,GSC_MAP_DEATH,2));
   assert(PAIN_HERE&&!pain(80,GSC_MAP_PAIN,1)&&!pain(88,GSC_MAP_PAIN,1));
-  assert(!pain(81,GSC_MAP_PAIN,0)&&!pain(81,GSC_MAP_PAIN,2)&&!pain(81,5,1));
+  assert(!pain(81,GSC_MAP_PAIN,0)&&!pain(81,GSC_MAP_PAIN,2)&&!pain(81,6,1));
+  assert(COMBAT_HERE&&!pain(80,GSC_MAP_COMBAT,1)&&!pain(88,GSC_MAP_COMBAT,1));
+  assert(!pain(81,GSC_MAP_COMBAT,0)&&!pain(81,GSC_MAP_COMBAT,2));
   for(int m=1;m<=3;++m)assert(pain(81,m,1)&&!pain(80,m,1)&&!pain(88,m,1));
 #define OPAQUE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
-   (x)=(y);assert(!PAIN_HERE&&!DEATH_HERE);memcpy(&(x),orig,sizeof(x));assert(PAIN_HERE&&DEATH_HERE);}while(0)
+   (x)=(y);assert(!PAIN_HERE&&!DEATH_HERE&&!COMBAT_HERE);memcpy(&(x),orig,sizeof(x)); \
+   assert(PAIN_HERE&&DEATH_HERE&&COMBAT_HERE);}while(0)
   OPAQUE(w->next,0);OPAQUE(w->next,3);OPAQUE(w->owners[0].lease.entity.slot,41);
   OPAQUE(w->owners[2].lease.entity.slot,41);OPAQUE(q->slot,40);OPAQUE(q->expected.identity,1234);
   OPAQUE(owner.lease.serial,102);OPAQUE(owner.lease.entity.generation,2);
@@ -122,10 +126,11 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
   OPAQUE(q->generation,11);OPAQUE(q->now,600);OPAQUE(q->gameFrame,12);
   OPAQUE(entered,0);OPAQUE(gscFrameCursor.nativeStage,1);OPAQUE(timing.busy,0);
   OPAQUE(timing.has_error,1);OPAQUE(timing.logical_ms,500);OPAQUE(timing.session_id,13);
-  w->owners[1].body=1;q->expected=w->owners[1];assert(!PAIN_HERE);
-  w->owners[1].body=0;q->expected=w->owners[1];assert(PAIN_HERE);
+  w->owners[1].body=1;q->expected=w->owners[1];assert(!PAIN_HERE&&!COMBAT_HERE);
+  w->owners[1].body=0;q->expected=w->owners[1];assert(PAIN_HERE&&COMBAT_HERE);
   *w=saved;
-  assert(!PAIN_HERE);
+  assert(!PAIN_HERE&&!COMBAT_HERE);
+#undef COMBAT_HERE
 #undef OPAQUE
 #undef DEATH_HERE
 #undef PAIN_HERE

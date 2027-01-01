@@ -151,7 +151,8 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t id,const GscEntityRe
  return poseOwned&&ActorLeaseValid(l)&&id==92&&G_Cod1EntitySameAllocation(r)&&v&&runtime==11&&
      catalog==23&&selection==93&&frame==10&&selected==9&&
      ((poseOwned==1&&!partial&&source==2)||(poseOwned==6&&partial&&source>=1&&source<=3)||(poseOwned==(partial?5:2)&&source==GSC_MAP_DEATH)||
-      (poseOwned==(partial?4:3)&&source==GSC_MAP_PAIN));
+      (poseOwned==(partial?4:3)&&source==GSC_MAP_PAIN)||
+      (poseOwned==7&&partial==1&&source==GSC_MAP_COMBAT));
 }
 enum{FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0};
 static int cod1NormalRecords[1];
@@ -256,6 +257,24 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
     DENY_POSE(f->frame,11);DENY_POSE(f->count,1);DENY_POSE(poseOwned,3);
    }
   }
+  *a=combat;a->turretMount.currentStack[0]=2;
+  m->currentSource=a->mapPath.source=GSC_MAP_COMBAT;
+  m->nativeClass268=a->mapPath.kind=0;m->timer28=200;
+  a->mapPath.category=4;a->defaults.allocation.cell0120=3;
+  strcpy(v.string,"stand");poseOwned=7;
+  assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
+  strcpy(v.string,"crouch");
+  DENY_POSE(a->turretMount.currentStack[0],1);DENY_POSE(a->combat.active,0);
+  DENY_POSE(a->combat.receipt,a->goalGraphReceipt+1);DENY_POSE(a->mapPath.goal,0);
+  DENY_POSE(a->critical.command_count,0);DENY_POSE(a->critical.commands[0].state,7);
+  DENY_POSE(a->defaults.allocation.cell0120,4);DENY_POSE(m->timer28,202);
+  DENY_POSE(a->mapPath.category,7);DENY_POSE(a->mapPath.kind,1);
+  DENY_POSE(a->defaults.pathWords[0x380/4],1u);DENY_POSE(a->defaults.pathWords[0x380/4],0x10000u);
+  DENY_POSE(a->stationaryGoal,1);DENY_POSE(a->pathPlanning,1);DENY_POSE(a->pathGraphReceipt,1);
+  DENY_POSE(f->done,1);DENY_POSE(f->nextNote,1);DENY_POSE(f->count,1);DENY_POSE(f->frame,11);
+  DENY_POSE(m->lastSelectionFrame,8);DENY_POSE(m->selectionSerial,94);DENY_POSE(poseOwned,3);
+  assert(!strcmp(a->scriptStrings.pose,"stand")&&WRITE_POSE);
+  puts("PASS interrupted combat stance while SET 6 is pending on the current STEP");
   f->done=1;f->open=0;
   poseOwned=1;*a=combat;
   puts("PASS pending pain note on bases 1, 2 and 4, owner and pose guards");
