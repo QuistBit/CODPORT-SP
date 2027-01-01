@@ -293,6 +293,12 @@ static int TurretTurnDecide(C1TMapTurn*t,c1ttState_t*s,C1TGunTurn*g){
    if(lost)TurretTurnClear(s);
   }
  }
+#ifdef COD1_TURRET_WEAPON
+ if(!t->scriptCurrent&&r->actor.epoch&&!r->actor.slot){
+  TurretTurnClear(s);
+  return TurretPlayerAim(t->live,s);
+ }
+#endif
  if((s->flags&3u)==2u)return TurretTurnAutomatic(t,s);
  if(r->actor.epoch)return TurretGunnerDecide(t,s,g);
  if(s->flags&1u)return TurretTurnSteer(r,s,r->restPitch,0,0);
@@ -438,7 +444,13 @@ int G_Cod1TurretPlacedTurn(gentity_t*e){
  m=cod1TurretMasks+(r-cod1Turrets);
  if(m->valid&&!G_Cod1TurretInitialMaskCurrent(&ref))m->valid=0;
  first=r->handler==13;
+#ifdef COD1_TURRET_WEAPON
+ if(!first&&!TurretPlayerKey(r))return 0;
+#endif
  ok=TurretPlacedDue(r,next,handler);
  TurretIdleAdvance(m,r,&ref,first,ok);
+#ifdef COD1_TURRET_WEAPON
+ if(ok&&!first&&r->actor.epoch&&!r->actor.slot)ok=TurretPlayerFire(r);
+#endif
  return ok;
 }

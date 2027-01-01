@@ -66,6 +66,7 @@ static int RuntimeActorDeleteEntry(const GscEntityRef*,const cod1ActorLease_t*);
 static int RuntimeActorDeleteQuiesce(const GscEntityRef*,const cod1ActorLease_t*,int(*)(void*),void*);
 static void StartOriginResourcesReset(void);
 static void TurretReset(void);
+static void TurretPlayerRetire(const GscEntityRef*);
 static int TurretActorPublisherPrivate(const void *,size_t);
 static int ActorUnmountedPublisherPrivate(const void *,size_t);
 static int ActorUnmountedTagPrivate(const void *,size_t);
@@ -412,6 +413,7 @@ void G_Cod1EntityBorn( gentity_t *ent ) {
     if(!BodyAllocationRetire(&previous)){G_Error("body model release refused before birth");return;}
     if(cod1EntityEpoch!=previous.epoch||cod1EntityGeneration[slot]!=previous.generation)return;
     if(!BodyAllocationDetach(&previous)){G_Error("body membership refused before birth");return;}
+    TurretPlayerRetire(&previous);
     ActorRetireEntity( &previous );
     AmmoCandidateRetire( &previous );
     NativeStaticDetachAndRetire(&previous);
@@ -464,6 +466,7 @@ int G_Cod1EntityFree( const GscEntityRef *input ) {
        g_entities[entity.slot].neverFree)return 0;
     ActorMotionStopOwner(&entity);
     if(!G_Cod1EntitySameAllocation(&entity))return 0;
+    TurretPlayerRetire(&entity);
     ActorRetireEntity( &entity );
     AmmoCandidateRetire( &entity );
     NativeStaticDetachAndRetire(&entity);

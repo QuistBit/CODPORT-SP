@@ -4077,6 +4077,56 @@ void PM_UpdateLean( playerState_t *ps, usercmd_t *cmd, pmove_t *tpm ) {
 
 
 
+/* The mounted gun owns movement and fire. The server refreshes this
+ * lease from the live placement. Prediction gets its limits on entry. */
+static struct {
+    int gun;
+    float center[2],lo[2],hi[2];
+} cod1TurretArc;
+
+void PM_Cod1TurretArc(int gun,const float *center,const float *minimum,const float *maximum){
+    int i;
+    cod1TurretArc.gun=0;
+    if(gun<=0||gun>=ENTITYNUM_WORLD||!center||!minimum||!maximum)return;
+    for(i=0;i<2;++i){
+        if(!(center[i]>=-3600.0f&&center[i]<=3600.0f&&
+             minimum[i]>=-360.0f&&minimum[i]<=0.0f&&
+             maximum[i]>=0.0f&&maximum[i]<=360.0f))return;
+        cod1TurretArc.center[i]=center[i];
+        cod1TurretArc.lo[i]=minimum[i];
+        cod1TurretArc.hi[i]=maximum[i];
+    }
+    cod1TurretArc.gun=gun;
+}
+
+static void PM_Cod1TurretClamp(playerState_t *ps,const usercmd_t *cmd){
+    int i;
+    for(i=0;i<2;++i){
+        float delta=AngleSubtract(ps->viewangles[i],cod1TurretArc.center[i]);
+        if(delta<cod1TurretArc.lo[i])delta=cod1TurretArc.lo[i];
+        else if(delta>cod1TurretArc.hi[i])delta=cod1TurretArc.hi[i];
+        else continue;
+        ps->viewangles[i]=AngleSubtract(cod1TurretArc.center[i]+delta,0.0f);
+        ps->delta_angles[i]=(short)((unsigned)ANGLE2SHORT(ps->viewangles[i])-(unsigned)cmd->angles[i]);
+    }
+}
+
+/* Only the movement copy is filtered. GAME reads the original attack
+ * button for the placed gun, and activation still releases the player. */
+static void PM_Cod1TurretInput(pmove_t *m){
+    playerState_t *ps=m->ps;
+    m->cmd.buttons&=BUTTON_TALK|BUTTON_ACTIVATE;
+    m->cmd.wbuttons&=WBUTTON_COD1_STANCE;
+    m->cmd.forwardmove=m->cmd.rightmove=m->cmd.upmove=0;
+    m->cmd.wolfkick=m->cmd.cod1StanceTemporary=0;
+    m->cmd.weapon=ps->weapon;
+    if(ps->pm_flags&PMF_COD1_PRONE)m->cmd.wbuttons|=WBUTTON_COD1_PRONE;
+    else if(ps->pm_flags&PMF_DUCKED)m->cmd.upmove=-127;
+    ps->leanf=0;
+    ps->stats[STAT_COD1_ADS]=ps->stats[STAT_COD1_ADS_REMAINDER]=0;
+    ps->stats[STAT_COD1_EDGES]&=~(CW_ADS_RISING|CW_ADS_REQUESTED|CW_EDGE_ATTACK|CW_EDGE_MODE|CW_EDGE_MELEE|CW_PRONE_LOCK);
+}
+
 /*
 ================
 PM_UpdateViewAngles
@@ -4102,6 +4152,8 @@ void PM_UpdateViewAngles( playerState_t *ps, usercmd_t *cmd, void( trace ) ( tra
 		return;     // no view changes at all
 	}
 
+    if((ps->stats[STAT_COD1_MODE]&COD1_TURRET_WEAPON)&&
+       (!cod1TurretArc.gun||cod1TurretArc.gun!=ps->viewlocked_entNum))return;
 	// circularly clamp the angles with deltas
 	for ( i = 0 ; i < 3 ; i++ ) {
 		temp = (short)((unsigned int)cmd->angles[i] + (unsigned int)ps->delta_angles[i]);
@@ -4117,6 +4169,10 @@ void PM_UpdateViewAngles( playerState_t *ps, usercmd_t *cmd, void( trace ) ( tra
 		}
 		ps->viewangles[i] = SHORT2ANGLE( temp );
 	}
+    if(ps->stats[STAT_COD1_MODE]&COD1_TURRET_WEAPON){
+        PM_Cod1TurretClamp(ps,cmd);
+        return;
+    }
 	BG_Cod1PronePitchClamp(ps, cmd);
 
 
@@ -4431,6 +4487,8 @@ void PmoveSingle( pmove_t *pmove ) {
 	int cod1WasProne;
 
 	isDummy = ( ( pmove->ps->eFlags & EF_DUMMY_PMOVE ) != 0 );
+    if(!isDummy&&(pmove->ps->stats[STAT_COD1_MODE]&COD1_TURRET_WEAPON))
+        PM_Cod1TurretInput(pmove);
 	// done.
 
 	if ( !isDummy ) {
@@ -4633,6 +4691,13 @@ void PmoveSingle( pmove_t *pmove ) {
 	// set groundentity
 	PM_GroundTrace();
 	PM_Cod1PronePitchAdvance();
+    if(!isDummy&&pm->ps->pm_type==PM_NORMAL&&(pm->ps->stats[STAT_COD1_MODE]&COD1_TURRET_WEAPON)){
+        /* Retain bounds, stance and ground checks, including loss of
+         * support. Never queue a second shot from the carried weapon. */
+        VectorClear(pm->ps->velocity);
+        PM_DropTimers();
+        return;
+    }
 
 	if ( pm->ps->pm_type == PM_DEAD ) {
 		PM_DeadMove();

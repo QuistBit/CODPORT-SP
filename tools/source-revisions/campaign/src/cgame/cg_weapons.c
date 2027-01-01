@@ -2694,7 +2694,8 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 
     if (cg_renderTestActive && CG_RenderTestFirstPerson()) return;
 
-    if (ps->cod1LinkMode && (ps->stats[STAT_COD1_MODE] & COD1_VEHICLE_WEAPON)) {
+    if ((ps->stats[STAT_COD1_MODE] & COD1_TURRET_WEAPON) ||
+        (ps->cod1LinkMode && (ps->stats[STAT_COD1_MODE] & COD1_VEHICLE_WEAPON))) {
         CG_Cod1ResetSway();
         return;
     }

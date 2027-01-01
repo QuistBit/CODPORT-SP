@@ -42,6 +42,9 @@ static int TurretMountOccupantLease(const GscEntityRef*ref,cod1ActorLease_t*l){
 }
 static int TurretMountOwnerCurrent(C1TRecord*r,int now,GscEntityRef*outActor){
  cod1ActorLease_t lease;cod1ActorTurretMount_t*m;gentity_t*a,*g;
+#ifdef COD1_TURRET_WEAPON
+ if(r&&r->actor.epoch&&!r->actor.slot)return TurretPlayerOwnerCurrent(r,now,outActor);
+#endif
  if(!r||!outActor||now!=level.time||!cod1EntityReady||level.spawning||level.restarted||!G_Cod1EntitySameAllocation(&r->owner)||!TurretMountOccupantLease(&r->actor,&lease))return 0;
  m=&cod1Actors[lease.actorIndex].turretMount;if(!m->mounted||m->currentTop!=0||m->currentStack[0]!=3||!ActorRefEqual(&m->occupiedGun,&r->owner)||!ActorRefEqual(&m->requestedGun,&r->owner))return 0;
  a=&g_entities[lease.entity.slot];g=&g_entities[r->owner.slot];

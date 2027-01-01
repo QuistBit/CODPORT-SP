@@ -201,6 +201,7 @@ ITEMS = r"""
 #define BodyAllocationRetire(r) 1
 #define ActorMotionStopOwner(r) ((void)0)
 #define ActorRetireEntity(r) ((void)0)
+#define TurretPlayerRetire(r) ((void)0)
 #define AmmoCandidateRetire(r) ((void)0)
 #define NativeStaticDetachAndRetire(r) ((void)0)
 #define G_Cod1ItemLifecyclePreparedFreeGuard(r) 1

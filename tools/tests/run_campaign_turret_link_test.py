@@ -122,6 +122,10 @@ static int TurretMountOccupantLease(const GscEntityRef*ref,cod1ActorLease_t*leas
 #define G_Cod1ActorPresenceRead(r,a,b,n) (*(a)=cod1ActorByEntity[(r)->slot],1)
 #define Q_stricmp _stricmp
 #define ActorRefEqual(a,b) EntityLinkSame(a,b)
+/* Only an NPC participates in the link transactions in this fixture. */
+static int TurretPlayerOwnerCurrent(C1TRecord*r,int now,GscEntityRef*out){
+ assert(0);return 0;
+}
 @FIND@
 @BODYCLASS@
 @OWNER@

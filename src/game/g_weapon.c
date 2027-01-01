@@ -872,16 +872,17 @@ void Bullet_Fire( gentity_t *ent, float spread, int damage ) {
 extern int G_Cod1PlayerDamageTriggers(const GscEntityRef*,const vec3_t,const vec3_t,int,int);
 /* 48BD0 takes its direction from the fire parameters and uses the spread
  * endpoint for the ray. A penetrating rifle keeps both for the next trace. */
-static int G_Cod1PlayerLocationShot(gentity_t*attacker,const vec3_t start,const vec3_t end,
-                                   int rifle,int*damage,vec3_t segment,trace_t*terminal){
+static int Cod1PlayerLocationRay(gentity_t*attacker,const vec3_t start,const vec3_t end,
+                                 const vec3_t aim,int weapon,int rifle,int*damage,
+                                 vec3_t segment,trace_t*terminal){
     cod1LocationTraceRequest_t q;
     GscEntityRef player;
     vec3_t direction;
-    int depth,now=level.time,weapon=attacker->client->ps.weapon;
+    int depth,now=level.time;
     C1BulletWindows windows={0};
     if(!G_Cod1EntityCapture(attacker,&player))return -1;
     C1B14TraceRequest(&q,attacker->s.number,rifle,start,end);
-    VectorCopy(forward,direction);
+    VectorCopy(aim,direction);
     for(depth=0;depth<=12;depth++){
         cod1LocationTraceResult_t hit={0};
         int through;
@@ -936,6 +937,50 @@ static int G_Cod1PlayerLocationShot(gentity_t*attacker,const vec3_t start,const 
     G_Printf("[player ray] recursion limit tick=%d\n",now);
     return 2;
 }
+static int G_Cod1PlayerLocationShot(gentity_t*attacker,const vec3_t start,const vec3_t end,
+                                   int rifle,int*damage,vec3_t segment,trace_t*terminal){
+    return Cod1PlayerLocationRay(attacker,start,end,forward,attacker->client->ps.weapon,
+                                 rifle,damage,segment,terminal);
+}
+#ifdef COD1_TURRET_WEAPON
+#include "bg_cod1_turret_shot_packet.h"
+/* A player manning a placed gun uses the normal player hit path. Keep
+ * the held rifle's weapon, aim globals and ammunition untouched. */
+int G_Cod1TurretPlayerRay(const GscEntityRef*player,const GscEntityRef*gun,
+                          const vec3_t start,const vec3_t end,const vec3_t aim,int rifle,int damage){
+    trace_t tr;
+    vec3_t segment,direction;
+    int status,now=level.time;
+    GscEntityRef target={0};
+    gentity_t*other;
+    if(!player||player->slot||!gun||!gun->slot||gun->slot>=ENTITYNUM_WORLD||
+       !G_Cod1EntitySameAllocation(player)||!G_Cod1EntitySameAllocation(gun)||
+       !g_entities->client||g_entities->r.ownerNum!=(int)gun->slot||
+       !(g_entities->client->ps.stats[STAT_COD1_MODE]&COD1_TURRET_WEAPON)||
+       !G_Cod1ActorShotActive()||damage<=0)return 0;
+    VectorCopy(aim,direction);
+    status=Cod1PlayerLocationRay(g_entities,start,end,direction,C1TS_WEAPON_CLASS,rifle,&damage,segment,&tr);
+    if(status<0||now!=level.time||!G_Cod1EntitySameAllocation(player)||
+       !G_Cod1EntitySameAllocation(gun))return 0;
+    if(status==2||tr.fraction>=1||tr.entityNum==ENTITYNUM_NONE)return 1;
+    other=g_entities+tr.entityNum;
+    if(tr.entityNum!=ENTITYNUM_WORLD&&!G_Cod1EntityCapture(other,&target))return 0;
+    if(!(tr.surfaceFlags&SURF_NOIMPACT)){
+        gentity_t*impact=G_TempEntity(tr.endpos,EV_COD1_TURRET_IMPACT);
+        if(!impact||level.time!=now||!G_Cod1EntitySameAllocation(player)||
+           !G_Cod1EntitySameAllocation(gun)||(target.epoch&&!G_Cod1EntitySameAllocation(&target)))return 0;
+        CI_WriteEvent(&impact->s,&tr,tr.endpos,segment,end,C1TS_WEAPON_CLASS,rifle);
+        impact->s.otherEntityNum=(int)gun->slot;
+        if(target.epoch){
+            impact->s.time2|=CI_NOMARKS;
+            impact->s.otherEntityNum2=tr.entityNum;
+        }
+    }
+    if(target.epoch&&other->takedamage)
+        G_Damage(other,g_entities+gun->slot,g_entities,direction,tr.endpos,damage,DAMAGE_NO_ARMOR,MOD_MACHINEGUN);
+    return 1;
+}
+#endif
 #endif
 
 /*

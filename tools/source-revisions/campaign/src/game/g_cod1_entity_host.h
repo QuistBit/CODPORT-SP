@@ -71,6 +71,9 @@ int G_Cod1EntityLinkBrushFrame(gentity_t*);
 void G_Cod1EntityLinkPlayerBorn(const GscEntityRef *);
 int G_Cod1EntityLinkPlayerBound(const GscEntityRef *);
 uint64_t G_Cod1PassengerVehicleLink(const GscEntityRef *,GscEntityRef *);
+int G_Cod1TurretUseKey(const GscEntityRef *player,const GscEntityRef *target,int post);
+int G_Cod1TurretUsePoint(const GscEntityRef *target,float out[3]);
+int G_Cod1TurretPlayerView(const GscEntityRef *player,float center[3],float minimum[2],float maximum[2]);
 int G_Cod1PlayerLinkSerialCurrent(const GscEntityRef *,uint64_t);
 uint64_t G_Cod1VehicleSeatBinding(const GscEntityRef *,const GscEntityRef *,const GscTreeModel *,int);
 int G_Cod1EntityLinkPlayerVisit(const GscEntityRef *,uint64_t,

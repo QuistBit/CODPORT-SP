@@ -47,6 +47,34 @@ extern void trap_Cod1SetCullDist(float distance);
 #include "cg_cod1_loaded_caption.inc"
 #include "cg_cod1_loop_sound.inc"
 #include "cg_cod1_script_weapon.inc"
+#ifdef COD1_TURRET_WEAPON
+/* Reliable commands precede the matching snapshot. Input is still gated
+ * by the mounted bit and the gun number in that snapshot. */
+static void CG_Cod1TurretArc(void){
+    float center[2],minimum[2],maximum[2];
+    char arg[40],*end;
+    int gun=0,i;
+    if(!cgs.cod1MapEntities||cgs.gametype!=GT_SINGLE_PLAYER)return;
+    PM_Cod1TurretArc(ENTITYNUM_NONE,NULL,NULL,NULL);
+    if(trap_Argc()!=8)return;
+    trap_Argv(1,arg,sizeof(arg));
+    for(i=0;arg[i];++i){
+        if(arg[i]<'0'||arg[i]>'9'||i>=5)return;
+        gun=gun*10+(arg[i]-'0');
+    }
+    if(gun<=0||gun>=ENTITYNUM_WORLD)return;
+    for(i=0;i<6;++i){
+        double value;
+        trap_Argv(i+2,arg,sizeof(arg));
+        value=strtod(arg,&end);
+        if(end==arg||*end||!(value>=-3600.0&&value<=3600.0))return;
+        if(i<2)center[i]=(float)value;
+        else if(i&1)maximum[(i-2)/2]=(float)value;
+        else minimum[(i-2)/2]=(float)value;
+    }
+    PM_Cod1TurretArc(gun,center,minimum,maximum);
+}
+#endif
 #include "cg_cod1_script_fx.inc"
 #include "cg_cod1_debug_text.inc"
 #include "cg_cod1_debug_line.inc"
@@ -1050,6 +1078,9 @@ static void CG_ServerCommand( void ) {
 
     if(!strcmp(cmd,"reverb")) {CG_Cod1ReverbCommand();return;}
     if(!strcmp(cmd,"cod1scriptweapon")) {CG_Cod1ScriptWeaponCommand();return;}
+#ifdef COD1_TURRET_WEAPON
+    if(!strcmp(cmd,"cod1turretview")) {CG_Cod1TurretArc();return;}
+#endif
     if(!strcmp(cmd,COD1_SCRIPT_HUD_COMMAND)) {CG_Cod1HudElementsCommand();return;}
 
     if(CG_Cod1FxDispatch(cmd,&debugTextLease,&debugLineLease))return;

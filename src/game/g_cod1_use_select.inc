@@ -22,6 +22,9 @@ static int cod1UseDiagnosticCount;
 
 static int G_Cod1UsePlayerEligible(const gentity_t *player);
 extern int G_Cod1VehicleUseKey(const GscEntityRef *, const GscEntityRef *, int);
+extern int G_Cod1TurretUseKey(const GscEntityRef *, const GscEntityRef *, int);
+extern int G_Cod1TurretUsePoint(const GscEntityRef *, float [3]);
+typedef int (*Cod1MountKey)(const GscEntityRef *, const GscEntityRef *, int);
 
 static int G_Cod1UseFiniteVector(const vec3_t vector) {
     int i;
@@ -188,7 +191,8 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
     const char *reason = "refused: stale selection";
     float bestScore = 1.0e30f, bestDistance = 1.0e30f, itemScore;
     int i, axis, best = ENTITYNUM_NONE, candidates = 0, result = 1;
-    int retainHint = 0, bestIsItem = 0, bestIsVehicle = 0;
+    int retainHint = 0, bestIsItem = 0;
+    Cod1MountKey bestMount = NULL;
     /* A trap may synchronously reenter. It cannot replace the outer borrowed
      * snapshot, clear its hint, or produce a second activation. */
     if (cod1UseSelection) return 1;
@@ -216,6 +220,12 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         goto done;
     }
     selection.checkGameplay = 1;
+    if (player->r.ownerNum != ENTITYNUM_NONE && G_Cod1TurretUseKey(&selection.player, NULL, 0)) {
+        if (!hint && G_Cod1UseSelectionCurrent(player))
+            G_Cod1TurretUseKey(&selection.player, NULL, 1);
+        cod1UseSelection = NULL;
+        return 1;
+    }
     if (player->r.ownerNum != ENTITYNUM_NONE && G_Cod1VehicleUseKey(&selection.player, NULL, 0)) {
         if (!hint && G_Cod1UseSelectionCurrent(player))
             G_Cod1VehicleUseKey(&selection.player, NULL, 1);
@@ -273,17 +283,18 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
     for (i = 0; i < selection.count; ++i) {
         gentity_t *target = &g_entities[i];
         trace_t targetTrace;
-        vec3_t center, direction, boundsMin, boundsMax;
+        vec3_t center, direction, boundsMin, boundsMax, gunBase, gunPoint;
         float distance, cosine, score;
-        int vehicle = 0;
+        Cod1MountKey mount = NULL;
         if (!selection.refs[i].epoch) continue;
         if (!G_Cod1TriggerUseEligible(target)) {
-            /* A vehicle's campaign USE channel is separate from the
-             * collision triggers. Preserve item and trigger priority. */
-            if (bestIsItem || !(target->r.contents & 0x200000) || !target->classname ||
-                strcmp(target->classname, "script_vehicle") ||
-                !G_Cod1VehicleUseKey(&selection.player, &selection.refs[i], 0)) continue;
-            vehicle = 1;
+            /* A placed gun has a native use mask even when it has no
+             * collision contents. Its owner checks the mask and rear arc. */
+            if (bestIsItem || !target->classname) continue;
+            if (!strcmp(target->classname, "misc_turret")) mount = G_Cod1TurretUseKey;
+            else if ((target->r.contents & 0x200000) && !strcmp(target->classname, "script_vehicle"))
+                mount = G_Cod1VehicleUseKey;
+            if (!mount || !mount(&selection.player, &selection.refs[i], 0)) continue;
         }
         if (!G_Cod1UseFiniteVector(target->r.absmin) ||
             !G_Cod1UseFiniteVector(target->r.absmax)) {
@@ -300,7 +311,10 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         VectorCopy(target->r.absmax, boundsMax);
         for (axis = 0; axis < 3; ++axis)
             center[axis] = 0.5f * boundsMin[axis] + 0.5f * boundsMax[axis];
-        if (vehicle) {
+        if (mount == G_Cod1TurretUseKey) {
+            VectorCopy(target->r.currentOrigin, gunBase);
+            if (!G_Cod1TurretUsePoint(&selection.refs[i], center)) continue;
+        } else if (mount == G_Cod1VehicleUseKey) {
             /* The elevated end of a long barrel can put the box centre
              * far from the carriage. Aim at the hull axis at eye height. */
             VectorCopy(target->r.currentOrigin, center);
@@ -320,14 +334,19 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         ++candidates;
         /* Retail's integer score comparator leaves sub-unit ties unspecified.
          * Keep an exact-score lower-slot tie for deterministic port behavior. */
-        if (vehicle && best != ENTITYNUM_NONE && !bestIsVehicle) continue;
-        if ((!bestIsVehicle || vehicle) && (score > bestScore || (score == bestScore && i >= best))) continue;
+        if (mount && best != ENTITYNUM_NONE && !bestMount) continue;
+        if ((!bestMount || mount) && (score > bestScore || (score == bestScore && i >= best))) continue;
         trap_Trace(&targetTrace, eye, NULL, NULL, center, player->s.number,
             CONTENTS_SOLID | CONTENTS_BODY | CONTENTS_CORPSE);
         if (!G_Cod1UseSelectionCurrent(player)) goto done;
-        if (!(vehicle ? G_Cod1VehicleUseKey(&selection.player, &selection.refs[i], 0) :
+        if (!(mount ? mount(&selection.player, &selection.refs[i], 0) :
               G_Cod1TriggerUseEligible(target)) || !G_Cod1UseTraceValid(&targetTrace) ||
-            (vehicle && (target->r.currentOrigin[0] != center[0] || target->r.currentOrigin[1] != center[1]))) {
+            (mount == G_Cod1VehicleUseKey &&
+             (target->r.currentOrigin[0] != center[0] || target->r.currentOrigin[1] != center[1])) ||
+            (mount == G_Cod1TurretUseKey &&
+             (memcmp(target->r.currentOrigin, gunBase, sizeof(gunBase)) ||
+              !G_Cod1TurretUsePoint(&selection.refs[i], gunPoint) ||
+              memcmp(gunPoint, center, sizeof(gunPoint))))) {
             reason = "refused: changed or malformed use trace";
             goto done;
         }
@@ -342,7 +361,7 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         bestScore = score;
         bestDistance = distance;
         bestIsItem = 0;
-        bestIsVehicle = vehicle;
+        bestMount = mount;
         G_Cod1UseWatchBounds(&selection, target);
         bestTrace = targetTrace;
         /* A clear center LOS has ENTITYNUM_NONE; retain the selected entity
@@ -384,8 +403,9 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         goto done;
     }
     if (G_Cod1UseLegacyHit(&first) &&
-        !(bestIsVehicle && (first.entityNum == best ||
-          (g_entities[first.entityNum].classname && !strcmp(g_entities[first.entityNum].classname, "trigger_damage")))) &&
+        !(bestMount && first.entityNum == best) &&
+        !(bestMount == G_Cod1VehicleUseKey && g_entities[first.entityNum].classname &&
+          !strcmp(g_entities[first.entityNum].classname, "trigger_damage")) &&
         (first.startsolid || first.allsolid || 96.0f * first.fraction <= bestDistance)) {
         reason = "legacy: direct target priority";
         result = 0;
@@ -397,8 +417,8 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         reason = retainHint ? "selected: native pickup" : "refused: unavailable pickup";
         goto done;
     }
-    if (bestIsVehicle) {
-        if (!G_Cod1VehicleUseKey(&selection.player, &selection.refs[best], !hint)) goto done;
+    if (bestMount) {
+        if (!bestMount(&selection.player, &selection.refs[best], !hint)) goto done;
         if (hint) {
             player->client->ps.serverCursorHint = HINT_ACTIVATE;
             player->client->ps.serverCursorHintVal = COD1_HINT_USE_VALUE;

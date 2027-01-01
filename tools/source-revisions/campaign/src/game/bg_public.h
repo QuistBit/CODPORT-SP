@@ -364,6 +364,7 @@ typedef struct {
 
 // if a full pmove isn't done on the client, you can just update the angles
 void PM_UpdateViewAngles( playerState_t * ps, usercmd_t * cmd, void( trace ) ( trace_t * results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentMask ) );
+void PM_Cod1TurretArc( int gun, const float *center, const float *minimum, const float *maximum );
 int Pmove( pmove_t *pmove );
 
 //===================================================================================
@@ -397,6 +398,8 @@ typedef enum {
 /* STAT_COD1_MODE bit 14 is set only while a linked driver owns a gun.
  * The vehicle consumes the unmodified command, including BUTTON_ATTACK. */
 #define COD1_VEHICLE_WEAPON (1 << 14)
+/* Bit 7 is separate from fire modes, stance, lean and linked vehicles. */
+#define COD1_TURRET_WEAPON (1 << 7)
 
 // player_state->persistant[] indexes
 // these fields are the only part of player_state that isn't

@@ -32,6 +32,7 @@ If you have questions concerning this license or the applicable additional terms
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "bg_cod1_stance.h"
 #include "bg_cod1_combat.h"
+#include "g_cod1_entity_host.h"
 extern int G_Cod1GscNativeCampaignActive(void);
 #endif
 #include "g_cod1_player_body_angles.inc"
@@ -1161,6 +1162,13 @@ void ClientThink_real( gentity_t *ent ) {
     }
     cod1PreMoveTime=pm.ps->commandTime;
     G_Cod1FrozenBounds(&pm,ent);
+    if(pm.ps->stats[STAT_COD1_MODE]&COD1_TURRET_WEAPON){
+        GscEntityRef ref;
+        float center[3],minimum[2],maximum[2];
+        if(G_Cod1EntityCapture(ent,&ref)&&G_Cod1TurretPlayerView(&ref,center,minimum,maximum))
+            PM_Cod1TurretArc(pm.ps->viewlocked_entNum,center,minimum,maximum);
+        else PM_Cod1TurretArc(ENTITYNUM_NONE,NULL,NULL,NULL);
+    }
 #endif
 	monsterslick = Pmove( &pm );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP

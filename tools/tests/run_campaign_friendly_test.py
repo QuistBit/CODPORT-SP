@@ -135,6 +135,19 @@ static trace_t firstUse,bodyUse;
 static int bodyTraces,replaceBody;
 static int pickupCalls,brushCalls,legacyCalls,replaceOnTrace;
 static int vehicleReady,vehicleTrace,vehicleKeys,vehicleExit;
+static int turretReady,turretKeys,turretExit;
+static float turretLift;
+int G_Cod1TurretUsePoint(const GscEntityRef*r,float point[3]){
+ assert(r->slot==4&&G_Cod1EntitySameAllocation(r));
+ VectorCopy(g_entities[4].r.currentOrigin,point);point[2]+=turretLift;
+ return turretLift>=0;
+}
+int G_Cod1TurretUseKey(const GscEntityRef*p,const GscEntityRef*r,int post){
+ assert(ActorRefEqual(p,&player.entity));
+ if(r){assert(r->slot==4&&G_Cod1EntitySameAllocation(r));if(!turretReady)return 0;}
+ else if(!turretExit)return 0;
+ turretKeys+=post;return 1;
+}
 int G_Cod1VehicleUseKey(const GscEntityRef*p,const GscEntityRef*r,int post){
  assert(ActorRefEqual(p,&player.entity));
  if(!r){
@@ -159,7 +172,7 @@ int G_Cod1EntitySameAllocation(const GscEntityRef*r){
  return r->epoch&&r->slot<8&&G_Cod1EntityCapture(g_entities+r->slot,&live)&&ActorRefEqual(&live,r);
 }
 int G_Cod1TriggerUseEligible(const gentity_t*t){
- return t==g_entities+6&&t->inuse&&(!t->classname||strcmp(t->classname,"trigger_damage"));
+ return t==g_entities+6&&t->inuse&&(!t->classname||!strcmp(t->classname,"trigger_use"));
 }
 static void useBrush(gentity_t*t,gentity_t*other,gentity_t*who){
  assert(t==g_entities+6&&other==g_entities&&who==other);brushCalls++;
@@ -200,6 +213,10 @@ void trap_Trace(trace_t*out,const vec3_t start,const vec3_t mins,const vec3_t ma
    if(vehicleTrace==5)vehicleReady=0;
    if(vehicleTrace==6)out->fraction=NAN;
    if(vehicleTrace==7)ally.entity.generation++;
+   if(vehicleTrace==8)g_entities[4].r.currentOrigin[2]++;
+   if(vehicleTrace==9)turretReady=0;
+   if(vehicleTrace==10)turretLift++;
+   if(vehicleTrace==11)turretLift=-1;
   }
  }
 }
@@ -456,6 +473,36 @@ static void activate(void){
  p->r.ownerNum=4;vehicleExit=1;
  G_Cod1UseSelect(p,qtrue);assert(vehicleKeys==1);
  Cmd_Activate_f(p);assert(vehicleKeys==2);
+ /* Native emplacements can be non-solid. Passive volumes do not mask
+  * the key, but a wall, body, lost owner or moved gun must reject it. */
+ p->r.ownerNum=ENTITYNUM_NONE;vehicleExit=0;
+ vehicle->classname="misc_turret";vehicle->r.contents=0;
+ VectorSet(vehicle->r.currentOrigin,50,0,60);
+ VectorSet(vehicle->r.absmin,49,-1,59);VectorSet(vehicle->r.absmax,51,1,61);
+ brush->classname="trigger_multiple";
+ Cmd_Activate_f(p);assert(!turretKeys);
+ turretReady=1;
+ /* The bipod base sits below cover. The visible sight is at eye level. */
+ vehicle->r.currentOrigin[2]=48;turretLift=-1;
+ Cmd_Activate_f(p);assert(!turretKeys);
+ turretLift=12;
+ assert(G_Cod1UseSelect(p,qtrue)&&client.ps.serverCursorHint==HINT_ACTIVATE);
+ assert(client.ps.serverCursorHintTrace.entityNum==4&&!turretKeys);
+ for(vehicleTrace=1;vehicleTrace<=11;vehicleTrace++){
+  if(vehicleTrace==5)continue;
+  Cmd_Activate_f(p);assert(!turretKeys);
+  if(vehicleTrace==7)ally.entity.generation--;
+  VectorSet(vehicle->r.currentOrigin,50,0,48);turretLift=12;
+  vehicle->r.absmax[2]=61;turretReady=1;
+ }
+ vehicleTrace=0;
+ vehicle->r.currentOrigin[0]=73;Cmd_Activate_f(p);
+ vehicle->r.currentOrigin[0]=-50;Cmd_Activate_f(p);
+ vehicle->r.currentOrigin[0]=50;assert(!turretKeys);
+ Cmd_Activate_f(p);assert(turretKeys==1);
+ p->r.ownerNum=4;turretExit=1;
+ G_Cod1UseSelect(p,qtrue);assert(turretKeys==1);
+ Cmd_Activate_f(p);assert(turretKeys==2&&vehicleKeys==2);
 }
 int main(void){
  cod1ActorRecord_t*a=cod1Actors;

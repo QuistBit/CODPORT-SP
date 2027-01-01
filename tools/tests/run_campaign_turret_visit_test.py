@@ -35,9 +35,10 @@ typedef struct {
  cod1ActorTurretMount_t turretMount;
  cod1ActorCriticalState_t critical;
  struct { unsigned char pathWords[C1PF_BYTES]; int cell0774; struct {int defaultsightlatency,cell0120;} allocation; } defaults;
- struct { int active,attempt; GscEntityRef enemy; uint64_t receipt; } combat;
- struct { uint64_t frame,goal; int kind,category,source; } mapPath;
- struct { uint64_t assignment; float destination[3]; } goal;
+ struct { int active,attempt,coverRoot; GscEntityRef enemy; uint64_t receipt; } combat;
+ struct { uint64_t frame,goal,replacement; int kind,category,source,timeout; } mapPath;
+ struct { uint64_t assignment; float destination[3]; int assigned; } goal;
+ uint64_t positionAssignment;
  struct { GscEntityRef gun; uint64_t program; int source; } mapTurret;
  GscEntityRef owner,grenade1164,favoriteEnemy10f8;
  int pathPlanning,alive,criticalBusy,nativeDataInitialized;
@@ -97,6 +98,9 @@ static struct {int integer;}g_debugMove;
 static int ActorMapCoverReplace(void*c,int p,int s,int r,int*out){assert(0);return 0;}
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){assert(0);return 0;}
 static int ActorMapCriticalRoute(const cod1ActorRecord_t*a){assert(0);return 0;}
+static int ActorMapYieldState(const cod1ActorRecord_t*a){assert(0);return 0;}
+static int ActorMapCoverTravel(const cod1ActorRecord_t*a){assert(0);return 0;}
+static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){assert(0);return 0;}
 static int ActorPainRelay(const cod1ActorLease_t*l,int n){assert(l==actors&&n==level.time);++relay;return 1;}
 #define VectorCopy(a,b) memcpy(b,a,12)
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*b));}

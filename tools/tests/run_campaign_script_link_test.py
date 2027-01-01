@@ -144,6 +144,7 @@ static int clear_owner(const GscEntityRef *q){
 #define BodyAllocationRetire clear_owner
 #define BodyAllocationDetach(r) (!refuseBirth&&clear_owner(r))
 #define ActorRetireEntity(r) ((void)0)
+#define TurretPlayerRetire(r) ((void)0)
 #define AmmoCandidateRetire(r) ((void)0)
 #define NativeStaticDetachAndRetire(r) ((void)0)
 static uint32_t nameBirth;

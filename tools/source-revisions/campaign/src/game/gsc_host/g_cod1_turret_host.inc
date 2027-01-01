@@ -24,6 +24,20 @@ typedef struct {
  float restPitch;
  c1tpStaticPose_t pose;c1tpWorldFlash_t flash;unsigned nativeContents;int team;
 } C1TRecord;
+/* A queued key is a request. Only the next placed-gun turn may publish
+ * an occupant or wake scripts. A respawn can reuse the player allocation. */
+typedef struct {
+ GscEntityRef gun,player;
+ uint64_t life;
+ int frame,tick,leave,heldWeapon;
+ float origin[3],base[3],angles[3];
+} C1TPlayerKey;
+static struct {
+ C1TPlayerKey pending,seat;
+ int nextShot,busy;
+ float distance[C1TR_BIPOD_COUNT];
+} cod1TurretPlayer;
+static int TurretPlayerOwnerCurrent(C1TRecord*,int,GscEntityRef*);
 static int TurretAnimationGunSamples(const C1TRecord *,int,float[3],float[3]);
 static C1TRecord cod1Turrets[C1T_CAPACITY];
 /* Initial idle mask proof only. A control handoff consumes this snapshot;
@@ -39,6 +53,7 @@ static uint64_t cod1TurretResourceEpoch;
 static int cod1TurretBusy;
 static uint64_t cod1TurretFrameBusyEpoch;
 static int TurretStoragePrivate(const void *p,size_t n) {
+ if(ActorOverlap(p,n,&cod1TurretPlayer,sizeof(cod1TurretPlayer)))return 1;
  return ActorOverlap(p,n,cod1ScriptedModels,sizeof(cod1ScriptedModels))||
   ActorOverlap(p,n,cod1TurretMasks,sizeof(cod1TurretMasks))||ActorUnmountedTagPrivate(p,n)||ActorImmediatePrivate(p,n)||ActorGenericPrivate(p,n)||ActorLookPrivate(p,n)||TurretActorTagPrivate(p,n)||TurretShotPrivate(p,n)||TurretActorPublisherPrivate(p,n)||TurretMountedPrivate(p,n)||TurretFitPrivate(p,n)||TurretAnimationPrivate(p,n)||TurretMountPrivate(p,n)||ActorOverlap(p,n,&cod1TurretAnimatedSkeleton,sizeof(cod1TurretAnimatedSkeleton))||ActorOverlap(p,n,cod1TurretAnimatedSkeleton,sizeof(c1aw14Skeleton_t))||TurretBankPrivate(p,n)||ActorOverlap(p,n,cod1Turrets,sizeof(cod1Turrets))||ActorOverlap(p,n,&cod1TurretModel,sizeof(cod1TurretModel))||
   ActorOverlap(p,n,cod1TurretDefs,sizeof(cod1TurretDefs))||ActorOverlap(p,n,&cod1TurretResourceEpoch,sizeof(cod1TurretResourceEpoch))||
@@ -47,6 +62,7 @@ static int TurretStoragePrivate(const void *p,size_t n) {
   ActorOverlap(p,n,G_Cod1TurretControlHost(),sizeof(GscTurretHost));
 }
 static void TurretReset(void) {
+ memset(&cod1TurretPlayer,0,sizeof(cod1TurretPlayer));
  memset(cod1ScriptedModels,0,sizeof(cod1ScriptedModels));
  memset(cod1TurretMasks,0,sizeof(cod1TurretMasks));
  ActorUnmountedTagReset();ActorImmediateReset();ActorLookReset();ActorGenericReset();TurretActorTagReset();TurretShotReset();TurretActorPublisherReset();TurretMountedReset();TurretFitReset();TurretAnimationReset();TurretMountReset();TurretBankReset();C1AW14_Free(cod1TurretAnimatedSkeleton);cod1TurretAnimatedSkeleton=NULL;
@@ -118,7 +134,8 @@ static int TurretDefinition(int index){
  bytes=TurretBlob(path,weapon,sizeof(weapon));
  if(bytes<=0||epoch!=cod1EntityEpoch||!cod1EntityActive||!level.spawning||
     cod1TurretResourceEpoch!=epoch||!cod1TurretBusy||CW_Parse(&def,name,weapon,bytes)<0||
-    !C1TR_BipodDefinition(&def,index,&value))goto done;
+    !C1TR_BipodDefinition(&def,index,&value)||
+    !C1TR_Number(&def,"playerPositionDist",0,1000000,&cod1TurretPlayer.distance[index]))goto done;
  cod1TurretDefs[index]=value;ok=1;
 done:if(epoch==cod1EntityEpoch)cod1TurretBusy=0;return ok;
 }
@@ -211,6 +228,7 @@ static int ActorMapPendingTagLease(const GscEntityRef*,cod1ActorLease_t*);
 #include "g_cod1_actor_unmounted_tags.inc"
 #include "g_cod1_actor_physical_dobj_pose.inc"
 #include "g_cod1_turret_shot_host.inc"
+#include "g_cod1_turret_player.inc"
 int G_Cod1TurretSpawn(gentity_t *ent) {
  GscEntityRef ref;C1TRecord record;gentity_t original;char *value;int i,j,model,index,turretClass;
  const char *fields[C1TR_OVERRIDE_COUNT]={0};const float *arcs;
