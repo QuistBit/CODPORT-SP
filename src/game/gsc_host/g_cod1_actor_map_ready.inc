@@ -190,7 +190,11 @@ static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
     a->mapPath.frame&&a->mapPath.frame==m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
     m->selectionSerial&&m->actorSerial==l->serial&&m->entered&&m->initTask&&!m->invalid&&
     !m->force250&&!m->resumed4&&m->nativeClass268==a->mapPath.kind&&m->currentSource==a->mapPath.source&&
-    (base==3||GscMapOrdinarySource(m->currentSource))&&((base==6)==(m->currentSource==GSC_MAP_DEATH))&&
+    (base==3||GscMapOrdinarySource(m->currentSource)||
+     (base==4&&m->currentSource==GSC_MAP_CUSTOM&&m->lastSelectionFrame==frame-1&&
+      a->mapPath.directTree==cod1FaceFrames[i].identity&&
+      ActorMapDirectInitOwner(a,l,a->custom244.program)))&&
+    ((base==6)==(m->currentSource==GSC_MAP_DEATH))&&
     !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->pathPlanning&&!a->stationaryGoal&&
     !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&

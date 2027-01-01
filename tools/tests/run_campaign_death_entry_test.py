@@ -42,14 +42,18 @@ static C1GARecord cod1GenericActors[1];
 static struct { int tree; } cod1ActorXAnim[1];
 static c1XAnimRow_t weighted;
 static c1XAnimRow_t* C1XAnimGet(int*tree,unsigned n){assert(tree==&cod1ActorXAnim->tree);return n==14?&weighted:NULL;}
-typedef struct { unsigned actorIndex,sentientIndex; GscEntityRef entity; } cod1ActorLease_t;
+typedef struct { unsigned actorIndex,sentientIndex; GscEntityRef entity;uint64_t serial; } cod1ActorLease_t;
+typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
+enum { FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0,FRESH_LINK_UNATTACHED=0 };
+static struct {uint64_t identity;} cod1FaceFrames[1];
 typedef struct { struct { cod1ActorLease_t lease; } owner; const void*q; } Clock;
 typedef struct {
  Clock clock;struct { int now;uint64_t generation; } request;void*borrowed;
 } C1MapPoseCall;
 typedef struct {
  int timer28,timer2c,timer34,base_entered_ms;
- int currentSource,nativeClass268,entered,invalid;
+ int currentSource,nativeClass268,entered,invalid,initialized,resumed4,force250;
+ uint64_t initTask;
  uint64_t lastSelectionFrame,selectionSerial;
  uint64_t runtime,catalog,revision,actorSerial;
 } cod1ActorScriptedController_t;
@@ -63,8 +67,21 @@ typedef struct {
  struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
  cod1ActorCriticalState_t critical;
  struct { struct { int cell025c,cell0120,cell0134; } allocation; uint32_t pathWords[246]; } defaults;
- struct { int active;uint64_t receipt;GscEntityRef enemy; } combat;
- struct { uint64_t frame,goal,deathSelection,deathGoal;int source,category,kind,deathFrom; } mapPath;
+ struct { int active,coverRoot;uint64_t receipt;GscEntityRef enemy; } combat;
+ struct { uint64_t frame,goal,deathSelection,deathGoal;int source,category,kind,deathFrom;
+  uint64_t directInit,directTree,releasedSerial,releasedTree,releasedSlot,releasedLeaf,releasedFrame;
+  uint64_t releasedSelection,releasedAux,releasedQueueFrame,replacement;
+  int timeout,singleWait;struct {uint64_t serial;}contact;
+  struct {uint64_t tree,selection,frame,registration;unsigned lower,heldNode;}push;
+ } mapPath;
+ struct {uint64_t program,runtime;int module,function;}custom244;
+ char customLabel248[9];
+ struct {uint64_t selection,frame,arrivalTree,arrivalGoal,gunTree;}customReturn;
+ struct {uint64_t actorSerial,revision;int prefix,record,link;}scriptedAux;
+ struct {uint64_t serial;}mapTraverse;
+ struct {int busy,active,model;}motion;
+ uint64_t initialGoalAssignment;
+ int rawGoalCell078f,stationaryGoal;
  struct { uint64_t assignment;int assigned,changed;float position[3]; } goal;
  struct { struct { unsigned nativeContents,nativeEntityFlags; int cell01b4; } entity; } nativeData;
  int alive,pathPlanning;
@@ -113,6 +130,15 @@ static int ActorMapDeathPosition(const cod1ActorLease_t*l,const cod1ActorRecord_
  *g=13;return !a->goal.assignment&&!a->goalGraphReceipt&&failure!=11;
 }
 static int ActorMapDeathReady(const void*p,uint64_t f){return p&&f&&failure!=6;}
+static int ActorMapDirectInitOwner(const cod1ActorRecord_t*a,const cod1ActorLease_t*l,uint64_t program){
+ return l->serial==a->serial&&program==55&&failure!=14;
+}
+static int ActorMapScriptedDeathReady(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t frame){return 0;}
+static int ActorMapInitDeath(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return 0;}
+static int ActorMapFaceBound(unsigned i){return !i&&failure!=15;}
+static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return !l->actorIndex&&failure!=16;}
+static void*cod1NormalRecords[1];
+static struct {struct {struct {unsigned selection;}queued;}projection[1];}cod1MapTrees;
 static int ActorClaimChange(const cod1ActorLease_t*l,int n,const C1AC14Node*node){
  assert(node==NULL&&cod1Sentients->rawGoal.node0040==142);
  if(failure==7)return 0;
@@ -465,7 +491,71 @@ int main(void){
   assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a));
  }
  puts("PASS goal replacement before lethal SET 6, six outgoing selections and stale route refusals");
- /* Two successive pain selections over the same base can leave only
+  /* A lethal hit has popped state 10. Its outgoing selection at the
+   * original node still owns the frame until SET 6 replaces the MAIN. */
+  for(j=0;j<=1;j++){
+   cod1ActorScriptedController_t*m=&a->scriptedController;
+   C1MCPrepared row={0};
+   memset(a,0,sizeof(*a));released=traces=0;
+   a->owner.epoch=101;a->serial=m->actorSerial=a->scriptedAux.actorSerial=row.lease.serial=47;
+   a->scriptedAux.revision=7;m->entered=m->initialized=1;
+   a->turretMount.currentStack[0]=4;a->critical.stack[0]=6;
+   a->critical.command_count=1;a->critical.commands[0].operation=1;a->critical.commands[0].state=6;
+   a->custom244.program=55;a->custom244.runtime=m->runtime=14;
+   a->custom244.module=71;a->custom244.function=767;
+   memcpy(a->customLabel248,"<custom>",9);
+   m->currentSource=a->mapPath.source=GSC_MAP_CUSTOM;m->lastSelectionFrame=a->mapPath.frame=54;
+   m->nativeClass268=a->mapPath.kind=1;m->timer28=500;
+   m->initTask=a->mapPath.directInit=21;
+   a->mapPath.directTree=a->mapPath.push.tree=cod1FaceFrames[0].identity=83;
+   a->mapPath.push.selection=104;a->mapPath.push.frame=51;m->selectionSerial=105;
+   a->mapPath.push.registration=3;
+   a->mapPath.category=a->defaults.allocation.cell025c=3;a->nativeMode264=j?3:0;
+   a->defaults.allocation.cell0120=5;a->defaults.allocation.cell0134=1;
+   a->goal.assigned=a->goal.assignment=a->initialGoalAssignment=a->mapPath.goal=a->rawGoalCell078f=1;
+   a->goalGraphReceipt=9;
+   assert(ActorMapGoalDeath(a)&&DeathReady(&row,55)&&!ActorMapPendingCommand(a,NULL));
+   assert(!DeathReady(&row,54)&&!DeathReady(&row,56));
+   for(failure=14;failure<=16;failure++)assert(!DeathReady(&row,55));failure=0;
+   ++cod1FaceFrames[0].identity;assert(!DeathReady(&row,55));--cod1FaceFrames[0].identity;
+   ++row.lease.serial;assert(!DeathReady(&row,55));--row.lease.serial;
+#define BAD_CUSTOM(edit) do{cod1ActorRecord_t before=*a;edit;saved=*a; \
+   assert(!ActorMapGoalDeath(a)&&!DeathReady(&row,55)); \
+   assert(!ActorMapDeathStep(&c)&&!memcmp(a,&saved,sizeof(saved)));*a=before;}while(0)
+   BAD_CUSTOM(a->mapPath.kind=0);BAD_CUSTOM(m->nativeClass268=0);BAD_CUSTOM(m->currentSource=3);
+   BAD_CUSTOM(a->mapPath.source=1);BAD_CUSTOM(a->mapPath.frame--);BAD_CUSTOM(a->mapPath.goal++);
+   BAD_CUSTOM(a->mapPath.push.frame=55);BAD_CUSTOM(a->mapPath.push.selection++);
+   BAD_CUSTOM(a->mapPath.push.tree++);BAD_CUSTOM(a->mapPath.push.lower++);BAD_CUSTOM(a->mapPath.push.heldNode=1);
+   BAD_CUSTOM(a->mapPath.directInit++);BAD_CUSTOM(a->mapPath.releasedSerial=1);
+   BAD_CUSTOM(a->goal.assignment++);BAD_CUSTOM(a->initialGoalAssignment++);BAD_CUSTOM(a->rawGoalCell078f=0);
+   BAD_CUSTOM(a->mapPath.replacement=2);BAD_CUSTOM(a->goalGraphReceipt=0);BAD_CUSTOM(a->pathGraphReceipt=9);
+   BAD_CUSTOM(a->combat.active=1);BAD_CUSTOM(a->turretMount.claimedNode40=1);
+   BAD_CUSTOM(a->custom244.runtime++);BAD_CUSTOM(a->custom244.program++);BAD_CUSTOM(a->custom244.module=-1);
+   BAD_CUSTOM(a->customLabel248[0]=0);BAD_CUSTOM(a->customReturn.selection=104);BAD_CUSTOM(m->resumed4=1);
+   BAD_CUSTOM(a->scriptedAux.link=1);BAD_CUSTOM(a->scriptedAux.record=1);BAD_CUSTOM(a->scriptedAux.actorSerial++);
+   BAD_CUSTOM(a->mapPath.deathSelection=105);BAD_CUSTOM(a->mapPath.deathFrom=GSC_MAP_CUSTOM);
+   BAD_CUSTOM(a->mapPath.contact.serial=2);BAD_CUSTOM(a->mapTraverse.serial=1);
+   BAD_CUSTOM(a->mapPath.category=7);BAD_CUSTOM(m->timer28=215);
+#undef BAD_CUSTOM
+   saved=*a;assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&!released);
+   assert(a->mapPath.deathFrom==GSC_MAP_CUSTOM&&a->mapPath.deathSelection==105&&a->mapPath.deathGoal==1);
+   assert(!memcmp(&saved.goal,&a->goal,sizeof(a->goal))&&a->goalGraphReceipt==9);
+   assert(a->mapPath.category==(j?3:4)&&a->mapPath.kind==0&&a->defaults.allocation.cell0120==1);
+   --m->selectionSerial;assert(!ActorMapDeathSource(a));++m->selectionSerial;
+   ++a->mapPath.push.tree;assert(!ActorMapDeathSource(a));--a->mapPath.push.tree;
+   m->nativeClass268=0;a->defaults.allocation.cell025c=a->mapPath.category;
+   a->defaults.allocation.cell0134=a->nativeMode264=0;
+   assert(ActorMapDeathSource(a));
+   m->currentSource=GSC_MAP_DEATH;m->lastSelectionFrame=55;++m->selectionSerial;
+   assert(!ActorMapDeathSource(a));
+   memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
+   assert(ActorMapDeathSource(a)&&ActorMapMovementState(a));
+   ++a->mapPath.deathSelection;assert(!ActorMapDeathSource(a));--a->mapPath.deathSelection;
+   ++a->mapPath.deathGoal;assert(!ActorMapDeathSource(a));--a->mapPath.deathGoal;
+   assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&a->mapPath.category==4);
+  }
+  puts("PASS interrupted custom arrival, exact outgoing frame, SET 6 and death selection, 72 stale owners");
+  /* Two successive pain selections over the same base can leave only
   * the latest receipt when damage pops the overlay and queues SET 6. */
  for(j=0;j<=1;++j){
   cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -1028,6 +1118,8 @@ def main():
     combat = (overlay / "g_cod1_actor_map_combat.inc").read_text(encoding="utf-8")
     controller = (overlay / "g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
     selection = (overlay / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
+    custom = (HOST / "g_cod1_actor_custom_select.inc").read_text(encoding="utf-8")
+    ready = (HOST / "g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     placed = (overlay / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     stance = (overlay / "g_cod1_r243_stance.inc").read_text(encoding="utf-8")
     spatial = (overlay.parents[1] / "server/sv_cod1_spatial.inc").read_text(encoding="utf-8")
@@ -1035,6 +1127,7 @@ def main():
     names = (HOST / "g_cod1_actor_notify_names.inc").read_text(encoding="utf-8")
     actual = [names[names.index("static const char actorGenericEmptyName"):names.index("static int ActorGenericNamesEqual")],
               function(spatial, "CS_ActorRelinkContents"), function(tree, "C1AGT14_Descendant"),
+              function(custom, "ActorCustomArrival"), function(custom, "ActorCustomDeathPath"),
               function(selection, "ActorMapUnroutedDeath"), function(selection, "ActorMapGoalDeath"),
               function(selection, "ActorMapBaseDeath"),
               function(placed, "ActorMapPendingGait"), function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
@@ -1049,6 +1142,7 @@ def main():
               function(selection, "ActorMapDeathPlayback"),
               function(selection, "ActorMapGunnerDeath"),
               function(selection, "ActorMapDeathSource"),
+              function(ready, "ActorMapDeathReady").replace("ActorMapDeathReady(", "DeathReady("),
               function(step, "ActorMapMovementState"),
               function(step, "ActorMapPathTouch"),
               function(death, "ActorDeathTerrain"),

@@ -85,6 +85,7 @@ static cod1SentientRecord_t cod1Sentients[1];
 enum { FRESH_AUX_EMPTY=0,FRESH_AUX_OWNED=1,FRESH_LINK_UNATTACHED=0,FRESH_LINK_ATTACHED=2,FRESH_PREFIX_UNUSED=0,FRESH_PREFIX_QUEUE_COMMITTED=1,COD1_ACTOR_CAPACITY=1 };
 #include "bg_cod1_path_follow.h"
 static int ActorDeathLifetime(const cod1ActorRecord_t*a){return !a->alive;}
+#define ActorCustomDeathPath(a) (assert(0),0)
 static int ActorLeaseValid(const cod1ActorLease_t*l){return valid;}
 static int ActorMapFaceBound(unsigned i){return bound;}
 static int ActorControllerMobileBase(const cod1ActorRecord_t*a){return unrouted;}
@@ -155,7 +156,8 @@ typedef struct {
  cod1ActorLease_t lease;
  struct {int clip,firstUpdate;} value;
 } C1NormalRecord;
-typedef struct {int locomotion_source;uint64_t frame_generation;} GscActorControllerRequest;
+typedef struct {int locomotion_source;uint64_t frame_generation;
+ struct {uint64_t runtime,program;int module,function;}custom;} GscActorControllerRequest;
 typedef struct {
  struct {GscActorControllerRequest step;} q;
  struct {struct {uint64_t program,epoch;} bank;struct {uint64_t selection;} queued;} map;

@@ -160,6 +160,42 @@ static int ActorCustomArrival(const cod1ActorRecord_t*a){
    !a->mapPath.releasedLeaf&&!a->mapPath.releasedSlot&&!a->mapPath.releasedFrame&&
    !a->mapPath.releasedSelection&&!a->mapPath.releasedAux&&!a->mapPath.releasedQueueFrame;
 }
+/* Lethal damage unwinds 10 without POP, RESUME or a return marker.
+ * For a ground arrival the original INIT node and the unconsumed PUSH
+ * still identify the outgoing MAIN. SET 6 keeps that witness until its
+ * first successful selection replaces the callable. */
+static int ActorCustomDeathPath(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int base=a->turretMount.currentStack[0];
+ const unsigned lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
+ if(a->alive||a->turretMount.currentTop||a->combat.active||a->combat.coverRoot||
+    a->turretMount.claimedNode40||a->pathGraphReceipt||a->pathPlanning||
+    a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
+    !a->mapPath.directTree||!m->initTask||m->initTask!=a->mapPath.directInit||
+    a->mapPath.goal!=a->goal.assignment||a->goal.assigned!=1||a->positionAssignment||
+    a->initialGoalAssignment!=a->goal.assignment||a->mapPath.replacement||
+    m->force250||m->resumed4||a->customReturn.selection||a->customReturn.frame||
+    a->customReturn.arrivalTree||a->customReturn.arrivalGoal||a->customReturn.gunTree||
+    a->scriptedAux.actorSerial!=a->serial||!a->scriptedAux.revision||
+    a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
+    a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
+ if(base==6&&m->currentSource==GSC_MAP_DEATH)
+  return !a->mapPath.push.selection&&!a->mapPath.push.frame&&!a->mapPath.push.tree&&
+     !a->mapPath.push.registration&&!a->mapPath.push.lower&&!a->mapPath.push.heldNode;
+ if(m->currentSource!=GSC_MAP_CUSTOM||!m->runtime||m->runtime!=a->custom244.runtime||
+    !a->custom244.program||a->custom244.program!=cod1GenericMapOwner.program||
+    a->custom244.module<0||a->custom244.function<0||
+    memcmp(a->customLabel248,"<custom>",sizeof(a->customLabel248))||
+    a->mapPath.push.tree!=a->mapPath.directTree||a->mapPath.push.heldNode||
+    lower>32||a->mapPath.push.lower!=lower||!a->mapPath.push.selection||
+    a->mapPath.push.selection>=m->selectionSerial||!a->mapPath.push.frame||
+    a->mapPath.push.frame>m->lastSelectionFrame)return 0;
+ if(base==6)return a->mapPath.frame&&a->mapPath.frame-1==m->lastSelectionFrame&&m->timer28==400;
+ return base==4&&m->timer28==500&&ActorCustomArrival(a)&&m->nativeClass268==1&&
+    a->mapPath.kind==1&&a->mapPath.source==GSC_MAP_CUSTOM&&a->mapPath.frame==m->lastSelectionFrame&&
+    a->mapPath.category==a->defaults.allocation.cell025c&&
+    (a->mapPath.category==3||a->mapPath.category==4);
+}
 /* A later PUSH on the same INIT goal can come from STOP after RUN
  * retired the route. Validate the preceding gait before Visit replaces
  * mapPath.source, then check its controller and path again on ENTER. */

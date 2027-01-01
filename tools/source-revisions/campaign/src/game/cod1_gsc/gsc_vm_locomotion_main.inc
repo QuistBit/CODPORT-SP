@@ -136,6 +136,27 @@ static int locomotion_custom_resume(const GscRuntime*r,const R243ControllerMainO
    GscMapOrdinarySource(source)&&source!=GSC_MAP_DEATH&&source!=GSC_MAP_PAIN&&
    locomotion_custom_status(r,o,o->task_serial)==GSC_ENTITY_ENTRY_RETURNED;
 }
+/* Damage popped 10 in GAME before this visit. A dead, sleeping or
+ * waiting owner can be replaced only on the next frame, never through
+ * the ordinary POP grant. Keep the callable for GAME to compare before
+ * the two phases of r243_replace_main handle the actual recipients. */
+static int locomotion_custom_death(const R243ControllerLease*l,const R243ControllerMainOwner*o,
+                                  int owned,uint64_t retained){
+ const GscRuntime*r=l->r;
+ int status;
+ if(!owned||retained||!r->map_actor_animations_enabled||!r->endon_enabled||
+    l->q.locomotion_source!=GSC_MAP_DEATH||l->q.frame_generation<2||
+    l->q.frame_generation!=r->r237_frame_generation||!o->used||!o->task||
+    o->ordinary_source!=GSC_MAP_CUSTOM||o->initial_stop||o->resumed_generation||
+    o->sequence_end_receipt||o->last_frame!=l->q.frame_generation-1||
+    !o->runtime||o->runtime!=l->q.runtime_identity||o->runtime!=r->array_token||
+    !o->actor_serial||o->actor_serial!=l->q.actor_serial||!state_ref_equal(&l->q.entity,&o->entity)||
+    memcmp(&l->map,&o->map,sizeof(o->map))||!function_identity_valid(r,&o->custom)||
+    !r243_main_task_owned(r,o->task,o->task_serial))return 0;
+ if(o->task->status==TASK_DEAD)return r243_map_death_replaces_returned(l,o);
+ status=locomotion_custom_status(r,o,o->task_serial);
+ return !o->death_endon_receipt&&(status==GSC_ENTITY_ENTRY_SLEEPING||status==GSC_ENTITY_ENTRY_WAITING);
+}
 /* Resolve the exact main behind a graph entry. A turret handle, text
  * label or other program's matching function number is insufficient. */
 static uint32_t locomotion_traverse_main(const GscRuntime*r,int source,GscNodeScriptRef ref){
@@ -214,13 +235,15 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
      ((!owner->ordinary_source&&owner->resumed_generation==l->q.frame_generation&&
        owner->last_frame==l->q.frame_generation)||
       (fromCustom&&!retainedSelection&&locomotion_custom_resume(r,owner,source,l->q.frame_generation)));
-  const int interrupted=locomotion_scripted_death(owner,owned,r->map_actor_animations_enabled,
+  const int killedCustom=owner->ordinary_source==GSC_MAP_CUSTOM&&!custom&&
+     locomotion_custom_death(l,owner,owned,retainedSelection);
+  const int interrupted=killedCustom||locomotion_scripted_death(owner,owned,r->map_actor_animations_enabled,
      source,l->q.frame_generation)||
      (custom&&owned&&r->map_actor_animations_enabled&&l->q.frame_generation>1&&
       owner->last_frame==l->q.frame_generation-1&&!owner->ordinary_source&&!owner->initial_stop&&
       !owner->resumed_generation&&owner->selection&&owner->receipt);
-  if(fromCustom){
-   if(!resumed||!function_identity_valid(r,&owner->custom))goto done;
+  if(fromCustom||killedCustom){
+   if((!killedCustom&&!resumed)||!function_identity_valid(r,&owner->custom))goto done;
    /* Carry the outgoing function only as a readback for GAME. Entry
     * remains bound to the new ordinary module resolved above. */
    l->q.custom=call.copied.custom=owner->custom;
@@ -229,8 +252,9 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
      !(r->map_actor_animations_enabled&&GscMapControllerSource(owner->ordinary_source)))||owner->last_frame>=l->q.frame_generation))||
      owner->initial_stop||owner->selection==UINT64_MAX||!r243_main_task_owned(r,owner->task,owner->task_serial)||
      !r243_main_owner_current(l,owner)||memcmp(&owner->certificate,&cert,sizeof(cert)))goto done;
-  if(fromCustom&&(!locomotion_custom_resume(r,owner,source,l->q.frame_generation)||
-     memcmp(&owner->custom,&l->q.custom,sizeof(owner->custom))))goto done;
+  if((fromCustom&&!locomotion_custom_resume(r,owner,source,l->q.frame_generation))||
+     (killedCustom&&!locomotion_custom_death(l,owner,owned,retainedSelection))||
+     ((fromCustom||killedCustom)&&memcmp(&owner->custom,&l->q.custom,sizeof(owner->custom))))goto done;
   replacement.lease=l;replacement.owner=owner;replacement.seal=*owner;
   service.context=&replacement;service.run=r243_replace_main;
  }else{

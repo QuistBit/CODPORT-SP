@@ -1803,8 +1803,8 @@ static void scripted_endon_test(Task root){
  puts("PASS 42 scripted sequence cancellation, stale owner, POP and release cases");
 }
 static void death_replacement_test(Task root,Task child){
- unsigned i;
- for(i=0;i<63;i++){
+ for(unsigned scenario=0;scenario<65;scenario++){
+  const unsigned i=scenario==63?0:scenario==64?42:scenario;
   GscRuntime r={0};Task t=root,later=child,copy;
   R243ControllerLease lease={0};
   R243ControllerMainOwner*o=r.r243_controller_main;
@@ -1896,6 +1896,37 @@ static void death_replacement_test(Task root,Task child){
    case 40:endingFault=4;break;
    case 41:later.kill=1;break;
   }
+  if(scenario>=63){
+   /* Same replacement phases for an actual return and a death endon.
+    * A suspended root can reach them only through its kill subscription. */
+   o->ordinary_source=GSC_MAP_CUSTOM;
+   r.r237_frame_generation=lease.q.frame_generation;
+   r.array_token=o->runtime;
+   o->custom=lease.q.custom=(GscActorCallable){71,63,5,14};
+#define DEATH_OWNER() locomotion_custom_death(&lease,o,1,0)
+   assert(DEATH_OWNER()&&!locomotion_custom_resume(&r,o,GSC_MAP_DEATH,239));
+   assert(!locomotion_custom_death(&lease,o,0,0)&&!locomotion_custom_death(&lease,o,1,1));
+#define NO_CUSTOM_DEATH(v) do{++(v);assert(!DEATH_OWNER());--(v);}while(0)
+   NO_CUSTOM_DEATH(o->custom.module);NO_CUSTOM_DEATH(o->custom.function);
+   NO_CUSTOM_DEATH(o->custom.program);NO_CUSTOM_DEATH(o->custom.runtime);
+   NO_CUSTOM_DEATH(o->last_frame);NO_CUSTOM_DEATH(o->resumed_generation);
+   NO_CUSTOM_DEATH(o->sequence_end_receipt);NO_CUSTOM_DEATH(o->task_serial);
+   NO_CUSTOM_DEATH(o->entity.generation);NO_CUSTOM_DEATH(o->actor_serial);
+   NO_CUSTOM_DEATH(lease.q.frame_generation);NO_CUSTOM_DEATH(lease.q.locomotion_source);
+   NO_CUSTOM_DEATH(lease.map.receipt);NO_CUSTOM_DEATH(t.retained_owner_refs);
+   NO_CUSTOM_DEATH(t.host_entry_pins);NO_CUSTOM_DEATH(r.r237_frame_generation);
+   if(i==42){NO_CUSTOM_DEATH(o->death_endon_receipt);}
+   else{
+    Task prior=t;
+    t.depth=2;t.status=TASK_SLEEP;assert(DEATH_OWNER());
+    t.status=TASK_EVENT;assert(DEATH_OWNER());
+    NO_CUSTOM_DEATH(o->death_endon_receipt);NO_CUSTOM_DEATH(t.context_retired);
+    t.status=TASK_READY;assert(!DEATH_OWNER());t=prior;
+   }
+   assert(DEATH_OWNER());
+#undef NO_CUSTOM_DEATH
+#undef DEATH_OWNER
+  }
   x.lease=&lease;x.owner=o;x.seal=*o;copy=later;
   const int accepted=i<=6||i==42;
   const int admitted=accepted||(i>=34&&i<=41)||i>=61;
@@ -1910,7 +1941,7 @@ static void death_replacement_test(Task root,Task child){
   if(i!=36&&i!=37)assert(!memcmp(&copy,&later,sizeof(copy)));
  }
  endingFault=notified=0;
- puts("PASS 63 MAIN replacements after return or death endon, exact subscriptions, identity checks and post-notify changes");
+ puts("PASS 65 MAIN replacements after return or death endon, custom interruption, identity checks and post-notify changes");
 }
 int main(void){
  scripted_death_test();
@@ -2081,6 +2112,7 @@ def main():
     end_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_end_death(")
     custom_status = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_custom_status(")
     custom_resume = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_custom_resume(")
+    custom_resume += "\n" + read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_custom_death(")
     custom_frame = read_function(ROOT / "src/game/gsc_host/g_cod1_actor_custom_select.inc",
                                  "static int ActorCustomPreviousFrame(")
     fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, binding, running, family, returned_death, end_death, returned, finished_pain, pain_status, kill, custom_status, custom_resume, custom_frame, transfer, drain, resume_owner, pose_call, pose, resumed)))

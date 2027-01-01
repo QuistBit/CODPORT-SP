@@ -271,6 +271,7 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
 }
 /* State dispatch fixture. The full lifetime and allocation tests run
  * separately in run_campaign_death_lifetime_test.py. */
+#define ActorCustomDeathPath(a) (assert(0),0)
 static int ActorDeathLifetime(const cod1ActorRecord_t*a){
  return !a->alive&&!a->turretMount.currentTop&&a->critical.stack[0]==6&&
     a->critical.command_count==1&&a->critical.commands[0].operation==1&&a->critical.commands[0].state==6;

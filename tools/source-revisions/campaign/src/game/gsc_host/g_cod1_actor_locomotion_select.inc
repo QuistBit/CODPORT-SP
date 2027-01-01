@@ -896,6 +896,8 @@ static int ActorMapGoalDeath(const cod1ActorRecord_t*a){
   const uint64_t prior=a->mapPath.deathSelection;
   return prior&&prior!=UINT64_MAX&&
     ((a->mapPath.deathFrom>=1&&a->mapPath.deathFrom<=4)||
+     (a->mapPath.deathFrom==GSC_MAP_CUSTOM&&!count&&!a->mapPath.kind&&
+      a->defaults.allocation.cell0120==1&&a->mapPath.source==GSC_MAP_DEATH&&ActorCustomDeathPath(a))||
      (a->mapPath.deathFrom==GSC_MAP_PAIN&&!count&&!a->mapPath.kind&&
       a->defaults.allocation.cell0120==1&&a->mapPath.source==GSC_MAP_DEATH))&&
     a->mapPath.deathGoal==a->goal.assignment&&a->mapPath.goal==a->goal.assignment&&
@@ -905,6 +907,7 @@ static int ActorMapGoalDeath(const cod1ActorRecord_t*a){
  if((base!=4&&!interrupted)||a->mapPath.deathSelection||a->mapPath.deathGoal||a->mapPath.deathFrom||
     m->selectionSerial==UINT64_MAX)return 0;
  if(source==4)return !count&&!a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source;
+ if(source==GSC_MAP_CUSTOM)return !count&&ActorCustomDeathPath(a);
  /* Lethal damage pops state 7 before SET 6 replaces the selected MAIN.
   * ENTER7 has already retired the path. Keep the last pain selection
   * bound to the same base-4 goal until the death transition consumes it. */
@@ -939,15 +942,21 @@ static int ActorMapDeathPlayback(const cod1ActorRecord_t*a){
 /* Death remains a controller selection. A live combat actor cannot
  * request the death MAIN and a dying actor cannot resume combat. */
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){
+ /* 570D0 consumes the outgoing category before clearing +264. A
+  * custom rotation can therefore be selected for the first death step. */
+ const int rotation=a->mapPath.category==3&&!a->combat.active&&
+    a->mapPath.deathFrom==GSC_MAP_CUSTOM&&a->defaults.allocation.cell025c==3;
  return ActorDeathLifetime(a)&&a->turretMount.currentStack[0]==6&&
    a->goalGraphReceipt&&(a->combat.active?a->combat.receipt==a->goalGraphReceipt:
     (ActorMapGunnerDeath(a)||ActorMapBaseDeath(a)))&&
    a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
    a->mapPath.source==GSC_MAP_DEATH&&!a->mapPath.kind&&
-   (a->mapPath.category==4||a->mapPath.category==6||
+   (a->mapPath.category==4||a->mapPath.category==6||rotation||
     (a->mapPath.category==8&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
      a->scriptedController.selectionSerial))&&
-   (!a->nativeMode264||a->nativeMode264==4||a->nativeMode264==6||ActorMapDeathPlayback(a))&&
+   (!a->nativeMode264||a->nativeMode264==4||a->nativeMode264==6||
+    (rotation&&a->nativeMode264==3&&a->scriptedController.currentSource==GSC_MAP_CUSTOM)||
+    ActorMapDeathPlayback(a))&&
    a->defaults.allocation.cell0120==1&&
    (a->scriptedController.timer28==400||a->scriptedController.timer28==401);
 }
@@ -972,7 +981,11 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
  const cod1ActorLease_t*l=&o->lease;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(m->currentSource==GSC_MAP_CUSTOM){
-  if(!ActorCustomResumeSelection(o,a))return 0;
+  if(q->locomotion_source==GSC_MAP_DEATH){
+   if(a->alive||a->combat.active||a->mapPath.deathFrom!=GSC_MAP_CUSTOM||m->resumed4||
+      a->mapPath.directTree!=o->treeOwnerIdentity||
+      memcmp(&a->custom244,&q->custom,sizeof(a->custom244)))return 0;
+  }else if(!ActorCustomResumeSelection(o,a))return 0;
  }else if(!m->selectionSerial){
   if(!o->before||q->locomotion_source==GSC_MAP_PAIN||
      ((q->locomotion_source==GSC_MAP_DEATH)!=!a->alive)||
@@ -1059,7 +1072,8 @@ static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_
  * ordinary domain admits a single critical section over base 4 or 2. */
 static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t serial){
  if(a->scriptedController.currentSource==GSC_MAP_CUSTOM)
-  return a->serial==serial&&(ActorCustomCurrent(a)||ActorCustomResumeOwner(a));
+  return a->serial==serial&&(a->alive?(ActorCustomCurrent(a)||ActorCustomResumeOwner(a)):
+    (!a->combat.active&&ActorMapDeathSource(a)));
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return a->dataInitialized&&a->nativeDataInitialized&&m->entered&&!m->invalid&&
   m->actorSerial==serial&&!a->motion.busy&&
@@ -1224,7 +1238,8 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
   }
   /* POP still uses the retired route's lower index until the ordinary
    * selection has actually replaced the scripted MAIN. */
-  if(o->map.bank.program&&m->currentSource==4)
+  if(o->map.bank.program&&(m->currentSource==4||
+     (m->currentSource==GSC_MAP_CUSTOM&&source==GSC_MAP_DEATH)))
    memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
   m->currentSource=source;m->selectionSerial=selection+1;m->resumed4=0;
  }else if(!selection||!service||!service->run)goto done;
