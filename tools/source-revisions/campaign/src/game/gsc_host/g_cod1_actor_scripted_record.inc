@@ -351,13 +351,14 @@ static void ActorNormalReleaseOwned(unsigned index,cod1ActorScriptedAux_t*a){
  cod1NormalRecords[index]=NULL;free(old);
  a->record=FRESH_AUX_EMPTY;++a->revision;
 }
+static int ActorStopTarget(const cod1ActorLease_t*,const GscActorScriptedPrefixRequest*);
 static int ActorStopScope(C1ActorStop*o){
  cod1ActorLease_t lease;cod1ActorCriticalState_t queue;const cod1ActorRecord_t*a;
  const GscActorScriptedPrefixRequest*q;
  if(o!=&actorStop||!o->busy||o->cancelled||!(q=o->input)||
     gsc_session_scripted_start_owner(&actorStopHost,q,o->current,o->context)!=o->lease.serial||
     q->now_ms!=level.time||!ActorGoalLease(&q->entity,&lease)||memcmp(&lease,&o->lease,sizeof(lease))||
-    !FreshBootstrapTarget(&lease)||cod1NormalRecords[lease.actorIndex]!=o->record||
+    !ActorStopTarget(&lease,q)||cod1NormalRecords[lease.actorIndex]!=o->record||
     ActorRecordClockState(cod1GenericActors+lease.actorIndex)<0)return 0;
  a=cod1Actors+lease.actorIndex;queue=ActorStateQueueKernel(a);
  return !memcmp(&queue,&o->queue,sizeof(queue))&&!memcmp(&a->scriptedAux,&o->aux,sizeof(o->aux))&&
@@ -405,7 +406,7 @@ static int ActorExplicitStop(void*u,const GscActorScriptedPrefixRequest*q,char*e
     o->busy||cod1NormalOperation.busy||cod1NormalUpdate.busy||cod1GenericOperation.busy||
     !ActorGoalBuffers(q,sizeof(*q),NULL,0,error,cap)||!FreshExternal(q,sizeof(*q))||
     !FreshExternal(error,cap)||!ActorGoalLease(&q->entity,&lease)||lease.serial!=serial||
-    lease.actorIndex>=COD1_ACTOR_CAPACITY||!FreshBootstrapTarget(&lease))return 0;
+     lease.actorIndex>=COD1_ACTOR_CAPACITY||!ActorStopTarget(&lease,q))return 0;
  i=lease.actorIndex;a=&cod1Actors[i].scriptedAux;p=cod1NormalRecords[i];
  if(a->actorSerial!=serial||!a->revision||a->revision==UINT64_MAX||a->link!=FRESH_LINK_UNATTACHED||
     a->record!=(p?FRESH_AUX_OWNED:FRESH_AUX_EMPTY))return 0;

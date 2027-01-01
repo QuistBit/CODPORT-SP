@@ -465,3 +465,29 @@ static int ActorMapDetachDyingRecord(const cod1ActorLease_t*l,int commit){
  /* EXIT9 keeps the animation until its leaf has been recorded. */
  return !cod1EntityDeleteBusy&&ActorMapReleaseRecordEdge(l,commit,1);
 }
+/* A group cleanup may call stopanimscripted after a spawned actor has
+ * already returned to its base state. Accept that empty stop without
+ * granting a pop, a clip edit or a record release to a new owner. */
+static int ActorStopTarget(const cod1ActorLease_t*l,const GscActorScriptedPrefixRequest*q){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ if(i>=COD1_ACTOR_CAPACITY)return 0;
+ a=cod1Actors+i;m=&a->scriptedController;
+ if(!a->spawnCompletion.operation)return FreshBootstrapTarget(l);
+ return cod1GenericMapOwner.program&&cod1GenericMapOwner.epoch==l->entity.epoch&&
+    a->spawnCompletion.program==cod1GenericMapOwner.program&&ActorGenericMapMatches(&cod1GenericMapOwner)&&
+    ActorFactoryCompletedTarget(l,q->runtime_identity,q->catalog_identity)&&ActorMapFaceBound(i)&&
+    a->alive&&a->serial==l->serial&&a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
+    m->actorSerial==l->serial&&m->runtime==q->runtime_identity&&m->catalog==q->catalog_identity&&
+    !m->invalid&&!m->resumed4&&m->selectionSerial&&m->lastSelectionFrame&&
+    ((m->currentSource>=1&&m->currentSource<=3)||
+     m->currentSource==GSC_MAP_COMBAT||m->currentSource==GSC_MAP_REACQUIRE)&&
+    m->currentSource==a->mapPath.source&&m->lastSelectionFrame==a->mapPath.frame&&
+    !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
+    a->turretMount.currentStack[0]==a->critical.stack[0]&&
+    (a->critical.stack[0]==2||a->critical.stack[0]==4)&&
+    a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
+    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection;
+}
