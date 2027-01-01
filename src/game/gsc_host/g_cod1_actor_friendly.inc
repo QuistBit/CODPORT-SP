@@ -2,6 +2,7 @@
  * processing only consumes the preceding snapshot's decision. Never
  * replace a target by another allocation which happens to use its slot. */
 #include "../bg_cod1_friendly14.h"
+#include "../bg_cod1_bullet_priority14.h"
 #include "../g_cod1_gsc_event_payload.h"
 #include "../g_cod1_campaign_api47.h"
 extern vmCvar_t g_friendlyfireDist,g_friendlyfireUseDist,g_friendlyfireUseTime;
@@ -167,13 +168,81 @@ static int ActorFriendlyPosition(const C1FriendlyFrame*f,int now){
     return 1;
 }
 
+/* Both commands wake the same script wait. Only the weapon request
+ * above the USE latch may ask an ally to surrender a cover position. */
+static int ActorFriendlyTrigger(const cod1ActorLease_t *player,const cod1ActorLease_t *actor,
+                                int now,int direct){
+    GscEventValue value={0};
+    int awakened=0;
+    cod1Friendly.deadline=now+g_friendlyfireUseTime.integer;
+    value.kind=GSC_EVENT_ENTITY;value.entity=player->entity;
+    if(!G_Cod1GscTestEntityEventWithPayload(g_entities+actor->entity.slot,"trigger",&value,1,&awakened)||
+       !ActorLeaseValid(player)||!ActorLeaseValid(actor)||level.time!=now)return 0;
+    if(g_debugMove.integer>1)
+        G_Printf("[friendly use] tick=%d slot=%u awakened=%d deadline=%d direct=%d\n",
+            now,actor->entity.slot,awakened,cod1Friendly.deadline,direct);
+    return 1;
+}
+
+/* A linked campaign model may have zero legacy r.contents. Trace the fresh
+ * activation segment against the same physical poses used for friendly
+ * sight. The caller also keeps the earlier solid/body hit as a hard limit. */
+int G_Cod1FriendlyUseTrace(gentity_t *ent,const float eye[3],const float end[3],
+                           float limit,trace_t *result){
+    const int now=level.time;
+    C1FriendlyFrame focus={0};
+    cod1LocationTraceRequest_t ray,sent;
+    cod1LocationTraceResult_t hit={0};
+    if(!G_Cod1GscNativeCampaignActive()||level.spawning||level.restarted||
+       level.intermissiontime||now<cod1Friendly.deadline||
+       !ActorFriendlyPlayer(ent,&focus.player)||
+       memcmp(&focus.player,&cod1Friendly.player,sizeof(focus.player)))return 0;
+    C1B14TraceRequest(&ray,ent->s.number,0,eye,end);
+    ray.mask=UINT32_C(0x2280e001);
+    sent=ray;
+    if(trap_Cod1LocationTrace(&sent,&hit)!=COD1_SPATIAL_OK||
+       hit.version!=COD1_LOCATION_TRACE_VERSION||hit.bytes!=sizeof(hit)||
+       memcmp(&sent,&ray,sizeof(ray))||level.time!=now||level.restarted||
+       !ActorLeaseValid(&focus.player)||hit.trace.startsolid||hit.trace.allsolid||
+       !(hit.trace.fraction>=0&&hit.trace.fraction<limit)||
+       (hit.part.kind!=COD1_LOCATION_BOX&&hit.part.kind!=COD1_LOCATION_SURFACE)||
+       !ActorFriendlyHit(&focus,&hit,eye)||!focus.actor.serial)return 0;
+    *result=hit.trace;
+    return 1;
+}
+
+/* +activate uses the allocation captured before its own trace, including
+ * when the player is unarmed. The previous weapon focus is not a USE ray. */
+int G_Cod1FriendlyActivate(gentity_t *ent,const GscEntityRef *playerRef,const GscEntityRef *hit){
+    cod1ActorLease_t player,actor;
+    const cod1ActorRecord_t *a;
+    const int now=level.time;
+    if(!hit||!playerRef||hit->slot>=ENTITYNUM_WORLD||!cod1ActorByEntity[hit->slot]||
+       !G_Cod1GscNativeCampaignActive()||level.spawning||level.restarted||level.intermissiontime||
+       !ActorFriendlyPlayer(ent,&player)||!ActorRefEqual(&player.entity,playerRef)||
+       memcmp(&player,&cod1Friendly.player,sizeof(player))||
+       !SentientLeaseForEntity(hit,&actor)||actor.kind!=COD1_ACTOR_LEASE_ACTOR||
+       cod1Sentients[player.sentientIndex].defaults.team!=COD1_ACTOR_TEAM_ALLIES||
+       cod1Sentients[actor.sentientIndex].defaults.team!=COD1_ACTOR_TEAM_ALLIES)return 0;
+    a=cod1Actors+actor.actorIndex;
+    if(!a->alive||!a->nativeDataInitialized||a->nativeData.entity.health<=0||
+       a->nativeData.actor.useable!=1||a->spatial.busy||!a->spatial.linked||
+       a->dobj.busy||a->modelBusy||a->modelMethodBusy||
+       now<0||now<cod1Friendly.deadline||g_friendlyfireUseTime.integer>INT_MAX-now||
+       !C1FF14Range(g_entities[hit->slot].r.currentOrigin,ent->r.currentOrigin,
+                    g_friendlyfireUseDist.value,1))return 0;
+    /* Once sent, do not fall through to a possibly replaced legacy target. */
+    if(!ActorFriendlyTrigger(&player,&actor,now,1))
+        G_Printf("[friendly use] direct trigger lost its owner tick=%d slot=%u\n",now,hit->slot);
+    return 1;
+}
+
 int G_Cod1FriendlyConsume(gentity_t*ent){
     const C1FriendlyFrame frame=cod1Friendly;
     cod1ActorLease_t current;
     cod1ActorRecord_t*a;
     gentity_t*target;
-    GscEventValue value={0};
-    int now=level.time,awakened=0;
+    int now=level.time;
     if(ent!=g_entities||!level.clients||ent->client!=level.clients||
        !C1FF14Consume(&ent->client->ps.stats[STAT_COD1_EDGES]))return 1;
     if(!frame.actor.serial||!G_Cod1GscNativeCampaignActive()||ent->health<=0)return 1;
@@ -183,15 +252,12 @@ int G_Cod1FriendlyConsume(gentity_t*ent){
     target=g_entities+frame.focus.slot;
     if(!a->alive||!C1FF14Request(frame.flags,1,a->nativeData.entity.health,now,frame.deadline,
        ent->r.currentOrigin,target->r.currentOrigin,g_friendlyfireUseDist.value))return 1;
+    /* Pmove runs before ClientThink latches +activate. Let a simultaneous
+     * keydown use the current direct trace, without transferring cover. */
+    if(a->nativeDataInitialized&&a->nativeData.actor.useable==1&&
+       (ent->client->pers.cmd.buttons&~ent->client->buttons&BUTTON_ACTIVATE))return 1;
     if(!a->nativeDataInitialized||a->modelBusy||a->modelMethodBusy||a->spatial.busy||
        now<0||g_friendlyfireUseTime.integer>INT_MAX-now||
        !ActorFriendlyPosition(&frame,now))return 0;
-    cod1Friendly.deadline=now+g_friendlyfireUseTime.integer;
-    value.kind=GSC_EVENT_ENTITY;value.entity=frame.player.entity;
-    if(!G_Cod1GscTestEntityEventWithPayload(target,"trigger",&value,1,&awakened)||
-       !ActorLeaseValid(&current)||!ActorLeaseValid(&frame.actor)||level.time!=now)return 0;
-    if(g_debugMove.integer>1)
-        G_Printf("[friendly use] tick=%d slot=%u awakened=%d deadline=%d\n",
-            now,frame.focus.slot,awakened,cod1Friendly.deadline);
-    return 1;
+    return ActorFriendlyTrigger(&current,&frame.actor,now,0);
 }

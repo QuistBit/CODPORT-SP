@@ -54,7 +54,7 @@ typedef struct {
  cod1ActorCriticalState_t critical;
  struct {unsigned lifeWords[64];unsigned char pathWords[C1PF_BYTES];int cell0774;} defaults;
  int nativeDataInitialized,modelBusy,modelMethodBusy,alive;
- struct {struct {int health;} entity;struct {int dontavoidplayer;} actor;} nativeData;
+ struct {struct {int health;} entity;struct {int dontavoidplayer;uint8_t useable;} actor;} nativeData;
  struct {int busy,linked;} spatial;
  struct {int busy,present;struct {unsigned topologySerial,modelCount,boneCount;} summary;} dobj;
 } cod1ActorRecord_t;
@@ -78,7 +78,10 @@ static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){
  return ActorLeaseValid(l);
 }
 int G_Cod1EntityCapture(const gentity_t*t,GscEntityRef*r){
- assert(t==g_entities||t==g_entities+7);
+ if(t!=g_entities&&t!=g_entities+7){
+  if(!t->inuse)return 0;
+  assert(t>=g_entities+4&&t<=g_entities+6);*r=ally.entity;r->slot=t->s.number;return 1;
+ }
  *r=t==g_entities?player.entity:ally.entity;return 1;
 }
 int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){
@@ -95,6 +98,7 @@ int G_Cod1FriendlyRay(gentity_t*e,cod1LocationTraceRequest_t*q){
 }
 int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*r){
  assert(q->start[2]==60);traces++;
+ if(q->end[0])assert(q->end[0]==96&&q->end[2]==60&&q->owner==0&&q->mask==0x2280e001);
  r->version=COD1_LOCATION_TRACE_VERSION;r->bytes=sizeof(*r);
  r->trace.fraction=.125f;r->trace.entityNum=traceMode==1?ENTITYNUM_WORLD:7;
  r->trace.contents=traceMode==2?1:0x2004000;
@@ -103,6 +107,11 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   r->part.kind=1;r->part.actor=ActorSpatialKey(&ally);
   r->part.topology=traceMode==4?9:8;
  }
+ if(traceMode==6)r->trace.entityNum=4;
+ if(traceMode==7)ally.entity.generation++;
+ if(traceMode==8)r->trace.startsolid=1;
+ if(traceMode==9)r->part.kind=0;
+ if(traceMode==10)r->trace.fraction=NAN;
  return traceMode==5?-2:COD1_SPATIAL_OK;
 }
 int G_Cod1GscTestEntityEventWithPayload(gentity_t*target,const char*event,const GscEventValue*v,
@@ -120,6 +129,60 @@ static void trap_R_DrawStretchPic(float x,float y,float w,float h,float a,float 
  assert(!a&&!b&&c==1&&d==1&&shader==91&&x==608&&y==355&&w==80&&h==60);pictures++;
 }
 @FUNCTIONS@
+/* Run the real selector and Cmd_Activate_f up to the legacy dispatch.
+ * Slots 5, 6 and 7 are a pickup, a USE brush and an ally respectively. */
+static trace_t firstUse,bodyUse;
+static int bodyTraces,replaceBody;
+static int pickupCalls,brushCalls,legacyCalls,replaceOnTrace;
+vmCvar_t g_gametype;
+#define G_Cod1GscTestUseSelectionActive() 1
+#define G_Cod1GscTestEntityEventsEnabled() 1
+#define G_Cod1GscFeature47(k) 6
+#define G_Cod1GscTestUseSelectionModeCurrent(m) ((m)==6)
+#define CW_WeaponDef(w) 0
+#define G_Cod1HintIndex(e) 0
+qboolean G_Cod1MapEntities(void){return qtrue;}
+uint64_t G_Cod1EntityMapEpoch(void){return player.entity.epoch;}
+int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+ GscEntityRef live;
+ return r->epoch&&r->slot<8&&G_Cod1EntityCapture(g_entities+r->slot,&live)&&ActorRefEqual(&live,r);
+}
+int G_Cod1TriggerUseEligible(const gentity_t*t){return t==g_entities+6&&t->inuse;}
+static void useBrush(gentity_t*t,gentity_t*other,gentity_t*who){
+ assert(t==g_entities+6&&other==g_entities&&who==other);brushCalls++;
+}
+qboolean G_Cod1NativeHealthItem(const gitem_t*item){return qfalse;}
+gentity_t*G_Cod1AimedPickupCandidate(gentity_t*p,float*score){
+ *score=40;return g_entities[5].inuse?g_entities+5:NULL;
+}
+qboolean G_Cod1ApplyAimedPickupCandidate(gentity_t*p,gentity_t*t,qboolean hint){
+ assert(t==g_entities+5&&p==g_entities&&!hint);pickupCalls++;return qtrue;
+}
+qboolean G_Cod1TryAimedPickupUse(gentity_t*p,const trace_t*tr){return qfalse;}
+vec_t VectorLength(const vec3_t v){return sqrtf(DotProduct(v,v));}
+vec_t VectorNormalize(vec3_t v){float d=VectorLength(v);if(d)VectorScale(v,1.f/d,v);return d;}
+void AngleVectors(const vec3_t angles,vec3_t f,vec3_t r,vec3_t u){
+ VectorSet(f,1,0,0);VectorSet(r,0,-1,0);VectorSet(u,0,0,1);
+}
+void CalcMuzzlePointForActivate(gentity_t*p,vec3_t f,vec3_t r,vec3_t u,vec3_t eye){
+ VectorSet(eye,0,0,60);
+}
+void trap_Trace(trace_t*out,const vec3_t start,const vec3_t mins,const vec3_t maxs,
+                const vec3_t end,int pass,int mask){
+ assert(start[2]==60&&end[2]==60&&pass==0&&!mins&&!maxs);
+ if(mask&CONTENTS_TRIGGER){
+  assert(end[0]==96);*out=firstUse;
+  if(replaceOnTrace&&!--replaceOnTrace)ally.entity.generation++;
+ }else if(end[0]==96){
+  assert(mask==(CONTENTS_SOLID|CONTENTS_BODY|CONTENTS_CORPSE));
+  *out=bodyUse;bodyTraces++;
+  if(replaceBody)ally.entity.generation++;
+ }else{
+  memset(out,0,sizeof(*out));out->entityNum=ENTITYNUM_NONE;out->fraction=1;
+ }
+}
+#include "g_cod1_use_select.inc"
+@USE_COMMAND@
 static int flags(void){return C1FF14Flags(pm->ps->stats[STAT_COD1_EDGES]);}
 static void press(void){
  int n=events;
@@ -251,6 +314,95 @@ static void position(void){
  traceMode=1;assert(G_Cod1FriendlyFrame(g_entities)&&p->rawGoal.node004c);
  assert(G_Cod1FriendlyFrame(g_entities)&&!p->rawGoal.node004c&&p->rawGoal.node0040);
 }
+static void activate(void){
+ gentity_t*p=g_entities,*t=g_entities+7,*item=g_entities+5,*brush=g_entities+6;
+ cod1ActorRecord_t*a=cod1Actors;
+ int base=events,prior;
+ cod1GraphStaged=NULL;g_gametype.integer=GT_SINGLE_PLAYER;
+ t->inuse=t->r.linked=qtrue;t->s.number=7;t->classname="actor_ally";
+ item->s.number=5;item->r.linked=qtrue;
+ brush->s.number=6;brush->r.linked=qtrue;brush->classname="trigger_use";brush->use=useBrush;
+ VectorSet(item->r.absmin,40,0,60);VectorCopy(item->r.absmin,item->r.absmax);
+ VectorSet(brush->r.absmin,36,0,60);VectorCopy(brush->r.absmin,brush->r.absmax);
+ firstUse.entityNum=7;firstUse.fraction=.65f;firstUse.contents=CONTENTS_BODY;
+ level.time+=1000;client.ps.weapon=WP_NONE;client.pers.cmd.buttons=BUTTON_ACTIVATE;
+ g_friendlyfireUseDist.value=72;t->r.currentOrigin[0]=72;
+ traceMode=1;assert(G_Cod1FriendlyFrame(p)&&!cod1Friendly.actor.serial);
+ Cmd_Activate_f(p);assert(events==base); /* not marked useable */
+ a->nativeData.actor.useable=1;
+ item->inuse=qtrue;Cmd_Activate_f(p);assert(pickupCalls==1&&events==base);
+ brush->inuse=qtrue;Cmd_Activate_f(p);assert(brushCalls==1&&pickupCalls==1&&events==base);
+ item->inuse=brush->inuse=qfalse;
+ firstUse.entityNum=ENTITYNUM_WORLD;Cmd_Activate_f(p);
+ firstUse.entityNum=7;firstUse.fraction=1;Cmd_Activate_f(p);
+ firstUse.fraction=.65f;firstUse.startsolid=qtrue;Cmd_Activate_f(p);firstUse.startsolid=qfalse;
+ firstUse.allsolid=qtrue;Cmd_Activate_f(p);firstUse.allsolid=qfalse;
+ firstUse.surfaceFlags=SURF_NOIMPACT;Cmd_Activate_f(p);firstUse.surfaceFlags=0;
+ prior=legacyCalls;p->active=qtrue;Cmd_Activate_f(p);p->active=qfalse;
+ p->melee=t;Cmd_Activate_f(p);p->melee=NULL;
+ client.ps.persistant[PERS_HWEAPON_USE]=1;Cmd_Activate_f(p);client.ps.persistant[PERS_HWEAPON_USE]=0;
+ assert(legacyCalls==prior+3&&events==base);
+ t->r.currentOrigin[0]=72.01f;Cmd_Activate_f(p);t->r.currentOrigin[0]=72;
+ a->alive=0;Cmd_Activate_f(p);a->alive=1;
+ a->nativeData.entity.health=0;Cmd_Activate_f(p);a->nativeData.entity.health=100;
+ cod1Sentients[1].defaults.team=1;Cmd_Activate_f(p);cod1Sentients[1].defaults.team=2;
+ actorValid=0;Cmd_Activate_f(p);actorValid=1;
+ replaceOnTrace=2;Cmd_Activate_f(p);assert(!replaceOnTrace);ally.entity.generation--;
+ assert(events==base);
+ /* F can use the current unobstructed hit without a weapon or prior ally focus. */
+ a->combat.coverRoot=5;a->turretMount.claimedNode40=1;
+ cod1Sentients[1].rawGoal.node0040=1;
+ Cmd_Activate_f(p);assert(events==base+1&&lastTick==level.time);
+ level.time+=499;Cmd_Activate_f(p);assert(events==base+1);
+ level.time++;traceMode=0;assert(G_Cod1FriendlyFrame(p)&&flags()==C1FF14_BLOCK);
+ firstUse.entityNum=ENTITYNUM_WORLD;firstUse.fraction=.1f;Cmd_Activate_f(p);assert(events==base+1);
+ /* Simultaneous attack was consumed in Pmove before the USE edge was latched. */
+ client.buttons=0;client.pers.cmd.buttons=BUTTON_ACTIVATE|BUTTON_ATTACK;
+ assert(PM_Cod1FriendlyGate()&&G_Cod1FriendlyConsume(p)&&events==base+1);
+ firstUse.entityNum=7;firstUse.fraction=.25f;item->inuse=qtrue;
+ Cmd_Activate_f(p);assert(events==base+2&&pickupCalls==1);
+ assert(a->combat.coverRoot==5&&a->turretMount.claimedNode40&&cod1Sentients[1].rawGoal.node0040==1);
+ assert(!client.ps.weapon&&!(client.ps.stats[STAT_COD1_EDGES]&C1FF14_REQUEST));
+ /* Inside a passive volume, the 96-unit ray to a speaker still needs
+  * direct line of sight. A visible item takes priority before the ray. */
+ gentity_t*passive=g_entities+4;
+ passive->s.number=4;passive->inuse=passive->r.linked=qtrue;passive->classname="trigger_multiple";
+ firstUse=(trace_t){.entityNum=4,.startsolid=1,.allsolid=1,.contents=CONTENTS_TRIGGER};
+ bodyUse=(trace_t){.entityNum=7,.fraction=.55f,.contents=CONTENTS_BODY};
+ level.time+=500;
+ Cmd_Activate_f(p);assert(pickupCalls==2&&events==base+2&&!bodyTraces);
+ item->inuse=qfalse;
+ G_Cod1UseSelect(p,qtrue);assert(events==base+2&&!bodyTraces);
+ bodyUse.entityNum=ENTITYNUM_WORLD;bodyUse.fraction=.125f;Cmd_Activate_f(p);
+ bodyUse.entityNum=7;bodyUse.fraction=.55f;
+ bodyUse.startsolid=1;Cmd_Activate_f(p);bodyUse.startsolid=0;
+ bodyUse.allsolid=1;Cmd_Activate_f(p);bodyUse.allsolid=0;
+ bodyUse.surfaceFlags=SURF_NOIMPACT;Cmd_Activate_f(p);bodyUse.surfaceFlags=0;
+ replaceBody=1;Cmd_Activate_f(p);assert(bodyTraces==5);ally.entity.generation--;replaceBody=0;
+ assert(events==base+2);
+ Cmd_Activate_f(p);
+ assert(events==base+3&&bodyTraces==6&&lastTick==level.time);
+ passive->classname="trigger_once";level.time+=500;Cmd_Activate_f(p);
+ assert(events==base+4&&bodyTraces==7&&a->combat.coverRoot==5);
+ /* The speaker is a physical Actor with no legacy contents. A wall, a
+  * different first body, a stale lease or an invalid pose must block F. */
+ level.time+=500;
+ assert(!t->r.contents);
+ bodyUse=(trace_t){.entityNum=4,.fraction=.08f,.contents=CONTENTS_BODY};
+ Cmd_Activate_f(p);assert(events==base+4);
+ bodyUse=(trace_t){.entityNum=ENTITYNUM_NONE,.fraction=1};
+ for(traceMode=1;traceMode<=10;traceMode++){
+  Cmd_Activate_f(p);assert(events==base+4);
+  if(traceMode==7)ally.entity.generation--;
+ }
+ traceMode=0;Cmd_Activate_f(p);assert(events==base+5);
+ level.time+=500;
+ firstUse=(trace_t){.entityNum=ENTITYNUM_WORLD,.fraction=.75f};
+ Cmd_Activate_f(p);assert(events==base+6&&a->combat.coverRoot==5);
+ level.time+=500;
+ firstUse=(trace_t){.entityNum=ENTITYNUM_NONE,.fraction=1};
+ Cmd_Activate_f(p);assert(events==base+7);
+}
 int main(void){
  cod1ActorRecord_t*a=cod1Actors;
  level.clients=&client;level.num_entities=8;pm->ps=&client.ps;
@@ -265,8 +417,8 @@ int main(void){
  a->alive=actorValid=active=a->nativeDataInitialized=a->dobj.present=a->spatial.linked=1;
  a->dobj.summary.topologySerial=8;a->dobj.summary.modelCount=1;a->dobj.summary.boneCount=23;
  a->nativeData.entity.health=100;a->defaults.lifeWords[25]=0x02000000;
- controls();commands();position();
- puts("PASS 8192 flag combinations, HUD, prediction, trigger, range, cooldown, leases, 6 claim transfers");
+ controls();commands();position();activate();
+ puts("PASS 8192 flag combinations, HUD, prediction, range, cooldown, 6 claim transfers, direct ally USE, passive volumes and priority");
  return 0;
 }
 """
@@ -286,7 +438,17 @@ def main():
         return src[a:src.index("\n}", a) + 2]
 
     gate = extract(move, "static int PM_Cod1FriendlyGate(")
-    code = CHECK.replace("@FUNCTIONS@", "\n".join((
+    commands = (ROOT / "src/game/g_cmds.c").read_text(encoding="latin-1")
+    begin = commands.index("void Cmd_Activate_f(")
+    legacy = commands.index("if ( traceEnt->aiCharacter )", begin)
+    use_command = "\n".join((
+        extract(commands, "static int G_Cod1UseBegin("),
+        extract(commands, "static int G_Cod1UseTraceCurrent("),
+        extract(commands, "int G_Cod1UseSelect("),
+        extract(commands, "int G_Cod1UseSelectionStable("),
+        commands[begin:legacy] + "legacyCalls++;\n}",
+    ))
+    code = CHECK.replace("@USE_COMMAND@", use_command).replace("@FUNCTIONS@", "\n".join((
         extract(registry, "static cod1ActorCriticalState_t ActorStateQueueKernel("),
         extract(registry, "static void ActorStateQueueCommit("),
         extract(registry, "static int ActorCoverBinding("),

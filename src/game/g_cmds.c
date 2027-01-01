@@ -1548,6 +1548,7 @@ void Cmd_Activate_f( gentity_t *ent ) {
         }
         return;
     }
+    if (cod1UseMode && G_Cod1UseActorHit(ent, &tr, cod1UseRefs, &cod1UsePlayer)) return;
 #endif
 
 	// G_Printf( "%s activate %s\n", ent->classname, traceEnt->classname);

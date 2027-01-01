@@ -139,6 +139,21 @@ static int G_Cod1UseLegacyHit(const trace_t *trace) {
     return 1;
 }
 
+/* The native selector, pickups and trigger_use have already had priority.
+ * The existing 96-unit keydown trace must hit the Actor itself. Never use
+ * an old weapon sight target in place of a blocked or missing USE hit. */
+static int G_Cod1UseActorHit(gentity_t *player, const trace_t *tr,
+    const GscEntityRef refs[MAX_GENTITIES], const GscEntityRef *playerRef) {
+    extern int G_Cod1FriendlyActivate(gentity_t *, const GscEntityRef *, const GscEntityRef *);
+    if (!G_Cod1UsePlayerEligible(player) || player->active || player->melee ||
+        player->client->ps.persistant[PERS_HWEAPON_USE] ||
+        !(tr->fraction >= 0.0f && tr->fraction < 1.0f) ||
+        tr->startsolid || tr->allsolid || (tr->surfaceFlags & SURF_NOIMPACT) ||
+        tr->entityNum <= 0 || tr->entityNum >= ENTITYNUM_WORLD ||
+        tr->entityNum >= level.num_entities || !refs[tr->entityNum].epoch) return 0;
+    return G_Cod1FriendlyActivate(player, playerRef, &refs[tr->entityNum]);
+}
+
 static void G_Cod1UseDiagnostic(const char *reason, const trace_t *first,
                               int candidates, int selected) {
     const char *classname = "<none>";
@@ -309,6 +324,35 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
     }
     if (best == ENTITYNUM_NONE) {
         reason = "refused: no visible native candidate";
+        /* Passive volumes can enclose both the player and a speaker.
+         * As for USE brushes, keep solids and bodies in the sight test.
+         * The keydown can reach only the first Actor on that ray. */
+        if (!hint) {
+            extern int G_Cod1FriendlyUseTrace(gentity_t *, const float *, const float *, float, trace_t *);
+            trace_t body = first, model;
+            if (!G_Cod1UseSelectionCurrent(player)) goto done;
+            const char *name = first.entityNum > 0 && first.entityNum < selection.count &&
+                first.entityNum < ENTITYNUM_WORLD ? g_entities[first.entityNum].classname : NULL;
+            int passive = name && (!strcmp(name,"trigger_multiple") || !strcmp(name,"trigger_once"));
+            int actorTrace = passive;
+            if (passive) {
+                trap_Trace(&body, eye, NULL, NULL, end, player->s.number,
+                           CONTENTS_SOLID | CONTENTS_BODY | CONTENTS_CORPSE);
+                if (!G_Cod1UseSelectionCurrent(player) || !G_Cod1UseTraceValid(&body)) goto done;
+            }
+            if ((body.entityNum == ENTITYNUM_WORLD || body.entityNum == ENTITYNUM_NONE) &&
+                !body.startsolid && !body.allsolid && body.fraction > 0.0f) {
+                int found = G_Cod1FriendlyUseTrace(player, eye, end, body.fraction, &model);
+                if (!G_Cod1UseSelectionCurrent(player)) goto done;
+                if (!found || !G_Cod1UseTraceValid(&model)) goto done;
+                body = model;
+                actorTrace = 1;
+            }
+            if (actorTrace && G_Cod1UseActorHit(player, &body, selection.refs, &selection.player)) {
+                cod1UseSelection = NULL;
+                return 1;
+            }
+        }
         if (G_Cod1UseLegacyHit(&first)) result = 0;
         goto done;
     }
