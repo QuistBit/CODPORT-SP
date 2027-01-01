@@ -1203,6 +1203,36 @@ static void validateStop(void){
  src.mapPath.source=5;src.mapPath.category=4;src.defaults.allocation.cell0120=3;
  src.combat.active=1;src.combat.receipt=src.goalGraphReceipt;
  assert(!ActorMapStopped(&src)&&ActorMapSelectedPath(&src));
+ {
+  cod1ActorRecord_t held=src,bad,before;
+  held.turretMount.currentTop=held.critical.top=1;
+  held.turretMount.currentStack[1]=held.critical.stack[1]=COD1_CRITICAL_STATE;
+  held.mapPath.contact.serial=125;
+  held.scriptedController.timer28=200;held.scriptedController.currentSource=GSC_MAP_COMBAT;
+  held.scriptedController.lastSelectionFrame=held.mapPath.frame;
+  held.defaults.allocation.cell025c=4;held.goal.changed=1;
+  held.mapPath.replacement=++held.goal.assignment;
+  before=held;
+  assert(ActorMapSearchContact(&held)&&!ActorMapDisplacedSearch(&held));
+  assert(!ActorMapSelectedPath(&held)&&!ActorMapCombatRoot(&held)&&!memcmp(&before,&held,sizeof(held)));
+#define NO_HELD_PEER(change) do{bad=held;change;assert(!ActorMapSearchContact(&bad));}while(0)
+  NO_HELD_PEER(bad.mapPath.contact.serial=0);NO_HELD_PEER(bad.goal.changed=0);
+  NO_HELD_PEER(bad.goal.assigned=0;bad.positionAssignment=bad.goal.assignment);
+  NO_HELD_PEER(--bad.mapPath.replacement);NO_HELD_PEER(++bad.combat.receipt);
+  NO_HELD_PEER(bad.pathGraphReceipt=bad.goalGraphReceipt);
+  NO_HELD_PEER(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+  NO_HELD_PEER(bad.turretMount.currentTop=0);NO_HELD_PEER(bad.critical.top=0);
+  NO_HELD_PEER(bad.critical.command_count=1);NO_HELD_PEER(bad.turretMount.claimedNode40=1);
+  NO_HELD_PEER(bad.combat.coverRoot=6);NO_HELD_PEER(bad.turretMount.currentStack[0]=1);
+  NO_HELD_PEER(bad.alive=0);NO_HELD_PEER(bad.scriptedController.timer28=210);
+  NO_HELD_PEER(++bad.scriptedController.lastSelectionFrame);NO_HELD_PEER(bad.mapPath.source=2);
+  NO_HELD_PEER(bad.scriptedController.currentSource=2);NO_HELD_PEER(bad.mapPath.category=1);
+#undef NO_HELD_PEER
+  ActorMapStageCritical(&held,held.mapPath.frame+1);
+  assert(!ActorMapSearchContact(&held)&&ActorMapSelectedPath(&held)&&ActorMapCombatRoot(&held));
+  assert(held.mapPath.contact.serial==125&&!held.pathGraphReceipt&&
+     !C1PFWord((const unsigned char*)held.defaults.pathWords,0x380));
+ }
  cod1Actors[0]=src;local=0;
  for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
   int path=StancePathMask(&f);

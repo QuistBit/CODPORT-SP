@@ -493,6 +493,41 @@ static void traverseTest(void){
  }
  printf("PASS %d traversal entries, two movement checks each, live mode updates and replans before POP, 9 stale owners\n",n);
 }
+static void redirectedCoverPain(void){
+ cod1ActorRecord_t*a=cod1Actors,bad;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ int selected=-1;
+ setup(1,0);level.time=operation.frame.request.now=17000;operation.frame.request.generation=21;
+ a->mapPath.source=m->currentSource=2;a->mapPath.kind=0;
+ m->actorSerial=a->serial=43;m->entered=1;m->lastSelectionFrame=a->mapPath.frame;
+ m->timer28=100;a->defaults.allocation.cell0120=4;
+ a->mapPath.category=a->defaults.allocation.cell025c=1;
+ a->goal.assigned=1;
+ assert(Cod1ActorPlanPush(&a->critical,7)==1);
+ a->goal.changed=1;a->mapPath.replacement=++a->goal.assignment;
+ assert(ActorMapGoalReplaced(a)&&ActorMapCoverTravel(a));
+ assert(ActorMapChangedTravelOwner(a));
+ assert(ActorMapPainStack(a));
+ assert(ActorMapOrdinaryStack(a));
+ assert(!ActorMapCombatMoving(a)&&!a->pathGraphReceipt&&a->mapPath.goal!=a->goal.assignment);
+#define BAD_REDIRECT(change) do{bad=*a;change;assert(!ActorMapOrdinaryStack(&bad));}while(0)
+ BAD_REDIRECT(bad.mapPath.replacement=0);BAD_REDIRECT(bad.goal.changed=0);
+ BAD_REDIRECT(bad.goal.assigned=0;bad.positionAssignment=bad.goal.assignment);
+ BAD_REDIRECT(bad.turretMount.claimedNode40=0);BAD_REDIRECT(bad.combat.coverRoot=0);
+ BAD_REDIRECT(bad.combat.receipt++);BAD_REDIRECT(bad.pathGraphReceipt=bad.goalGraphReceipt);
+ BAD_REDIRECT(bad.scriptedController.timer28=101);BAD_REDIRECT(bad.scriptedController.lastSelectionFrame--);
+ BAD_REDIRECT(bad.mapPath.source=bad.scriptedController.currentSource=3);
+ BAD_REDIRECT(bad.mapPath.contact.serial=1);BAD_REDIRECT(bad.mapPath.timeout=16900);
+ BAD_REDIRECT(bad.mapPath.singleWait=1);BAD_REDIRECT(bad.pair=1);BAD_REDIRECT(bad.pair=-1);
+ BAD_REDIRECT(bad.critical.commands[0].operation=1);BAD_REDIRECT(bad.critical.command_count=0);
+ BAD_REDIRECT(bad.alive=0);BAD_REDIRECT(bad.defaults.cell0774=1);
+#undef BAD_REDIRECT
+ assert(ActorMapPainStep(&scene,3,&operation,&selected,NULL,0)&&selected==1);
+ assert(ActorMapPainSource(a)&&a->mapPath.goal==2&&claim==1&&!a->turretMount.claimedNode40);
+ assert(!a->pathGraphReceipt&&!m->painHeldNode&&!cod1Sentients->rawGoal.node0040);
+ assert(!a->critical.command_count&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==7);
+ puts("PASS cover RUN redirected before PUSH 7, single release and no stale path");
+}
 static void replaceCritical(void){
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -592,6 +627,7 @@ static void nestedCritical(void){
  puts("PASS combat and cover STOP over injury, explicit release, timeout, second hit, held node and single release");
 }
 int main(void){
+ redirectedCoverPain();
  nestedCritical();
  heldTravelMovement();traverseTest();replaceCritical();
  coverResult=dispatches=0;

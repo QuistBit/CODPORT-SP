@@ -546,10 +546,18 @@ static int ActorMapPainStack(const cod1ActorRecord_t*a){
   return a->critical.stack[1]==7&&(!a->critical.command_count||
     (a->critical.command_count==1&&command->operation==1&&command->state==7));
  }
+ /* A bullet may queue PUSH 7 just before the script redirects a RUN
+  * to another node. The outgoing cover claim then belongs to SUSPEND1
+  * until this command is consumed. The old path stays retired. */
+ const int redirect=!top&&a->mapPath.category==1&&a->mapPath.source==2&&
+    a->goal.assigned==1&&!a->positionAssignment&&a->mapPath.replacement==a->goal.assignment&&
+    a->combat.receipt==a->goalGraphReceipt&&GscMapCoverSource(a->combat.coverRoot)&&
+    !a->mapPath.timeout&&!a->defaults.cell0774&&!ActorMapYieldState(a)&&
+    ActorMapCoverTravel(a)&&ActorMapChangedTravelOwner(a);
  return planned&&a->critical.stack[1]==7&&a->critical.command_count==1&&
    (!top||a->turretMount.currentStack[1]==COD1_CRITICAL_STATE)&&
    command->operation==(top?1:2)&&command->state==7&&
-   (a->combat.active?ActorMapCombatShape(a):ActorMapCriticalRoute(a));
+    (a->combat.active?(ActorMapCombatShape(a)||redirect):ActorMapCriticalRoute(a));
 }
 /* PlayTransitionAnimation may enter state 8 during MAIN, after SELECT
  * consumed this frame's queue. At the next closed visit SELECT consumes
@@ -696,7 +704,19 @@ static int ActorMapDisplacedSearch(const cod1ActorRecord_t*a){
     action>=203&&action<=210;
 }
 static int ActorMapSearchContact(const cod1ActorRecord_t*a){
- return a->mapPath.contact.serial&&ActorMapDisplacedSearch(a);
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!a->mapPath.contact.serial)return 0;
+ if(ActorMapDisplacedSearch(a))return 1;
+ /* A node order can clear both path counts while stationary combat
+  * still owns a separation peer above base 2. Carry only the old
+  * contact to the physical visit that binds the new assignment. */
+ return m->currentSource==GSC_MAP_COMBAT&&m->timer28==200&&
+     m->lastSelectionFrame==a->mapPath.frame&&
+     a->goal.changed==1&&a->goal.assigned==1&&!a->positionAssignment&&
+     a->mapPath.replacement==a->goal.assignment&&ActorMapGoalReplaced(a)&&
+     a->turretMount.currentStack[0]==2&&a->turretMount.currentTop==1&&
+     a->critical.top==1&&!a->critical.command_count&&!a->turretMount.claimedNode40&&
+     !a->combat.coverRoot&&ActorMapCombatStationary(a)&&ActorMapOrdinaryStack(a);
 }
 /* Enemy proximity at 53F4A starts the half-second +770 delay.
  * 52A30 retires +6F4 and +774 but leaves +770 on the Actor. On
