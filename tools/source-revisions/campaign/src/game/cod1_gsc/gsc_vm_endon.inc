@@ -151,11 +151,21 @@ static void endon_map_scripted_sequence(GscRuntime*r,Task*t,const GscEntityRef*o
     size_t i;
     const int custom=t->map_path_main!=0;
     if(!r->map_actor_animations_enabled||!r->r243_controller_enabled||strcmp(event,"end_sequence")||
-       !t->serial||(custom&&t->map_path_main!=t->serial)||t->status!=TASK_EVENT||t->context_retired||t->depth<=0||
+       !t->serial||(custom&&t->map_path_main!=t->serial)||t->context_retired||t->depth<=0||
        t->retained_owner_refs!=1||t->host_entry_pins||t->initial_self.kind!=V_ENTITY||
-       !entity_ref_equal(&t->initial_self.entity,owner)||t->event_scope!=EVENT_ENTITY||
-       !entity_ref_equal(&t->event_owner,owner)||!t->event[0]||
-       (!custom&&strcmp(t->event,"killanimscript")))return;
+       !entity_ref_equal(&t->initial_self.entity,owner))return;
+    if(custom&&t->status==TASK_SLEEP){
+        /* The endon is independent of the current wait. A timed
+         * continuation belongs to the active queue and has no waiter. */
+        if(t->event[0]||t->event_scope!=EVENT_LEVEL||t->event_owner.epoch||
+           t->event_owner.slot||t->event_owner.generation||!r->r237_frame_buckets_enabled||
+           !t->r237_enqueued||!t->r237_insertion||!t->r243_time_root_incarnation||
+           t->r243_time_root_incarnation!=r->r237_frame_time_root||
+           !r237_owner_current(r,r->r237_frame_time_root)||
+           t->wake_ms<r237_bucket(r)||t->wake_ms>INT32_C(0xffffff))return;
+    }else if(t->status!=TASK_EVENT||t->event_scope!=EVENT_ENTITY||
+             !entity_ref_equal(&t->event_owner,owner)||!t->event[0]||
+             (!custom&&strcmp(t->event,"killanimscript")))return;
     for(i=0;i<sizeof(r->r243_controller_main)/sizeof(r->r243_controller_main[0]);i++){
         R243ControllerMainOwner*o=r->r243_controller_main+i;
         if(o->used&&o->task==t&&o->task_serial==t->serial&&o->receipt&&o->selection&&

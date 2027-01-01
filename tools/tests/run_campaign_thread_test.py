@@ -1461,7 +1461,7 @@ static void overlay_replacement_test(Task root,Task child,int source){
  printf("PASS completed MAIN %d, independent waiters, endon retirement and stale task owners\n",source);
 }
 static void custom_endon_test(Task root,Task child){
- for(int i=0;i<78;++i){
+ for(int sleep=0;sleep<2;++sleep)for(int i=0;i<78;++i){
   GscRuntime r={0};Task t=root,later=child,sibling;
   R243ControllerLease lease={0};R243MainReplacement x={0};
   R243ControllerMainOwner*o=r.r243_controller_main;
@@ -1481,13 +1481,40 @@ static void custom_endon_test(Task root,Task child){
   lease.r=&r;lease.now=r.bucket=23750;lease.time_root=5;lease.q.entity=source;
   lease.map=o->map;lease.q.frame_generation=r.r237_frame_generation=239;lease.q.runtime_identity=63;
   lease.q.actor_serial=o->actor_serial=o->certificate.serial;lease.q.custom=o->custom;
+  if(sleep){
+   /* The same subscription may fire while the custom root is between
+    * waits on a time bucket. No event owner is retained during sleep. */
+   t.status=TASK_SLEEP;t.depth=2;t.event[0]=0;t.event_scope=EVENT_LEVEL;t.event_owner=(Ref){0};
+   t.r237_enqueued=1;t.r237_insertion=3;t.wake_ms=r.bucket+50;
+   t.r243_time_root_incarnation=r.r237_frame_time_root=5;
+   if(!i){
+    for(int bad=0;bad<10;bad++){
+     Task saved=t;
+     switch(bad){
+      case 0:t.r237_enqueued=0;break;
+      case 1:t.r237_insertion=0;break;
+      case 2:t.wake_ms=r.bucket-1;break;
+      case 3:t.wake_ms=0x1000000;break;
+      case 4:t.r243_time_root_incarnation++;break;
+      case 5:t.r243_time_root_incarnation=r.r237_frame_time_root=6;break;
+      case 6:t.event_owner.epoch=1;break;
+      case 7:t.event_owner.generation=1;break;
+      case 8:t.status=TASK_READY;break;
+      case 9:r.r237_frame_buckets_enabled=0;break;
+     }
+     endon_map_scripted_sequence(&r,&t,&source,"end_sequence");
+     assert(!o->sequence_end_receipt);
+     t=saved;r.r237_frame_time_root=5;r.r237_frame_buckets_enabled=1;
+    }
+   }
+  }
   switch(i){
    case 1:source.generation++;break;
    case 2:t.event_owner.slot++;break;
-   case 3:t.event_scope=EVENT_LEVEL;break;
-   case 4:t.event[0]=0;break;
+   case 3:t.event_scope=sleep?EVENT_ENTITY:EVENT_LEVEL;break;
+   case 4:t.event[0]=sleep?'x':0;break;
    case 5:--t.map_path_main;break;
-   case 6:t.status=TASK_SLEEP;break;
+   case 6:t.status=sleep?TASK_EVENT:TASK_SLEEP;break;
    case 7:t.context_retired=1;break;
    case 8:t.host_entry_pins=1;break;
    case 9:t.retained_owner_refs=2;break;
@@ -1587,7 +1614,7 @@ static void custom_endon_test(Task root,Task child){
   }
  }
  endingFault=notified=0;
- puts("PASS 78 custom cancellation, retained task, child ownership, POP and release cases");
+ puts("PASS custom cancellation: 78 event, 78 timed, 10 stale queue or waiter cases");
 }
 static void scripted_endon_test(Task root){
  for(int i=0;i<42;++i){
