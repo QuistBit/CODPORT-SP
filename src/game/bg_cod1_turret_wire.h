@@ -8,6 +8,7 @@
 #endif
 #define COD1_TURRET_MODEL_ALIAS "cod1turret/mg42_bipod"
 #define COD1_TURRET_TANK_MODEL "xmodel/vehicle_tank_panzeriv_machinegun"
+#define COD1_TURRET_PTRS_MODEL "xmodel/weapon_antitankrifle"
 static int C1TW_Valid(const entityState_t *s,int snapshotTime) {
  int k;
  if(!s||s->cod1TurretVersion!=COD1_TURRET_WIRE_VERSION||s->number<0||s->number>=MAX_GENTITIES||

@@ -16,10 +16,11 @@ static void CGTA2_Reset(void);static int CGTA2_Entity(const entityState_t*,qbool
 static int CGTA2_Detached(const entityState_t*);
 static void CG_TrainingRigsReset(void);
 static void CG_VehicleBodiesReset(void);
+static void CG_PTRSReset(void);
 static void CGSP_SubmittedModel(const snapshot_t *snap, const entityState_t *actor,
                                 const cod1TurretActorResourceState_t *definition, int handle, unsigned bones);
 static void CGSPX14_Reset(void);
-void CG_Cod1TurretActorReset(void){unsigned i,g,j;CGSPX14_Reset();CG_TrainingRigsReset();CG_VehicleBodiesReset();CGFA4_Reset();CGUA3_Reset();CGTA2_Reset();for(i=0;i<CGTA_CACHE;i++){C1AW14_Free(cgtaCache[i].body);memset(cgtaCache+i,0,sizeof(cgtaCache[i]));}for(g=0;g<2;g++)for(j=0;j<21;j++){C1AB14_Free(cgtaClips[g][j]);cgtaClips[g][j]=NULL;}cgtaBankState=0;}
+void CG_Cod1TurretActorReset(void){unsigned i,g,j;CGSPX14_Reset();CG_TrainingRigsReset();CG_VehicleBodiesReset();CG_PTRSReset();CGFA4_Reset();CGUA3_Reset();CGTA2_Reset();for(i=0;i<CGTA_CACHE;i++){C1AW14_Free(cgtaCache[i].body);memset(cgtaCache+i,0,sizeof(cgtaCache[i]));}for(g=0;g<2;g++)for(j=0;j<21;j++){C1AB14_Free(cgtaClips[g][j]);cgtaClips[g][j]=NULL;}cgtaBankState=0;}
 static void*CGTA_Read(const char*path,int*size){fileHandle_t f=0;void*p;int n=trap_FS_FOpenFile(path,&f,FS_READ);if(n<1||n>16*1024*1024||!f){if(f)trap_FS_FCloseFile(f);return NULL;}p=malloc(n);if(!p){trap_FS_FCloseFile(f);return NULL;}trap_FS_Read(p,n,f);trap_FS_FCloseFile(f);*size=n;return p;}
 static int CGTA_LoadClips(void){static const char*rows[]={"15up","level","15down"};static const char*yaws[]={"45right","30right","15right","forward","15left","30left","45left"};unsigned g,r,y;if(cgtaBankState)return cgtaBankState>0;cgtaBankState=-1;
  for(g=0;g<2;g++)for(r=0;r<3;r++)for(y=0;y<7;y++){char path[128];int n;void*data;Com_sprintf(path,sizeof(path),"xanim/standMG42gunner_%s_%s_%s",g?"fire":"aim",yaws[y],rows[r]);data=CGTA_Read(path,&n);if(!data||!C1AB14_Decode(data,n,&cgtaClips[g][r*7+y])){free(data);goto bad;}free(data);if(cgtaClips[g][r*7+y]->flags!=(unsigned)(g?3:2)||cgtaClips[g][r*7+y]->fps!=30||cgtaClips[g][r*7+y]->intervals!=(unsigned)(g?5:0))goto bad;}
@@ -52,6 +53,63 @@ static int CGTA_BodyState(const c1aw14Pose_t *pose,int handle,int slot,uint64_t 
         memcpy(state->p[i],pose->matrix[i]+12,12);
     }
     return 1;
+}
+/* The static world XModel has no MD3 tags. Rotate only the tag_aim
+ * subtree. The mount remains at its authored bind transform even when
+ * the server publishes new control angles without a mounted actor. */
+#include "../qcommon/cod1_vehicle_bone14.h"
+static struct { c1aw14Skeleton_t*body;int handle,aim,reported; } cgPTRS;
+static void CG_PTRSReset(void){
+ C1AW14_Free(cgPTRS.body);
+ memset(&cgPTRS,0,sizeof(cgPTRS));
+}
+static int CG_PTRSLoad(void){
+ cod1TurretActorResourceState_t def={0};
+ c1aw14Skeleton_t*body=NULL;
+ xm14Model*model=malloc(sizeof(*model));
+ char path[128];int n,aim=-1,flash=-1,handle,ok=0;
+ void*data=NULL;
+ if(!model)return 0;
+ data=CGTA_Read(COD1_TURRET_PTRS_MODEL,&n);
+ if(!data||!XM14_Model(data,n,model)||!C1TAW_Name(model->lod[0]))goto done;
+ free(data);
+ snprintf(path,sizeof(path),"xmodelparts/%s",model->lod[0]);
+ data=CGTA_Read(path,&n);
+ if(!data||!C1AW14_Decode(data,n,&body))goto done;
+ for(unsigned i=0;i<body->source.boneCount;i++){
+  const char*name=body->source.boneName[i];
+  if(!strcmp(name,"tag_aim")){if(aim>=0)goto done;aim=(int)i;}
+  if(!strcmp(name,"tag_flash")){if(flash>=0)goto done;flash=(int)i;}
+ }
+ if(aim<0||flash<0)goto done;
+ while(flash>=0&&flash!=aim)flash=body->source.parent[flash];
+ if(flash!=aim)goto done;
+ def.version=COD1_TURRET_ACTOR_RESOURCE_VERSION;def.size=sizeof(def);def.partCount=1;
+ memcpy(def.model[0],COD1_TURRET_PTRS_MODEL+7,sizeof(COD1_TURRET_PTRS_MODEL)-7);
+ handle=trap_R_RegisterCod1TurretActor(&def);
+ if(!handle)goto done;
+ cgPTRS.body=body;cgPTRS.handle=handle;cgPTRS.aim=aim;body=NULL;ok=1;
+done:
+ free(data);free(model);C1AW14_Free(body);return ok;
+}
+static void CG_PTRSBody(const entityState_t*s){
+ cod1TurretActorRenderState_t state;
+ c1ab14Accumulator_t local[128]={0};
+ c1aw14Pose_t pose;
+ uint64_t epoch=((uint64_t)(uint32_t)s->cod1TurretEpochHi<<32)|(uint32_t)s->cod1TurretEpochLo;
+ if(s->cod1TurretAnimated||s->loopSound||s->cod1TurretAngles[2]!=0)return;
+ if(!cgPTRS.body&&(cgPTRS.reported||!CG_PTRSLoad()))goto missing;
+ if(!C1VB14_Rotation(s->cod1TurretAngles,local+cgPTRS.aim)||
+    !C1AW14_Build(cgPTRS.body,local,cgPTRS.body->source.boneCount,&pose)||
+    !CGTA_BodyState(&pose,cgPTRS.handle,s->number,epoch,s->cod1TurretGeneration,
+       s->cod1TurretTick,s->pos.trBase,s->apos.trBase,&state))goto missing;
+ state.version=COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION;
+ if(trap_R_AddCod1TurretActorToScene(&state)==1)return;
+missing:
+ if(!cgPTRS.reported){
+  cgPTRS.reported=1;
+  CG_Printf("CoD1 PTRS: gun pose unavailable for owner=%d\n",s->number);
+ }
 }
 static int CG_Cod1TurretActorEntity(centity_t*cent){const entityState_t*s=NULL,*gun=NULL;cgtaCache_t*r;c1ab14Accumulator_t accumulated[128];c1aw14Pose_t pose;cod1TurretActorRenderState_t state;int j;
  if(!cent||!cent->currentState.cod1TurretActorVersion)return 0;
