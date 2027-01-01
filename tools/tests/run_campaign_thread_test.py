@@ -588,7 +588,7 @@ FIXTURE = r"""
 #include <string.h>
 #include <stdlib.h>
 #define G_Printf(...) ((void)0)
-enum { EVENT_ENTITY=1 };
+enum { EVENT_LEVEL=0,EVENT_ENTITY=1 };
 enum {TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD};
 enum {GSC_ENTITY_ENTRY_RETURNED=1,GSC_ENTITY_ENTRY_SLEEPING,GSC_ENTITY_ENTRY_WAITING,GSC_ENTITY_ENTRY_CANCELLED};
 typedef struct {int currentSource;uint64_t lastSelectionFrame;} cod1ActorScriptedController_t;
@@ -615,7 +615,9 @@ typedef struct {
 } Task;
 typedef struct { uint64_t receipt; int(*current)(void); } GscMapExecutionCertificate;
 typedef struct { uint64_t serial;Ref owner;int(*current)(void); } GscEntityExecutionCertificate;
+typedef struct { uint64_t program,runtime;int module,function; } GscActorCallable;
 typedef struct {
+ GscActorCallable custom;
  int used,initial_stop,ordinary_source;
  Ref entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame,resumed_generation,death_endon_receipt,sequence_end_receipt;
  Task*task;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map;
@@ -648,6 +650,10 @@ static MapValidationInput*mapValidationInput;
 static int actor_animation_current(void*p){return p&&p!=&mapValidationInput;}
 static uint64_t gsc_runtime_program_identity(const GscRuntime*r){return r?71:0;}
 static int actor_animation_scope(const TestLease*l){return l&&l->runtime!=NULL;}
+static int function_identity_valid(const GscRuntime*r,const GscActorCallable*id){
+ return id->runtime==r->array_token&&id->program==gsc_runtime_program_identity(r)&&
+    id->module==5&&id->function==14;
+}
 static int r237_owner_current(GscRuntime*r,uint64_t stamp){return r&&stamp==5;}
 static int r237_bucket(const GscRuntime*r){return r->bucket;}
 static int lease_probe(void*p){return p!=NULL;}
@@ -660,7 +666,7 @@ static Task*task_at(const GscRuntime*r,int i){assert(i>=0&&i<3);return r->actors
 static int task_member(const GscRuntime*r,const Task*t){
  return t==r->actors[0]||t==r->actors[1]||t==r->actors[2];
 }
-typedef struct {uint64_t runtime_identity,actor_serial;Ref entity;int locomotion_source;uint64_t frame_generation;} GscActorControllerRequest;
+typedef struct {uint64_t runtime_identity,actor_serial;Ref entity;int locomotion_source;uint64_t frame_generation;GscActorCallable custom;} GscActorControllerRequest;
 typedef struct { GscActorControllerRequest q; int now; GscMapExecutionCertificate map; GscRuntime*r; uint64_t time_root; } R243ControllerLease;
 typedef struct {
  R243ControllerLease *lease;
@@ -694,6 +700,41 @@ static int entity_notify_internal(GscRuntime*r,const Ref*entity,const char*name)
  Task*t=o->task;
  assert(!strcmp(name,"killanimscript")&&state_ref_equal(entity,&o->entity));
  assert(t->status==TASK_DEAD&&t->retained_owner_refs==1&&o->used&&!notified++);
+ if(endingFault>=25){
+  Task*child=r->actors[1];
+  assert(child->map_path_main==t->serial&&child->kill&&child->status==TASK_EVENT);
+  if(endingFault!=26){
+   child->context_retired=1;child->status=TASK_DEAD;child->depth=child->endon_count=0;
+  }
+  switch(endingFault){
+   case 27:child->serial++;break;
+   case 28:child->context_retired=0;break;
+   case 29:child->r237_insertion++;break;
+   case 30:child->r243_time_root_incarnation++;break;
+   case 31:child->r237_enqueued++;break;
+   case 32:child->wake_ms++;break;
+   case 33:child->host_entry_pins++;break;
+   case 34:child->retained_owner_refs++;break;
+   case 35:child->depth++;break;
+   case 36:child->endon_count++;break;
+   case 37:r->actors[1]=NULL;break;
+   case 38:child->status=TASK_READY;break;
+  }
+  if(endingFault>=39){
+   Task*sibling=r->actors[2];
+   assert(sibling->map_path_main==t->serial&&sibling->serial>child->serial);
+   if(sibling->kill){
+    assert(sibling->status==TASK_SLEEP);
+    sibling->context_retired=endingFault!=41;
+    sibling->status=TASK_DEAD;sibling->depth=sibling->endon_count=0;
+   }else if(!strcmp(sibling->event,name)){
+    assert(sibling->status==TASK_EVENT&&state_ref_equal(&sibling->event_owner,entity));
+    sibling->status=TASK_READY;sibling->r237_enqueued=1;sibling->wake_ms=r->bucket;
+    return 1;
+   }
+  }
+  return 0;
+ }
  switch(endingFault){
  case 1:return -1;
  case 2:r->error[0]=1;break;
@@ -1344,6 +1385,135 @@ static void overlay_replacement_test(Task root,Task child,int source){
  endingFault=notified=0;
  printf("PASS completed MAIN %d, independent waiters, endon retirement and stale task owners\n",source);
 }
+static void custom_endon_test(Task root,Task child){
+ for(int i=0;i<78;++i){
+  GscRuntime r={0};Task t=root,later=child,sibling;
+  R243ControllerLease lease={0};R243MainReplacement x={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  Ref source=t.initial_self.entity;
+  endingFault=notified=0;
+  r.actors[0]=&t;r.actors[1]=&later;r.task_count=2;r.array_token=63;
+  r.r243_controller_enabled=r.map_actor_animations_enabled=r.endon_enabled=1;
+  r.event_payloads_enabled=r.r237_frame_buckets_enabled=1;
+  t.host_entry_pins=0;t.retained_owner_refs=1;t.status=TASK_EVENT;t.depth=3;
+  t.frames[0].fn=14;t.event_scope=EVENT_ENTITY;t.event_owner=source;strcpy(t.event,"rechamberdone");
+  later.status=TASK_EVENT;later.host_entry_pins=0;later.endon_count=1;
+  o->task=&t;o->task_serial=t.serial;o->used=1;o->entity=source;
+  o->ordinary_source=GSC_MAP_CUSTOM;o->custom=(GscActorCallable){71,63,5,14};
+  o->selection=3;o->receipt=71;o->last_frame=238;o->runtime=63;
+  memcpy(&o->certificate,&t.certificate,sizeof(o->certificate));
+  memcpy(&o->map,&t.map_certificate,sizeof(o->map));
+  lease.r=&r;lease.now=r.bucket=23750;lease.time_root=5;lease.q.entity=source;
+  lease.map=o->map;lease.q.frame_generation=r.r237_frame_generation=239;lease.q.runtime_identity=63;
+  lease.q.actor_serial=o->actor_serial=o->certificate.serial;lease.q.custom=o->custom;
+  switch(i){
+   case 1:source.generation++;break;
+   case 2:t.event_owner.slot++;break;
+   case 3:t.event_scope=EVENT_LEVEL;break;
+   case 4:t.event[0]=0;break;
+   case 5:--t.map_path_main;break;
+   case 6:t.status=TASK_SLEEP;break;
+   case 7:t.context_retired=1;break;
+   case 8:t.host_entry_pins=1;break;
+   case 9:t.retained_owner_refs=2;break;
+   case 10:o->ordinary_source=GSC_MAP_PAIN;break;
+   case 11:o->custom.program++;break;
+   case 12:o->custom.module++;break;
+   case 13:o->custom.runtime++;break;
+   case 14:t.frames[0].fn++;break;
+   case 15:o->resumed_generation=238;break;
+   case 16:o->task_serial++;break;
+   case 17:o->death_endon_receipt=71;break;
+   case 18:t.map_path_main=0;strcpy(t.event,"killanimscript");break;
+  }
+  endon_map_scripted_sequence(&r,&t,&source,i==19?"killanimscript":"end_sequence");
+  assert(o->sequence_end_receipt==((i==0||i>19)?71:0));
+  if(i>=1&&i<=19)continue;
+  assert(!locomotion_custom_status(&r,o,t.serial));
+  t.status=TASK_DEAD;t.context_retired=1;t.depth=t.endon_count=0;
+  t.event[0]=0;t.event_scope=EVENT_LEVEL;t.event_owner=(Ref){0};
+  assert(!r243_map_overlay_finished(&r,&t,GSC_MAP_CUSTOM));
+  assert(!r243_scripted_sequence_ended(&lease,o,0));
+  switch(i){
+   case 20:t.depth++;break;
+   case 21:t.serial++;break;
+   case 22:t.endon_count++;break;
+   case 23:t.map_certificate.receipt++;break;
+   case 24:t.certificate.owner.slot++;break;
+   case 25:t.initial_self.entity.generation++;break;
+   case 26:o->last_frame--;break;
+   case 27:o->sequence_end_receipt++;break;
+   case 28:o->death_endon_receipt=71;break;
+   case 29:o->custom.function++;break;
+   case 30:later.context_retired=1;break;
+   case 31:later.certificate.current=other;break;
+   case 32:r.actors[0]=NULL;break;
+   case 33:t.context_retired=0;break;
+   case 34:r.endon_enabled=0;break;
+   case 35:o->sequence_end_receipt=0;break;
+   case 36:t.event[0]='x';break;
+   case 37:t.event_scope=EVENT_ENTITY;break;
+   case 38:r.r237_frame_generation++;break;
+   case 39:later.host_entry_pins++;break;
+   case 40:t.map_path_main=0;break;
+  }
+  if(i>=60){
+   later.kill=1;endingFault=i-35;later.event_owner=source;later.event_scope=EVENT_ENTITY;
+   strcpy(later.event,"rechamberanim");
+  }
+  if(i>=74){
+   sibling=later;sibling.serial++;
+   sibling.kill=i==75||i==76;
+   if(sibling.kill){sibling.status=TASK_SLEEP;sibling.event[0]=0;sibling.event_scope=EVENT_LEVEL;}
+   else strcpy(sibling.event,i==74?"killanimscript":"stop EyesAtEnemy");
+   r.actors[2]=&sibling;r.task_count=3;
+  }
+  assert(locomotion_custom_status(&r,o,t.serial)==((i==0||i>40)?GSC_ENTITY_ENTRY_RETURNED:0));
+  if(i>=20&&i<=40)continue;
+  assert(!locomotion_custom_resume(&r,o,1,239)&&!r243_sequence_release(&lease,o,NULL));
+  o->resumed_generation=o->last_frame=239;lease.q.locomotion_source=1;
+  assert(locomotion_custom_resume(&r,o,1,239));
+  assert(!r243_custom_sequence_ended(&r,o,239,0,NULL));
+  switch(i){
+   case 41:lease.q.locomotion_source=GSC_MAP_DEATH;break;
+   case 42:o->resumed_generation--;break;
+   case 43:lease.q.locomotion_source=GSC_MAP_PAIN;break;
+   case 44:lease.q.frame_generation++;break;
+   case 45:lease.q.runtime_identity++;break;
+   case 46:lease.q.actor_serial++;break;
+   case 47:lease.q.entity.epoch++;break;
+   case 48:lease.q.custom.function++;break;
+   case 49:lease.map.receipt++;break;
+   case 50:t.retained_owner_refs++;break;
+   case 51:t.host_entry_pins++;break;
+   case 52:lease.q.locomotion_source=GSC_MAP_CUSTOM;break;
+   case 53:endingFault=24;break;
+   case 54:endingFault=4;break;
+   case 55:endingFault=5;break;
+   case 56:endingFault=22;break;
+   case 57:endingFault=20;break;
+   case 58:endingFault=21;break;
+   case 59:endingFault=1;break;
+  }
+  x.lease=&lease;x.owner=o;x.seal=*o;
+  assert(r243_replace_main(&x,0,3,replacement_current,&r)==(i==0||i>=53));
+  assert(!notified&&o->used&&t.retained_owner_refs==(i==50?2:1));
+  if(i==0||i>=53){
+   const int ok=i==0||i==60||i==74||i==75||i==77;
+   assert(r243_replace_main(&x,1,3,replacement_current,&r)==ok);
+   assert(notified==1&&o->used==!ok&&t.retained_owner_refs==!ok);
+   assert(t.context_retired==1&&t.status==TASK_DEAD);
+   if(i<60)assert(later.status==TASK_EVENT);
+   if(i==60||i>=74)assert(later.status==TASK_DEAD&&later.context_retired&&!later.endon_count);
+   if(i==74)assert(sibling.status==TASK_READY&&sibling.r237_enqueued&&sibling.wake_ms==r.bucket);
+   if(i==75)assert(sibling.status==TASK_DEAD&&sibling.context_retired&&!sibling.endon_count);
+   if(i==77)assert(sibling.status==TASK_EVENT&&!sibling.context_retired);
+   assert(!r243_replace_main(&x,1,3,replacement_current,&r));
+  }
+ }
+ endingFault=notified=0;
+ puts("PASS 78 custom cancellation, retained task, child ownership, POP and release cases");
+}
 static void scripted_endon_test(Task root){
  for(int i=0;i<42;++i){
   GscRuntime r={0};Task t=root;R243ControllerLease lease={0};R243MainReplacement x={0};
@@ -1565,7 +1735,7 @@ int main(void){
  overlay_replacement_test(root,child,GSC_MAP_PAIN);
  overlay_replacement_test(root,child,GSC_MAP_CUSTOM);
  death_replacement_test(root,child);
- scripted_endon_test(root);
+ scripted_endon_test(root);custom_endon_test(root,child);
  CHANGE(root.host_entry_pins,1);CHANGE(root.status,TASK_SLEEP);CHANGE(root.status,TASK_DEAD);
  CHANGE(root.context_retired,1);CHANGE(root.initial_self.kind,1);CHANGE(root.map_path_main,4);
  CHANGE(root.map_certificate.receipt,0);CHANGE(root.map_certificate.current,other);
@@ -1710,7 +1880,7 @@ def main():
     custom_resume = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_custom_resume(")
     custom_frame = read_function(ROOT / "src/game/gsc_host/g_cod1_actor_custom_select.inc",
                                  "static int ActorCustomPreviousFrame(")
-    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, binding, running, family, returned_death, end_death, returned, finished_pain, pain_status, custom_status, custom_resume, custom_frame, transfer, drain, resume_owner, pose_call, pose, resumed, kill)))
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, binding, running, family, returned_death, end_death, returned, finished_pain, pain_status, kill, custom_status, custom_resume, custom_frame, transfer, drain, resume_owner, pose_call, pose, resumed)))
     fixture = fixture.replace("/* field writers */", writers)
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:

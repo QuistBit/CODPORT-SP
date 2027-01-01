@@ -1,3 +1,4 @@
+#include "gsc_map_ordinary_source.h"
 /* R198 opt-in task cancellation subscriptions. Their storage is independent of
  * the task's current sleep or payload wait. An executing R237 source
  * consumes its subscription without retiring a nonexistent parked stack.
@@ -144,19 +145,23 @@ static void endon_map_main_death(GscRuntime *r,Task *t,const GscEntityRef *owner
     }
 }
 /* Cancellation clears the waiter and its subscriptions. Keep the
- * reason only on the exact retained scripted selection. The caller has
+ * reason only on the exact retained scripted or custom root. The caller has
  * already matched this entity's endon and ruled out a running frame. */
 static void endon_map_scripted_sequence(GscRuntime*r,Task*t,const GscEntityRef*owner,const char*event){
     size_t i;
+    const int custom=t->map_path_main!=0;
     if(!r->map_actor_animations_enabled||!r->r243_controller_enabled||strcmp(event,"end_sequence")||
-       !t->serial||t->map_path_main||t->status!=TASK_EVENT||t->context_retired||t->depth<=0||
+       !t->serial||(custom&&t->map_path_main!=t->serial)||t->status!=TASK_EVENT||t->context_retired||t->depth<=0||
        t->retained_owner_refs!=1||t->host_entry_pins||t->initial_self.kind!=V_ENTITY||
        !entity_ref_equal(&t->initial_self.entity,owner)||t->event_scope!=EVENT_ENTITY||
-       !entity_ref_equal(&t->event_owner,owner)||strcmp(t->event,"killanimscript"))return;
+       !entity_ref_equal(&t->event_owner,owner)||!t->event[0]||
+       (!custom&&strcmp(t->event,"killanimscript")))return;
     for(i=0;i<sizeof(r->r243_controller_main)/sizeof(r->r243_controller_main[0]);i++){
         R243ControllerMainOwner*o=r->r243_controller_main+i;
         if(o->used&&o->task==t&&o->task_serial==t->serial&&o->receipt&&o->selection&&
-           !o->initial_stop&&!o->ordinary_source&&!o->resumed_generation&&o->last_frame&&
+           !o->initial_stop&&!o->resumed_generation&&o->last_frame&&
+           (custom?(o->ordinary_source==GSC_MAP_CUSTOM&&function_identity_valid(r,&o->custom)&&
+                    t->frames[0].fn==o->custom.function):!o->ordinary_source)&&
            o->runtime==r->array_token&&!o->death_endon_receipt&&!o->sequence_end_receipt&&
            entity_ref_equal(&o->entity,owner)){
             o->sequence_end_receipt=o->receipt;

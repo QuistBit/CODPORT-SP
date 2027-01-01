@@ -113,6 +113,9 @@ static int locomotion_custom_status(const GscRuntime*r,const R243ControllerMainO
  if(!r||!r->map_actor_animations_enabled||!o||!o->used||o->initial_stop||
     o->ordinary_source!=GSC_MAP_CUSTOM||!o->selection||!o->receipt||!serial||o->task_serial!=serial||
     !r243_main_task_owned(r,o->task,serial))return 0;
+ if(o->sequence_end_receipt)
+  return r243_custom_sequence_ended(r,o,r->r237_frame_generation,!!o->resumed_generation,NULL)?
+     GSC_ENTITY_ENTRY_RETURNED:0;
  t=o->task;
  if(t->context_retired||t->host_entry_pins||t->retained_owner_refs!=1||t->map_path_main!=serial||
     t->initial_self.kind!=V_ENTITY||!state_ref_equal(&t->initial_self.entity,&o->entity)||
@@ -124,7 +127,7 @@ static int locomotion_custom_status(const GscRuntime*r,const R243ControllerMainO
  return t->status==TASK_SLEEP?GSC_ENTITY_ENTRY_SLEEPING:
         t->status==TASK_EVENT?GSC_ENTITY_ENTRY_WAITING:0;
 }
-/* A returned custom root grants one replacement in this same closed
+/* A completed custom overlay grants one replacement in this closed
  * frame. The old retained reference stays live through both phases of
  * r243_replace_main. An ordinary call cannot mint that grant. */
 static int locomotion_custom_resume(const GscRuntime*r,const R243ControllerMainOwner*o,
@@ -256,13 +259,15 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
     (!selected.source_changed||selected.selection_serial!=1))goto done;
  if(!selected.source_changed){
   Task*t=owner->task;
+  const int cancelled=custom&&owner->sequence_end_receipt&&
+     r243_custom_sequence_ended(r,owner,l->q.frame_generation,0,NULL);
   if(!owner->used||owner->selection!=selected.selection_serial||!r243_main_task_owned(r,t,owner->task_serial)||
-     (source&&owner->ordinary_source!=source)||t->context_retired||
+     (source&&owner->ordinary_source!=source)||(t->context_retired&&!cancelled)||
      (custom&&memcmp(&owner->custom,custom,sizeof(*custom))))goto done;
   if(t->status!=TASK_EVENT&&t->status!=TASK_SLEEP){
    if(!owned)goto done;
    if(locomotion_death_returned(r,owner,owned,source,l->q.frame_generation))ended=1;
-   else if(!r243_map_returned_main(r,t,owner->ordinary_source)&&
+   else if(!cancelled&&!r243_map_returned_main(r,t,owner->ordinary_source)&&
            !(custom&&r243_map_overlay_finished(r,t,source)))goto done;
   }
   run.entity=owner->entity;run.task_serial=t->serial;

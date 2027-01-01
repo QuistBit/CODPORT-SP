@@ -390,29 +390,59 @@ static int r243_map_death_replaces_returned(const R243ControllerLease*l,const R2
  }
  return 1;
 }
-/* Before EXIT9 the preceding frame owns the waiter. After EXIT9 only
- * the same frame's resumed route may retire it. Check the actual dead
- * task, not just the tag on the retained handle. */
-static int r243_scripted_sequence_ended(const R243ControllerLease*l,const R243ControllerMainOwner*o,int resumed){
- const GscRuntime*r=l->r;
+/* A real end_sequence retires the task and clears its subscriptions.
+ * The retained selection is the only remaining witness. Before POP it
+ * belongs to the preceding frame, after POP to that frame's successor. */
+static int r243_sequence_retired(const GscRuntime*r,const R243ControllerMainOwner*o,uint64_t frame,int resumed){
  const Task*t=o->task;
- const uint64_t frame=l->q.frame_generation;
  return r->map_actor_animations_enabled&&r->endon_enabled&&r->r243_controller_enabled&&
-    o->used&&!o->ordinary_source&&!o->initial_stop&&o->selection&&o->receipt&&
+    o->used&&!o->initial_stop&&o->selection&&o->receipt&&o->actor_serial&&
     o->sequence_end_receipt==o->receipt&&!o->death_endon_receipt&&frame>1&&
-    (resumed?(o->resumed_generation==frame&&o->last_frame==frame&&
-              GscMapOrdinarySource(l->q.locomotion_source)&&l->q.locomotion_source!=GSC_MAP_DEATH&&
-              l->q.locomotion_source!=GSC_MAP_PAIN):
-             (!o->resumed_generation&&o->last_frame==frame-1&&!l->q.locomotion_source))&&
-    o->actor_serial&&o->actor_serial==l->q.actor_serial&&state_ref_equal(&o->entity,&l->q.entity)&&
-    o->runtime&&o->runtime==r->array_token&&o->runtime==l->q.runtime_identity&&
-    r243_main_task_owned(r,t,o->task_serial)&&!t->map_path_main&&t->status==TASK_DEAD&&
-    t->context_retired==1&&!t->depth&&!t->host_entry_pins&&t->retained_owner_refs==1&&!t->endon_count&&
-    t->initial_self.kind==V_ENTITY&&state_ref_equal(&t->initial_self.entity,&o->entity)&&
+    (resumed?(o->resumed_generation==frame&&o->last_frame==frame):
+             (!o->resumed_generation&&o->last_frame==frame-1))&&
+    o->runtime&&o->runtime==r->array_token&&r243_main_task_owned(r,t,o->task_serial)&&
+    t->status==TASK_DEAD&&t->context_retired==1&&!t->depth&&!t->host_entry_pins&&
+    t->retained_owner_refs==1&&!t->endon_count&&t->initial_self.kind==V_ENTITY&&
+    state_ref_equal(&t->initial_self.entity,&o->entity)&&
     o->certificate.current&&o->certificate.serial==o->actor_serial&&
     state_ref_equal(&o->certificate.owner,&o->entity)&&o->map.current&&o->map.receipt&&
     !memcmp(&o->certificate,&t->certificate,sizeof(o->certificate))&&
-    !memcmp(&o->map,&t->map_certificate,sizeof(o->map))&&!memcmp(&l->map,&o->map,sizeof(o->map));
+    !memcmp(&o->map,&t->map_certificate,sizeof(o->map));
+}
+static int r243_scripted_sequence_ended(const R243ControllerLease*l,const R243ControllerMainOwner*o,int resumed){
+ return !o->ordinary_source&&r243_sequence_retired(l->r,o,l->q.frame_generation,resumed)&&
+    !o->task->map_path_main&&o->actor_serial==l->q.actor_serial&&state_ref_equal(&o->entity,&l->q.entity)&&
+    o->runtime==l->q.runtime_identity&&!memcmp(&l->map,&o->map,sizeof(o->map))&&
+    (resumed?(GscMapOrdinarySource(l->q.locomotion_source)&&l->q.locomotion_source!=GSC_MAP_DEATH&&
+              l->q.locomotion_source!=GSC_MAP_PAIN):!l->q.locomotion_source);
+}
+/* An end_sequence can leave live descendants with a separate
+ * killanimscript subscription. Count only verified members of this root.
+ * The replacement must retire each actual recipient before release. */
+static int r243_custom_sequence_ended(const GscRuntime*r,const R243ControllerMainOwner*o,
+ uint64_t frame,int resumed,int*pending){
+ const Task*root=o->task;
+ int i,count=0;
+ if(o->ordinary_source!=GSC_MAP_CUSTOM||frame!=r->r237_frame_generation||
+    !r243_sequence_retired(r,o,frame,resumed)||!function_identity_valid(r,&o->custom)||
+    root->map_path_main!=root->serial||root->event[0]||root->event_scope!=EVENT_LEVEL)return 0;
+ for(i=0;i<r->task_count;i++){
+  const Task*t=task_at(r,i);
+  if(!t)return 0;
+  if(t==root||t->status==TASK_DEAD||t->map_path_main!=root->serial)continue;
+  if(t->host_entry_pins||!r243_map_family_member(root,t))return 0;
+  if(endon_matches_owner(r,t,&o->entity,"killanimscript",0))++count;
+ }
+ if(pending)*pending=count;
+ return 1;
+}
+static int r243_sequence_release(const R243ControllerLease*l,const R243ControllerMainOwner*o,int*pending){
+ if(!o->ordinary_source)return r243_scripted_sequence_ended(l,o,1);
+ return r243_custom_sequence_ended(l->r,o,l->q.frame_generation,1,pending)&&
+    GscMapOrdinarySource(l->q.locomotion_source)&&l->q.locomotion_source!=GSC_MAP_DEATH&&
+    l->q.locomotion_source!=GSC_MAP_PAIN&&o->actor_serial==l->q.actor_serial&&
+    state_ref_equal(&o->entity,&l->q.entity)&&o->runtime==l->q.runtime_identity&&
+    !memcmp(&l->map,&o->map,sizeof(o->map))&&!memcmp(&l->q.custom,&o->custom,sizeof(o->custom));
 }
 static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fence)(void*),void *game){
  R243MainReplacement *x=context;
@@ -439,9 +469,10 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
  if(o->ordinary_source==GSC_MAP_CUSTOM&&o->resumed_generation&&
     (o->resumed_generation!=l->q.frame_generation||o->last_frame!=l->q.frame_generation||
      !GscMapOrdinarySource(l->q.locomotion_source)||l->q.locomotion_source==GSC_MAP_DEATH||
-     l->q.locomotion_source==GSC_MAP_PAIN||!r243_map_overlay_finished(r,t,GSC_MAP_CUSTOM)))goto done;
+     l->q.locomotion_source==GSC_MAP_PAIN||
+      (!o->sequence_end_receipt&&!r243_map_overlay_finished(r,t,GSC_MAP_CUSTOM))))goto done;
  if(o->sequence_end_receipt){
-   if(!r243_scripted_sequence_ended(l,o,1))goto done;
+   if(!r243_sequence_release(l,o,&children))goto done;
    sequenceEnded=1;
  }else if(o->ordinary_source&&!o->initial_stop&&t->status==TASK_DEAD){
   if(r243_map_overlay_finished(r,t,o->ordinary_source))finishedOverlay=1;
@@ -449,10 +480,6 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
           !(children=r243_map_collect_endons(r,t,&l->q.entity,NULL,0))){
    if(!r243_map_death_replaces_returned(l,o))goto done;
    finishedAtDeath=1;
-  }
-  if(phase==1&&children){
-   saved=calloc((size_t)children,sizeof(*saved));
-   if(!saved||r243_map_collect_endons(r,t,&l->q.entity,saved,children)!=children)goto done;
   }
  }else if(o->initial_stop||o->ordinary_source){
   if((o->initial_stop&&o->selection)||t->status==TASK_DEAD||t->context_retired)goto done;
@@ -463,6 +490,10 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
     !state_ref_equal(&t->event_owner,&l->q.entity))goto done;
  if(t->retained_owner_refs!=1||t->host_entry_pins||r237_bucket(r)!=l->now||!r237_owner_current(r,l->time_root))goto done;
  if(phase==1){
+  if(children){
+   saved=calloc((size_t)children,sizeof(*saved));
+   if(!saved||r243_map_collect_endons(r,t,&l->q.entity,saved,children)!=children)goto done;
+  }
   stage="killanimscript delivery";
   /* Native 57080: deliver zero arguments on this entity at H, before unref. */
   queued=t->r237_enqueued;wake=t->wake_ms;insertion=t->r237_insertion;stamp=t->r243_time_root_incarnation;
@@ -471,9 +502,11 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
      x->failed||memcmp(o,&x->seal,sizeof(*o))||!r243_main_task_owned(r,t,x->seal.task_serial)||
      t->retained_owner_refs!=1||r237_bucket(r)!=l->now)goto done;
   stage="recipient retirement";
-   if(finishedOverlay||finishedAtDeath||sequenceEnded){
-    if(!(sequenceEnded?r243_scripted_sequence_ended(l,o,1):
-         finishedOverlay?r243_map_overlay_finished(r,t,o->ordinary_source):r243_map_death_replaces_returned(l,o))||
+  if(finishedOverlay||finishedAtDeath||sequenceEnded){
+   int live=0;
+   if(!(sequenceEnded?r243_sequence_release(l,o,&live):
+        finishedOverlay?r243_map_overlay_finished(r,t,o->ordinary_source):r243_map_death_replaces_returned(l,o))||
+      live||(children&&!r243_map_endons_retired(r,saved,children))||
       t->r237_enqueued!=queued||t->wake_ms!=wake||t->r237_insertion!=insertion||
       t->r243_time_root_incarnation!=stamp)goto done;
   }else if(children){
