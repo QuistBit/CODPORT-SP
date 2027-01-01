@@ -212,12 +212,13 @@ typedef struct {
     GscActorCallable custom244;
     char customLabel248[9];
     /* A passenger retains its link across RESUME. A dismounted gunner
-     * instead retains the identity of the outgoing turret through EXIT3. */
+     * instead retains the identity of the outgoing turret through EXIT3.
+     * A direct arrival can return only on the same initial tree and goal. */
     struct {
         uint64_t selection,frame,aux;
         GscEntityRef parent;
         GscActorCallable function;
-        uint64_t gunTree;
+        uint64_t gunTree,arrivalTree,arrivalGoal;
         GscEntityRef gun;
         int gunSource;
     } customReturn;

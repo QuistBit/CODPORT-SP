@@ -14,6 +14,7 @@ POP = r"""
 #include <string.h>
 #include "g_cod1_actor_state_consumer_core.h"
 #include "g_cod1_actor_scripted_queue_core.h"
+#include "bg_cod1_path_follow.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 enum {FRESH_LINK_UNATTACHED=0,FRESH_LINK_ATTACHED=1,FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0,FRESH_PREFIX_QUEUE_COMMITTED=1};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
@@ -24,13 +25,13 @@ typedef struct {
 } cod1ActorScriptedController_t;
 typedef struct {
  uint64_t serial,pathGraphReceipt,positionAssignment,initialGoalAssignment,goalGraphReceipt;
- int alive,pathPlanning,stationaryGoal,dynamicTargetApplied,placedTargetApplied;
+ int alive,pathPlanning,stationaryGoal,dynamicTargetApplied,placedTargetApplied,rawGoalCell078f;
  struct {uint64_t operation,serial;} spawnCompletion;
  GscEntityRef owner;
  GscActorCallable custom244;
  char customLabel248[9];
  struct {uint64_t selection,frame,aux;GscEntityRef parent;GscActorCallable function;
-         uint64_t gunTree;GscEntityRef gun;int gunSource;}customReturn;
+         uint64_t gunTree,arrivalTree,arrivalGoal;GscEntityRef gun;int gunSource;}customReturn;
  struct {unsigned lifeWords[32],pathWords[246],cell0774;
   struct {unsigned cell0120,cell0134;}allocation;
  }defaults;
@@ -41,7 +42,8 @@ typedef struct {
  struct {int busy,model;}motion;
  struct {int assigned,changed;uint64_t assignment;}goal;
  struct {int kind,source;uint64_t goal,replacement,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
-         uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux;GscEntityRef releasedParent;
+         uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux,releasedQueueFrame;
+         int singleWait,timeout;GscEntityRef releasedParent;
           struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;}push;}mapPath;
  struct {uint64_t serial;}mapTraverse;
  struct {int source;GscEntityRef gun;uint64_t program;}mapTurret;
@@ -61,7 +63,8 @@ typedef struct {
 static struct {uint64_t program,epoch;}cod1GenericMapOwner;
 static struct {GscEntityRef parent;}cod1EntityLinks[2];
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
-static int ActorControllerUnrouted(const cod1ActorRecord_t*a){return !a->turretMount.mounted;}
+static struct {struct {float currentOrigin[3];}r;}g_entities[2];
+static int ActorControllerMobileBase(const cod1ActorRecord_t*a){return !a->turretMount.mounted;}
 static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->turretMount.claimedNode40&&a->combat.coverRoot;}
 static int EntityLinkScripted(const cod1ActorRecord_t*a){
  if(a->scriptedAux.link==FRESH_LINK_UNATTACHED)return !cod1EntityLinks[1].parent.epoch;
@@ -233,6 +236,107 @@ int main(void){
   x.mapPath.push.registration=x.mapPath.releasedSerial-1;assert(!ActorCustomCurrent(&x));
   cod1EntityLinks[1].parent=parent;
  }
+ /* The arrival callback can queue custom movement on a direct INIT
+  * route. Preserve both the live tree and the retired path index. */
+ for(int gait=2;gait<=3;gait++)for(int lower=0;lower<=1;lower++){
+  cod1ActorRecord_t x=a,invalid;
+  cod1ActorScriptedController_t*c=&x.scriptedController;
+  cod1ActorActualState_t actual;
+  cod1ActorStateCallbacks_t cb={&x,ActorCustomGroundTransition};
+  cod1ActorCriticalState_t queue;
+  const GscEntityRef parent=cod1EntityLinks[1].parent;
+  int count=resumes;
+  unsigned char*path=(unsigned char*)x.defaults.pathWords;
+  cod1EntityLinks[1].parent=(GscEntityRef){0};
+  x.scriptedAux.link=FRESH_LINK_UNATTACHED;
+  x.turretMount.currentTop=0;x.turretMount.currentStack[1]=0;
+  x.critical.command_count=1;x.critical.commands[0].operation=2;x.critical.commands[0].state=10;
+  x.mapPath.releasedSerial=x.mapPath.releasedTree=x.mapPath.releasedSelection=0;
+  x.mapPath.directInit=c->initTask=101;
+  x.mapPath.directTree=x.mapPath.push.tree=op.treeOwnerIdentity;
+  x.mapPath.push.frame=32;x.mapPath.push.lower=lower;
+  x.mapPath.push.selection=c->selectionSerial=1;
+  x.pathGraphReceipt=x.goalGraphReceipt=280;
+  x.goal.assigned=x.rawGoalCell078f=1;x.initialGoalAssignment=x.goal.assignment;
+  c->currentSource=gait;c->lastSelectionFrame=31;c->nativeClass268=0;
+  C1PFSetShort(path,0x380,4);C1PFSetShort(path,0x382,4);C1PFSetShort(path,0x386,lower);
+  C1PFSetFloat(path,2*28,2);C1PFSetFloat(path,2*28+16,1);C1PFSetFloat(path,2*28+20,6);
+  C1PFSetFloat(path,0x3c4,1);C1PFSetFloat(path,0x3b0,3);
+  assert(C1PFData(path,g_entities[1].r.currentOrigin)&&!ActorControllerUnrouted(&x));
+  assert(ActorCustomGroundPush(&x)&&ActorCustomGroundOwner(&x)&&!ActorCustomCurrent(&x));
+#define BAD_ARRIVE(edit) do{invalid=x;edit;assert(!ActorCustomGroundOwner(&invalid));}while(0)
+  BAD_ARRIVE(invalid.rawGoalCell078f=0);BAD_ARRIVE(invalid.goal.assigned=0);
+  BAD_ARRIVE(invalid.positionAssignment++);BAD_ARRIVE(invalid.initialGoalAssignment++);
+  BAD_ARRIVE(invalid.pathGraphReceipt++);BAD_ARRIVE(invalid.goalGraphReceipt++);
+  BAD_ARRIVE(invalid.mapPath.directTree++);BAD_ARRIVE(invalid.mapPath.directInit++);
+  BAD_ARRIVE(invalid.mapPath.push.lower++);BAD_ARRIVE(invalid.mapPath.push.selection++);
+  BAD_ARRIVE(invalid.mapPath.push.frame++);BAD_ARRIVE(invalid.mapPath.releasedTree++);
+  BAD_ARRIVE(invalid.mapPath.releasedAux++);BAD_ARRIVE(invalid.mapPath.releasedQueueFrame++);
+  BAD_ARRIVE(invalid.mapPath.timeout++);BAD_ARRIVE(invalid.mapPath.singleWait++);
+  BAD_ARRIVE(invalid.mapPath.contact.serial++);BAD_ARRIVE(invalid.mapPath.replacement++);
+  BAD_ARRIVE(invalid.turretMount.claimedNode40++);BAD_ARRIVE(invalid.combat.active=1);
+  BAD_ARRIVE(invalid.scriptedAux.link=FRESH_LINK_ATTACHED);
+  BAD_ARRIVE(invalid.scriptedController.lastSelectionFrame--);
+  BAD_ARRIVE(invalid.critical.commands[0].state=9);
+  BAD_ARRIVE(invalid.scriptedController.currentSource=1);
+#undef BAD_ARRIVE
+  x.customReturn.arrivalGoal=85;x.customReturn.arrivalTree=34;
+  C1PFSetShort(path,0x382,3);
+  ActorControllerActualRead(&x,&actual);queue=x.critical;
+  assert(!Cod1ActorStateConsume(&actual,&queue,1600,&cb)&&x.pathGraphReceipt==280);
+  assert(!c->force250&&x.customReturn.arrivalGoal==85&&x.customReturn.arrivalTree==34);
+  C1PFSetShort(path,0x382,4);
+  ActorControllerActualRead(&x,&actual);queue=x.critical;
+  assert(Cod1ActorStateConsume(&actual,&queue,1600,&cb));
+  ActorControllerActualCommit(&x,&actual);ActorStateQueueCommit(&x,&queue);
+  assert(!x.pathGraphReceipt&&!C1PFWord(path,0x380)&&C1PFShort(path,0x386)==lower);
+  assert(!x.customReturn.arrivalTree&&!x.customReturn.arrivalGoal&&c->force250);
+  assert(ActorCustomGroundOwner(&x)&&ActorControllerUnrouted(&x)&&!ActorCustomCurrent(&x));
+  /* An explicit angle overrides the suspended travel orientation.
+   * Only the committed custom selection can consume that override. */
+  x.defaults.allocation.cell0120=2;x.defaults.allocation.cell0134=1;
+  assert(!ActorCustomGroundFacing(&x));
+  c->currentSource=GSC_MAP_CUSTOM;c->nativeClass268=1;c->lastSelectionFrame=32;
+  c->selectionSerial++;c->force250=0;
+  assert(ActorCustomCurrent(&x)&&!ActorCustomLinked(&x));
+  for(unsigned mode=0;mode<5;mode++){
+   x.defaults.allocation.cell0134=mode;
+   assert(ActorCustomGroundFacing(&x)==(mode==1));
+  }
+  x.defaults.allocation.cell0134=1;
+#define BAD_FACE(edit) do{invalid=x;edit;assert(!ActorCustomGroundFacing(&invalid));}while(0)
+  BAD_FACE(invalid.mapPath.push.tree++);BAD_FACE(invalid.mapPath.push.frame++);
+  BAD_FACE(invalid.mapPath.push.lower++);BAD_FACE(invalid.mapPath.directInit++);
+  BAD_FACE(invalid.scriptedController.selectionSerial--);BAD_FACE(invalid.mapPath.goal++);
+  BAD_FACE(invalid.scriptedAux.link=FRESH_LINK_ATTACHED);BAD_FACE(invalid.rawGoalCell078f=0);
+  BAD_FACE(invalid.critical.stack[1]=9);BAD_FACE(invalid.mapPath.releasedSerial=1);
+#undef BAD_FACE
+  x.pathGraphReceipt=280;assert(!ActorCustomCurrent(&x)&&!ActorCustomGroundFacing(&x));x.pathGraphReceipt=0;
+  assert(ActorCustomPop(&x,1650)&&resumes==count+1);resumes=count;
+  assert(!x.mapPath.push.selection&&!x.mapPath.push.lower&&!x.mapPath.push.tree);
+  assert(!ActorCustomGroundFacing(&x));
+  assert(!x.customReturn.gunTree&&x.customReturn.arrivalTree==op.treeOwnerIdentity);
+  assert(x.customReturn.arrivalGoal==x.goal.assignment&&ActorCustomReturned(&x,32));
+  q->locomotion_source=1;
+  assert(ActorCustomResumeSelection(&op,&x));
+#define BAD_RETURN(edit) do{invalid=x;edit;assert(!ActorCustomResumeSelection(&op,&invalid));}while(0)
+  BAD_RETURN(invalid.customReturn.arrivalTree=0);BAD_RETURN(invalid.customReturn.arrivalGoal=0);
+  BAD_RETURN(invalid.customReturn.arrivalTree++);BAD_RETURN(invalid.customReturn.arrivalGoal++);
+  BAD_RETURN(invalid.customReturn.gunTree++);BAD_RETURN(invalid.customReturn.gun.slot++);
+  BAD_RETURN(invalid.mapPath.directInit++);BAD_RETURN(invalid.mapPath.directTree++);
+  BAD_RETURN(invalid.mapPath.releasedSerial++);BAD_RETURN(invalid.mapPath.push.selection++);
+  BAD_RETURN(invalid.scriptedAux.revision++);BAD_RETURN(invalid.mapPath.frame++);
+  BAD_RETURN(invalid.goal.assignment++);BAD_RETURN(invalid.scriptedController.initTask++);
+#undef BAD_RETURN
+  ++op.treeOwnerIdentity;assert(!ActorCustomResumeSelection(&op,&x));--op.treeOwnerIdentity;
+  x.mapPath.source=c->currentSource=1;x.mapPath.kind=c->nativeClass268=0;
+  c->selectionSerial++;c->resumed4=0;
+  assert(ActorCustomResumeOwner(&x)&&!ActorCustomLinked(&x));
+  ++c->lastSelectionFrame;++x.mapPath.frame;
+  assert(!ActorCustomResumeOwner(&x));
+  cod1EntityLinks[1].parent=parent;
+ }
+ puts("PASS initial walk/run arrival PUSH10 path retirement, fixed angle, tree identity, return and stale markers");
  /* StopUseTurret followed by animcustom in the same VM wave. There
   * has never been a scripted clip. The actual base stays 3 to POP. */
  {
@@ -1623,14 +1727,19 @@ def main():
                     read_function(controller, "static void ActorControllerActualRead("),
                     read_function(controller, "static void ActorControllerActualCommit("),
                     read_function(controller, "static int ActorMapScriptedPush("),
+                    read_function(controller, "static int ActorControllerUnrouted("),
                     read_function(controller, "static int ActorCustomGroundPush("),
+                    read_function(select, "static int ActorCustomArrival("),
+                    read_function(select, "static int ActorCustomArrivalPath("),
+                    read_function(actor / "g_cod1_actor_map_pain.inc", "static int ActorMapRetirePath("),
+                    read_function(actor / "g_cod1_actor_map_pain.inc", "static void ActorMapRetireCommit("),
+                    read_function(actor / "g_cod1_actor_map_pain.inc", "static int ActorMapClearPath("),
                     read_function(select, "static int ActorCustomGunnerBase("),
                     read_function(select, "static int ActorCustomGunnerPush("),
                     read_function(controller, "static void ActorControllerRouteEmptyEnter("),
-                    read_function(select, "static int ActorCustomGroundTransition("),
-                    read_function(select, "static int ActorCustomGroundFacing(")]
+                    read_function(select, "static int ActorCustomGroundTransition(")]
         imported += [read_function(select, "static int " + name + "(") for name in
-                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomPassengerNode", "ActorCustomBase", "ActorCustomScriptQueue", "ActorCustomGroundDomain", "ActorCustomScriptOwner", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomSelectionOwner", "ActorCustomCurrent",
+                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomPassengerNode", "ActorCustomBase", "ActorCustomScriptQueue", "ActorCustomGroundDomain", "ActorCustomScriptOwner", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomSelectionOwner", "ActorCustomCurrent", "ActorCustomGroundFacing",
                       "ActorCustomResumeOwner", "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
         imported += [read_function(visit, "static int " + name + "(") for name in
                      ("ActorCustomPopState", "ActorCustomPop")]

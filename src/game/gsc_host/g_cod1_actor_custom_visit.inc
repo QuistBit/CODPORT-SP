@@ -24,7 +24,7 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
  cod1ActorStateCallbacks_t cb={a,ActorCustomPopState};
  if(!ActorCustomCurrent(a)||queue.command_count||queue.top!=1||queue.stack[1]!=10||
     a->scriptedController.revision>=UINT64_MAX-3||a->scriptedController.selectionSerial==UINT64_MAX||
-    !a->scriptedAux.revision||(a->turretMount.currentStack[0]!=3&&
+    !a->scriptedAux.revision||(a->turretMount.currentStack[0]!=3&&!ActorCustomArrival(a)&&
      (!a->mapPath.releasedSelection||a->mapPath.releasedSelection>=a->scriptedController.selectionSerial))||
     !Cod1ActorCriticalAppend(&queue,3,0))return 0;
  --queue.top;
@@ -43,6 +43,9 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
   a->customReturn.gunTree=a->mapPath.push.tree;
   a->customReturn.gunSource=a->mapTurret.source;
   a->customReturn.gun=a->mapTurret.gun;
+ }else if(ActorCustomArrival(a)){
+  a->customReturn.arrivalTree=a->mapPath.push.tree;
+  a->customReturn.arrivalGoal=a->mapPath.goal;
  }
  if(a->scriptedAux.link==FRESH_LINK_UNATTACHED)memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
  a->scriptedController.resumed4=1;
@@ -78,6 +81,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
  const uint64_t selection=m->selectionSerial;
  const int gunner=ActorCustomGunnerPush(a);
  const int push=gunner||ActorCustomGroundPush(a);
+ const int arrival=push&&!gunner&&a->mapPath.directInit;
  int replace;
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult run;
@@ -104,11 +108,18 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
      r->notify->serial==UINT64_MAX||r->runtime!=m->runtime||r->catalog!=m->catalog||
      memcmp(&r->lease,l,sizeof(*l)))goto done;
  }else if(push){
-  gate="stationary owner";
+  gate=arrival?"arrival owner":"stationary owner";
   if(!ActorMapRouteScriptOwner(l,a,NULL,q->generation,row->identity,fn.program,0)||
-     !ActorControllerUnrouted(a)||a->pathGraphReceipt||a->goal.assigned||
-     a->mapPath.directInit||a->mapPath.directTree||a->mapPath.push.heldNode||
-     a->mapPath.push.lower||a->mapPath.push.selection||!a->mapPath.releasedSerial)goto done;
+     a->mapPath.push.heldNode||a->mapPath.push.lower||a->mapPath.push.selection)goto done;
+  if(arrival){
+   if(!ActorCustomArrival(a)||!a->pathGraphReceipt||a->pathGraphReceipt!=a->goalGraphReceipt||
+      a->mapPath.push.frame||a->mapPath.push.tree||a->mapPath.push.registration||
+      a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
+      a->mapPath.category!=1||a->mapPath.kind||m->timer28!=500||
+      (m->currentSource!=2&&m->currentSource!=3)||
+      (a->defaults.pathWords[(0x6f8-0x374)/4]>>16)>32)goto done;
+  }else if(!ActorControllerUnrouted(a)||a->pathGraphReceipt||a->goal.assigned||
+     a->mapPath.directInit||a->mapPath.directTree||!a->mapPath.releasedSerial)goto done;
  }else if(a->turretMount.currentStack[1]==9){
   const C1NormalRecord*n=cod1NormalRecords[i];
   gate="scripted owner";
@@ -140,6 +151,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
   a->mapPath.push.tree=row->identity;
   a->mapPath.push.registration=cod1GenericActors[i].notify->serial;
   a->mapPath.push.heldNode=t->rawGoal.node0040;
+  if(arrival)a->mapPath.push.lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
  }
  a->mapPath.frame=q->generation;a->mapPath.goal=a->goal.assignment;
  a->mapPath.source=GSC_MAP_CUSTOM;a->mapPath.kind=1;

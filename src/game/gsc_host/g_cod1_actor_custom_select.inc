@@ -132,28 +132,53 @@ static int ActorCustomBase(const cod1ActorRecord_t*a){
     a->mapPath.releasedSelection&&a->mapPath.releasedSelection<m->selectionSerial&&
     a->mapPath.releasedSerial&&a->mapPath.releasedLeaf&&a->mapPath.releasedSlot;
 }
+/* The arrival notify can wake a script before the next stationary
+ * visit. In that case the incoming walk/run still owns a real path and
+ * the original INIT tree, with no preceding scripted leaf. Retire that
+ * path only in ENTER10, on the private state being selected. */
+static int ActorCustomArrival(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return a->turretMount.currentStack[0]==4&&a->rawGoalCell078f==1&&
+   a->goal.assigned==1&&a->goal.assignment&&a->initialGoalAssignment==a->goal.assignment&&
+   !a->positionAssignment&&!a->mapPath.replacement&&!a->mapPath.singleWait&&
+   !a->mapPath.timeout&&m->initTask&&a->mapPath.directInit==m->initTask&&
+   a->mapPath.directTree&&!a->mapPath.releasedSerial&&!a->mapPath.releasedTree&&
+   !a->mapPath.releasedLeaf&&!a->mapPath.releasedSlot&&!a->mapPath.releasedFrame&&
+   !a->mapPath.releasedSelection&&!a->mapPath.releasedAux&&!a->mapPath.releasedQueueFrame;
+}
+static int ActorCustomArrivalPath(const cod1ActorRecord_t*a){
+ const unsigned lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
+ if(!ActorCustomArrival(a)||a->mapPath.push.tree!=a->mapPath.directTree||
+    !a->mapPath.push.selection||!a->mapPath.push.frame||lower>32||
+    a->mapPath.push.lower!=lower)return 0;
+ if(!a->turretMount.currentTop)
+  return a->pathGraphReceipt==a->goalGraphReceipt&&
+     (a->defaults.pathWords[(0x6f4-0x374)/4]&0xffffu)&&ActorCustomGroundPush(a);
+ return !a->pathGraphReceipt&&ActorControllerUnrouted(a);
+}
 /* PUSH 10 from a stationary MAIN retains that MAIN's tree. There is
  * no EXIT9 and no passenger link. The prior released clip remains the
  * registration floor, including while SUSPEND releases a cover node. */
 static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
- if(!a->alive||!a->serial||!a->goalGraphReceipt||!a->goal.assignment||a->goal.assigned||
+ const int arrival=a->mapPath.directInit||a->mapPath.directTree;
+ if(!a->alive||!a->serial||!a->goalGraphReceipt||!a->goal.assignment||
     a->scriptedAux.actorSerial!=a->serial||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     a->scriptedAux.prefix!=(replacing?FRESH_PREFIX_QUEUE_COMMITTED:FRESH_PREFIX_UNUSED)||
     a->scriptedAux.record!=FRESH_AUX_EMPTY||
     !EntityLinkScripted(a)||cod1EntityLinks[a->owner.slot].parent.epoch||
     cod1EntityLinks[a->owner.slot].parent.slot||cod1EntityLinks[a->owner.slot].parent.generation||
-    !ActorControllerUnrouted(a)||a->stationaryGoal||
-    a->pathPlanning||a->pathGraphReceipt||a->motion.busy||a->motion.model||
+    a->stationaryGoal||a->pathPlanning||a->motion.busy||a->motion.model||
     a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
-    a->mapPath.directInit||a->mapPath.directTree||!a->mapPath.releasedSerial||
-    !a->mapPath.releasedLeaf||!a->mapPath.releasedSlot||!a->mapPath.releasedTree||
-    !a->mapPath.releasedFrame||!a->mapPath.releasedSelection||
-    a->mapPath.push.selection<=a->mapPath.releasedSelection||
-    a->mapPath.push.frame<=a->mapPath.releasedFrame||
-    a->mapPath.push.tree!=a->mapPath.releasedTree||
-    a->mapPath.push.registration<a->mapPath.releasedSerial||a->mapPath.push.lower||
+    (arrival?(replacing||!ActorCustomArrivalPath(a)):
+      (a->goal.assigned||!ActorControllerUnrouted(a)||a->pathGraphReceipt||
+       !a->mapPath.releasedSerial||!a->mapPath.releasedLeaf||!a->mapPath.releasedSlot||
+       !a->mapPath.releasedTree||!a->mapPath.releasedFrame||!a->mapPath.releasedSelection||
+       a->mapPath.push.selection<=a->mapPath.releasedSelection||
+       a->mapPath.push.frame<=a->mapPath.releasedFrame||
+       a->mapPath.push.tree!=a->mapPath.releasedTree||
+       a->mapPath.push.registration<a->mapPath.releasedSerial||a->mapPath.push.lower))||
     (!!a->mapPath.push.heldNode!=(base==1&&!a->turretMount.currentTop))||
     a->mapPath.source!=GSC_MAP_CUSTOM||a->mapPath.kind!=1||
     a->mapPath.goal!=a->goal.assignment||a->mapPath.frame<a->mapPath.push.frame||
@@ -167,7 +192,7 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
   if(m->selectionSerial!=a->mapPath.push.selection||m->lastSelectionFrame!=a->mapPath.push.frame-1||
      a->mapPath.frame!=a->mapPath.push.frame||
      (base==1?(m->currentSource<GSC_MAP_COVER_FIRST||m->currentSource>GSC_MAP_COVER_LAST):
-      m->currentSource!=1))return 0;
+      arrival?(m->currentSource!=2&&m->currentSource!=3):m->currentSource!=1))return 0;
   if(!a->turretMount.currentTop)return ActorCustomGroundPush(a)&&
       (base!=1||ActorCoverBinding(a));
  }
@@ -248,7 +273,8 @@ static int ActorCustomSelectionOwner(const cod1ActorRecord_t*a,int visiting){
    a->mapPath.goal&&(a->mapPath.goal==a->goal.assignment||
      (visiting&&a->goal.changed==1&&a->mapPath.goal<a->goal.assignment&&
       a->mapPath.replacement==a->goal.assignment&&ActorCustomPassengerNode(a)))&&
-   (a->turretMount.currentStack[0]==3||(a->mapPath.releasedSerial&&a->mapPath.releasedTree))&&
+   (a->turretMount.currentStack[0]==3||ActorCustomArrival(a)||
+    (a->mapPath.releasedSerial&&a->mapPath.releasedTree))&&
    a->custom244.program==cod1GenericMapOwner.program&&ActorCustomBody(a);
 }
 static int ActorCustomCurrent(const cod1ActorRecord_t*a){
@@ -261,17 +287,25 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int attached=a->scriptedAux.link==FRESH_LINK_ATTACHED;
  const int gunner=a->customReturn.gunTree!=0;
- if(!a->customReturn.selection||!a->customReturn.frame||!a->customReturn.aux||
+ const int arrival=a->customReturn.arrivalTree!=0;
+ if((gunner&&arrival)||arrival!=!!a->customReturn.arrivalGoal||
+    !a->customReturn.selection||!a->customReturn.frame||!a->customReturn.aux||
     (!attached&&a->scriptedAux.link!=FRESH_LINK_UNATTACHED)||a->scriptedAux.record!=FRESH_AUX_EMPTY||
     a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.revision!=a->customReturn.aux||
     !a->alive||!a->serial||!m->entered||m->invalid||m->actorSerial!=a->serial||
     !m->runtime||m->runtime!=a->custom244.runtime||!a->custom244.program||
     a->custom244.program!=cod1GenericMapOwner.program||
     memcmp(&a->customReturn.function,&a->custom244,sizeof(a->custom244))||
-    (!gunner&&(a->mapPath.directInit||a->mapPath.directTree))||a->turretMount.mounted||
+    (!gunner&&!arrival&&(a->mapPath.directInit||a->mapPath.directTree))||a->turretMount.mounted||
     a->scriptedAux.actorSerial!=a->serial||!EntityLinkScripted(a)||
     !ActorRefEqual(&a->customReturn.parent,&cod1EntityLinks[a->owner.slot].parent))return 0;
- if(gunner){
+ if(arrival){
+  if(attached||!ActorCustomArrival(a)||a->mapPath.directTree!=a->customReturn.arrivalTree||
+     a->goal.assignment!=a->customReturn.arrivalGoal||!a->goalGraphReceipt||
+     a->mapPath.goal!=a->goal.assignment||a->mapTurret.source||a->mapTraverse.serial||
+     a->customReturn.gunSource||a->customReturn.gun.epoch||a->customReturn.gun.slot||
+     a->customReturn.gun.generation)return 0;
+ }else if(gunner){
   if(attached||!GscMapTurretSource(a->customReturn.gunSource)||
      !m->initTask||a->mapPath.directInit!=m->initTask||a->mapPath.directTree!=a->customReturn.gunTree||
      a->customReturn.gunSource!=a->mapTurret.source||a->mapTurret.program!=a->custom244.program||
@@ -283,7 +317,7 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
  }else if(!a->mapPath.releasedTree||!a->mapPath.releasedSerial||
     !a->mapPath.releasedSelection||a->mapPath.releasedSelection>=a->customReturn.selection)return 0;
  if(!attached&&(a->customReturn.parent.epoch||a->customReturn.parent.slot||a->customReturn.parent.generation||
-    (!gunner&&(!a->mapPath.releasedFrame||a->mapPath.releasedFrame>=a->customReturn.frame||
+    (!gunner&&!arrival&&(!a->mapPath.releasedFrame||a->mapPath.releasedFrame>=a->customReturn.frame||
      !a->mapPath.releasedSlot||!a->mapPath.releasedLeaf))||
     a->mapPath.push.selection||a->mapPath.push.frame||a->mapPath.push.tree||
     a->mapPath.push.registration||a->mapPath.push.heldNode||a->mapPath.push.lower||
@@ -340,7 +374,8 @@ static int ActorCustomResumeSelection(const C1ControllerOperation*o,const cod1Ac
  return a->scriptedController.currentSource==GSC_MAP_CUSTOM&&ActorCustomResumeOwner(a)&&
    q->frame_generation==a->customReturn.frame&&q->runtime_identity==a->custom244.runtime&&
    !memcmp(&q->custom,&a->custom244,sizeof(q->custom))&&
-    o->treeOwnerIdentity==(a->customReturn.gunTree?a->customReturn.gunTree:a->mapPath.releasedTree)&&
+    o->treeOwnerIdentity==(a->customReturn.gunTree?a->customReturn.gunTree:
+      a->customReturn.arrivalTree?a->customReturn.arrivalTree:a->mapPath.releasedTree)&&
     o->map.bank.program==a->custom244.program&&
    GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source!=GSC_MAP_DEATH&&
    q->locomotion_source!=GSC_MAP_PAIN;
@@ -414,6 +449,11 @@ static int ActorCustomGroundTransition(void*ctx,int phase,int state,int related,
  *out=0;
  if(phase==COD1_ACTOR_STATE_SUSPEND)return state==a->turretMount.currentStack[0]&&related==10;
  if(phase!=COD1_ACTOR_STATE_ENTER||state!=10||related!=a->turretMount.currentStack[1])return 0;
+ if(a->turretMount.currentStack[0]==4&&a->mapPath.directInit){
+  if(!ActorCustomArrivalPath(a)||
+     !ActorMapClearPath(a,g_entities[a->owner.slot].r.currentOrigin))return 0;
+  memset(&a->customReturn,0,sizeof(a->customReturn));
+ }
  ActorControllerRouteEmptyEnter(a);
  a->scriptedController.force250=1;
  return 1;
@@ -425,7 +465,10 @@ static int ActorCustomGroundTransition(void*ctx,int phase,int state,int related,
 static int ActorCustomGroundFacing(const cod1ActorRecord_t*a){
  const unsigned base=a->defaults.allocation.cell0120,mode=a->defaults.allocation.cell0134;
  return a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
-    (base==1||((base==3||base==4)&&(mode==1||mode==3)));
+    (base==1||((base==3||base==4)&&(mode==1||mode==3))||
+     /* On direct arrival ENTER10 retires the path but keeps its mode 2.
+      * Only a selected custom MAIN with a fixed script angle bypasses it. */
+     (base==2&&mode==1&&ActorCustomArrival(a)&&ActorCustomCurrent(a)));
 }
 static int ActorCustomTransition(void*ctx,int phase,int state,int related,int*out){
  C1ControllerOperation*o=ctx;

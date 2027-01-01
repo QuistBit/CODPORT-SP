@@ -509,7 +509,12 @@ static int ActorCustomGroundPush(const cod1ActorRecord_t*a){
    a->critical.commands[0].state==10&&a->goalGraphReceipt&&
    (base==1?(a->turretMount.claimedNode40&&a->combat.active&&a->combat.receipt==a->goalGraphReceipt):
     base==4&&!a->combat.active&&!a->combat.receipt&&!a->turretMount.claimedNode40&&
-    a->scriptedController.currentSource==1)&&
+    (a->scriptedController.currentSource==1||
+     ((a->scriptedController.currentSource==2||a->scriptedController.currentSource==3)&&
+      a->rawGoalCell078f==1&&a->goal.assigned==1&&a->goal.assignment&&
+      a->initialGoalAssignment==a->goal.assignment&&!a->positionAssignment&&
+      a->mapPath.directInit&&a->mapPath.directInit==a->scriptedController.initTask&&
+      a->mapPath.directTree)))&&
    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
    a->custom244.program&&a->custom244.runtime==a->scriptedController.runtime&&
