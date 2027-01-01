@@ -67,7 +67,7 @@ typedef struct { int kind; } C1AC14Node;
 typedef struct { GscEntityRef owner,actor; int used,pendingStateNotify,modelIndex; c1ttConfig_t config;
  struct {uint64_t serial;GscEntityRef owner;} attacker58;
  c1ttState_t tracking; C1TRPlaced placed; float arc[4]; } C1TRecord;
-enum {ET_GENERAL=0};
+enum {ET_GENERAL=0,ET_MISSILE=1};
 typedef struct { struct {float currentOrigin[3],currentAngles[3];int bmodel;}r;
  struct {int modelindex,eType;}s;const char *classname;int client,physicsObject,neverFree; } gentity_t;
 typedef struct {int used;uint64_t runtime,catalog;cod1ActorLease_t lease;} C1GARecord;
@@ -83,7 +83,9 @@ static struct { int time,spawning,restarted; } level;
 static struct { uint64_t epoch,program; } cod1GenericMapOwner;
 static int cod1EntityReady=1;
 static uint64_t cod1TurretMountBusyEpoch;
-static gentity_t g_entities[4];
+static gentity_t g_entities[5];
+static struct {GscEntityRef parent;} cod1EntityLinks[5];
+static GscEntityRef grenadeAllocation,grenadeFrame;
 static C1TRecord gun;
 static C1TRecord *const cod1Turrets=&gun;
 static C1MapPathOperation operation;
@@ -99,7 +101,12 @@ static int ActorPainRelay(const cod1ActorLease_t*l,int n){assert(l==actors&&n==l
 #define VectorCopy(a,b) memcpy(b,a,12)
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*b));}
 static int G_Cod1EntitySameAllocation(const GscEntityRef*a){
- return ActorRefEqual(a,&gun.owner)||ActorRefEqual(a,&actors[0].entity)||ActorRefEqual(a,&actors[1].entity);
+ return ActorRefEqual(a,&gun.owner)||ActorRefEqual(a,&actors[0].entity)||ActorRefEqual(a,&actors[1].entity)||
+        ActorRefEqual(a,&grenadeAllocation);
+}
+static int G_Cod1NativeGrenadeFrameRef(const gentity_t*e,GscEntityRef*out){
+ if(e!=g_entities+4||e->s.eType!=ET_MISSILE||!grenadeFrame.epoch)return 0;
+ *out=grenadeFrame;return 1;
 }
 static int ActorLeaseValid(const cod1ActorLease_t*l){return l&&l->actorIndex<2&&!memcmp(l,actors+l->actorIndex,sizeof(*l));}
 static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){
@@ -256,6 +263,8 @@ static void start(int state,int weapon,int tracking,int mode){
  memset(&operation,0,sizeof(operation));memset(&gun,0,sizeof(gun));
  memset(cod1Actors,0,sizeof(cod1Actors));memset(cod1Sentients,0,sizeof(cod1Sentients));
  memset(g_entities,0,sizeof(g_entities));memset(&resume,0,sizeof(resume));
+ memset(cod1EntityLinks,0,sizeof(cod1EntityLinks));
+ grenadeFrame=grenadeAllocation=(GscEntityRef){72,4,1};g_entities[4].s.eType=ET_MISSILE;
  fail=claim=signals=sights=resets=favorite=exitKind=drop=retired=0;active=1;
  level.time=1100;cod1GenericMapOwner.epoch=72;cod1GenericMapOwner.program=777;
  gun.used=1;gun.owner=(GscEntityRef){72,3,7};gun.placed.index=weapon;gun.placed.rifle=9;
@@ -552,6 +561,57 @@ static void refused(void){
  assert(visit(0,NULL)==-1&&!signals&&!claim&&!sights&&!resets);
  assert(!memcmp(&a,cod1Actors,sizeof(a))&&!memcmp(&s,cod1Sentients,sizeof(s))&&!memcmp(&gun,&r,sizeof(r)));
 }
+/* Red Square: a gunner already on the MG observes a nearby grenade between visits. */
+static void observedStart(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ start(4,1,0,0);
+ assert(visit(0,NULL)==1&&signals==1&&notices[0]==1&&sights==1);
+ a->scriptedController.currentSource=source;
+ a->scriptedController.selectionSerial++;a->scriptedController.lastSelectionFrame=68;
+ memset(&operation.mount,0,sizeof(operation.mount));
+ level.time=operation.frame.request.now=11600;operation.frame.request.generation++;
+ a->grenade1164=grenadeFrame;
+}
+static void observedRefused(void){
+ cod1ActorRecord_t a=*cod1Actors;
+ cod1SentientRecord_t s=*cod1Sentients;
+ C1TRecord r=gun;
+ assert(visit(0,NULL)==-1&&signals==1&&sights==1&&favorite==1&&resets==1&&!retired);
+ assert(!memcmp(&a,cod1Actors,sizeof(a))&&!memcmp(&s,cod1Sentients,sizeof(s))&&!memcmp(&gun,&r,sizeof(r)));
+}
+static int observedGrenade(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ start(4,1,0,0);a->grenade1164=grenadeFrame;refused();
+ observedStart();
+ C1TRecord r=gun;
+ cod1ActorTurretMount_t mount=a->turretMount;
+ if(visit(0,NULL)!=1)return 0;
+ assert(ActorMapMountedPhysical(actors)&&ActorMapTurretStack(a)&&ActorRefEqual(&gun.actor,&actors->entity));
+ assert(!memcmp(&r,&gun,sizeof(r))&&!memcmp(&mount,&a->turretMount,sizeof(mount)));
+ assert(ActorRefEqual(&a->grenade1164,&grenadeFrame)&&a->mapPath.frame==69);
+ assert(signals==1&&sights==2&&favorite==2&&resets==1&&!retired);
+#define REJECT_OBS(x) do{observedStart();x;observedRefused();}while(0)
+ REJECT_OBS(++grenadeAllocation.generation);
+ REJECT_OBS(++grenadeFrame.generation);
+ REJECT_OBS(grenadeFrame.epoch=0);
+ REJECT_OBS(g_entities[4].s.eType=ET_GENERAL);
+ REJECT_OBS(cod1EntityLinks[4].parent=actors[1].entity);
+ REJECT_OBS(a->grenade1164=actors[1].entity);
+ REJECT_OBS(++a->grenade1164.epoch);
+ REJECT_OBS(a->grenade1164=(GscEntityRef){.slot=4});
+ REJECT_OBS(a->grenade1164=(GscEntityRef){.generation=1});
+ REJECT_OBS(a->turretMount.blocker1164=1);
+ REJECT_OBS(a->turretMount.blocker1164Known=0);
+ REJECT_OBS(gun.actor=(GscEntityRef){0});
+ REJECT_OBS(gun.actor=actors[1].entity);
+ REJECT_OBS(++a->turretMount.occupiedGun.generation);
+ REJECT_OBS(++a->turretMount.requestedGun.generation);
+ REJECT_OBS(++a->mapTurret.gun.generation);
+ REJECT_OBS(++a->mapTurret.program);
+ REJECT_OBS(++a->mapTurret.source);
+#undef REJECT_OBS
+ return 1;
+}
 static void scripted_resume(int kind,int custom){
  char error[128]={0};
  cod1ActorRecord_t*a=cod1Actors;
@@ -610,10 +670,12 @@ int main(void){
   }
  for(source=GSC_MAP_TURRET_FIRST;source<GSC_MAP_TURRET_LIMIT;source++)
   {
+   if(!observedGrenade()){fputs("FAIL mounted gunner observing a live grenade\n",stderr);return 1;}
    for(int mode=0;mode<3;mode++)for(int kind=0;kind<4;kind++)leave(kind,mode);
    for(int kind=0;kind<3;kind++)leave(kind,3);
    gunHits();lethal(0);lethal(1);for(int mode=0;mode<4;mode++)injury(mode);
   }
+ puts("PASS mounted grenade observations, unchanged gun ownership and rejected stale or inconsistent visits");
  start(1,0,1,0);refused();source=31;refused();source=32;
 #define BAD(x) do{start(1,0,1,0);x;refused();}while(0)
  BAD(active=0);BAD(fail=1);BAD(fail=2);BAD(gun.placed.stance=2);

@@ -322,7 +322,17 @@ static int ActorMapTurretVisit(C1MapEngagement*c,const GscActorControllerPrefixR
     t->currentTop||a->critical.top||a->critical.command_count||!t->blocker1164Known||
     !ActorMapPathOwner(op)||!ActorMapRouteGoal(l,a))return 0;
  if(t->currentStack[0]==3&&!t->mounted)return !run&&ActorMapTurretLeave(c);
- if(t->blocker1164||a->grenade1164.epoch)return 0;
+ /* An existing gunner can see a live free-flying grenade between
+  * broadcasts. The observation does not grant a mount or change the
+  * owner. Validate the gun and its physical binding below as usual. */
+ if(t->blocker1164)return 0;
+ if(a->grenade1164.epoch){
+  GscEntityRef live;
+  if(!t->mounted||t->currentStack[0]!=3||
+     !G_Cod1EntitySameAllocation(&a->grenade1164)||
+     !G_Cod1NativeGrenadeFrameRef(g_entities+a->grenade1164.slot,&live)||
+     !ActorRefEqual(&live,&a->grenade1164)||cod1EntityLinks[live.slot].parent.epoch)return 0;
+ }else if(a->grenade1164.slot||a->grenade1164.generation)return 0;
  if(!t->requestedGun.epoch||!(r=TurretFind(&t->requestedGun))||
     !G_Cod1EntitySameAllocation(&r->owner)||!ActorRefEqual(&r->owner,&t->requestedGun))return 0;
  if(!t->mounted&&r->actor.epoch){
