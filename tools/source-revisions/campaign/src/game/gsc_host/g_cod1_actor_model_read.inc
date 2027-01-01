@@ -7,7 +7,7 @@ typedef struct {
     cod1SentientRecord_t sentient;gentity_t entity;
     cod1ActorRegisteredModel_t registered;
     unsigned char actorRegistry,sentientRegistry;
-    uint64_t epoch;int hostTime,spawning,locked,cancelled;
+    uint64_t epoch;int hostTime,spawning,locked,cancelled,pendingDeath;
     GscStringCastValue value;
 } R243ActorModelReadFrame;
 static R243ActorModelReadFrame *r243ActorModelReadActive;
@@ -19,6 +19,18 @@ static int ActorModelReadPrivate(const void *p,size_t n) {
     return n && (!p || n>UINTPTR_MAX-(uintptr_t)p ||
         ActorModelReadStoragePrivate(p,n) || G_Cod1EntityStorageProtected(p,n));
 }
+/* A reload note can finish in the lethal frame, before SET 6 consumes
+ * the current body. RefillClip reads the registered model for its
+ * assertion. This map read cannot construct a model or access a pose. */
+static int ActorMapPendingModelLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {
+    const cod1ActorRecord_t *a;
+    if(!cod1EntityReady||!ActorAttachmentOwner(ref,lease)||!ActorHiddenTopology(lease,0,1))return 0;
+    a=&cod1Actors[lease->actorIndex];
+    return a->critical.command_count==1&&!a->motion.active&&!a->motion.model&&
+        !a->motion.busy&&!a->turretMount.mounted&&a->scriptedController.entered&&
+        !a->scriptedController.invalid&&a->scriptedController.actorSerial==lease->serial&&
+        a->assignedModel.registration.modelIndex!=0;
+}
 static int ActorModelReadCurrent(const R243ActorModelReadFrame *f) {
     cod1ActorLease_t after;
     return f && r243ActorModelReadActive==f && !f->cancelled &&
@@ -28,7 +40,8 @@ static int ActorModelReadCurrent(const R243ActorModelReadFrame *f) {
         (f->locked?
             (ActorAttachmentStage(&f->lease,f->hostTime) &&
              !memcmp(&f->registered,&cod1ActorRegisteredModels[f->actor.assignedModel.registration.modelIndex],sizeof(f->registered))):
-            (ActorPoseLease(&f->ref,&after) && !memcmp(&after,&f->lease,sizeof(after)) &&
+            ((f->pendingDeath?ActorMapPendingModelLease(&f->ref,&after):ActorPoseLease(&f->ref,&after)) &&
+             !memcmp(&after,&f->lease,sizeof(after)) &&
              !cod1ActorModelRegistryBusyEpoch && ActorLeaseValid(&f->lease))) &&
         f->actorRegistry==cod1ActorByEntity[f->ref.slot] &&
         f->sentientRegistry==cod1SentientByEntity[f->ref.slot] &&
@@ -47,7 +60,10 @@ static int ActorReadModelFieldSelected(const GscEntityRef *input,GscStringCastVa
        ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
     if(r243ActorModelReadActive){r243ActorModelReadActive->cancelled=1;return 0;}
     memset(&f,0,sizeof(f));f.ref=*input;f.input=input;
-    if(!ActorPoseLease(&f.ref,&f.lease))return 0;
+    if(!ActorPoseLease(&f.ref,&f.lease)) {
+        if(!current||!ActorMapPendingModelLease(&f.ref,&f.lease))return 0;
+        f.pendingDeath=1;
+    }
     f.epoch=cod1EntityEpoch;f.hostTime=level.time;f.spawning=!!level.spawning;
     f.actor=cod1Actors[f.lease.actorIndex];f.sentient=cod1Sentients[f.lease.sentientIndex];
     f.entity=g_entities[f.ref.slot];f.actorRegistry=cod1ActorByEntity[f.ref.slot];
@@ -58,6 +74,7 @@ static int ActorReadModelFieldSelected(const GscEntityRef *input,GscStringCastVa
     if(current&&(!ActorModelReadCurrent(&f)||current(context)!=1||!ActorModelReadCurrent(&f)))goto done;
     model=&f.actor.assignedModel.registration;index=model->modelIndex;
     if(!index || !ActorAttachmentOwner(&f.ref,&query)) {
+        if(f.pendingDeath)goto done;
         /* Preserve the former constructor/zero domain and its real CS read.
          * No query fallback creates an absent registration or an empty name. */
         ok=ActorReadModelFieldConstructor(input,&f.value,error,size) && ActorModelReadCurrent(&f);
