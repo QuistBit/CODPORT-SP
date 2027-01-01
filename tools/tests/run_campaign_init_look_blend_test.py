@@ -53,9 +53,11 @@ typedef struct {
  struct{int mounted,currentStack[2],currentTop,claimedNode40;}turretMount;
  cod1ActorQueuedState_t critical;
  struct{int active;uint64_t receipt;GscEntityRef enemy;}combat;
- struct{int assigned;uint64_t assignment;}goal;
- uint64_t goalGraphReceipt,positionAssignment,initialGoalAssignment;
- struct{uint64_t frame,goal,directInit,directTree;int source;struct{uint64_t selection,frame,tree,registration;unsigned heldNode;}push;}mapPath;
+ struct{int assigned,changed;uint64_t assignment;}goal;
+ uint64_t goalGraphReceipt,positionAssignment,initialGoalAssignment,pathGraphReceipt;
+ int pathPlanning;
+ struct{struct{int cell0120;}allocation;unsigned pathWords[246];}defaults;
+ struct{uint64_t frame,goal,directInit,directTree;int source,category,kind;struct{uint64_t selection,frame,tree,registration;unsigned heldNode;}push;}mapPath;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorScriptedAux_t scriptedAux;
 } cod1ActorRecord_t;
@@ -147,6 +149,13 @@ static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
 }
 static int ActorMapControllerStack(const cod1ActorRecord_t*a){
  return a->critical.command_count==1&&a->critical.top==1&&a->critical.stack[1]==8;
+}
+static unsigned C1PFWord(const unsigned char*p,unsigned offset){
+ unsigned v;memcpy(&v,p+offset,4);return v;
+}
+static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
+ return !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
+   a->critical.stack[0]==2&&a->turretMount.currentStack[0]==2;
 }
 static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return ActorLeaseValid(l)&&a->goal.assignment&&a->goalGraphReceipt;
@@ -393,6 +402,15 @@ static void fighting(int source){
  cod1Actors->combat.active=1;cod1Actors->combat.receipt=cod1Actors->goalGraphReceipt;
  cod1Actors->combat.enemy=lease.entity;cod1Actors->combat.enemy.slot++;
  cod1Actors->turretMount.currentStack[0]=cod1Actors->critical.stack[0]=2;
+}
+static void newSearchGoal(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ fighting(GSC_MAP_REACQUIRE);
+ a->mapPath.category=2;a->scriptedController.timer28=206;
+ a->defaults.allocation.cell0120=4;
+ a->goal.changed=a->goal.assigned=1;
+ a->goal.assignment++;
+ assert(!ActorMapCombatRoot(a)&&ActorMapDisplacedSearch(a));
 }
 static void searchPush(void){
  cod1ActorRecord_t*a=cod1Actors;
@@ -814,6 +832,27 @@ int main(void){
  }
  fighting(GSC_MAP_PAIN);check(0,0,0);
  fighting(GSC_MAP_COVER_FIRST);check(0,0,0);
+ /* The trigger assigned a fresh goal after the previous search. Neither
+  * of the two Look weights should consume it or advance that search. */
+ newSearchGoal();check(0,1,1);
+ request(7,3,1);check(0,1,1);
+ assert(cod1Actors->mapPath.goal==8&&cod1Actors->goal.assignment==9&&cod1Actors->goal.changed);
+ newSearchGoal();cod1Actors->scriptedController.timer28=205;check(0,1,1);
+#define REJECT_NEW_GOAL(expr) do{newSearchGoal();expr;check(0,0,0);}while(0)
+ REJECT_NEW_GOAL(cod1Actors->goal.assignment++);
+ REJECT_NEW_GOAL(cod1Actors->goal.changed=0);
+ REJECT_NEW_GOAL(cod1Actors->goal.assigned=0);
+ REJECT_NEW_GOAL(cod1Actors->pathPlanning=1);
+ REJECT_NEW_GOAL(cod1Actors->pathGraphReceipt=55);
+ REJECT_NEW_GOAL(cod1Actors->defaults.pathWords[0x380/4]=1);
+ REJECT_NEW_GOAL(cod1Actors->combat.receipt++);
+ REJECT_NEW_GOAL(cod1Actors->turretMount.claimedNode40=1);
+ REJECT_NEW_GOAL(cod1Actors->scriptedController.timer28=211);
+ REJECT_NEW_GOAL(cod1Actors->mapPath.source=cod1Actors->scriptedController.currentSource=GSC_MAP_COMBAT);
+ REJECT_NEW_GOAL(cod1Actors->mapPath.kind=1);
+ REJECT_NEW_GOAL(cod1Actors->combat.enemy.generation=0);
+#undef REJECT_NEW_GOAL
+ for(i=61;i<=68;i++){newSearchGoal();fault=i;check(0,0,1);}
  /* A trigger wakes the independent gaze after PUSH 9 but before ENTER.
   * Both groups edit the previous body without consuming the queue. */
  searchPush();check(0,1,1);
@@ -919,6 +958,9 @@ def production():
         part(update, "ActorMapRecordTracks"),
         part(update, "ActorMapRegisteredLeaf"),
         part(update, "ActorMapLiveRecord"),
+        part(actor("locomotion_select"), "ActorMapGoalReplaced"),
+        part(actor("locomotion_select"), "ActorMapSearchStop"),
+        part(actor("locomotion_select"), "ActorMapDisplacedSearch"),
         section(actor("immediate_host"), "static int ActorMapUnroutedLook(", "/* Pin the previous pose"),
         part(route, "ActorMapPathApply"),
         section(mount, "typedef struct {", "static int ActorMapRestartSample("),

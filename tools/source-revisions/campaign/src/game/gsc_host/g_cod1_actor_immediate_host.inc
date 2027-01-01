@@ -414,7 +414,15 @@ static int ActorMapLookPathSource(const C1ActorMapCommand*m,C1MapLookBlend*saved
        (a->critical.command_count!=1||(!ActorMapControllerStack(a)&&!ActorMapLookPush(a,l))))||
      !ActorLocomotionControllerCurrent(a,l->serial))return 0;
   if(source>=1&&source<=3)return 1;
-  if((source!=GSC_MAP_COMBAT&&source!=GSC_MAP_REACQUIRE)||!ActorMapCombatRoot(a))return 0;
+  if(source!=GSC_MAP_COMBAT&&source!=GSC_MAP_REACQUIRE)return 0;
+  /* A USE notification can assign the next node before the independent
+   * gaze task edits the previous search pose. Only that closed pose can
+   * still supply the Look tracks. The retired route cannot move the actor. */
+  if(!ActorMapCombatRoot(a)&&
+     (source!=GSC_MAP_REACQUIRE||!m->triggerPose||a->critical.command_count||
+      a->turretMount.currentTop||a->critical.top||a->goal.changed!=1||
+      a->goal.assigned!=1||a->goal.assignment-1!=a->mapPath.goal||
+      a->combat.receipt!=a->goalGraphReceipt||!ActorMapDisplacedSearch(a)))return 0;
  }
  if(!a->combat.enemy.epoch||!a->combat.enemy.generation)return 0;
  if(finish)return ActorRefEqual(&saved->combatEnemy,&a->combat.enemy);
