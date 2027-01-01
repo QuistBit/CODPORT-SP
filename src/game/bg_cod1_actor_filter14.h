@@ -187,9 +187,20 @@ static int C1AF14ClientBeyondTurn(const unsigned char*p,const C1AF14Frame*v,cons
         /* Immediately after the turn the retained point can still be
          * behind the stride. Require separation in both path directions. */
         const double leg=sqrt(u*u+w*w);
-        if(stride>=0||next==count-2||leg<=0||leg>=60||(double)a*a+(double)b*b<(leg+60)*(leg+60)||
+        if(stride>=0||leg<=0||leg>=60||(double)a*a+(double)b*b<(leg+60)*(leg+60)||
            (double)a*C1PFFloat(p,0x398)+(double)b*C1PFFloat(p,0x39c)>=0||
            (double)a*C1PFFloat(p,0x3a4)+(double)b*C1PFFloat(p,0x3a8)>=0)return 0;
+        /* 62520 can still interpolate on this segment after the turn.
+         * The stored distance from its start to the target is remaining
+         * minus partial. By the triangle inequality it can differ from
+         * the look distance by at most the offset from that start.
+         * Require the start behind us and the segment facing away. */
+        if(next==count-2){
+            const double partial=C1PFFloat(p,0x3b4),remaining=C1PFFloat(p,0x3c4);
+            const double tx=C1PFFloat(p,28*next+12),ty=C1PFFloat(p,28*next+16);
+            if(partial<=0||partial>remaining||remaining>C1PFFloat(p,28*next+20)||
+               fabs(remaining-partial-d)>leg||tx*a+ty*b>=0||tx*u+ty*w>=0)return 0;
+        }
     }
     for(int i=count-2;i>=0;i--){
         const double dx=(double)C1PFFloat(p,i*28)-v->origin[0],dy=(double)C1PFFloat(p,i*28+4)-v->origin[1];

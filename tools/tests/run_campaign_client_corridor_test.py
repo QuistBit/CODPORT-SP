@@ -559,7 +559,68 @@ static void beyondTurn(void){
  puts("PASS 8 mirrored turns and short strides, 64 path advances, 296 boundaries, 16 useful detours on both sides");
 }
 
+/* A final sub-unit stride can leave the next look point partway
+ * along the segment. Rounding of the turn area depends on placement. */
+static void turnVector(float*v,double c,double s,int mirror,float x,float y,float a,float b){
+ v[0]=(float)(x+c*a-s*b*mirror);v[1]=(float)(y+s*a+c*b*mirror);
+}
+static void interpolatedTurn(void){
+ const float offset[][2]={{0,0},{-10000,6200},{21000,-18000}};
+ unsigned checked=0,partial=0;
+ for(unsigned place=0;place<3;place++)for(int mirror=-1;mirror<=1;mirror+=2)for(int turn=0;turn<360;turn++){
+  const double angle=turn*3.14159265358979323846/180.,s=sin(angle),c=cos(angle);
+  const float x=offset[place][0],y=offset[place][1];
+  C1AF14Frame v={0};C1AF14Stage step;
+  C1AF14Member *r=v.members+1;
+  unsigned char p[C1PF_BYTES]={0};
+  float t[2];
+  for(int i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+  v.now=3000;v.personalSpace=40;v.goalRadius=96;v.empty778=1;v.mask=0x2000000;v.interval=96;v.category=1;
+  v.members[0].kind=C1AF14_ACTOR;v.members[0].slot=17;v.members[0].team=2;
+  r->kind=C1AF14_OTHER;r->team=2;r->player=1;
+  C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x388,1);
+  C1PFSetShort(p,0x38a,2047);C1PFSetFloat(p,0x3ac,.04837f);
+  C1PFSetFloat(p,0x3b0,.001f);C1PFSetWord(p,0x3b8,0x10);
+  turnVector(r->trBase,c,s,mirror,x,y,23,-166);
+  turnVector(v.origin,c,s,mirror,x,y,-.015f,.015f);
+  turnVector(v.delta,c,s,mirror,0,0,-.042f,-.024f);
+  turnVector(v.goal,c,s,mirror,x,y,-160,320);memcpy(p,v.goal,8);
+  turnVector(t,c,s,mirror,x,y,-160,160);memcpy(p+28,t,8);
+  turnVector(t,c,s,mirror,x,y,0,0);memcpy(p+56,t,8);memcpy(p+0x3c8,t,8);
+  turnVector(t,c,s,mirror,0,0,0,1);memcpy(p+12,t,8);C1PFSetFloat(p,20,160);
+  turnVector(t,c,s,mirror,0,0,-.865f,-.502f);memcpy(p+0x398,t,8);
+  turnVector(t,c,s,mirror,0,0,-.7071068f,.7071068f);memcpy(p+0x3a4,t,8);memcpy(p+28+12,t,8);
+  C1PFSetFloat(p,28+20,226.27417f);C1PFSetFloat(p,0x3c4,226.27417f);
+  for(int j=0;j<10;j++){
+   float delta[3];
+   assert(C1AF14Scan(p,&v,&step)&&!step.nearKind&&step.tail==2047);
+   checked++;
+   if(j&&C1PFShort(p,0x380)==3&&C1PFShort(p,0x388)==1&&C1PFFloat(p,0x3b4)>0){
+    unsigned char q[C1PF_BYTES];
+    const float a=r->trBase[0]-v.origin[0],b=r->trBase[1]-v.origin[1];
+    const float remaining=C1PFFloat(p,0x3c4);
+    assert(C1AF14ClientBeyondTurn(p,&v,r,a,b,-1,0));
+#define NO_PARTIAL(edit) do{memcpy(q,p,sizeof(q));edit;assert(!C1AF14ClientBeyondTurn(q,&v,r,a,b,-1,0));}while(0)
+    NO_PARTIAL(C1PFSetFloat(q,0x3b4,0));NO_PARTIAL(C1PFSetFloat(q,0x3b4,-1));
+    NO_PARTIAL(C1PFSetFloat(q,0x3b4,remaining+1));NO_PARTIAL(C1PFSetFloat(q,28+20,remaining-1));
+    NO_PARTIAL(C1PFSetFloat(q,0x3ac,remaining+100));
+    NO_PARTIAL(C1PFSetFloat(q,28+12,a);C1PFSetFloat(q,28+16,b));
+    NO_PARTIAL(memcpy(q+0x3c8,v.origin,8));
+    NO_PARTIAL(C1PFSetShort(q,0x38a,0));NO_PARTIAL(C1PFSetShort(q,0x384,1));
+#undef NO_PARTIAL
+    partial++;
+   }
+   assert(C1PFUpdate(p,p,v.origin,1,0,0,NULL,NULL,NULL)==1);
+   C1PNDeltaRaw(delta,p,9.326f);
+   memcpy(v.delta,delta,sizeof(v.delta));v.now+=50;
+   v.origin[0]+=v.delta[0];v.origin[1]+=v.delta[1];
+  }
+ }
+ assert(checked==21600&&partial>0);
+ printf("PASS %u rotated steps, %u interpolated turns, %u invalid path mutations\n",checked,partial,9*partial);
+}
 int main(void){
+ interpolatedTurn();
  beyondTurn();
  passedAlly();alliedPlayer();detached();movingActor();retainedPlayer();oncoming();opposingRelay();firstPath();
  int n=0;
