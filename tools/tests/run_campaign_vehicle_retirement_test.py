@@ -56,8 +56,8 @@ static cod1EntityNativeStaticRecord_t cod1EntityNativeStatic[32];
 static GscVehicleRow gscVehicles[32];
 static struct {int num_entities,time,spawning,restarted;} level={32,12345};
 static struct {int integer;} g_gametype={GT_SINGLE_PLAYER};
-static int gscVehicleBusy,cod1EntityReady=1;
-static uint64_t gscVehicleBankEpoch=1;
+static int gscVehicleBusy,cod1EntityReady=1,cod1EntityActive=1;
+static uint64_t gscVehicleBankEpoch=1,cod1EntityEpoch=1;
 static unsigned cod1ScriptReservation[32],cod1EntityGeneration[32];
 static int gscVehicleCancelled,failed,links,frees,children;
 static int events,releases,handoffs,blocked,fault,ordinary;
@@ -87,6 +87,11 @@ static int trap_Cod1DObjFree(cod1DObjFree_t*q){
  ++releases;
  if(fault==6)return 0;
  if(fault==7)failed=1;
+ if(fault==10)++cod1ScriptReservation[4];
+ if(fault==11)++level.num_entities;
+ if(fault==12)g_entities[27].tagParent=g_entities+4;
+ if(fault==13)cod1EntityReady=0;
+ if(fault==14)blocked=1;
  return COD1_DOBJ_OK;
 }
 static void trap_LinkEntity(gentity_t*e){
@@ -188,12 +193,13 @@ static void deleteWreck(void){
  gentity_t*e=g_entities+4;
  GscVehicleBodyReceipt*b=gscVehicleBodies+4;
  GscVehicleRow*r=gscVehicles,other;
- for(int mask=0;mask<=1;++mask)for(int mode=0;mode<=9;++mode){
+ for(int mask=0;mask<=1;++mask)for(int mode=0;mode<=14;++mode){
   GscDeleteTransactionRequest q={physical,12345,5};
   GscDeleteTransactionServices api={&q,current,notify,handoff};
   memset(gscVehicles,0,sizeof(gscVehicles));memset(g_entities,0,sizeof(g_entities));
   memset(gscVehicleBodies,0,sizeof(gscVehicleBodies));
   memset(cod1ScriptReservation,0,sizeof(cod1ScriptReservation));
+  level.num_entities=MAX_GENTITIES;cod1EntityReady=1;
   releases=events=handoffs=fault=ordinary=failed=frees=links=children=blocked=0;
   r->owner=physical;r->present=r->committed=r->dobj=1;r->serial=12;r->program=5;
   r->topology.topologySerial=81;r->topology.boneCount=9;r->treeRevision=17;
@@ -229,9 +235,9 @@ static void deleteWreck(void){
   assert(GscVehicleDelete(NULL,&q,&api,NULL,0)==!mode);
   assert(!ordinary&&events==2&&handoffs==1&&!memcmp(&other,r,sizeof(other)));
   if(mode){
-   assert(e->inuse&&!frees&&releases==(mode==6||mode==7));
+   assert(e->inuse&&!frees&&releases==(mode==6||mode==7||mode>=10));
    if(mode==4)assert(!GscVehicleDelete(NULL,&q,&api,NULL,0)&&events==2);
-   if(mode==7)assert(!b->serial);
+   if(mode==7||mode>=10)assert(!b->serial);
   }else{
    assert(!e->inuse&&!b->serial&&frees==1&&releases==1&&!EntityValidate(NULL,&script));
    assert(gscVehicles[1].record.targetEntity==2047&&gscVehicles[2].record.targetEntity==4);
@@ -240,7 +246,8 @@ static void deleteWreck(void){
   }
  }
  memset(gscVehicleBodies,0,sizeof(gscVehicleBodies));
- puts("PASS detached vehicle script identity, reused row, exact DObj and 18 callback failures");
+ cod1EntityReady=1;blocked=0;
+ puts("PASS detached vehicle script identity, reused row, exact DObj and 28 callback failures");
 }
 int main(void){
  for(int i=0;i<32;++i)cod1EntityGeneration[i]=2;

@@ -549,13 +549,20 @@ int G_Cod1VehicleScriptBody(const GscEntityRef *ref){
         !level.spawning&&!level.restarted&&cod1ScriptReservation[ref->slot]&&
         EntityValidate(NULL,ref);
 }
-/* The VM identifies the wreck by the reserved generation. G_FreeEntity
- * still owns the original physical allocation and its model lease. */
-int G_Cod1VehicleDeleteBody(const GscEntityRef *script,const GscEntityRef *allocation){
-    return allocation&&G_Cod1VehicleScriptBody(script)&&
-        script->epoch==allocation->epoch&&script->slot==allocation->slot&&
-        allocation->generation!=UINT32_MAX&&script->generation==allocation->generation+1&&
-        ActorOwnerAllowed(allocation,0);
+/* Releasing the model removes the published body. Its generation pair
+ * remains reserved through the final free callback, until the next birth.
+ * The delete phase checks the live or retired physical slot separately. */
+int G_Cod1VehicleDeleteBody(const GscEntityRef *script,const GscEntityRef *allocation,int released){
+    if(!script||!allocation||!cod1EntityActive||!cod1EntityReady||level.spawning||level.restarted||
+       !script->epoch||script->epoch!=cod1EntityEpoch||script->epoch!=allocation->epoch||
+       level.num_entities<MAX_CLIENTS||level.num_entities>MAX_GENTITIES||
+       script->slot<MAX_CLIENTS||script->slot>=ENTITYNUM_WORLD||script->slot>=(unsigned)level.num_entities||
+       script->slot!=allocation->slot||!allocation->generation||allocation->generation==UINT32_MAX||
+       script->generation!=allocation->generation+1||cod1ScriptReservation[script->slot]!=script->generation||
+       cod1EntityGeneration[script->slot]!=allocation->generation)return 0;
+    if(released)return !G_Cod1VehicleBodyPublished(allocation)&&
+        (!g_entities[allocation->slot].inuse||ActorOwnerAllowed(allocation,0));
+    return G_Cod1VehicleScriptBody(script)&&ActorOwnerAllowed(allocation,0);
 }
 
 /* GAME 41EC0 / 41FB0 compare a nonzero type-4 token. The port owns

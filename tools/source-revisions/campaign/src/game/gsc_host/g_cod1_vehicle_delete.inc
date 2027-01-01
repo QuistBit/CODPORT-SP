@@ -24,9 +24,9 @@ static int GscVehicleDeleteBodyScope(const GscVehicleDeleteLease*l){
  const GscEntityRef*ref=l->refs;
  if(l->request.vehicle_program||ref->epoch!=gscVehicleBankEpoch||GscVehicleFind(ref)||
     GscVehicleFind(&l->request.entity)||l->refs[1].epoch||l->refs[2].epoch)return 0;
+ if(!G_Cod1VehicleDeleteBody(&l->request.entity,ref,l->resources)||!GscVehicleDeleteUnteamed(ref))return 0;
  if(l->resources)return !l->detached.serial;
- return G_Cod1VehicleDeleteBody(&l->request.entity,ref)&&GscVehicleDeleteUnteamed(ref)&&
-    (l->phase[0]>=2||GscVehicleRetainedHull(ref,0));
+ return l->phase[0]>=2||GscVehicleRetainedHull(ref,0);
 }
 static int GscVehicleDeleteScope(void){GscVehicleDeleteLease*l=&gscVehicleDelete;int i;
  if(!l->active||!gscVehicleBusy||gscVehicleCancelled||l->time!=level.time||!l->refs[0].epoch||l->refs[0].epoch!=G_Cod1EntityMapEpoch()||
@@ -221,7 +221,7 @@ static int GscVehicleDelete(void*u,const GscDeleteTransactionRequest*input,const
   C1V14_Overlap(input,sizeof(*input),api,sizeof(*api))||C1V14_Overlap(input,sizeof(*input),error,cap)||C1V14_Overlap(api,sizeof(*api),error,cap)||
   !api->current||!api->notify_death||input->now_ms<0)return 0;
  if(b){
-  if(r||input->vehicle_program||b->deleteAttempted||!G_Cod1VehicleDeleteBody(&input->entity,&b->owner))return 0;
+  if(r||input->vehicle_program||b->deleteAttempted||!G_Cod1VehicleDeleteBody(&input->entity,&b->owner,0))return 0;
  }else if(!GscVehicleDeleteTopology(r))return 0;
  if(input->vehicle_program&&(!gsc_session_vehicle_transfer_begin(input,api)||
    r->program!=input->vehicle_program||r->owner.generation==UINT32_MAX||gscVehicleBodies[r->owner.slot].serial))return 0;
