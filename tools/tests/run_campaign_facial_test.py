@@ -80,6 +80,7 @@ static int ActorMapClipRead(unsigned,unsigned,C1MapClipRead*);
 static int ActorFaceCommandCanStage(const C1GARecord*r,const GscActorAnimationRequest*q){
  return provider&&r==cod1GenericActors&&q->animation[0].ordinal==9;
 }
+static int ActorGenericBinding(const Bound*b,unsigned id);
 /* blend clock */
 typedef struct {
  C1ActorMapCommand*aimCommand;const C1ActorPoseRead*poseRead;Lease lease;
@@ -100,7 +101,7 @@ static int ActorMapPathFields(C1ActorMapCommand*m){
  ++fieldStores;return 1;
 }
 /* aim clocks */
-static int ActorGenericBinding(const Bound*b,unsigned id){return id==3;}
+static int ActorGenericBinding(const Bound*b,unsigned id){return id==3&&b->ordinal;}
 static int ActorMapClipRead(unsigned n,unsigned epoch,C1MapClipRead*v){*v=clip;return clipAvailable&&n==9&&epoch==4;}
 static const c1XAnimRow_t*C1XAnimGet(const unsigned*t,unsigned n){return selected?&row:NULL;}
 static const char*ActorGenericName(const C1GARecord*r,unsigned n){return name;}

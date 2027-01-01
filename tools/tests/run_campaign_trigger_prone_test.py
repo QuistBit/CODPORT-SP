@@ -38,7 +38,7 @@ typedef struct {uint64_t identity;struct{unsigned live,revision;}tree;} C1ActorX
 typedef struct {cod1ActorLease_t lease;const C1ActorPoseRead*triggerPose;
  const GscActorAnimationRequest*q;const GscActorLookRequest*lookNodes;
  int(*current)(void*);void*ctx;int now;struct{uint64_t epoch,program;}bank;
- struct{uint64_t instance,space;}view;} C1ActorMapCommand;
+ struct{uint64_t instance,space;}view;uint64_t rootTask;} C1ActorMapCommand;
 static cod1ActorRecord_t cod1Actors[1];
 static C1GARecord cod1GenericActors[1];
 static C1ActorXAnim cod1ActorXAnim[1];
@@ -77,6 +77,8 @@ static int ActorMapCommandOwned(C1ActorMapCommand*m,const GscActorAnimationReque
 #define ActorMapTriggerInterrupt(m) 0
 #define ActorMapSuppressedDeath(a,f) 0
 #define G_Cod1GscMapPathPartial(l,id,f) 0
+static struct {unsigned children;}cod1GenericDefinitions[C1GA_COUNT]={{1}};
+static struct {char name[64];unsigned flags;}cod1GenericNames[C1GA_COUNT];
 @review@
 typedef struct GscSession {int r243_controller_enabled,r237_frame_buckets_enabled,actor_construct_complete,
  actor_cache_ready,script_roots_ready,actor_cache_program,script_roots_program,map_flagged_all_enabled,
@@ -100,9 +102,17 @@ static int R243MapPathResume(void*r,const GscActorAnimationRequest*q,int(*f)(voi
  if(!vm||q!=&original||s!=23||sel!=8||frame!=611||source!=GSC_MAP_COMBAT||selected!=610||proof!=44)return 0;
  ++checked;return 1;
 }
+static uint64_t side;
+uint64_t R232MapSideTask(const GscRuntime*r,const GscActorAnimationRequest*q,
+ int(*fn)(void*),void*c,uint64_t serial){
+ assert(q==&original&&serial==23);
+ return side;
+}
 @session@
 #define ActorLocomotionControllerCurrent(a,s) 1
 #define ActorMapMovementBeforePush(...) 0
+#define ActorMapClosingInterrupt(a) 0
+#define ActorMapClosingAim(a) 0
 #define ActorMapSearchAimPush(...) 0
 #define ActorCustomCoverPush(a) 0
 #define ActorMapPendingCommand(...) 0
@@ -209,9 +219,80 @@ static int attempt(int active){
  }
  return ok;
 }
+/* A late spawn thread can change the selected standing pose at the
+ * explicit tree root without owning the locomotion MAIN. Keep the
+ * selected actor and the same side task through both reads. */
+static void root_knob(void){
+ C1ActorPoseRead prior;
+ int k,post;
+ for(post=0;post<=1;post++)for(k=0;k<=18;k++){
+  C1MapSetReview review={0};
+  GscAnimationLengthRequest*root;
+  setup(GSC_ACTOR_ANIMATION_KNOB_ALL);
+  side=931;
+  call.q.animation[0].ordinal=9;
+  root=call.q.animation+1;
+  root->runtime_identity=cmd.view.instance;
+  memcpy(root->tree,"generic_human",sizeof("generic_human"));memcpy(root->name,"root",sizeof("root"));
+  root->flags=GSC_ANIMATION_NODE_BRANCH|GSC_ANIMATION_NODE_IMPLICIT_ROOT;
+  switch(k){
+   case 1:memset(root,0,sizeof(*root));break;
+   case 2:root->runtime_identity++;break;
+   case 3:root->tree[0]='X';break;
+   case 4:root->name[0]='X';break;
+   case 5:root->flags=GSC_ANIMATION_NODE_BRANCH;break;
+   case 6:root->ordinal=call.q.animation[0].ordinal;break;
+   case 7:notes.pending[9]=1;break;
+   case 8:notes.pendingTick[9]=1;break;
+   case 14:side=0;break; /* Actual MAIN still uses its own receipt. */
+   case 15:root->ordinal=3;vm=0;break;
+  }
+  original=call.q;
+  if(k>=1&&k<=8){
+   assert(!ActorMapTriggerPathEdit(&cmd,cod1GenericActors));
+   continue;
+  }
+  assert(ActorMapTriggerPathEdit(&cmd,cod1GenericActors));
+  if(post){
+   cod1GenericActors->tick=cod1FaceFrames->tick=level.time;
+   cod1FaceFrames->frame=611;cod1FaceFrames->gameFrame=level.framenum;
+  }else{
+   assert(ActorPoseReadBeginMode(&lease.entity,cmd.now,&prior,0));
+   cmd.triggerPose=&prior;
+  }
+  assert(ActorMapReviewOwner(&cmd,&review,0));
+  if(k==15){
+   assert(!ActorMapPathCommandCurrent(&cmd,0)&&!cmd.rootTask&&!call.initialSetTaken);
+   continue;
+  }
+  assert(ActorMapPathCommandCurrent(&cmd,0)&&!call.initialSetTaken);
+  assert(cmd.rootTask==side&&checked==(k==14));
+  switch(k){
+   case 9:side=0;break;
+   case 10:side++;break;
+   case 11:cod1Actors->scriptedController.selectionSerial=0;break;
+   case 12:cod1Actors->alive=0;break;
+   case 13:call.checking=1;break;
+   case 16:cod1FaceFrames->open=1;break;
+   case 17:cod1FaceFrames->nextNote=1;break;
+   case 18:cod1Actors->mapPath.frame=cod1Actors->scriptedController.lastSelectionFrame=609;break;
+  }
+  if(!k||k==14){
+   assert(ActorMapReviewOwner(&cmd,&review,1)&&ActorMapPathCommandCurrent(&cmd,1));
+   assert(call.initialSetTaken&&checked==2*(k==14));
+   assert(!ActorMapPathCommandCurrent(&cmd,1));
+  }else{
+   assert(!ActorMapPathCommandCurrent(&cmd,1)&&!checked);
+  }
+  assert(cod1GenericActors->tick==(post?129500:129450)&&cod1FaceFrames->frame==610+post);
+ }
+ side=0;
+ puts("PASS explicit root knob before and after STEP, side-task and MAIN leases, 34 refusals");
+}
 int main(void){
  int n,active,method;
  C1ActorPoseRead alien={0};
+ root_knob();
  assert(GSC_ACTOR_ANIMATION_PRONE_NODES==3&&GSC_ACTOR_ANIMATION_ENTER_PRONE==4);
  assert(GSC_ACTOR_ANIMATION_EXIT_PRONE==5&&GSC_ACTOR_ANIMATION_UPDATE_PRONE==9);
  setup(5);
@@ -289,12 +370,15 @@ def run(work, load, asan, expected=0):
     prior = part(load(host / "g_cod1_actor_generic_host.inc"), "ActorGenericReadOwnerCurrent")
     prior += "\n" + load(base / "g_cod1_actor_pose_read.inc")
     prior += "\n" + part(load(host / "g_cod1_native_thread_frame.inc"), "G_Cod1GscMapTriggerPhase")
-    review = parts(placed, "ActorMapTriggerPathEdit", "ActorMapTriggerPoseCurrent",
-                   "ActorMapReviewRecord", "ActorMapReviewCore", "ActorMapReviewOwner")
+    review = part(load(host / "g_cod1_actor_generic_host.inc"), "ActorGenericBinding")
+    review += "\n" + parts(placed, "ActorMapTriggerPathEdit", "ActorMapTriggerPoseCurrent",
+                           "ActorMapReviewRecord", "ActorMapReviewCore", "ActorMapReviewOwner")
     main = load(BASE / "cod1_gsc/gsc_session_map_main.inc")
     path = parts(route, "ActorMapBlendClock", "ActorMapPathDispatch", "ActorMapPathCommandCurrent")
     code = CHECK.replace("@prior@", prior).replace("@review@", review)
-    code = code.replace("@session@", part(main, "MapSessionPathCommand")).replace("@path@", path)
+    scope = load(GAME / "cod1_gsc/gsc_session_map_actor_animations.inc")
+    session = part(main, "MapSessionPathCommand") + "\n" + part(scope, "MapSessionSideTask")
+    code = code.replace("@session@", session).replace("@path@", path)
     code = code.replace("@transition@", parts(prone, "ActorProneMath", "ActorMapProneChange"))
     (work / "trigger.c").write_text(code, encoding="utf-8")
     flags = ["/Od", "/Zi", "/fsanitize=address"] if asan else ["/O2"]

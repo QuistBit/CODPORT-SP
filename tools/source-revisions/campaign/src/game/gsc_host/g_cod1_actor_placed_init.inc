@@ -136,6 +136,7 @@ struct C1ActorMapCommand {
  cod1ActorBankOwner_t bank;cod1ActorLease_t lease;GscActorCatalogView view;
  C1MapClipRead clips[6];
  uint64_t generation,revision,pose,peer,look,loco,face,scripted;
+ uint64_t rootTask;
  uintptr_t slots;
  int now;
  const C1ActorPoseRead*triggerPose;
@@ -283,7 +284,10 @@ static int ActorMapTriggerPathEdit(const C1ActorMapCommand*m,const C1GARecord*r)
    named=all=1;break;
   default:return 0;
  }
- if(all?(!root||root>=C1GA_COUNT||target==root):root!=0)return 0;
+ /* Ordinal zero can be the explicit, exclusive stop at the tree root.
+  * A missing operand has the same ordinal but no catalog binding. */
+ if(all?(root>=C1GA_COUNT||target==root||
+         (!root&&!ActorGenericBinding(q->animation+1,m->view.instance))):root!=0)return 0;
  if(!named)return !q->notify[0];
  end=memchr(q->notify,0,sizeof(q->notify));
  return end&&end!=q->notify&&(size_t)(end-q->notify)<sizeof(((C1ActorXAnimCommand*)0)->name);

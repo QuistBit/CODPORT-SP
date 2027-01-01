@@ -1276,11 +1276,17 @@ static uint64_t ActorMapPathDispatch(const C1ActorMapCommand*m){
     !ActorMapTriggerPathEdit(m,cod1GenericActors+m->lease.actorIndex))))return 0;
  return p->phase.generation;
 }
+extern uint64_t MapSessionSideTask(const GscActorAnimationRequest*,int(*)(void*),void*,uint64_t,int);
 static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  const unsigned i=m->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*c=&a->scriptedController;
  const uint64_t dispatch=ActorMapPathDispatch(m);
+ const int rootKnob=m->q&&!m->lookNodes&&a->alive&&
+    m->q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&!m->q->animation[1].ordinal&&
+    dispatch&&dispatch>=a->mapPath.frame&&dispatch-a->mapPath.frame<=1&&
+    cod1FaceFrames[i].done&&!cod1FaceFrames[i].open&&
+    ActorGenericBinding(m->q->animation+1,m->view.instance);
  const char*reason;
  if(!dispatch)reason="clock";
  else if(!(a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
@@ -1303,6 +1309,15 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  else if(!a->mapPath.goal||a->goal.assignment<a->mapPath.goal||
          !ActorMapRouteGoal(&m->lease,a))reason="goal";
  else if(cod1LocoResources.epoch!=cod1EntityEpoch||cod1LocoResources.busy)reason="resources";
+ /* A spawn thread can resume on either side of the first clock step
+  * after MAIN selects a body. Its root knob edits a closed tree and has
+  * its own instruction receipt. Pin that task across current(). */
+ else if(m->rootTask){
+  if(take&&rootKnob&&MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,1)==m->rootTask)return 1;
+  reason="side task";
+ }
+ else if(!take&&rootKnob&&
+    (m->rootTask=MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,0)))return 1;
  else if(m->lookNodes?
     MapSessionPathAim(m->lookNodes,m->current,m->ctx,c->actorSerial,c->selectionSerial,dispatch,c->currentSource,take,a->mapPath.frame):
     MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,dispatch,c->currentSource,take,a->mapPath.frame))return 1;

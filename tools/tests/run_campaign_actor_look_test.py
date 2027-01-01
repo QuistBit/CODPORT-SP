@@ -167,7 +167,8 @@ def main():
     args = parser.parse_args()
     source = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     index = source.rindex("static int ActorMapBlendClock(")
-    stop = source.index("static int ActorMapPathCommandCurrent(", index)
+    dispatch = source.index("static uint64_t ActorMapPathDispatch(", index)
+    stop = source.index("\n}", dispatch) + 2
     select = (GAME / "gsc_host/g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     first = select.index("static int ActorMapSuppressedDeath(")
     death = select[first:select.index("\n}", first) + 2]
