@@ -72,6 +72,7 @@ typedef struct {unsigned frames,notes,frequencyBits,flags,serial;} C1MapClipRead
 typedef struct {cod1ActorLease_t lease;const C1ActorPoseRead*triggerPose;
  const GscActorAnimationRequest*q;const GscActorLookRequest*lookNodes;
  int(*current)(void*);void*ctx;int now;
+ struct{uint64_t epoch,program;}bank;
  struct{uint64_t instance,space;}view;C1MapClipRead clips[6];} C1ActorMapCommand;
 typedef struct {uint64_t epoch,lease;int tick;} C1ActorLookClock;
 static C1ActorLookClock cod1ActorLookClocks[1];
@@ -125,7 +126,20 @@ uint64_t MapSessionSideTask(const GscActorAnimationRequest*q,int(*cb)(void*),voi
 static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t serial){
  return a->scriptedController.actorSerial==serial&&!cod1NormalRecords[0]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+   (!a->combat.active||!a->critical.command_count)&&
    !a->turretMount.currentTop&&a->turretMount.currentStack[0]==(a->combat.active?2:4);
+}
+/* The route controller has its own travel tests. Keep the actual pending
+ * movement gate and scripted base here, with a controlled route peer. */
+static int ActorMapScriptedBase(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+#define ActorCustomCoverPush(a) 0
+static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const cod1ActorRecord_t*before,uint64_t frame,uint64_t tree,uint64_t program,int writing){
+ return !before&&!writing&&frame==11&&tree==notes.ownerIdentity&&program==cod1GenericMapOwner.program&&
+   ActorMapScriptedBase(l,a)&&!cod1NormalRecords[0]&&a->scriptedAux.actorSerial==l->serial&&
+   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.admitted==1&&
+   a->critical.top==1&&a->critical.stack[1]==9&&a->critical.command_count==1&&
+   a->critical.commands[0].operation==2&&a->critical.commands[0].state==9;
 }
 static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
  return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&a->goalGraphReceipt&&
@@ -241,6 +255,12 @@ static int current(void*ctx){
   case 68:++cod1Actors->combat.enemy.slot;break;
   case 69:partial=0;break;
   case 70:cod1FaceFrames->open=0;cod1FaceFrames->done=1;break;
+  case 71:++cod1Actors->critical.commands[0].operation;break;
+  case 72:++cod1Sentients->enemy.generation;break;
+  case 73:++command.bank.epoch;break;
+  case 74:++command.bank.program;break;
+  case 75:++cod1Actors->combat.enemy.slot;++cod1Sentients->enemy.slot;break;
+  case 76:cod1Actors->critical.command_count=cod1Actors->critical.top=0;break;
  default:abort();
  }
  return 1;
@@ -303,6 +323,7 @@ static void request(unsigned target,unsigned root,float weight){
  memcpy(issued.scalar_bits,scalar,sizeof(scalar));
  command.q=&issued;command.now=level.time;command.current=current;command.ctx=&command;
  command.lease=lease;command.view.instance=51;command.view.space=71;
+ command.bank.epoch=lease.entity.epoch;command.bank.program=cod1GenericMapOwner.program;
  command.clips[0]=clips[target];
 }
 static void register_leaf(c1XAnimTxn_t*tx,unsigned n,const char*name){
@@ -372,6 +393,16 @@ static void fighting(int source){
  cod1Actors->combat.active=1;cod1Actors->combat.receipt=cod1Actors->goalGraphReceipt;
  cod1Actors->combat.enemy=lease.entity;cod1Actors->combat.enemy.slot++;
  cod1Actors->turretMount.currentStack[0]=cod1Actors->critical.stack[0]=2;
+}
+static void searchPush(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ fighting(GSC_MAP_REACQUIRE);
+ a->goal.assigned=1;
+ cod1Sentients->enemyKnown=1;cod1Sentients->enemy=a->combat.enemy;
+ a->critical.command_count=a->critical.top=1;a->critical.stack[1]=9;
+ a->critical.commands[0].operation=2;a->critical.commands[0].state=9;
+ a->scriptedAux.admitted=1;a->scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
+ assert(!ActorMapControllerStack(a)&&!ActorLocomotionControllerCurrent(a,lease.serial)&&!ActorMapCombatRoot(a));
 }
 static void stepped(int source){
  moving(BODY,1,source);
@@ -783,6 +814,30 @@ int main(void){
  }
  fighting(GSC_MAP_PAIN);check(0,0,0);
  fighting(GSC_MAP_COVER_FIRST);check(0,0,0);
+ /* A trigger wakes the independent gaze after PUSH 9 but before ENTER.
+  * Both groups edit the previous body without consuming the queue. */
+ searchPush();check(0,1,1);
+ request(7,3,1);check(0,1,1);
+ assert(cod1Actors->critical.command_count==1&&cod1Actors->critical.commands[0].state==9&&
+    !cod1Actors->turretMount.currentTop&&cod1Actors->turretMount.currentStack[0]==2);
+#define REJECT_SEARCH(expr) do{searchPush();expr;check(0,0,0);}while(0)
+ REJECT_SEARCH(cod1Actors->critical.commands[0].operation=1);
+ REJECT_SEARCH(cod1Actors->critical.commands[0].state=8);
+ REJECT_SEARCH(cod1Actors->critical.stack[1]=8);REJECT_SEARCH(cod1Actors->critical.command_count=2);
+ REJECT_SEARCH(cod1Actors->turretMount.currentTop=1);
+ REJECT_SEARCH(cod1Actors->scriptedAux.prefix=FRESH_PREFIX_UNUSED);
+ REJECT_SEARCH(cod1Actors->scriptedAux.link=FRESH_LINK_ATTACHED);
+ REJECT_SEARCH(cod1Actors->scriptedAux.admitted=0);
+ REJECT_SEARCH(cod1Actors->goal.assignment++);REJECT_SEARCH(cod1Actors->mapPath.goal--);
+ REJECT_SEARCH(cod1Actors->combat.receipt++);REJECT_SEARCH(cod1Sentients->enemy.generation++);
+ REJECT_SEARCH(cod1Actors->mapPath.source=cod1Actors->scriptedController.currentSource=GSC_MAP_COMBAT);
+ REJECT_SEARCH(cod1NormalRecords[0]=&body);REJECT_SEARCH(phase.generation=bucket.generation=12);
+ REJECT_SEARCH(cod1FaceFrames->frame=11;cod1FaceFrames->gameFrame=level.framenum;
+               cod1FaceFrames->tick=cod1GenericActors->tick=level.time);
+#undef REJECT_SEARCH
+ for(i=71;i<=76;i++){searchPush();fault=i;check(0,0,1);}
+ for(i=61;i<=68;i++){searchPush();fault=i;check(0,0,1);}
+ searchPush();fault=34;check(0,0,1);
  moving(BODY,1,1);issued.method=GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART;
  assert(!ActorMapPathSideTask(&command));
  moving(BODY,1,1);issued.animation[1].ordinal=9;assert(!ActorMapPathSideTask(&command));
@@ -858,6 +913,7 @@ def production():
         part(xanim, "ActorXAnimPublishRows"),
         part(actor("locomotion_resources"), "ActorLocomotionStage"),
         section(controller, "static int ActorMapScriptedBase(", "/* A script notification can replace"),
+        part(controller, "ActorMapMovementBeforePush"),
         part(update, "ActorMapFaceRegistration"),
         part(update, "ActorMapFaceTrack"),
         part(update, "ActorMapRecordTracks"),

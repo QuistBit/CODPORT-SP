@@ -396,11 +396,27 @@ static int ActorMapLookPush(const cod1ActorRecord_t*a,const cod1ActorLease_t*l){
 /* A look side task can outlive sight of a target. Pin the selected
  * combat or search body and its target across the sparse tree edit.
  * The controller still owns every movement and aim instruction. */
-static int ActorMapLookPathSource(const cod1ActorRecord_t*a,C1MapLookBlend*saved,int finish){
+static int ActorMapLookPathSource(const C1ActorMapCommand*m,C1MapLookBlend*saved,int finish){
+ const cod1ActorLease_t*l=&m->lease;
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  const int source=a->mapPath.source;
- if(source>=1&&source<=3)return 1;
- if((source!=GSC_MAP_COMBAT&&source!=GSC_MAP_REACQUIRE)||!ActorMapCombatRoot(a)||
-    !a->combat.enemy.epoch||!a->combat.enemy.generation)return 0;
+ if(source==GSC_MAP_REACQUIRE&&a->critical.command_count==1&&a->critical.commands[0].state==9){
+  /* A trigger can queue PUSH 9 and wake the gaze task before ENTER.
+   * Bind the closed search MAIN to the pending movement transition
+   * on both reads, leaving the ordinary stack and its queue untouched. */
+  const C1ActorPoseRead*p=m->triggerPose;
+  if(!p||a->turretMount.currentTop||a->turretMount.currentStack[0]!=2||
+     a->scriptedAux.link!=FRESH_LINK_UNATTACHED||a->mapPath.goal!=a->goal.assignment||
+     m->bank.epoch!=l->entity.epoch||
+     !ActorMapMovementBeforePush(l,a,p->phase.generation,p->identity,m->bank.program))return 0;
+ }else{
+  if((a->critical.command_count&&
+       (a->critical.command_count!=1||(!ActorMapControllerStack(a)&&!ActorMapLookPush(a,l))))||
+     !ActorLocomotionControllerCurrent(a,l->serial))return 0;
+  if(source>=1&&source<=3)return 1;
+  if((source!=GSC_MAP_COMBAT&&source!=GSC_MAP_REACQUIRE)||!ActorMapCombatRoot(a))return 0;
+ }
+ if(!a->combat.enemy.epoch||!a->combat.enemy.generation)return 0;
  if(finish)return ActorRefEqual(&saved->combatEnemy,&a->combat.enemy);
  saved->combatEnemy=a->combat.enemy;
  return 1;
@@ -426,17 +442,12 @@ static int ActorMapPathLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
     cod1MapTrees.projection[i].queued.selection||
     cod1ControllerOperation.busy||cod1NormalOperation.busy||cod1NormalUpdate.busy||actorStop.busy||
     !a->alive||!a->dobj.present||a->scriptStateBusy||
-    /* A pending transition still belongs to the walking MAIN. Verify
-     * the actual stack, and pin the full queue across current(). */
-    (a->critical.command_count&&
-      (a->critical.command_count!=1||(!ActorMapControllerStack(a)&&!ActorMapLookPush(a,l))))||
     !c->initialized||!c->entered||!c->initTask||!c->revision||c->invalid||c->force250||c->resumed4||
     c->actorSerial!=l->serial||c->runtime!=f->runtime||c->catalog!=f->catalog||
     c->currentSource!=a->mapPath.source||
     !c->selectionSerial||c->lastSelectionFrame!=a->mapPath.frame||
-    !ActorLocomotionControllerCurrent(a,l->serial)||!a->mapPath.goal||
+    !ActorMapLookPathSource(m,saved,edit!=NULL)||!a->mapPath.goal||
     a->goal.assignment<a->mapPath.goal||!ActorMapRouteGoal(l,a)||
-    !ActorMapLookPathSource(a,saved,edit!=NULL)||
     (edit&&(edit->tx.tree!=tree||edit->tx.revision!=tree->revision||edit->tx.failed))||
     !ActorMapLookTracks(r,root,edit))return 0;
  if(!p){
