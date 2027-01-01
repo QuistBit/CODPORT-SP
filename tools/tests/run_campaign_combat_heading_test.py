@@ -56,12 +56,14 @@ typedef struct {
  c1per14Memory_t observations;
  unsigned sentientIndex;uint64_t serial;Ref owner;
  int alive;
- struct {int currentTop,currentStack[2];}turretMount;
- struct {int source,category,kind;uint64_t frame,goal;struct {uint64_t serial;} contact;}mapPath;
+ struct {int currentTop,currentStack[2],claimedNode40;}turretMount;
+ struct {int source,category,kind,timeout,singleWait;uint64_t frame,goal;struct {uint64_t serial;} contact;}mapPath;
+ Cod1ObservationTarget avoidance77c;
+ int pair;
  struct {uint64_t assignment;}goal;
  uint64_t pathGraphReceipt,goalGraphReceipt;
- struct {int active;Ref enemy;uint64_t receipt;} combat;
- struct {struct {int cell0120,cell0134,cell025c;} allocation;unsigned char pathWords[C1PF_BYTES];} defaults;
+ struct {int active,coverRoot;Ref enemy;uint64_t receipt;} combat;
+ struct {struct {int cell0120,cell0134,cell025c;} allocation;unsigned char pathWords[C1PF_BYTES];int cell0774;} defaults;
  struct {cod1ActorOrientationDefaults_t orientation;} nativeData;
  float orientAngles138[3];uint32_t orientWord130;
  struct {int timer28,currentSource;uint64_t lastSelectionFrame,selectionSerial;} scriptedController;
@@ -105,6 +107,7 @@ static int ActorMapCoverQueued(const cod1ActorRecord_t*a){return 0;}
 static int claim;
 static int ActorCoverBinding(const cod1ActorRecord_t*a){return claim;}
 static int ActorMapSelectedPath(const cod1ActorRecord_t*a){return rootValid;}
+static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->pair;}
 @RELEASED@
 static int current(const C1MapMovement*c,const cod1ActorRecord_t*a,const cod1ActorLease_t*l){
  if(c->target.serial){
@@ -195,8 +198,8 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  a->mapPath.frame=5;a->mapPath.goal=a->goal.assignment=8;
  a->turretMount.currentStack[0]=2;
  claim=0;
- if(action==200&&category==4){
-  a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_COMBAT;
+ if(action==200&&(category==4||category==7)){
+  a->mapPath.source=a->scriptedController.currentSource=category==7?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT;
   a->scriptedController.lastSelectionFrame=a->mapPath.frame;
   a->scriptedController.selectionSerial=41;a->defaults.allocation.cell025c=category;
   if(!remaining)a->pathGraphReceipt=0;
@@ -208,6 +211,11 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
   a->scriptedController.selectionSerial=41;a->defaults.allocation.cell025c=category;
   a->combat.receipt=a->goalGraphReceipt;
   if(!remaining)a->pathGraphReceipt=0;
+  if(category==7&&(remaining==4||(remaining==2&&fault==22))){
+   a->mapPath.timeout=level.time+(remaining==4?-850:150);a->pair=1;a->avoidance77c.owner.slot=8;
+   C1PFSetShort(c.path,0x382,remaining);C1PFSetShort(c.path,0x38a,8);
+   memcpy(a->defaults.pathWords,c.path,sizeof(c.path));
+  }
  }
  c.history.direction[0][0]=-1;
  query=fault;requests=0;rootValid=1;
@@ -258,7 +266,7 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
    const int held=0,changedTravel=0;
    if(plan.traverse)goto fail;
    @DISPATCH@
-   if(!mode&&ActorMapInterestMode(remaining,remaining?55:0,0)){
+   if(!mode&&ActorMapInterestMode(remaining,remaining&&category!=7?55:0,0)){
     const float*point=NULL;float origin[3];
     if(!ActorInterestPoint(&c,origin,&point)||!ActorMapMovementCurrent(&c))goto fail;
     if(point&&!ActorVisibleAngles(position,point,0,t->base))goto fail;
@@ -358,6 +366,69 @@ int main(void){
  assert(!exercise(2,100,0,0,7,2,0,4,0,12));
  assert(!exercise(2,100,0,0,7,0,0,3,0,12));
  assert(!exercise(2,100,0,0,7,0,0,4,3,12));
+ /* STOP at a cover yield still has four unconsumed points. Only the
+  * released heading changes. Keep the active route and expired timer. */
+ assert(exercise(2,100,0,0,7,4,0,4,0,12)&&same()&&requests==1&&invariant());
+ assert(bound.releasedGait&&!bound.target.serial&&!bound.releasedFacing);
+ assert(actor.mapPath.timeout==level.time-850&&!memcmp(actor.defaults.pathWords,bound.path,sizeof(bound.path)));
+ STALE(claim=0,claim=1);
+ STALE(actor.pair=-1,actor.pair=1);
+ STALE(++actor.avoidance77c.owner.slot,--actor.avoidance77c.owner.slot);
+ STALE(++actor.mapPath.singleWait,--actor.mapPath.singleWait);
+ STALE(actor.mapPath.timeout=0,actor.mapPath.timeout=level.time-850);
+ STALE(actor.mapPath.timeout=level.time+501,actor.mapPath.timeout=level.time-850);
+ STALE(++actor.pathGraphReceipt,--actor.pathGraphReceipt);
+ STALE(++actor.mapPath.goal,--actor.mapPath.goal);
+ STALE(++actor.scriptedController.timer28,--actor.scriptedController.timer28);
+ STALE(++actor.defaults.pathWords[0x380],--actor.defaults.pathWords[0x380]);
+ STALE(--actor.defaults.pathWords[0x382],++actor.defaults.pathWords[0x382]);
+ assert(exercise(2,100,0,0,7,4,0,4,0,13)&&same()&&requests==1&&result.desired==90);
+ for(int fault=14;fault<=21;fault++)assert(!exercise(2,100,0,0,7,4,0,4,0,fault));
+ assert(!exercise(2,100,0,0,7,4,0,4,1,12)&&!requests);
+ assert(exercise(2,100,0,0,7,2,0,4,0,22)&&same()&&requests==1&&invariant());
+ assert(actor.mapPath.timeout==level.time+150&&!memcmp(actor.defaults.pathWords,bound.path,sizeof(bound.path)));
+ STALE(actor.mapPath.timeout=level.time+501,actor.mapPath.timeout=level.time+150);
+ STALE(++actor.avoidance77c.owner.slot,--actor.avoidance77c.owner.slot);
+ STALE(--actor.defaults.pathWords[0x382],++actor.defaults.pathWords[0x382]);
+ puts("PASS cover STOP with a retained yield after target retirement");
+ /* A retained REACQUIRE can lose its enemy while standing in mode 4.
+  * Keep the old angles or turn to a point, without using the old enemy. */
+ for(int team=1;team<=2;team++){
+  assert(exercise(team,200,0,0,7,0,1,4,0,12)&&same()&&requests==1&&invariant());
+  assert(bound.releasedFacing==4&&!bound.releasedGait&&!bound.target.serial&&result.physics==1);
+  STALE(++actor.turretMount.claimedNode40,--actor.turretMount.claimedNode40);
+  STALE(++actor.combat.coverRoot,--actor.combat.coverRoot);
+  STALE(--actor.turretMount.currentStack[0],++actor.turretMount.currentStack[0]);
+  STALE(--actor.combat.receipt,++actor.combat.receipt);
+  STALE(++actor.goal.assignment,--actor.goal.assignment);
+  STALE(++actor.pathGraphReceipt,--actor.pathGraphReceipt);
+  STALE(++actor.defaults.pathWords[0x382],--actor.defaults.pathWords[0x382]);
+  STALE(++actor.defaults.allocation.cell025c,--actor.defaults.allocation.cell025c);
+  STALE(++actor.defaults.allocation.cell0134,--actor.defaults.allocation.cell0134);
+  STALE(++actor.defaults.allocation.cell0120,--actor.defaults.allocation.cell0120);
+  STALE(++actor.scriptedController.timer28,--actor.scriptedController.timer28);
+  STALE(--actor.scriptedController.currentSource,++actor.scriptedController.currentSource);
+  STALE(actor.scriptedController.selectionSerial=0,actor.scriptedController.selectionSerial=41);
+  STALE(++actor.mapPath.frame,--actor.mapPath.frame);
+  STALE(++actor.mapPath.source,--actor.mapPath.source);
+  STALE(++actor.mapPath.category,--actor.mapPath.category);
+  STALE(++actor.mapPath.kind,--actor.mapPath.kind);
+  assert(exercise(team,200,0,0,7,0,1,4,0,13)&&same()&&requests==1&&fabsf(result.desired-90.f)<.01f);
+  for(int fault=14;fault<=21;fault++)assert(!exercise(team,200,0,0,7,0,1,4,0,fault));
+  assert(!exercise(team,200,0,0,7,2,1,4,0,12)&&!requests);
+  assert(exercise(team,200,0,0,7,0,1,4,1,13)&&same()&&!requests);
+  assert(bound.releasedFacing==4&&!bound.releasedGait&&!bound.target.serial&&result.physics==1);
+  assert(result.desired==171&&!memcmp(result.base,(float[]){5,38,39},12));
+  assert(!memcmp(result.alternate,(float[]){10,170,171},12));
+  STALE(--actor.defaults.allocation.cell0134,++actor.defaults.allocation.cell0134);
+  STALE(++actor.pathGraphReceipt,--actor.pathGraphReceipt);
+  STALE(++actor.scriptedController.timer28,--actor.scriptedController.timer28);
+  STALE(++actor.mapPath.frame,--actor.mapPath.frame);
+  for(int fault=16;fault<=21;fault++)assert(!exercise(team,200,0,0,7,0,1,4,1,fault)&&!requests);
+  assert(!exercise(team,200,0,0,7,0,1,4,2,12)&&!requests);
+  assert(!exercise(team,200,0,0,7,0,0,4,0,12)&&!requests);
+ }
+ puts("PASS stopped reacquisition after target retirement, interest scan, fixed heading and stale selections");
  /* A critical stationary MAIN can retain +134=1 after both enemy refs
   * retire. The fixed script angles require neither a target nor a point. */
  for(int team=1;team<=2;team++){
@@ -506,7 +577,7 @@ def source():
     code=CALL.replace("@SIGHT_FIELD@","C1MapHeadingSight sight;")
     select=read(prefix+"locomotion_select.inc")
     gait="\n".join(fn(select,k) for k in ("ActorMapCriticalStopOwner","ActorMapStopGait","ActorMapStopShape",
-                                           "ActorMapStopped","ActorMapCoverTravel","ActorMapCombatTravel",
+                                           "ActorMapStopped","ActorMapSearchStop","ActorMapCoverTravel","ActorMapCombatTravel","ActorMapRetainedStop",
                                            "ActorMapCombatGaitSelection","ActorMapCombatMoving","ActorMapCombatStationary"))
     gait+="\n"+fn(step,"ActorMapInterestMode")
     code=code.replace("@RELEASED@","\n".join((gait,fn(step,"ActorMapReleasedFacing"),fn(step,"ActorMapReleasedGait"),fn(step,"ActorMapFixedHeading"))))

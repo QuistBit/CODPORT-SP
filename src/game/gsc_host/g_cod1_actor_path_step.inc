@@ -319,7 +319,16 @@ static int ActorMapReleasedFacing(const cod1ActorRecord_t*a,const cod1SentientRe
    a->scriptedController.timer28==200&&a->scriptedController.currentSource==GSC_MAP_COMBAT&&
    a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
    a->defaults.allocation.cell025c==4&&!a->pathGraphReceipt&&ActorMapCombatStationary(a);
- return (fixed||mode==3||(!mode&&orientation==3))&&
+ /* REACQUIRE can also retain mode 4 at rest when the enemy dies.
+  * The selected search still owns the combat root, but with no path
+  * or enemy the heading comes from the interest scan until the MAIN
+  * installs fixed angles. The immediate record owns that override. */
+ const int search=mode<=1&&orientation==4&&a->turretMount.currentStack[0]==2&&
+   !a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->scriptedController.timer28==200&&
+   a->scriptedController.currentSource==GSC_MAP_REACQUIRE&&a->scriptedController.selectionSerial&&
+   a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
+   a->defaults.allocation.cell025c==7&&ActorMapSearchStop(a);
+ return (fixed||search||mode==3||(!mode&&orientation==3))&&
    (orientation==1||orientation==3||orientation==4)&&
    a->defaults.allocation.cell0120==orientation&&a->defaults.allocation.cell0134==mode&&
    t->enemyKnown&&ActorRefEqual(&t->enemy,&empty)&&ActorRefEqual(&a->combat.enemy,&empty)&&
@@ -339,11 +348,14 @@ static int ActorMapReleasedGait(const cod1ActorRecord_t*a,const cod1SentientReco
    a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
    a->defaults.allocation.cell0120==4&&a->defaults.allocation.cell0134==mode&&mode<=2&&
    (ActorMapCombatMoving(a)||
-     /* The last cover waypoint can already be consumed when a later
-      * death clears the target. STOP under state 8 still owns mode 4.
-      * Only a selected, empty route may use the stationary scan here. */
+     /* A death can clear the target after arrival or while a critical
+      * cover STOP still owns the yield and its unconsumed path, either
+      * side of the deadline checked by ActorMapRetainedStop.
+      * In the latter case the stationary scan must not advance the path. */
      (ActorMapCriticalStopOwner(a)&&a->defaults.allocation.cell025c==7&&
-      a->combat.receipt==a->goalGraphReceipt&&ActorMapCombatTravel(a)&&ActorMapStopped(a)))&&
+      a->combat.receipt==a->goalGraphReceipt&&ActorMapCombatTravel(a)&&
+      (ActorMapStopped(a)||(!mode&&a->mapPath.source==1&&ActorMapCoverTravel(a)&&
+        a->mapPath.timeout>0&&ActorMapRetainedStop(a)))))&&
    ActorMapSelectedPath(a);
 }
 static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
