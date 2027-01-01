@@ -599,8 +599,9 @@ static int ActorMapScriptedClockOwner(const cod1ActorLease_t*l,const cod1ActorRe
 /* A waittill can issue consecutive node commands inside the current
  * animation notification. No new controller selection has happened yet.
  * 0 is unrelated, -1 invalid, 1 owns a live record, 2 owns the ordinary
- * MAIN, 3 belongs to a completed INIT awaiting SELECT, and 4 pins the
- * first passenger node through a live clip or a detached REPLACE 9. */
+ * MAIN, 3 belongs to a completed INIT awaiting SELECT, 4 pins the first
+ * passenger node and 5 replaces a suspended combat passenger's order.
+ * Only the first node establishes an initial assignment. */
 static int ActorMapInitialGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*);
 static int ActorMapRunningGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*,int);
 static int ActorMapRecordTracks(const C1GARecord*,unsigned,uint64_t,int);
@@ -646,7 +647,8 @@ static int ActorMapCaptureGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
  out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;
  out->resources=p->resources;out->revision=p->revision;out->tree=p->mapIdentity;
  out->slot=p->mapSlot;out->registration=p->mapRegistration;
- return (queued&&!position)||passenger?4:1;
+ if(passenger)return a->turretMount.currentStack[0]==2?5:4;
+ return queued&&!position?4:1;
 }
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  return ActorMapCaptureGoalOwner(l,out,0);
@@ -998,22 +1000,24 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
     !a->mapPath.push.heldNode&&!a->combat.active&&!a->combat.receipt;
  if(!a->goal.assignment||base!=a->critical.stack[0]||l->actorIndex>=COD1_ACTOR_CAPACITY||
     (base!=4&&(base!=2||!a->mapPath.push.selection||!a->mapPath.push.registration)))return 0;
- /* A placed soldier can board a vehicle or start a sequence on foot
-  * at a new script node. Each REPLACE 9 must still own the same node,
-  * suspended combat base and preceding selection on the live tree. */
- const int placedNode=base==2&&a->combat.active&&a->placedTargetApplied==1&&!a->dynamicTargetApplied&&
-     !a->spawnCompletion.operation&&!a->spawnCompletion.serial&&a->goal.assigned==1&&
+ /* A placed soldier can board or start a sequence on foot. A spawned
+  * passenger can receive a new node on board. Each REPLACE 9 must own
+  * the same node, suspended combat base and selection on the live tree. */
+ const int placed=a->placedTargetApplied==1&&!a->dynamicTargetApplied&&
+     !a->spawnCompletion.operation&&!a->spawnCompletion.serial;
+ const int combatNode=base==2&&a->combat.active&&a->goal.assigned==1&&
+     (placed||(spawned&&a->dynamicTargetApplied==1&&a->scriptedAux.link==FRESH_LINK_ATTACHED))&&
      !a->positionAssignment&&!a->initialGoalAssignment&&a->goal.assignment>1&&
      ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0);
  if(a->scriptedAux.link==FRESH_LINK_ATTACHED||
-    (a->scriptedAux.link==FRESH_LINK_UNATTACHED&&placedNode)){
+    (a->scriptedAux.link==FRESH_LINK_UNATTACHED&&combatNode)){
   /* Combat may have supplied the first position without a scripted
    * goal. Only the suspended, linked combat visit owns that position. */
   const int initialPosition=!a->goal.assigned&&
      ((a->initialGoalAssignment==a->goal.assignment&&a->positionAssignment==a->goal.assignment)||
       (base==2&&a->combat.active&&a->goal.assignment==1&&
        !a->initialGoalAssignment&&!a->positionAssignment));
-  if((!placedNode&&!(spawned&&(initialNode||initialPosition)))||
+  if((!combatNode&&!(spawned&&(initialNode||initialPosition)))||
      !EntityLinkScripted(a)||a->mapPath.push.lower||
      (a->mapPath.push.selection?
        (!a->mapPath.push.tree||a->scriptedController.selectionSerial<=1||

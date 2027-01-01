@@ -99,8 +99,8 @@ static int ActorMapFollowCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  if(a->alive){
   const int owner=ActorMapGoalCapture(l,out);
-  /* The first node of a linked passenger cannot start a follow order. */
-  return owner==4&&a->scriptedAux.link==FRESH_LINK_ATTACHED?-1:owner;
+  /* A linked passenger's script node cannot start a follow order. */
+  return (owner==4||owner==5)&&a->scriptedAux.link==FRESH_LINK_ATTACHED?-1:owner;
  }
  if(!cod1GenericMapOwner.program||!a->critical.command_count)return 0;
  if((a->turretMount.currentStack[0]!=1&&a->turretMount.currentStack[0]!=2)||

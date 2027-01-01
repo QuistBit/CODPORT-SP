@@ -299,19 +299,30 @@ static int ActorMapQueuedRebind(const cod1ActorLease_t*l,const cod1ActorRecord_t
     ActorMapQueuedTree(q,l,r,n->mapIdentity,ActorMapPrefixFrame(cod1FaceFrames+l->actorIndex));
 }
 /* A group order can reach a spawned passenger while the vehicle still
- * owns the pose. Keep its first node across the next scripted selection.
+ * owns the pose. A fresh idle actor gets a first node. A suspended combat
+ * actor keeps the PUSH that owns its position or an intervening node.
  * The attachment and the live leaf must agree on both callback reads. */
 static int ActorMapLinkedNode(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  const C1GARecord*r,const C1NormalRecord*n){
  const unsigned i=l->actorIndex;
  const C1FaceFrame*f=cod1FaceFrames+i;
  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ const int base=a->turretMount.currentStack[0];
+ if(base==4){
+  if(a->goal.assignment||a->goal.assigned||a->positionAssignment||a->initialGoalAssignment||
+     a->goalGraphReceipt||a->mapPath.push.selection||a->mapPath.push.frame||
+     a->mapPath.push.tree||a->mapPath.push.registration)return 0;
+ }else{
+  const int position=!a->goal.assigned&&a->positionAssignment==a->initialGoalAssignment&&
+     (a->positionAssignment?a->positionAssignment==a->goal.assignment:a->goal.assignment==1);
+  const int node=a->goal.assigned==1&&a->goal.assignment>1&&
+     !a->initialGoalAssignment&&!a->positionAssignment;
+  if(base!=2||(!position&&!node)||!a->mapPath.push.registration||
+     !ActorMapScriptedPush(a,n->mapIdentity,n->mapRegistration)||!ActorMapStoredGoal(l,a))return 0;
+ }
  return a->alive&&a->spawnCompletion.operation&&a->spawnCompletion.serial==l->serial&&
-    a->dynamicTargetApplied&&!a->placedTargetApplied&&a->turretMount.currentStack[0]==4&&
-    !a->goal.assignment&&!a->goal.assigned&&!a->positionAssignment&&!a->initialGoalAssignment&&
-    !a->goalGraphReceipt&&!a->pathGraphReceipt&&!a->pathPlanning&&!a->motion.active&&
-    !a->mapPath.push.selection&&!a->mapPath.push.frame&&!a->mapPath.push.tree&&
-    !a->mapPath.push.registration&&!a->mapPath.push.lower&&!a->mapPath.push.heldNode&&
+    a->dynamicTargetApplied==1&&!a->placedTargetApplied&&!a->pathGraphReceipt&&
+    !a->pathPlanning&&!a->motion.active&&!a->mapPath.push.lower&&!a->mapPath.push.heldNode&&
     !a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&!a->mapPath.contact.serial&&
     !a->turretMount.claimedNode40&&!s->rawGoal.node0040&&!s->claimGraph&&
     !s->rawGoal.entityGoal.epoch&&!s->rawGoal.entityGoal.slot&&!s->rawGoal.entityGoal.generation&&

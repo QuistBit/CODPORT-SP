@@ -190,11 +190,12 @@ static int ActorControllerScope(const C1ControllerOperation*o){
 #define DENY(expr,x) do{++(x);assert(!(expr));--(x);++negative;}while(0)
 int main(int argc,char**argv){
  const int spawned=argc==2&&!strcmp(argv[1],"spawn-node");
+ const int passenger=argc==2&&!strcmp(argv[1],"passenger-node");
  const U initial=argc==2&&!strcmp(argv[1],"combat-initial")?1:
      argc==2&&!strcmp(argv[1],"combat-initial-revised")?2:0;
  const int vector=initial||(argc==2&&!strcmp(argv[1],"combat-position"));
  const U position=initial?initial:vector?2:0;
- const int moving=vector||(argc==2&&!strcmp(argv[1],"combat-node"));
+ const int moving=vector||passenger||(argc==2&&!strcmp(argv[1],"combat-node"));
  cod1ActorRecord_t initialSpawn={0};
  assert(argc==1||spawned||moving);
  const unsigned n=2; /* Stand-in for a named leaf, independent of any particular catalog size. */
@@ -496,17 +497,17 @@ int main(int argc,char**argv){
  a->positionAssignment=a->initialGoalAssignment=1;
  if(spawned){*a=initialSpawn;expectNode=1;}
  if(moving){
-  /* Both a placed soldier at a node and a spawned soldier approaching
-   * a position can change clips on foot over an active combat base. */
+  /* The next clip retains the suspended combat base and its current
+   * assignment, on foot or aboard a vehicle. */
   actual.stack[0]=a->turretMount.currentStack[0]=a->critical.stack[0]=2;
   a->combat.active=1;a->combat.receipt=a->goalGraphReceipt;
   s->enemyKnown=1;s->enemy=a->combat.enemy=lease.entity;
   a->initialGoalAssignment=a->positionAssignment=0;
-  if(vector){
+  if(vector||passenger){
    a->dynamicTargetApplied=1;a->placedTargetApplied=0;
    a->spawnCompletion.operation=95;a->spawnCompletion.serial=lease.serial;
-   a->initialGoalAssignment=initial;
-   a->positionAssignment=a->goal.assignment=position;
+   a->initialGoalAssignment=passenger?1:initial;
+   a->positionAssignment=a->goal.assignment=passenger?1:position;
   }else{
    a->goal.assigned=expectNode=1;a->goal.assignment=30;
    a->goal.node.epoch=1;a->goal.node.index=7;a->goal.node.generation=1;
@@ -515,6 +516,42 @@ int main(int argc,char**argv){
   a->mapPath.push.selection=179;rec.mapSelection=m->selectionSerial=180;
   a->mapPath.push.registration=17;
   rec.mapRegistration=notes.serial=notes.generation[n]=row->registrationGeneration=18;
+  if(passenger){
+   const C1FaceFrame clock=*f;
+   C1MapGoalOwner first,check;
+   GscEntityRef*parent=&cod1EntityLinks[lease.entity.slot].parent;
+   *parent=rec.parent=(GscEntityRef){lease.entity.epoch,42,3};
+   a->alive=r->used=1;a->scriptedAux.link=FRESH_LINK_ATTACHED;
+   f->tick=level.previousTime;f->done=1;f->open=0;
+   assert(ActorMapRestartPosition(&lease,a)&&ActorMapCaptureGoalOwner(&lease,&first,0)==5);
+   assert(ActorMapCaptureGoalOwner(&lease,&check,1)<0);
+   cod1ActorGoalBusy=1;
+   assert(ActorMapCaptureGoalOwner(&lease,&check,0)==5&&!memcmp(&first,&check,sizeof(first)));
+   cod1ActorGoalBusy=0;
+#define BAD_ORDER(field) DENY(ActorMapCaptureGoalOwner(&lease,&check,0)>0,field)
+   BAD_ORDER(a->mapPath.push.registration);BAD_ORDER(a->mapPath.push.tree);
+   BAD_ORDER(a->mapPath.push.frame);BAD_ORDER(a->mapPath.push.selection);
+   BAD_ORDER(a->mapPath.push.heldNode);BAD_ORDER(a->mapPath.push.lower);
+   BAD_ORDER(a->combat.receipt);BAD_ORDER(a->combat.enemy.generation);
+   BAD_ORDER(a->goalGraphReceipt);BAD_ORDER(a->positionAssignment);BAD_ORDER(a->initialGoalAssignment);
+   BAD_ORDER(a->goal.position[1]);BAD_ORDER(a->spawnCompletion.serial);BAD_ORDER(rec.parent.generation);
+   BAD_ORDER(a->critical.command_count);BAD_ORDER(a->mapPath.contact.serial);BAD_ORDER(s->followPending);
+   BAD_ORDER(a->scriptedAux.prefix);BAD_ORDER(cod1MapTrees.projection[0].queued.selection);
+   a->mapPath.push.registration=0;assert(ActorMapCaptureGoalOwner(&lease,&check,0)<0);
+   a->mapPath.push.registration=17;
+   /* Combat can also own the first position without a setgoalpos. */
+   a->goal.changed=a->positionAssignment=a->initialGoalAssignment=0;
+   assert(ActorMapCaptureGoalOwner(&lease,&check,0)==5);
+   BAD_ORDER(a->goal.assignment);BAD_ORDER(a->goal.changed);
+   /* A subsequent node supersedes that position, preserving the PUSH. */
+   a->goal.changed=a->goal.assigned=expectNode=1;++a->goal.assignment;
+   a->goal.node.epoch=1;a->goal.node.index=7;a->goal.node.generation=1;
+   assert(ActorMapCaptureGoalOwner(&lease,&check,0)==5);
+   BAD_ORDER(a->goal.node.generation);BAD_ORDER(a->initialGoalAssignment);BAD_ORDER(a->positionAssignment);
+#undef BAD_ORDER
+   a->scriptedAux.link=FRESH_LINK_UNATTACHED;assert(!ActorMapRestartPosition(&lease,a));
+   a->scriptedAux.link=FRESH_LINK_ATTACHED;*f=clock;
+  }
   assert(ActorMapRestartPosition(&lease,a)&&ActorMapScriptedPush(a,1,18));
   BAD_POS(a->goal.node.generation);BAD_POS(a->goalGraphReceipt);BAD_POS(a->goal.position[1]);
   if(vector){
@@ -532,6 +569,8 @@ int main(int argc,char**argv){
     BAD_POS(a->defaults.pathWords[(0x6f4-0x374)/4]);
    }
    BAD_POS(a->goal.assigned);BAD_POS(a->goal.assignment);
+  }else if(passenger){
+   a->spawnCompletion.operation=0;assert(!ActorMapRestartPosition(&lease,a));a->spawnCompletion.operation=95;
   }else BAD_POS(a->spawnCompletion.operation);
   BAD_POS(a->spawnCompletion.serial);
   BAD_POS(a->placedTargetApplied);BAD_POS(a->dynamicTargetApplied);
@@ -693,7 +732,7 @@ int main(int argc,char**argv){
  ++m->selectionSerial;m->lastSelectionFrame=f->frame;
  assert(!ActorControllerRecordDomain(&o,a)&&ActorMapStartPredecessor(&seal,&lease,a,r,f));
  if(moving){
-  assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==(vector?position:30));
+  assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==(vector?position:passenger?2:30));
   assert(a->initialGoalAssignment==initial&&a->positionAssignment==position&&a->goal.assigned==!vector);
   assert(ActorMapScriptedPush(a,1,19)&&!ActorMapScriptedPush(a,1,18));
  }else assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==1&&a->initialGoalAssignment==1);
@@ -704,7 +743,7 @@ int main(int argc,char**argv){
  assert(!ActorMapStartPredecessor(&seal,&lease,a,r,f)&&releases==1);
  printf("PASS retained %s, queued 9 -> EXIT9 -> ENTER9 -> next MAIN, %d rejected mutations\n",
          initial==2?"spawn combat revised INIT":initial?"spawn combat INIT":vector?"spawn combat position":
-         moving?"placed combat node":spawned?"spawn node":"INIT position",negative);
+         passenger?"linked combat passenger node":moving?"placed combat node":spawned?"spawn node":"INIT position",negative);
  return 0;
 }
 """
@@ -751,7 +790,7 @@ def main():
                         "/I" + str(ROOT / "src/game"), *flags, "work.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "work.exe"], cwd=path, check=True)
-        for mode in ("spawn-node", "combat-node", "combat-position", "combat-initial", "combat-initial-revised"):
+        for mode in ("spawn-node", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node"):
             subprocess.run([path / "work.exe", mode], cwd=path, check=True)
 
 if __name__ == "__main__":
