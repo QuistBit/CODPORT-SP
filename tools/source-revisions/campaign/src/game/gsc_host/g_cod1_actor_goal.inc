@@ -184,6 +184,8 @@ static int ActorMapNodeGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
 static int ActorMapCriticalStopOwner(const cod1ActorRecord_t*);
 static int ActorMapCombatStopped(const cod1ActorRecord_t*);
+static int ActorMapGoalReplaced(const cod1ActorRecord_t*);
+static int ActorMapYieldState(const cod1ActorRecord_t*);
 static int ActorMapChangedCombatTravelGoal(const cod1ActorRecord_t*);
 static int ActorMapTravelStop(const cod1ActorRecord_t*,int);
 /* Diagnose a refused command from its copy. A callback can change the
@@ -329,15 +331,29 @@ static int ActorMapSameTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoalS
     !memcmp(prior->goal,next->position,12)&&graph&&a->goalGraphReceipt==graph&&
     !prior->node8&&!prior->node4c&&!a->positionAssignment&&!a->mapPath.kind;
 }
-/* The first order retired the route under a claimed cover gait. Until
- * EXIT8 the change belongs to that outgoing MAIN, even when a second
- * order repeats the replacement node before the next selection. */
+/* The first order retired the route under a claimed cover gait. A
+ * repeated order for that exact node must not lose the replacement
+ * before EXIT8 or the next 53500 decision during a yield. */
 static int ActorMapRepeatCoverGoal(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
                                    const C1PostinitPosition*prior,uint64_t graph){
- return prior->node40&&prior->plannedBase==1&&!prior->path6f4&&
-    a->mapPath.replacement==a->goal.assignment&&a->mapPath.category==1&&
-    a->turretMount.currentStack[0]==1&&a->critical.top==1&&
-    ActorMapSameTravelNode(a,next,prior,graph)&&ActorMapChangedCombatTravelGoal(a);
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!prior->node40||prior->plannedBase!=1||prior->path6f4||
+    a->mapPath.replacement!=a->goal.assignment||a->turretMount.currentStack[0]!=1||
+    !ActorMapSameTravelNode(a,next,prior,graph))return 0;
+ if(a->mapPath.category==1)return a->critical.top==1&&ActorMapChangedCombatTravelGoal(a);
+ return a->mapPath.category==7&&a->mapPath.source==1&&m->currentSource==1&&
+    !a->turretMount.currentTop&&!a->turretMount.mounted&&!a->critical.top&&
+    a->critical.stack[0]==1&&!a->critical.command_count&&
+    a->serial&&m->actorSerial==a->serial&&m->selectionSerial&&m->entered&&!m->invalid&&!m->force250&&
+    m->lastSelectionFrame==a->mapPath.frame&&a->combat.receipt==graph&&
+    GscMapCoverSource(a->combat.coverRoot)&&a->goal.changed==1&&
+    ActorMapGoalReplaced(a)&&ActorMapCombatStopped(a)&&
+    level.time>=0&&a->mapPath.timeout>level.time&&a->mapPath.timeout-level.time<=500&&
+    !a->defaults.cell0774&&!a->mapPath.contact.serial&&
+    /* A peer's intervening scan can clear both references and leave
+     * this same deadline on the actor. Never keep a mixed wait. */
+    (a->mapPath.singleWait==1?ActorMapYieldState(a)==0:
+       !a->mapPath.singleWait&&ActorMapYieldState(a)==1);
 }
 /* 739A0 leaves a live route untouched for equal XYZ. The host still
  * assigns a fresh serial. Carry the retained route to that serial only
@@ -355,6 +371,21 @@ static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoa
      !a->critical.top&&a->critical.stack[0]==4&&!a->critical.command_count&&
      !a->turretMount.claimedNode40&&!a->turretMount.mounted&&!a->pathPlanning&&
      a->mapPath.timeout>level.time&&ActorMapTravelStop(a,level.time);
+  /* 53500 can inherit a driver's live wait in open combat without a
+   * critical overlay. The unchanged route still names that driver at
+   * +6FE. Keep the pair, cursor and deadline for the next decision. */
+  if(!a->turretMount.currentTop){
+   const cod1ActorScriptedController_t*m=&a->scriptedController;
+   return a->alive&&a->turretMount.currentStack[0]==2&&!a->turretMount.mounted&&
+      !a->critical.top&&a->critical.stack[0]==2&&!a->critical.command_count&&
+      !a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->combat.receipt==graph&&
+      a->serial&&m->actorSerial==a->serial&&m->entered&&!m->invalid&&!m->force250&&
+      m->selectionSerial&&m->lastSelectionFrame==a->mapPath.frame&&
+      m->currentSource==1&&a->mapPath.source==1&&!a->pathPlanning&&!a->mapPath.contact.serial&&
+      level.time>=0&&a->mapPath.timeout>level.time&&a->mapPath.timeout-level.time<=500&&
+      !a->mapPath.singleWait&&ActorMapYieldState(a)==2&&
+      (a->defaults.pathWords[0x388/4]>>16)==a->avoidance778.owner.slot&&ActorMapCombatStopped(a);
+  }
   /* The selected combat STOP can retain its path and pair beyond
    * the yield deadline while state 8 owns the animation. */
   if(a->turretMount.mounted||a->pathPlanning||!ActorMapCriticalStopOwner(a))return 0;

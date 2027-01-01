@@ -33,7 +33,7 @@ typedef struct {
  struct {int currentStack[4],currentTop,mounted,claimedNode40;} turretMount;
  struct {struct {uint64_t serial;} contact;uint64_t goal,replacement,frame;int category,kind,source,timeout,singleWait;} mapPath;
  cod1ActorScriptedController_t scriptedController;
- struct {GscEntityRef owner;int pair;} avoidance77c;
+ struct {GscEntityRef owner;int pair;} avoidance778,avoidance77c;
  cod1ActorGoalSnapshot_t goal;
  cod1ActorMotion_t motion;
  struct {uint32_t pathWords[246],cell0774;struct {int cell0120,cell025c;} allocation;} defaults;
@@ -241,7 +241,7 @@ static int vectorInvoke(void){
 static void repeatedTravel(void){
  cod1ActorRecord_t*a=cod1Actors;
  const int faults[]={1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,30};
- for(int active=0;active<=4;active++)for(int gait=2;gait<=3;gait++)
+ for(int active=0;active<=5;active++)for(int gait=2;gait<=3;gait++)
  for(unsigned k=0;k<=sizeof(faults)/sizeof(*faults);k++){
   cod1ActorGoalSnapshot_t next;
   C1PostinitPosition prior;
@@ -257,22 +257,36 @@ static void repeatedTravel(void){
   a->mapPath.goal=a->goal.assignment;
   a->mapPath.category=1;a->mapPath.source=gait;
   a->turretMount.currentStack[0]=4;
-  if(active!=3)assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+  if(active!=3&&active!=5)assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
   if(active==3){
    a->alive=1;a->mapPath.category=7;a->mapPath.source=1;a->mapPath.frame=29;
    a->mapPath.timeout=level.time+250;
    a->mapPath.singleWait=gait==2;a->avoidance77c.pair=gait==3;
    a->avoidance77c.owner.slot=24;
    a->defaults.pathWords[0x388/4]=(gait==2?2047u:24u)<<16;
-  }else if(active){
+  }else if(active&&active!=5){
    a->turretMount.currentTop=1;a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
    a->critical.command_count=0;
   }
-  if(active==2||active==4){
+  if(active==2||active==4||active==5){
    a->combat.active=1;a->combat.receipt=source.receipt;
    a->turretMount.currentStack[0]=a->critical.stack[0]=2;
    a->defaults.allocation.cell0120=4;a->mapPath.frame=29;
    a->scriptedController.timer28=gait==2?215:211;
+  }
+  if(active==5){
+   /* Combat can inherit the driver's yield and remain in state 2.
+    * The tail, driver and peer survive an identical node order. */
+   a->alive=a->scriptedController.entered=1;
+   a->serial=a->scriptedController.actorSerial=lease.serial;
+   a->mapPath.category=a->defaults.allocation.cell025c=7;
+   a->mapPath.source=a->scriptedController.currentSource=1;
+   a->scriptedController.selectionSerial=13;
+   a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+   a->mapPath.timeout=level.time+400;
+   a->avoidance77c.pair=2;a->avoidance77c.owner.slot=24;
+   a->avoidance778.owner.slot=25;a->defaults.pathWords[0x388/4]=25u<<16;
+   assert(ActorMapCombatStopped(a));
   }
   if(active==4){
    /* EXIT8 has not run yet. The STOP selection retains a two-point
@@ -305,7 +319,7 @@ static void repeatedTravel(void){
   NO_REPEAT(++bad.goalGraphReceipt);NO_REPEAT(++bad.pathGraphReceipt);NO_REPEAT(bad.combat.active=!a->combat.active);
   NO_REPEAT(p.node8=1);NO_REPEAT(p.node4c=1);NO_REPEAT(p.node40=1);
   NO_REPEAT(bad.defaults.pathWords[0x380/4]=0);NO_REPEAT(p.path6f4=bad.defaults.pathWords[0x380/4]=0);
-  NO_REPEAT(bad.mapPath.category=active==4?4:active==3?1:7);
+  NO_REPEAT(bad.mapPath.category=active>=4?4:active==3?1:7);
   NO_REPEAT(bad.mapPath.source=active>=3?2:1);NO_REPEAT(bad.mapPath.kind=1);
   NO_REPEAT(++bad.critical.stack[0]);NO_REPEAT(++bad.turretMount.currentStack[0]);
   if(active==2||active==4){
@@ -321,7 +335,20 @@ static void repeatedTravel(void){
    NO_REPEAT(bad.avoidance77c.pair=-1);NO_REPEAT(++bad.avoidance77c.owner.slot);
    NO_REPEAT(p.path6f4=bad.defaults.pathWords[0x380/4]=3|(2u<<16));
   }
-  if(active==3){
+  if(active==5){
+   NO_REPEAT(bad.alive=0);NO_REPEAT(++bad.combat.receipt);NO_REPEAT(bad.combat.coverRoot=7);
+   NO_REPEAT(bad.critical.top=1);NO_REPEAT(bad.turretMount.currentTop=1);
+   NO_REPEAT(bad.turretMount.mounted=1);NO_REPEAT(bad.turretMount.claimedNode40=1);
+   NO_REPEAT(bad.mapPath.frame++);NO_REPEAT(bad.mapPath.contact.serial=1);NO_REPEAT(bad.pathPlanning=1);
+   NO_REPEAT(bad.scriptedController.timer28=200);NO_REPEAT(bad.defaults.allocation.cell0120=3);
+   NO_REPEAT(bad.scriptedController.selectionSerial=0);NO_REPEAT(bad.scriptedController.currentSource=2);
+   NO_REPEAT(++bad.scriptedController.actorSerial);NO_REPEAT(bad.mapPath.singleWait=1);
+   NO_REPEAT(bad.mapPath.timeout=level.time);NO_REPEAT(bad.mapPath.timeout=level.time+501);
+   NO_REPEAT(bad.avoidance77c.pair=-1);NO_REPEAT(bad.avoidance77c.pair=0);
+   NO_REPEAT(bad.avoidance77c.pair=1);NO_REPEAT(++bad.avoidance778.owner.slot);
+   NO_REPEAT(bad.defaults.pathWords[0x388/4]=2047u<<16);
+   NO_REPEAT(p.path6f4=bad.defaults.pathWords[0x380/4]=3|(2u<<16));
+  }else if(active==3){
    NO_REPEAT(bad.alive=0);NO_REPEAT(bad.mapPath.timeout=level.time);
    NO_REPEAT(bad.mapPath.timeout=level.time+501);NO_REPEAT(bad.pathPlanning=1);
    NO_REPEAT(bad.turretMount.claimedNode40=1);NO_REPEAT(bad.turretMount.mounted=1);
@@ -342,6 +369,9 @@ static void repeatedTravel(void){
    assert(a->defaults.pathWords[0x380/4]==prior.path6f4&&a->defaults.cell0774==49&&a->rawGoalCell07e4==98&&a->rawGoalCell078f);
    assert(a->defaults.pathWords[0x384/4]==((active==4?1u:2u)<<16));
    if(active==3)assert(a->mapPath.timeout==level.time+250&&ActorMapTravelStop(a,level.time));
+    if(active==5)assert(a->mapPath.timeout==level.time+400&&ActorMapCombatStopped(a)&&
+       a->avoidance77c.pair==2&&a->avoidance77c.owner.slot==24&&a->avoidance778.owner.slot==25&&
+       a->defaults.pathWords[0x388/4]==(25u<<16));
    if(active==4)assert(a->mapPath.timeout==level.time-300&&ActorMapCombatStopped(a)&&
       a->avoidance77c.pair==1&&a->avoidance77c.owner.slot==24&&a->defaults.pathWords[0x388/4]==(24u<<16));
   }
@@ -351,7 +381,7 @@ static void repeatedTravel(void){
   repeatNode=731;
  }
  memset(g_entities[lease.entity.slot].r.currentOrigin,0,12);
- puts("PASS repeated orders in state 8 and during travel and combat stops, 180 changed callbacks");
+ puts("PASS repeated orders in state 8 and during travel and inherited combat stops, 216 changed callbacks");
 }
 /* A fatal hit replaces 8 with SET 6. Only the matching node revision
  * passes to the pending death pose. The cover claim stays with EXIT1. */
@@ -421,6 +451,61 @@ static void repeatedCover(void){
   assert(!released&&s->rawGoal.node0040==11&&s->claimGraph==source.receipt&&s->defaults.cell0020==source.yaw);
  }
  puts("PASS repeated cover orders preserve the claim and hand off retired nodes on lethal EXIT8");
+}
+static void repeatedCoverStop(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ for(int pair=0;pair<=1;pair++)for(int remaining=1;remaining<=500;remaining++){
+  C1PostinitPosition prior;
+  cod1ActorLease_t enemy;
+  cod1ActorGoalSnapshot_t next;
+  preset(2,0,0,1);request.positional=0;released=0;
+  a->alive=a->scriptedController.entered=1;
+  a->serial=a->scriptedController.actorSerial=lease.serial;
+  a->scriptedController.selectionSerial=13;a->scriptedController.timer28=100;
+  a->scriptedController.lastSelectionFrame=a->mapPath.frame=29;
+  a->scriptedController.currentSource=a->mapPath.source=1;
+  a->mapPath.goal=a->goal.assignment;
+  a->defaults.allocation.cell025c=a->mapPath.category=7;
+  a->defaults.allocation.cell0120=4;
+  a->combat.receipt=source.receipt;a->combat.coverRoot=8;
+  a->turretMount.claimedNode40=1;
+  a->turretMount.currentStack[0]=a->critical.stack[0]=1;
+  a->mapPath.timeout=level.time+remaining;
+  a->mapPath.singleWait=!pair;a->avoidance77c.pair=pair;a->avoidance77c.owner.slot=pair?24:0;
+  a->defaults.pathWords[0x388/4]=2047u<<16;
+  assert(ActorMapCombatStopped(a)&&invoke());
+  assert(a->mapPath.goal==7&&a->goal.assignment==8&&a->mapPath.replacement==8);
+  assert(ActorMapGoalReplaced(a)&&ActorMapCombatStopped(a));
+  assert(ActorGoalReadPosition(&lease,&prior,&enemy,0));
+  next=a->goal;next.changed=0;++next.assignment;
+  assert(ActorMapRepeatCoverGoal(a,&next,&prior,source.receipt));
+  assert(!ActorMapRepeatTravelNode(a,&next,&prior,source.receipt));
+#define NO_STOP_CARRY(change) do{cod1ActorRecord_t bad=*a;cod1ActorGoalSnapshot_t n=next; \
+ C1PostinitPosition p=prior;change;assert(!ActorMapRepeatCoverGoal(&bad,&n,&p,source.receipt));}while(0)
+  NO_STOP_CARRY(++n.node.generation);NO_STOP_CARRY(--n.node.index);NO_STOP_CARRY(++n.assignment);
+  NO_STOP_CARRY(bad.mapPath.replacement=0);NO_STOP_CARRY(bad.goal.changed=0);
+  NO_STOP_CARRY(p.node40=0);NO_STOP_CARRY(p.plannedBase=2);NO_STOP_CARRY(++p.goal[0]);
+  NO_STOP_CARRY(++bad.goalGraphReceipt);NO_STOP_CARRY(++bad.combat.receipt);
+  NO_STOP_CARRY(bad.critical.command_count=1);NO_STOP_CARRY(bad.scriptedController.timer28=215);
+  NO_STOP_CARRY(bad.critical.top=1);NO_STOP_CARRY(bad.turretMount.currentTop=1);
+  NO_STOP_CARRY(bad.pathGraphReceipt=source.receipt);NO_STOP_CARRY(p.path6f4=1);
+  NO_STOP_CARRY(++bad.mapPath.frame);NO_STOP_CARRY(++bad.scriptedController.actorSerial);
+  NO_STOP_CARRY(bad.mapPath.timeout=level.time);NO_STOP_CARRY(bad.mapPath.timeout=level.time+501);
+  NO_STOP_CARRY(bad.avoidance77c.pair=-1);NO_STOP_CARRY(bad.avoidance77c.pair=!pair);
+  NO_STOP_CARRY(bad.avoidance77c.pair=2);NO_STOP_CARRY(bad.mapPath.singleWait=2);
+  NO_STOP_CARRY(bad.mapPath.singleWait=pair);NO_STOP_CARRY(bad.mapPath.contact.serial=1);
+  NO_STOP_CARRY(bad.defaults.cell0774=1);NO_STOP_CARRY(bad.mapPath.source=3);
+  NO_STOP_CARRY(bad.scriptedController.currentSource=3);NO_STOP_CARRY(bad.mapPath.goal=8);
+#undef NO_STOP_CARRY
+  for(int order=9;order<=11;order++){
+   assert(invoke()&&a->goal.assignment==order&&a->mapPath.replacement==order);
+   assert(a->mapPath.goal==7&&ActorMapGoalReplaced(a)&&ActorMapCombatStopped(a));
+   assert(!a->pathGraphReceipt&&!a->defaults.pathWords[0x380/4]);
+   assert(a->mapPath.timeout==level.time+remaining&&a->avoidance77c.pair==pair&&a->mapPath.singleWait==!pair);
+   assert(!released&&cod1Sentients->rawGoal.node0040==11&&cod1Sentients->claimGraph==source.receipt);
+  }
+ }
+ puts("PASS 1000 direct and released cover STOP deadlines, repeated node orders and stale owners");
 }
 static void pushedGoals(void){
  cod1ActorRecord_t*a=cod1Actors;
@@ -587,7 +672,7 @@ static void currentPosition(void){
 }
 int main(void){
  cod1Nodes[731].type=1;
- repeatedTravel();repeatedCover();pushedGoals();
+ repeatedTravel();repeatedCover();repeatedCoverStop();pushedGoals();
  vectorGoals();nodeFromFollow();currentPosition();
  int count=0,rejected=0;
  {
