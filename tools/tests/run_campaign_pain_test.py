@@ -729,7 +729,7 @@ def main():
     start = selector.index("static int ActorMapTraverseOwned(")
     code = code.replace("@OWNER@", selector[start:selector.index('#include "g_cod1_actor_custom_select.inc"', start)])
     code = code.replace("@STACK@", function(selector, "ActorMapControllerStack"))
-    code = code.replace("@TRAVERSE@", visit[begin:visit.index("/* After the physical range", begin)])
+    code = code.replace("@TRAVERSE@", visit[begin:visit.index("static int ActorMapRetiredFollowOwner(", begin)])
     step = (HOST / "g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     fields = step[step.index("typedef struct C1MapNotice {"):step.index("static int ActorMapSightFraction(")]
     lo = step.index("typedef struct {\n C1MapPoseCall*owner;")
