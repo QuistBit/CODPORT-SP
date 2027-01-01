@@ -451,8 +451,45 @@ int main(void){
   assert(x.defaults.allocation.cell025c==1&&!ActorCustomArrivalMotion(&x));
   ++c->lastSelectionFrame;++x.mapPath.frame;
   assert(!ActorCustomResumeOwner(&x));
+  /* The first POP can resume RUN, which reaches STOP before the
+   * same node orders another custom MAIN. No path is left to retire.
+   * The previous POP must not certify this new entry or its return. */
+  x.pathGraphReceipt=0;x.mapPath.category=7;
+  x.mapPath.source=c->currentSource=1;x.defaults.allocation.cell0120=5;
+  ++c->selectionSerial;c->lastSelectionFrame=x.mapPath.frame=50;
+  ActorSelectCategory(&x,7,0,0);ActorFinishCategory(&x);
+  x.critical.top=1;x.critical.stack[1]=10;
+  x.critical.command_count=1;x.critical.commands[0].operation=2;x.critical.commands[0].state=10;
+  assert(ActorCustomGroundPush(&x)&&!ActorCustomResumeOwner(&x));
+  x.mapPath.push.frame=x.mapPath.frame=51;x.mapPath.push.selection=c->selectionSerial;
+  x.mapPath.push.tree=x.mapPath.directTree;x.mapPath.push.lower=lower;
+  x.mapPath.source=GSC_MAP_CUSTOM;x.mapPath.kind=1;x.mapPath.category=4;
+  assert(ActorCustomGroundOwner(&x)&&!ActorCustomCurrent(&x));
+#define BAD_REPEAT(edit) do{invalid=x;edit;assert(!ActorCustomGroundOwner(&invalid));}while(0)
+  BAD_REPEAT(invalid.rawGoalCell078f=0);BAD_REPEAT(invalid.initialGoalAssignment++);
+  BAD_REPEAT(invalid.mapPath.directTree++);BAD_REPEAT(invalid.mapPath.directInit++);
+  BAD_REPEAT(invalid.mapPath.push.frame++);BAD_REPEAT(invalid.mapPath.push.selection++);
+  BAD_REPEAT(invalid.mapPath.push.lower++);BAD_REPEAT(invalid.mapPath.push.tree++);
+  BAD_REPEAT(invalid.scriptedController.timer28=215);BAD_REPEAT(invalid.scriptedController.currentSource=gait);
+  BAD_REPEAT(invalid.defaults.allocation.cell025c=1);BAD_REPEAT(invalid.pathGraphReceipt=x.goalGraphReceipt);
+  BAD_REPEAT(invalid.defaults.pathWords[(0x6f4-0x374)/4]=1);
+  BAD_REPEAT(invalid.defaults.pathWords[(0x6f4-0x374)/4]=0x10000);
+  BAD_REPEAT(invalid.mapPath.contact.serial++);BAD_REPEAT(invalid.mapPath.timeout++);
+  BAD_REPEAT(invalid.critical.commands[0].operation=1);BAD_REPEAT(invalid.critical.commands[0].state=9);
+#undef BAD_REPEAT
+  ActorControllerActualRead(&x,&actual);queue=x.critical;
+  assert(Cod1ActorStateConsume(&actual,&queue,2550,&cb));
+  ActorControllerActualCommit(&x,&actual);ActorStateQueueCommit(&x,&queue);
+  assert(!x.customReturn.arrivalGoal&&!x.customReturn.arrivalTree&&!x.customReturn.selection);
+  assert(!x.pathGraphReceipt&&!C1PFWord(path,0x380)&&C1PFShort(path,0x386)==lower);
+  assert(c->force250&&ActorCustomGroundOwner(&x));
+  c->currentSource=GSC_MAP_CUSTOM;c->nativeClass268=1;c->lastSelectionFrame=51;
+  c->selectionSerial++;c->force250=0;
+  assert(ActorCustomCurrent(&x)&&ActorCustomPop(&x,2600)&&resumes==count+1);
+  assert(ActorCustomReturned(&x,51)&&!ActorCustomReturned(&x,32));resumes=count;
   cod1EntityLinks[1].parent=parent;
  }
+ puts("PASS repeated direct node PUSH10 from STOP, four returns and 72 refused owners");
  puts("PASS ordinary and combat walk/run arrival PUSH10 path retirement, fixed angle, tree identity, POP10 mode 3 travel/STOP and stale markers");
  /* StopUseTurret followed by animcustom in the same VM wave. There
   * has never been a scripted clip. The actual base stays 3 to POP. */
@@ -2046,6 +2083,7 @@ def main():
                     read_function(controller, "static int ActorControllerUnrouted("),
                     read_function(controller, "static int ActorCustomGroundPush("),
                     read_function(select, "static int ActorCustomArrival("),
+                    read_function(select, "static int ActorCustomArrivalEntry("),
                     read_function(select, "static int ActorCustomArrivalPath("),
                     read_function(select, "static int ActorCustomStoppedNode("),
                     read_function(actor / "g_cod1_actor_map_pain.inc", "static int ActorMapRetirePath("),

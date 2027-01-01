@@ -112,12 +112,10 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
   if(!ActorMapRouteScriptOwner(l,a,NULL,q->generation,row->identity,fn.program,0)||
      a->mapPath.push.heldNode||a->mapPath.push.lower||a->mapPath.push.selection)goto done;
   if(arrival){
-   if(!ActorCustomArrival(a)||!a->pathGraphReceipt||a->pathGraphReceipt!=a->goalGraphReceipt||
+   if(!ActorCustomArrival(a)||!ActorCustomArrivalEntry(a)||
       a->mapPath.push.frame||a->mapPath.push.tree||a->mapPath.push.registration||
       a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
-      a->mapPath.category!=1||a->mapPath.kind||
-       m->timer28!=(a->turretMount.currentStack[0]==2?215:500)||
-      (m->currentSource!=2&&m->currentSource!=3)||
+      a->mapPath.category!=(m->currentSource==1?7:1)||a->mapPath.kind||
       (a->defaults.pathWords[(0x6f8-0x374)/4]>>16)>32)goto done;
   }else if(!ActorControllerUnrouted(a)||a->pathGraphReceipt||
      (a->goal.assigned&&!ActorCustomStoppedNode(a))||

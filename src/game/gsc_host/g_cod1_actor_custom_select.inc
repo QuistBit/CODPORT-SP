@@ -160,14 +160,25 @@ static int ActorCustomArrival(const cod1ActorRecord_t*a){
    !a->mapPath.releasedLeaf&&!a->mapPath.releasedSlot&&!a->mapPath.releasedFrame&&
    !a->mapPath.releasedSelection&&!a->mapPath.releasedAux&&!a->mapPath.releasedQueueFrame;
 }
+/* A later PUSH on the same INIT goal can come from STOP after RUN
+ * retired the route. Validate the preceding gait before Visit replaces
+ * mapPath.source, then check its controller and path again on ENTER. */
+static int ActorCustomArrivalEntry(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const unsigned counts=a->defaults.pathWords[(0x6f4-0x374)/4];
+ if(m->currentSource==1)
+  return a->turretMount.currentStack[0]==4&&m->timer28==500&&
+     a->defaults.allocation.cell025c==7&&!a->pathGraphReceipt&&!counts;
+ return (m->currentSource==2||m->currentSource==3)&&
+    m->timer28==(a->turretMount.currentStack[0]==2?215:500)&&
+    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&(counts&0xffffu);
+}
 static int ActorCustomArrivalPath(const cod1ActorRecord_t*a){
  const unsigned lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
  if(!ActorCustomArrival(a)||a->mapPath.push.tree!=a->mapPath.directTree||
     !a->mapPath.push.selection||!a->mapPath.push.frame||lower>32||
     a->mapPath.push.lower!=lower)return 0;
- if(!a->turretMount.currentTop)
-  return a->pathGraphReceipt==a->goalGraphReceipt&&
-     (a->defaults.pathWords[(0x6f4-0x374)/4]&0xffffu)&&ActorCustomGroundPush(a);
+ if(!a->turretMount.currentTop)return ActorCustomArrivalEntry(a)&&ActorCustomGroundPush(a);
  return !a->pathGraphReceipt&&ActorControllerUnrouted(a);
 }
 /* STOP after a scripted clip can still own the spawned Actor's first
@@ -216,7 +227,8 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
   if(m->selectionSerial!=a->mapPath.push.selection||m->lastSelectionFrame!=a->mapPath.push.frame-1||
      a->mapPath.frame!=a->mapPath.push.frame||
      (base==1?(m->currentSource<GSC_MAP_COVER_FIRST||m->currentSource>GSC_MAP_COVER_LAST):
-      arrival?(m->currentSource!=2&&m->currentSource!=3):m->currentSource!=1))return 0;
+      arrival?(m->currentSource!=2&&m->currentSource!=3&&
+        (m->currentSource!=1||base!=4)):m->currentSource!=1))return 0;
   if(!a->turretMount.currentTop)return ActorCustomGroundPush(a)&&
       (base!=1||ActorCoverBinding(a));
  }
