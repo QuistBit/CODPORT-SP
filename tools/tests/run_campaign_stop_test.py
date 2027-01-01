@@ -991,6 +991,47 @@ static void validateStop(void){
    NO_HELD(bad.turretMount.currentStack[1]=7);NO_HELD(bad.critical.stack[1]=7);
    NO_HELD(bad.turretMount.currentTop=0);NO_HELD(bad.critical.top=0);
    NO_HELD(bad.critical.command_count=1);
+   /* A detour can end at an authored node after the yield expired.
+    * The next node write retires both path counts and +774 but leaves
+    * the historical +6FE slot. It must not rebind that slot. */
+   {
+    cod1ActorRecord_t held=q;
+    const int oldTime=level.time;
+    level.time=40050;held.mapPath.timeout=39000;
+    held.mapPath.replacement=held.goal.assignment;held.defaults.allocation.cell0120=2;
+    ActorMapSelectCategory(&held,0);ActorFinishCategory(&held);
+    C1PFSetShort(held.defaults.pathWords,0x38a,239);
+    assert(ActorMapChangedTravelGoal(&held)&&ActorMapOrdinaryStack(&held));
+    assert(!ActorMapSelectedPath(&held)&&!ActorMapHeldTravelGoal(&held));
+#define NO_NODE_HOLD(change) do{bad=held;change;assert(!ActorMapChangedTravelGoal(&bad));}while(0)
+    NO_NODE_HOLD(bad.mapPath.timeout=level.time);NO_NODE_HOLD(bad.mapPath.timeout=-1);
+    NO_NODE_HOLD(bad.mapPath.timeout=level.time+1);NO_NODE_HOLD(bad.pair=1);
+    NO_NODE_HOLD(bad.pair=-1);NO_NODE_HOLD(bad.mapPath.singleWait=1);
+    NO_NODE_HOLD(bad.mapPath.contact.serial=1);NO_NODE_HOLD(bad.defaults.cell0774=40850);
+    NO_NODE_HOLD(bad.turretMount.currentTop=0);NO_NODE_HOLD(bad.critical.top=0);
+    NO_NODE_HOLD(bad.critical.command_count=1);NO_NODE_HOLD(bad.critical.stack[1]=7);
+    NO_NODE_HOLD(bad.scriptedController.timer28=215);NO_NODE_HOLD(bad.combat.coverRoot=3);
+    NO_NODE_HOLD(++bad.scriptedController.lastCategory258);NO_NODE_HOLD(bad.scriptedController.requestedCategory260=1);
+    NO_NODE_HOLD(bad.combat.receipt=1);NO_NODE_HOLD(bad.turretMount.claimedNode40=1);
+    NO_NODE_HOLD(bad.defaults.allocation.cell0120=4);NO_NODE_HOLD(--bad.mapPath.replacement);
+    NO_NODE_HOLD(bad.positionAssignment=bad.goal.assignment);NO_NODE_HOLD(bad.pathGraphReceipt=bad.goalGraphReceipt);
+    NO_NODE_HOLD(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+    NO_NODE_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,0));
+    NO_NODE_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
+    NO_NODE_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,2047));
+    NO_NODE_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,-1));
+#undef NO_NODE_HOLD
+    ActorMapStageCritical(&held,held.mapPath.frame+1);
+    assert(ActorMapHeldTravelGoal(&held)&&!ActorMapSelectedPath(&held));
+    ActorMapSelectCategory(&held,1);ActorFinishCategory(&held);
+    held.scriptedController.lastSelectionFrame=held.mapPath.frame;
+    assert(Cod1ActorCriticalEnd(&held.critical,0)==COD1_CRITICAL_LEFT);
+    assert(ActorMapOrdinaryStack(&held)&&ActorMapHeldTravelGoal(&held)&&!ActorMapSelectedPath(&held));
+    assert(ActorMapConsumeState(&held,level.time,0)&&!held.turretMount.currentTop);
+    assert(!ActorMapHeldTravelGoal(&held)&&ActorMapGoalReplaced(&held)&&!ActorMapSelectedPath(&held));
+    assert(!held.pathGraphReceipt&&!ActorMapOrdinaryWait(&held,level.time)&&held.mapPath.timeout==39000);
+    level.time=oldTime;
+   }
    /* The terminal node is replaced by a position while this travel
     * MAIN leaves its critical overlay. No new route exists yet. */
    {

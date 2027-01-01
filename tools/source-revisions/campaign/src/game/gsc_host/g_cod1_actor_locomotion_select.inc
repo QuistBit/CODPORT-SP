@@ -322,12 +322,21 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
   const int position=!a->combat.active&&!a->goal.assigned;
   const int base=a->turretMount.currentStack[0];
   const int retiredPeer=tail>0&&tail<2046&&a->mapPath.replacement==a->goal.assignment;
+  /* At an ordinary node arrival a detour may retain +6FE after
+   * +770 expired. A recorded node write invalidates the path, not
+   * the active state-8 gait. Never consult or reacquire that slot. */
+  const int travel=!a->combat.active&&base==4&&m->timer28==500&&
+     a->goal.assigned==1&&!a->positionAssignment&&retiredPeer&&
+     a->turretMount.currentTop==1&&!a->turretMount.claimedNode40&&
+     !a->combat.receipt&&!a->combat.coverRoot&&!a->defaults.cell0774&&
+     a->defaults.allocation.cell0120==2&&
+     (a->mapPath.category!=1||(m->lastCategory258==1&&!m->requestedCategory260));
   const int node=a->combat.active&&a->goal.assigned==1&&!a->positionAssignment&&
      a->turretMount.currentTop==1&&!a->defaults.cell0774&&
      ((base==1&&m->timer28==100&&tail==2047)||
       (base==2&&m->timer28==211&&!a->turretMount.claimedNode40&&!a->combat.coverRoot&&
        (tail==2047||retiredPeer)));
-  if((!position&&!node)||a->mapPath.timeout<0||a->mapPath.timeout>=level.time||
+  if((!position&&!node&&!travel)||a->mapPath.timeout<0||a->mapPath.timeout>=level.time||
      ActorMapYieldState(a)||(unsigned)tail>2047u||tail==2046||
      /* A pending Leave on the original gait has no active hold. */
      (tail!=2047&&a->mapPath.category==1&&a->critical.command_count))return 0;
