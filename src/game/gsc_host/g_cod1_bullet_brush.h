@@ -42,6 +42,13 @@ static int BulletBrushSolidFace(int contents){
  return contents==CONTENTS_SOLID||contents==(CONTENTS_SOLID|CONTENTS_DETAIL);
 }
 
+/* A solid script mover can contain a separate projectile clip brush.
+ * CM reports that face's contents, even if a different box contributed
+ * startsolid. Only the exact clip pair qualifies for a terminal impact. */
+static int BulletBrushInlineFace(int contents){
+ return BulletBrushSolidFace(contents)||contents==(CONTENTS_MISSILECLIP|CONTENTS_CLIPSHOT);
+}
+
 static int BulletBrushRead(C1BulletBrush *out,const GscEntityRef *ref,
                            const cod1LocationTraceResult_t *hit,unsigned mask){
  const trace_t *tr=&hit->trace;
@@ -54,7 +61,7 @@ static int BulletBrushRead(C1BulletBrush *out,const GscEntityRef *ref,
  /* ActorBulletLocation checks the exact endpoint of a later solid
   * entry. A through-window trace cannot use this overlap case. */
  if(tr->startsolid&&(tr->startsolid!=qtrue||tr->fraction<=0||
-     (!b.drone&&!BulletBrushSolidFace(tr->contents))))return 0;
+     (!b.drone&&!BulletBrushInlineFace(tr->contents))))return 0;
  if(!b.drone&&!(mask&CONTENTS_SOLID))return 0;
  b.owner=*ref;b.time=level.time;
  b.model=g_entities[ref->slot].s.modelindex;b.shape=g_entities[ref->slot].r;

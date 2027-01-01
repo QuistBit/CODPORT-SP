@@ -486,7 +486,7 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
      e=g_entities+n;
      if(!e->inuse||!e->r.linked||e->s.number!=n)return 0;
      if(e->r.bmodel){
-      if(e->r.contents!=CONTENTS_SOLID||!BulletBrushSolidFace(trace->contents)||
+      if(e->r.contents!=CONTENTS_SOLID||!BulletBrushInlineFace(trace->contents)||
          !R200BrushShape(e))return 0;
      }else if(e->r.contents!=trace->contents||e->s.eType!=ET_GENERAL||
               (e->s.density!=COD1_VEHICLE_NET_MARKER&&!C1SM_DroneShape(e)))return 0;
