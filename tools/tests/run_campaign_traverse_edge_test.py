@@ -274,6 +274,35 @@ static void traversal(void){
      BAD_HELD(bad.scriptedController.requestedCategory260=7);BAD_HELD(bad.nativeMode264=anim);
      BAD_HELD(bad.mapPath.motionReturn.mode=5);BAD_HELD(bad.mapPath.category=1);
 #undef BAD_HELD
+     /* A replacement claim can start RUN or WALK before the outgoing
+      * cover category reaches movement. PUSH 8 retains that same selection. */
+     for(int source=2;source<=3;++source){
+      cod1ActorRecord_t run=stop;
+      run.mapPath.source=run.scriptedController.currentSource=source;
+      run.mapPath.category=1;run.defaults.allocation.cell0120=4;
+      run.turretMount.claimedNode40=1;run.pathGraphReceipt=run.goalGraphReceipt=run.combat.receipt=11;
+      C1PFSetWord((unsigned char*)run.defaults.pathWords,0x380,4*65537u);
+      run.mapPath.motionReturn.frame=run.mapPath.frame;
+      for(int tick=0;tick<5;++tick){
+       const cod1ActorRecord_t before=run;
+       assert(ActorMapCombatMoving(&run)&&ActorMapTravelReturnCategory(&run)==anim);
+       assert(overlayCategory(&run)&&!memcmp(&before,&run,sizeof(run)));
+#define BAD_RUN(x) do{bad=run;x;assert(!overlayCategory(&bad));}while(0)
+       BAD_RUN(++bad.mapPath.motionReturn.selection);BAD_RUN(bad.mapPath.motionReturn.frame=0);
+       BAD_RUN(bad.mapPath.motionReturn.frame=bad.mapPath.frame+1);BAD_RUN(bad.mapPath.motionReturn.mode=5);
+       BAD_RUN(bad.mapPath.motionReturn.source=GSC_MAP_COMBAT);BAD_RUN(++bad.scriptedController.lastSelectionFrame);
+       BAD_RUN(++bad.scriptedController.currentSource);BAD_RUN(bad.scriptedController.timer28=101);
+       BAD_RUN(bad.scriptedController.nativeClass268=1);BAD_RUN(bad.scriptedController.lastCategory258=1);
+       BAD_RUN(bad.scriptedController.requestedCategory260=1);BAD_RUN(bad.nativeMode264=anim);
+       BAD_RUN(bad.turretMount.claimedNode40=0);BAD_RUN(bad.turretMount.currentStack[0]=4);
+       BAD_RUN(++bad.goal.assignment);BAD_RUN(++bad.pathGraphReceipt);BAD_RUN(bad.combat.active=0);
+       BAD_RUN(bad.mapPath.kind=1);BAD_RUN(bad.defaults.allocation.cell0120=2);
+       BAD_RUN(C1PFSetWord((unsigned char*)bad.defaults.pathWords,0x380,0));
+       if(tick){BAD_RUN(bad.turretMount.currentTop=0);BAD_RUN(bad.turretMount.currentStack[1]=7);}
+#undef BAD_RUN
+       ++run.mapPath.frame;assert(!overlayCategory(&run));++run.scriptedController.lastSelectionFrame;
+      }
+     }
     }
     for(int travel=2;travel<=3;travel++){
      cod1ActorRecord_t ordinary=b,bad;
@@ -432,6 +461,8 @@ def main():
     checks = [
         part("registry", "static int ActorQuantizeAngle(", "int G_Cod1ActorInitializeNativeData("),
         part("locomotion_select", "static int ActorMapTraverseOwned(", '#include "g_cod1_actor_custom_select.inc"'),
+        part("locomotion_select", "static int ActorMapCoverTravel(", "/* 572C0 changes"),
+        part("locomotion_select", "static int ActorMapCombatGaitSelection(", "static int ActorMapSearchStop("),
         part("path_step", "/* 52BE2, 61500.", '#include "g_cod1_actor_custom_motion.inc"'),
     ]
     code = code.replace("@ARRIVE@", "\n".join(checks))
