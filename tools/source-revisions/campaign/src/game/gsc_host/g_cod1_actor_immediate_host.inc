@@ -238,12 +238,13 @@ static int ActorMapUnroutedLook(const C1ActorMapCommand*m){
  if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
     (cod1FaceFrames[i].frame||cod1GenericActors[i].tick==m->now)&&
     !cod1Actors[i].scriptedController.currentSource&&!cod1Actors[i].scriptedController.selectionSerial)return 1;
+ if(cod1FaceFrames[i].frame)
+  return cod1FaceFrames[i].tick==cod1GenericActors[i].tick&&
+     q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&cod1Actors[i].scriptedController.currentSource==4;
  if(cod1GenericActors[i].tick==m->now)
-  return !cod1FaceFrames[i].frame&&!cod1Actors[i].scriptedController.currentSource&&
+  return !cod1Actors[i].scriptedController.currentSource&&
      !cod1Actors[i].scriptedController.selectionSerial&&q->method==GSC_ACTOR_ANIMATION_SET&&
      ActorMapFacialPose(q);
- if(cod1FaceFrames[i].frame)return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
-    cod1Actors[i].scriptedController.currentSource==4;
  return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
     (q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialPose(q));
 }
@@ -282,7 +283,7 @@ static uint64_t ActorMapPathSideTask(const C1ActorMapCommand*m){
     MapSessionSideTask(q,m->current,m->ctx,m->lease.serial,0):0;
 }
 typedef struct C1MapLookBlend {
- uint64_t sideTask,pathGoal,assignment,graph;
+ uint64_t sideTask,scriptedTask,pathGoal,assignment,graph;
  GscEntityRef combatEnemy;
  C1MapEyeRead eye;
  const C1NormalRecord*source;
@@ -291,6 +292,7 @@ typedef struct C1MapLookBlend {
  cod1ActorScriptedAux_t aux;
  cod1ActorQueuedState_t queue;
  C1ActorLookClock idleClock;
+ c1al14State_t look;
  c1XAnimRow_t body;
 } C1MapLookBlend;
 /* A sparse insertion can relink an adjacent sibling or a shared parent.
@@ -316,7 +318,10 @@ static int ActorMapLookTracks(const C1GARecord*r,unsigned root,const C1ActorXAni
 }
 /* SELECT records the frame of the last source change. Many later UPDATEs
  * can advance the scripted body without selecting a new MAIN. Bind that
- * exact record at the preceding closed tick, never a locomotion receipt. */
+ * exact record at the preceding closed tick. When a note wakes the look
+ * thread after face preparation but before UPDATE, that same record
+ * still belongs to the previous tick. The face read checks the active
+ * STEP bucket on both sides of the edit for a partially advanced row. */
 static int ActorMapScriptedLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
  unsigned root,const C1ActorXAnimCommand*edit){
  const cod1ActorLease_t*l=&m->lease;
@@ -331,10 +336,15 @@ static int ActorMapScriptedLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*sa
  const C1ActorPoseRead*p=m->triggerPose;
  const c1XAnimRow_t*row;
  C1MapEyeRead trigger={0};
- if(!p||!p->frame||p->frame!=f->frame||f->open||f->done!=1||f->suppressed||
-    !ActorMapInitLookPrevious(l,f,m->now,1,&trigger)||
-    trigger.initInstance!=p->phase.instance||trigger.initGeneration!=p->phase.generation||
-    trigger.initSession!=p->phase.session||cod1MapTrees.projection[i].queued.selection||
+ if(!f->frame||f->suppressed||!f->selected||!f->scripted||
+     (p?(p->frame!=f->frame||f->open||f->done!=1||
+         !ActorMapInitLookPrevious(l,f,m->now,1,&trigger)||
+         trigger.initInstance!=p->phase.instance||trigger.initGeneration!=p->phase.generation||
+         trigger.initSession!=p->phase.session):
+        (f->tick!=m->now||f->gameFrame!=level.framenum||level.previousTime>=m->now||
+         c->lastSelectionFrame>=f->frame||
+         !((f->open==1&&!f->done)||(!f->open&&f->done==1))))||
+     cod1MapTrees.projection[i].queued.selection||
     cod1ControllerOperation.busy||cod1NormalOperation.busy||cod1NormalUpdate.busy||actorStop.busy||
     !a->alive||!a->dobj.present||a->scriptStateBusy||a->mapPath.source||
     !c->initialized||!c->entered||!c->initTask||!c->revision||c->invalid||c->force250||c->resumed4||
@@ -343,16 +353,28 @@ static int ActorMapScriptedLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*sa
     aux->actorSerial!=l->serial||!aux->revision||aux->prefix!=FRESH_PREFIX_UNUSED||
     aux->record!=FRESH_AUX_OWNED||!EntityLinkScripted(a)||
     !n||(edit&&n!=saved->source)||!n->present||!n->revision||n->clockSelection||n->created>n->updated||
-    n->updated!=f->tick||!n->value.firstUpdate||!C1ASR14_Record(&n->value)||
+     n->updated!=(p?f->tick:level.previousTime)||!n->value.firstUpdate||!C1ASR14_Record(&n->value)||
     n->runtime!=r->runtime||n->catalog!=r->catalog||n->resources!=cod1ScriptedResources.revision||
     memcmp(&n->lease,l,sizeof(*l))||n->mapSelection!=c->selectionSerial||n->mapIdentity!=f->identity||
     !ActorMapScriptedStack(l,a,n->mapIdentity,n->mapRegistration)||!ActorMapLiveRecord(r,tree,n)||
     !(row=C1XAnimGet(tree,n->value.clip))||
     (edit&&(edit->tx.tree!=tree||edit->tx.revision!=tree->revision||edit->tx.failed))||
     !ActorMapLookTracks(r,root,edit))return 0;
+ if(!p){
+  const C1ActorLookClock*clock=cod1ActorLookClocks+i;
+  if(clock->lease!=l->serial||clock->epoch!=l->entity.epoch||
+     (clock->tick!=level.previousTime&&clock->tick!=m->now)||
+     (edit&&memcmp(clock,&saved->idleClock,sizeof(*clock))))return 0;
+  if(!edit){
+   saved->idleClock=*clock;
+   saved->scriptedTask=MapSessionSideTask(m->q,m->current,m->ctx,l->serial,0);
+   if(!saved->scriptedTask)return 0;
+  }
+ }
  if(edit)return !memcmp(n,&saved->record,sizeof(*n))&&
     !memcmp(c,&saved->controller,sizeof(*c))&&!memcmp(aux,&saved->aux,sizeof(*aux))&&
-    !memcmp(row,&saved->body,sizeof(*row));
+     !memcmp(row,&saved->body,sizeof(*row))&&
+     (p||(saved->scriptedTask&&MapSessionSideTask(m->q,m->current,m->ctx,l->serial,1)==saved->scriptedTask));
  saved->source=n;
  memcpy(&saved->record,n,sizeof(*n));memcpy(&saved->controller,c,sizeof(*c));
  memcpy(&saved->aux,aux,sizeof(*aux));memcpy(&saved->body,row,sizeof(*row));
@@ -501,10 +523,13 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
     (cod1FaceFrames[i].frame||r->tick==m->now)&&
     !cod1Actors[i].mapPath.frame&&!cod1Actors[i].scriptedController.currentSource;
  const int currentPath=!p&&saved->sideTask&&r->tick==m->now;
- if(!q||m->lookNodes||q->now_ms!=m->now||(!p&&!idle&&!initFace&&!currentPath)||
+ const int currentScripted=!p&&!facial&&q&&q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
+    r->tick==m->now&&cod1FaceFrames[i].frame&&!cod1Actors[i].mapPath.frame&&
+    cod1Actors[i].scriptedController.currentSource==4;
+ if(!q||m->lookNodes||q->now_ms!=m->now||(!p&&!idle&&!initFace&&!currentPath&&!currentScripted)||
     (p&&(!p->scripted||p->pendingMuzzle||memcmp(&p->header.lease,&m->lease,sizeof(m->lease))))||
     (!!cod1Actors[i].mapPath.frame!=!!saved->sideTask)||(saved->sideTask&&!currentPath&&(!p||!p->frame))||
-    (currentPath||(p&&p->frame)?facial:!!cod1Actors[i].scriptedController.lastSelectionFrame)||
+    (currentPath||currentScripted||(p&&p->frame)?facial:!!cod1Actors[i].scriptedController.lastSelectionFrame)||
     cod1Actors[i].turretMount.mounted||cod1ActorLookOperation.busy||
     (restart?!ActorMapInitFaceRestart(m):memcmp(q->notify,empty.notify,sizeof(q->notify)))||
     memcmp(q->animation+used,empty.animation+used,sizeof(q->animation)-used*sizeof(q->animation[0]))||
@@ -514,7 +539,9 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
  if(p&&!p->frame&&(!eye->initTask||eye->initInstance!=p->phase.instance||
     eye->initGeneration!=p->phase.generation||eye->initSession!=p->phase.session))return 0;
  memcpy(&look,r->lookCells,sizeof(look));
- if(!look.ready||!C1AL14_StateValid(&look))return 0;
+ if(!look.ready||!C1AL14_StateValid(&look)||
+    (finish&&memcmp(&look,&saved->look,sizeof(look))))return 0;
+ if(!finish)saved->look=look;
  /* Speech is owned by the map facial bank. The ordinary facial
   * resource guard validates the token, cursor, generation, pending
   * delivery, binding and the complete clip before and after the edit. */
@@ -529,7 +556,7 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
     !r->notify->pending[root]&&!r->notify->pendingTick[root]&&
     (idle?ActorMapIdleLookOwner(m,saved,root,edit):
      saved->sideTask?ActorMapPathLookOwner(m,saved,root,edit):
-      (p&&(!p->frame||ActorMapScriptedLookOwner(m,saved,root,edit))));
+      ((p&&!p->frame)||ActorMapScriptedLookOwner(m,saved,root,edit)));
 }
 /* Pin the previous pose only for the lifetime of this command. Both
  * ActorMapPathReview calls validate it, including after current(). */

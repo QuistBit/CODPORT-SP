@@ -143,7 +143,10 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
 #define ActorMapRestartChildren(...) (abort(),0)
 #define ActorMapTreeForLease(l) (ActorLeaseValid(l)?&cod1ActorXAnim->tree:NULL)
 #define ActorReserveProjection(r) 1
-#define G_Cod1GscMapPathPartial(...) 0
+static int partial;
+static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t id,uint64_t frame){
+ return partial&&ActorLeaseValid(l)&&id==cod1ActorXAnim->identity&&frame==11;
+}
 #define ActorMapTriggerFaceEdit(...) (abort(),0)
 #define ActorMapTriggerPathEdit(...) (abort(),0)
 #define ActorMapPathReview(...) (abort(),0)
@@ -235,7 +238,9 @@ static int current(void*ctx){
  case 65:++cod1Actors->mapPath.source;break;
  case 66:++cod1Actors->combat.enemy.generation;break;
  case 67:++cod1Actors->combat.receipt;break;
- case 68:++cod1Actors->combat.enemy.slot;break;
+  case 68:++cod1Actors->combat.enemy.slot;break;
+  case 69:partial=0;break;
+  case 70:cod1FaceFrames->open=0;cod1FaceFrames->done=1;break;
  default:abort();
  }
  return 1;
@@ -254,7 +259,7 @@ static void setup(void){
  C1XAnimDestroy(t);
  memset(r,0,sizeof(*r));memset(f,0,sizeof(*f));memset(a,0,sizeof(*a));
  memset(&notes,0,sizeof(notes));memset(nodes,0,sizeof(nodes));
- sideSerial=0;invalid=callCount=fault=inside=cod1ActorLookOperation.busy=0;settled=1;
+ partial=sideSerial=0;invalid=callCount=fault=inside=cod1ActorLookOperation.busy=0;settled=1;
  cod1LocoResources.revision=11;level.previousTime=700;level.time=750;
  memset(names,0,sizeof(names));memset(&body,0,sizeof(body));cod1NormalRecords[0]=NULL;
  cod1ControllerOperation.busy=cod1NormalOperation.busy=cod1NormalUpdate.busy=actorStop.busy=0;
@@ -374,6 +379,13 @@ static void stepped(int source){
  cod1FaceFrames->gameFrame=level.framenum;
  assert(ActorMapPathSideTask(&command)==sideSerial);
 }
+static void scriptedStep(int speech){
+ scripted(BODY,speech);
+ cod1FaceFrames->frame=11;cod1FaceFrames->tick=cod1GenericActors->tick=level.time;
+ cod1FaceFrames->gameFrame=level.framenum;
+ sideSerial=132;
+ assert(ActorMapUnroutedLook(&command)&&!ActorMapPathSideTask(&command));
+}
 static void check(int facial,int success,int reached){
  C1MapLookBlend eye={0};
  c1XAnimTree_t*t=&cod1ActorXAnim->tree;
@@ -383,7 +395,10 @@ static void check(int facial,int success,int reached){
  c1atl14Node_t before[C1GA_COUNT];
  memcpy(before,nodes,sizeof(nodes));expected=issued;
  eye.sideTask=ActorMapPathSideTask(&command);
- assert(ActorMapBlendCommand(&command,facial,&eye)==success);
+ int applied=ActorMapBlendCommand(&command,facial,&eye);
+ if(applied!=success)fprintf(stderr,"look edit fault=%d frame=%llu tick=%d partial=%d applied=%d calls=%d\n",
+    fault,cod1FaceFrames->frame,cod1FaceFrames->tick,partial,applied,callCount-calls);
+ assert(applied==success);
  assert(callCount==calls+reached&&!command.triggerPose&&!cod1MapReview&&!cod1GenericOperation.busy&&!cod1GenericOperation.commandGuard);
  assert(t->revision==tree+(success||fault==15));
  assert(cod1GenericActors->revision==record+(success||fault==14));
@@ -394,7 +409,7 @@ static void check(int facial,int success,int reached){
  if(eye.eye.frame){
   const int now=eye.eye.frame==11;
   assert((now||eye.eye.frame==10)&&eye.eye.tick==(now?1250:1200)&&!eye.eye.initTask);
-  if(now)assert(eye.sideTask);
+   if(now)assert(eye.sideTask||eye.source==&body);
   if(eye.sideTask){
    assert(!eye.source&&!cod1NormalRecords[0]&&eye.sideTask==sideSerial&&
      cod1Actors->scriptedController.lastSelectionFrame==10&&cod1Actors->mapPath.frame==10);
@@ -404,7 +419,7 @@ static void check(int facial,int success,int reached){
    assert(cod1Actors->scriptedController.lastSelectionFrame==1);
   }
   assert(cod1Actors->scriptedController.revision==22);
-  assert(cod1FaceFrames->frame==eye.eye.frame&&cod1FaceFrames->done&&!cod1FaceFrames->open&&
+  assert(cod1FaceFrames->frame==eye.eye.frame&&cod1FaceFrames->done==!partial&&cod1FaceFrames->open==partial&&
          cod1FaceFrames->tick==eye.eye.tick&&cod1GenericActors->tick==eye.eye.tick&&
          cod1ActorLookClocks->tick==(now?eye.idleClock.tick:1200));
   assert(!memcmp(nodes+BODY,before+BODY,sizeof(nodes[BODY]))&&
@@ -637,6 +652,36 @@ int main(void){
   if(i)assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
  }
  for(i=1;i<=56;i++)if(i!=31){scripted(BODY,1);fault=i;check(0,0,1);}
+ /* Between the face step and the next scripted body update, both look
+  * groups belong to a separate live task. No movement MAIN is present. */
+ for(i=0;i<2;i++){
+  scriptedStep(i);uint64_t serial=notes.serial;
+  if(i)cod1ActorLookClocks->tick=level.time;
+  check(0,1,1);request(7,3,1);check(0,1,1);
+  assert(nodes[5].goalWeight==1&&nodes[7].goalWeight==1&&notes.serial==serial);
+  assert(body.updated==level.previousTime&&notes.nameCount==1+i);
+ }
+ for(i=0;i<4;i++){
+  scriptedStep(1);partial=i!=1;cod1FaceFrames->done=0;cod1FaceFrames->open=1;
+  fault=i<2?0:i+67;check(0,i==0,i!=1);
+ }
+ for(i=1;i<=61;i++){
+  if((i>=4&&i<=6)||i==31)continue;
+  scriptedStep(1);fault=i;check(0,0,1);
+ }
+#define BAD_STEP(expr) do{scriptedStep(1);expr;check(0,0,0);}while(0)
+ BAD_STEP(sideSerial=0);BAD_STEP(body.updated--);BAD_STEP(body.updated=level.time);
+ BAD_STEP(cod1FaceFrames->tick--);BAD_STEP(cod1FaceFrames->gameFrame--);
+ BAD_STEP(cod1FaceFrames->open=1);BAD_STEP(cod1FaceFrames->done=0);
+ BAD_STEP(cod1FaceFrames->open=-1);BAD_STEP(cod1FaceFrames->done=2);
+ BAD_STEP(cod1FaceFrames->suppressed=1);BAD_STEP(cod1FaceFrames->count=1);
+ BAD_STEP(cod1ActorLookClocks->tick--);BAD_STEP(cod1ActorLookClocks->lease++);
+ BAD_STEP(cod1ActorLookClocks->epoch++);BAD_STEP(cod1Actors->scriptedController.lastSelectionFrame=11);
+ BAD_STEP(cod1Actors->critical.command_count=1);BAD_STEP(cod1Actors->mapPath.source=1);
+ BAD_STEP(cod1NormalRecords[0]=NULL);BAD_STEP(body.clockSelection=1);
+ BAD_STEP(body.mapSlot++);BAD_STEP(issued.animation[1].ordinal=BODY);
+#undef BAD_STEP
+ stepped(1);fault=13;check(0,0,1);
  scripted(6,0);check(0,0,0); /* Scripted leaf lies in the requested knob group. */
  scripted(BODY,1);request(9,0,.5f);assert(!ActorMapUnroutedLook(&command));check(1,0,0);
  scripted(BODY,0);cod1Actors->mapPath.frame=3;assert(!ActorMapUnroutedLook(&command));
