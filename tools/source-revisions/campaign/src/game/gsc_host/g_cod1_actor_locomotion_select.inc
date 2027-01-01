@@ -321,21 +321,33 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
   const int position=!a->combat.active&&!a->goal.assigned;
   const int base=a->turretMount.currentStack[0];
   const int retiredPeer=tail>0&&tail<2046&&a->mapPath.replacement==a->goal.assignment;
-  /* The last detour may already have cleared +6FE when Leave and
-   * setgoalnode run together. Only the exact queued POP on the last
-   * gait can observe that expired wait before the new route is built. */
-  const int leaving=tail==2047&&a->mapPath.category==1&&
-     a->mapPath.replacement==a->goal.assignment&&a->mapPath.goal+1==a->goal.assignment&&
-     !a->critical.top&&a->critical.command_count==1&&
+  /* The last detour may already have cleared +6FE when a node
+   * changes during an overlay transition. Keep the old selection
+   * through the actual POP or the new PUSH on the running base. */
+  const int cleared=tail==2047&&a->mapPath.replacement==a->goal.assignment&&
+     a->mapPath.goal+1==a->goal.assignment;
+  const int pop=!a->critical.top&&a->critical.command_count==1&&
      a->critical.commands[0].operation==3&&!a->critical.commands[0].state;
+  const int leaving=cleared&&a->mapPath.category==1&&a->turretMount.currentTop==1&&pop;
+  /* Only ENTER this visit can turn the outgoing RUN into a held
+   * STOP. Its clock must postdate the expired wait. Later visits
+   * require the actual 8 and the retired category until POP. */
+  const int entering=cleared&&m->currentSource==2&&a->defaults.allocation.cell0120==4&&
+     (!a->turretMount.currentTop?
+       (a->mapPath.category==1&&a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+        a->critical.command_count==1&&a->critical.commands[0].operation==2&&
+        a->critical.commands[0].state==COD1_CRITICAL_STATE):
+       (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+        m->criticalEnteredMs>a->mapPath.timeout&&m->criticalEnteredMs<=level.time&&
+        (a->mapPath.category==7||m->criticalEnteredMs==level.time)&&
+        (pop||(a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count))));
   /* At an ordinary node arrival a detour may retain +6FE after
    * +770 expired. A recorded node write invalidates the path, not
    * the active state-8 gait. Never consult or reacquire that slot. */
   const int travel=!a->combat.active&&base==4&&m->timer28==500&&
-     a->goal.assigned==1&&!a->positionAssignment&&(retiredPeer||leaving)&&
-     a->turretMount.currentTop==1&&!a->turretMount.claimedNode40&&
+     a->goal.assigned==1&&!a->positionAssignment&&!a->turretMount.claimedNode40&&
      !a->combat.receipt&&!a->combat.coverRoot&&!a->defaults.cell0774&&
-     (leaving||a->defaults.allocation.cell0120==2)&&
+     (leaving||entering||(retiredPeer&&a->turretMount.currentTop==1&&a->defaults.allocation.cell0120==2))&&
      (a->mapPath.category!=1||(m->lastCategory258==1&&!m->requestedCategory260));
   const int node=a->combat.active&&a->goal.assigned==1&&!a->positionAssignment&&
      a->turretMount.currentTop==1&&!a->defaults.cell0774&&

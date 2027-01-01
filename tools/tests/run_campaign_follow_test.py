@@ -189,7 +189,7 @@ typedef struct {uint64_t epoch;unsigned index,generation;} GscNodeRef;
 typedef struct {int assigned;GscNodeRef node;float position[3];uint64_t assignment;int changed;} cod1ActorGoalSnapshot_t;
 typedef struct {
     uint64_t actorSerial,selectionSerial,lastSelectionFrame;
-    int entered,invalid,force250,currentSource,nativeClass268,timer28,lastCategory258,requestedCategory260;
+    int entered,invalid,force250,currentSource,nativeClass268,timer28,lastCategory258,requestedCategory260,criticalEnteredMs;
 } cod1ActorScriptedController_t;
 typedef struct {
     struct {struct {int followmin,followmax,cell0120,cell025c;} allocation;uint32_t pathWords[246],cell0774;} defaults;

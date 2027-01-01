@@ -1106,6 +1106,63 @@ static void validateStop(void){
      assert(x.mapPath.goal==q.mapPath.goal&&x.goal.assignment==q.goal.assignment);
      level.time=40050;
     }
+    /* A fresh RUN can be retargeted just as PUSH 8 is queued after
+     * the previous detour expired. Keep only its actual ENTER clock
+     * and the staged STOP, never a new route to the replacement node. */
+    if(source==2){
+     cod1ActorRecord_t x=held;
+     level.time=142000;x.mapPath.timeout=124950;
+     x.defaults.allocation.cell0120=4;
+     C1PFSetShort(x.defaults.pathWords,0x38a,2047);
+     x.turretMount.currentTop=x.critical.top=0;
+     assert(Cod1ActorCriticalBegin(&x.critical,0)==COD1_CRITICAL_READ_LABEL);
+     assert(ActorMapChangedTravelGoal(&x)&&ActorMapOrdinaryStack(&x));
+     assert(!ActorMapSelectedPath(&x)&&!ActorMapHeldTravelGoal(&x)&&!ActorMapOrdinaryWait(&x,level.time));
+     for(int op=0;op<4;op++)for(int state=0;state<12;state++){
+      bad=x;bad.critical.commands[0].operation=op;bad.critical.commands[0].state=state;
+      assert(ActorMapOrdinaryStack(&bad)==(op==2&&state==COD1_CRITICAL_STATE));
+     }
+#define NO_NODE_PUSH(change) do{bad=x;change;assert(!ActorMapChangedTravelGoal(&bad));}while(0)
+     NO_NODE_PUSH(bad.mapPath.timeout=level.time);NO_NODE_PUSH(bad.mapPath.timeout=level.time+1);
+     NO_NODE_PUSH(bad.mapPath.timeout=-1);NO_NODE_PUSH(bad.pair=1);NO_NODE_PUSH(bad.pair=-1);
+     NO_NODE_PUSH(bad.mapPath.contact.serial=1);NO_NODE_PUSH(bad.mapPath.singleWait=1);
+     NO_NODE_PUSH(bad.defaults.cell0774=level.time+600);NO_NODE_PUSH(bad.defaults.allocation.cell0120=2);
+     NO_NODE_PUSH(bad.scriptedController.timer28=215);NO_NODE_PUSH(bad.scriptedController.lastCategory258=7);
+     NO_NODE_PUSH(bad.scriptedController.requestedCategory260=7);
+     NO_NODE_PUSH(bad.scriptedController.currentSource=bad.mapPath.source=3);NO_NODE_PUSH(bad.mapPath.category=7);
+     NO_NODE_PUSH(bad.critical.top=0);NO_NODE_PUSH(bad.turretMount.currentTop=1);
+     NO_NODE_PUSH(bad.critical.command_count=0);NO_NODE_PUSH(bad.critical.command_count=2);
+     NO_NODE_PUSH(bad.critical.stack[1]=7);NO_NODE_PUSH(bad.turretMount.claimedNode40=1);
+     NO_NODE_PUSH(bad.combat.coverRoot=3);NO_NODE_PUSH(bad.combat.receipt=1);
+     NO_NODE_PUSH(--bad.mapPath.replacement);NO_NODE_PUSH(bad.goal.changed=0);
+     NO_NODE_PUSH(++bad.goal.assignment;++bad.mapPath.replacement);
+     NO_NODE_PUSH(bad.positionAssignment=bad.goal.assignment);NO_NODE_PUSH(bad.pathGraphReceipt=bad.goalGraphReceipt);
+     NO_NODE_PUSH(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+     NO_NODE_PUSH(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+     NO_NODE_PUSH(C1PFSetShort(bad.defaults.pathWords,0x38a,239));
+     NO_NODE_PUSH(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
+     assert(ActorMapConsumeState(&x,level.time,0)&&x.turretMount.currentTop==1);
+     assert(x.scriptedController.criticalEnteredMs==level.time&&ActorMapOrdinaryStack(&x));
+     NO_NODE_PUSH(--bad.scriptedController.criticalEnteredMs);
+     NO_NODE_PUSH(++bad.scriptedController.criticalEnteredMs);
+     ActorMapStageCritical(&x,x.mapPath.frame+1);
+     assert(ActorMapHeldTravelGoal(&x)&&!ActorMapSelectedPath(&x));
+     ActorMapSelectCategory(&x,1);ActorFinishCategory(&x);
+     x.scriptedController.lastSelectionFrame=x.mapPath.frame;level.time+=50;
+     assert(ActorMapOrdinaryStack(&x)&&ActorMapHeldTravelGoal(&x)&&!ActorMapSelectedPath(&x));
+     NO_NODE_PUSH(bad.scriptedController.criticalEnteredMs=x.mapPath.timeout);
+     NO_NODE_PUSH(bad.scriptedController.criticalEnteredMs=level.time+1);
+     NO_NODE_PUSH(bad.critical.command_count=1;bad.critical.commands[0].operation=1);
+#undef NO_NODE_PUSH
+     assert(Cod1ActorCriticalEnd(&x.critical,0)==COD1_CRITICAL_LEFT);
+     assert(ActorMapOrdinaryStack(&x)&&ActorMapHeldTravelGoal(&x)&&!ActorMapSelectedPath(&x));
+     assert(ActorMapConsumeState(&x,level.time,0)&&!x.turretMount.currentTop);
+     assert(ActorMapOrdinaryStack(&x)&&!ActorMapChangedTravelGoal(&x)&&ActorMapGoalReplaced(&x));
+     assert(!ActorMapSelectedPath(&x)&&!x.pathGraphReceipt&&x.mapPath.timeout==124950);
+     assert(x.mapPath.goal==q.mapPath.goal&&x.goal.assignment==q.goal.assignment);
+     level.time=40050;
+     puts("PASS new critical RUN over a cleared detour, ENTER, held STOP, POP and expired timer");
+    }
     ActorMapStageCritical(&held,held.mapPath.frame+1);
     assert(ActorMapHeldTravelGoal(&held)&&!ActorMapSelectedPath(&held));
     ActorMapSelectCategory(&held,1);ActorFinishCategory(&held);

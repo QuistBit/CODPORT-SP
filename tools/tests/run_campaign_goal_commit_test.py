@@ -22,7 +22,7 @@ typedef struct {struct {float origin[3];} entity;} cod1ActorNativeData_t;
 typedef struct {float cell0020,goalradius;int team;} cod1SentientDefaults_t;
 typedef struct {int active,model,busy,arrived;uint64_t assignment,notified;} cod1ActorMotion_t;
 typedef struct {
- int timer28,currentSource,entered,invalid,force250,nativeClass268,lastCategory258,requestedCategory260;
+ int timer28,currentSource,entered,invalid,force250,nativeClass268,lastCategory258,requestedCategory260,criticalEnteredMs;
  uint64_t selectionSerial,lastSelectionFrame,actorSerial;
 } cod1ActorScriptedController_t;
 typedef struct {
