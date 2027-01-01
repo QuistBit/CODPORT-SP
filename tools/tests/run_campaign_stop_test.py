@@ -345,7 +345,8 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
  if(writing||!selection||a->motion.active)return -1;
  if(a->positionAssignment){
   if(l->actorIndex||a->goal.assigned||a->positionAssignment!=a->goal.assignment||!ActorMapOrdinaryStack(a))return -1;
- }else if(!ActorMapRouteGoal(l,a))return -1;
+ }else if(!ActorMapRouteGoal(l,a)||
+     (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==8&&!ActorMapOrdinaryStack(a)))return -1;
  out->selection=selection;return 2;
 }
 static int StanceLocalMask(R243StanceGameFrame*f){++local;return -1;}
@@ -1022,6 +1023,60 @@ static void validateStop(void){
     NO_NODE_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,2047));
     NO_NODE_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,-1));
 #undef NO_NODE_HOLD
+    /* A completed detour can also clear +6FE before the changed
+     * node arrives. Only a queued POP of that gait owns this case. */
+    for(int orient=2;orient<=4;orient+=2){
+     cod1ActorRecord_t x=held;
+     x.defaults.allocation.cell0120=orient;
+     level.time=orient==2?33300:62850;x.mapPath.timeout=orient==2?32800:26650;
+     C1PFSetShort(x.defaults.pathWords,0x38a,2047);
+     assert(!ActorMapOrdinaryStack(&x));
+     assert(Cod1ActorCriticalEnd(&x.critical,0)==COD1_CRITICAL_LEFT);
+     assert(ActorMapOrdinaryStack(&x)&&ActorMapChangedTravelGoal(&x));
+     assert(!ActorMapSelectedPath(&x)&&!ActorMapHeldTravelGoal(&x)&&!ActorMapOrdinaryWait(&x,level.time));
+     for(int op=0;op<4;op++)for(int state=0;state<12;state++){
+      bad=x;bad.critical.commands[0].operation=op;bad.critical.commands[0].state=state;
+      assert(ActorMapOrdinaryStack(&bad)==(op==3&&!state));
+     }
+#define NO_NODE_POP(change) do{bad=x;change;assert(!ActorMapOrdinaryStack(&bad));}while(0)
+     NO_NODE_POP(bad.mapPath.timeout=level.time);NO_NODE_POP(bad.mapPath.timeout=level.time+1);
+     NO_NODE_POP(bad.mapPath.timeout=-1);NO_NODE_POP(bad.pair=1);NO_NODE_POP(bad.pair=-1);
+     NO_NODE_POP(bad.mapPath.contact.serial=1);NO_NODE_POP(bad.mapPath.singleWait=1);
+     NO_NODE_POP(bad.defaults.cell0774=level.time+600);NO_NODE_POP(bad.defaults.allocation.cell0120=3);
+     NO_NODE_POP(bad.scriptedController.timer28=215);NO_NODE_POP(bad.scriptedController.lastCategory258=7);
+     NO_NODE_POP(bad.scriptedController.requestedCategory260=7);
+     /* WALK can separately own a STOP pose. Neither gait can use
+      * a STOP as the outgoing category-1 selection. */
+     bad=x;bad.mapPath.category=7;
+     assert(!ActorMapChangedTravelGoal(&bad)&&ActorMapOrdinaryStack(&bad)==(source==3));
+     NO_NODE_POP(bad.critical.top=1);NO_NODE_POP(bad.turretMount.currentTop=0);
+     NO_NODE_POP(bad.critical.command_count=0);NO_NODE_POP(bad.critical.command_count=2);
+     NO_NODE_POP(bad.turretMount.currentStack[1]=7);NO_NODE_POP(bad.turretMount.claimedNode40=1);
+     NO_NODE_POP(bad.combat.coverRoot=3);NO_NODE_POP(bad.combat.receipt=1);
+     NO_NODE_POP(--bad.mapPath.replacement);NO_NODE_POP(bad.goal.changed=0);
+     NO_NODE_POP(++bad.goal.assignment;++bad.mapPath.replacement);
+     NO_NODE_POP(bad.positionAssignment=bad.goal.assignment);NO_NODE_POP(bad.pathGraphReceipt=bad.goalGraphReceipt);
+     NO_NODE_POP(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+     NO_NODE_POP(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+     NO_NODE_POP(C1PFSetShort(bad.defaults.pathWords,0x38a,239));
+     NO_NODE_POP(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
+#undef NO_NODE_POP
+     cod1Actors[0]=x;memset(cod1Sentients,0,sizeof(cod1Sentients));
+     change=0;local=0;
+     assert(StancePathMask(&f)==7&&!local&&!memcmp(cod1Actors,&x,sizeof(x)));
+     for(i=1;i<=25;i++){
+      if(i>=10&&i<=16)continue;
+      change=i;
+      assert(StancePathMask(&f)<0&&!local);
+      cod1Actors[0]=x;cod1Sentients[0].rawGoal.node0040=0;
+     }
+     change=0;cod1Actors[0]=saved;cod1Sentients[0]=original;
+     assert(ActorMapConsumeState(&x,level.time,0)&&!x.turretMount.currentTop&&!x.critical.command_count);
+     assert(ActorMapOrdinaryStack(&x)&&ActorMapGoalReplaced(&x)&&!ActorMapSelectedPath(&x));
+     assert(!ActorMapChangedTravelGoal(&x)&&x.mapPath.timeout==(orient==2?32800:26650)&&!x.pathGraphReceipt);
+     assert(x.mapPath.goal==q.mapPath.goal&&x.goal.assignment==q.goal.assignment);
+     level.time=40050;
+    }
     ActorMapStageCritical(&held,held.mapPath.frame+1);
     assert(ActorMapHeldTravelGoal(&held)&&!ActorMapSelectedPath(&held));
     ActorMapSelectCategory(&held,1);ActorFinishCategory(&held);

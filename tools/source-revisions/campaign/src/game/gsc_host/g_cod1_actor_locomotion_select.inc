@@ -321,14 +321,21 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
   const int position=!a->combat.active&&!a->goal.assigned;
   const int base=a->turretMount.currentStack[0];
   const int retiredPeer=tail>0&&tail<2046&&a->mapPath.replacement==a->goal.assignment;
+  /* The last detour may already have cleared +6FE when Leave and
+   * setgoalnode run together. Only the exact queued POP on the last
+   * gait can observe that expired wait before the new route is built. */
+  const int leaving=tail==2047&&a->mapPath.category==1&&
+     a->mapPath.replacement==a->goal.assignment&&a->mapPath.goal+1==a->goal.assignment&&
+     !a->critical.top&&a->critical.command_count==1&&
+     a->critical.commands[0].operation==3&&!a->critical.commands[0].state;
   /* At an ordinary node arrival a detour may retain +6FE after
    * +770 expired. A recorded node write invalidates the path, not
    * the active state-8 gait. Never consult or reacquire that slot. */
   const int travel=!a->combat.active&&base==4&&m->timer28==500&&
-     a->goal.assigned==1&&!a->positionAssignment&&retiredPeer&&
+     a->goal.assigned==1&&!a->positionAssignment&&(retiredPeer||leaving)&&
      a->turretMount.currentTop==1&&!a->turretMount.claimedNode40&&
      !a->combat.receipt&&!a->combat.coverRoot&&!a->defaults.cell0774&&
-     a->defaults.allocation.cell0120==2&&
+     (leaving||a->defaults.allocation.cell0120==2)&&
      (a->mapPath.category!=1||(m->lastCategory258==1&&!m->requestedCategory260));
   const int node=a->combat.active&&a->goal.assigned==1&&!a->positionAssignment&&
      a->turretMount.currentTop==1&&!a->defaults.cell0774&&
