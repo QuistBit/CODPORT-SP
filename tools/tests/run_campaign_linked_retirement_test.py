@@ -30,6 +30,7 @@ typedef struct {GscEntityRef child;int operation,now_ms;GscEntityRef parent;int 
 typedef struct {
  uint64_t epoch,receipt,transaction;unsigned row;GscEntityRef entity;cod1ActorLease_t lease;
  GscEntityRef occupiedGun;
+ uint64_t scriptedSelection,scriptedAuxRevision;
 } cod1ActorDeleteReceipt_t;
 typedef struct {
  int (*candidate)(const GscEntityRef*,cod1ActorLease_t*);
@@ -128,6 +129,7 @@ static cod1ActorScriptedAux_t*EntityLinkActorAux(const GscEntityRef*r,uint64_t s
  return G_Cod1EntitySameAllocation(r)&&live.serial==serial?&cod1Actors[1].scriptedAux:NULL;
 }
 static int EntityLinkScripted(const cod1ActorRecord_t*a){
+ if(a->scriptedAux.link==FRESH_LINK_UNATTACHED)return !cod1EntityLinks[child.slot].actorSerial;
  return EntityLinkActorAux(&child,cod1EntityLinks[child.slot].actorSerial)==&a->scriptedAux;
 }
 static int EntityLinkDetachRecord(const GscEntityRef*r,const C1EntityLink*link){
@@ -416,6 +418,37 @@ static void unlinkCase(unsigned index,int cause,int deleting){
    assert(cursor==i+1);cursor=cod1EntityLinks[i].next;
   }
   assert(!cursor&&!ActorMapUnlinkRecord(&input,&q,review,&input));
+  if(!deleting){
+   /* Real unlink above converted the moving world pose to an unbound
+    * record. A later delete must release it without another detach. */
+   const cod1ActorDeleteOwnerHooks_t*h=&factoryRetireHooks;
+   cod1ActorDeleteReceipt_t r;
+   C1EntityLink*e=cod1EntityLinks+index;
+   cod1EntityLinkBusy=0;cod1EntityDeleteBusy=1;
+   assert(h->admit(&child,&live,&r)&&h->notified(&r)&&h->current(&r));
+   assert(r.row==2*MAX_GENTITIES+1&&r.transaction==18&&r.scriptedSelection==5&&r.scriptedAuxRevision==14);
+#define UNBOUND_STALE(x) do{++(x);assert(!h->current(&r));--(x);assert(h->current(&r));}while(0)
+   UNBOUND_STALE(a->scriptedAux.link);UNBOUND_STALE(a->scriptedAux.revision);
+   UNBOUND_STALE(n->parent.epoch);UNBOUND_STALE(n->parent.slot);UNBOUND_STALE(n->parent.generation);
+   for(int j=0;j<12;j++)UNBOUND_STALE(n->bindInverse[j]);
+   UNBOUND_STALE(e->owner.epoch);UNBOUND_STALE(e->owner.slot);UNBOUND_STALE(e->owner.generation);
+   UNBOUND_STALE(e->parent.epoch);UNBOUND_STALE(e->parent.slot);UNBOUND_STALE(e->parent.generation);
+   UNBOUND_STALE(e->actorSerial);UNBOUND_STALE(e->next);UNBOUND_STALE(e->named);
+   UNBOUND_STALE(cod1MapTrees.projection[1].queued.selection);UNBOUND_STALE(cod1EntityLinkHeads[index]);
+   UNBOUND_STALE(n->mapIdentity);UNBOUND_STALE(n->revision);UNBOUND_STALE(n->lease.serial);
+   UNBOUND_STALE(n->catalog);UNBOUND_STALE(n->runtime);UNBOUND_STALE(n->resources);
+   UNBOUND_STALE(r.row);UNBOUND_STALE(r.scriptedSelection);UNBOUND_STALE(r.scriptedAuxRevision);
+#undef UNBOUND_STALE
+   ++n->mapSelection;++a->scriptedController.selectionSerial;
+   assert(!h->current(&r));--n->mapSelection;--a->scriptedController.selectionSerial;
+   assert(!FactoryRetireQuiesce(&child,&live,changed,&r)&&cod1NormalRecords[1]==n&&poses==1);
+   --n->revision;
+   assert(FactoryRetireQuiesce(&child,&live,current,&r)&&!h->current(&r));
+   assert(!cod1NormalRecords[1]&&!EntityLinkOwner(&child)&&poses==1);
+   assert(a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.revision==15);
+   assert(!FactoryRetireQuiesce(&child,&live,current,&r)&&poses==1);
+   return;
+  }
  }
  cod1NormalRecords[1]=NULL;free(n);
 }
@@ -651,6 +684,7 @@ int main(void){
  puts("PASS current and later clock rows, drained notes, 190 invalidations, retired actor and reused index");
  puts("PASS 10 routed Actor retirements, stale selections, busy frames, stray links and cover ownership");
  puts("PASS 10 linked Actor retirements, stale records, parent lists and real release before detach");
+ puts("PASS 5 unbound MAIN retirements after real unlink, stale bindings and callback changes");
  puts("PASS 10 attached passengers after POP, parent revision and receipt changes, sibling preservation");
  puts("PASS 5 fatal queued replacements, 35 failed unlinks preserve the pending record");
  puts("PASS 5 explicit queued unlinks, 90 failed unlinks preserve both revisions");

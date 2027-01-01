@@ -1,6 +1,6 @@
 /* A spawned Actor owns its factory receipt independently of its spawner.
- * A running scripted animation also owns a heap record and a parent edge.
- * Retire them in that order, after the VM has delivered the real death. */
+ * A running scripted animation owns a heap record and may own a parent
+ * edge. Retire them in that order after the VM has delivered death. */
 static int FactoryRetireEdge(const GscEntityRef *child,const GscEntityRef *parent){
  uint32_t cursor,steps=0;
  int found=0;
@@ -121,13 +121,26 @@ static const char*FactoryRetireProblem(const GscEntityRef *ref,const cod1ActorLe
  if(aux->actorSerial!=l->serial||!aux->revision||aux->prefix!=FRESH_PREFIX_UNUSED)return "scripted prefix";
  if(!a->scriptedController.selectionSerial||a->scriptedController.currentSource!=4)
     return FactoryRetireRouteProblem(ref,l);
- return aux->revision<UINT64_MAX-1&&aux->record==FRESH_AUX_OWNED&&
-    aux->link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a)&&
-    record&&record->present&&record->revision&&!memcmp(&record->lease,l,sizeof(*l))&&
-    record->runtime==graph->runtime&&record->catalog==graph->catalog&&
-    record->resources==cod1ScriptedResources.revision&&
-    record->mapSelection==a->scriptedController.selectionSerial&&
-    record->mapIdentity==cod1ActorXAnim[i].identity&&
+ if(aux->revision>=UINT64_MAX-1||aux->record!=FRESH_AUX_OWNED||
+    !EntityLinkScripted(a)||!record||!record->present||!record->revision||
+    memcmp(&record->lease,l,sizeof(*l))||record->runtime!=graph->runtime||
+    record->catalog!=graph->catalog||record->resources!=cod1ScriptedResources.revision||
+    record->mapSelection!=a->scriptedController.selectionSerial||
+    record->mapIdentity!=cod1ActorXAnim[i].identity)return "scripted MAIN";
+ if(aux->link==FRESH_LINK_UNATTACHED){
+    /* The actor can keep playing its own idle after a carry ends. No
+     * residual binding or child may survive a record-only retirement. */
+    const C1EntityLink *edge=cod1EntityLinks+ref->slot;
+    const GscEntityRef empty={0};
+    const float unbound[12]={0};
+    if(memcmp(&record->parent,&empty,sizeof(empty))||
+       memcmp(record->bindInverse,unbound,sizeof(unbound))||
+       memcmp(&edge->owner,&empty,sizeof(empty))||memcmp(&edge->parent,&empty,sizeof(empty))||
+       edge->actorSerial||edge->next||edge->named||cod1EntityLinkHeads[ref->slot]||
+       cod1MapTrees.projection[i].queued.selection)return "scripted binding";
+    return NULL;
+ }
+ return aux->link==FRESH_LINK_ATTACHED&&
     EntityLinkSame(&record->parent,&cod1EntityLinks[ref->slot].parent)&&
     FactoryRetireEdge(ref,&record->parent)?NULL:"linked MAIN";
 }
@@ -143,9 +156,14 @@ static int FactoryRetireAdmit(const GscEntityRef *ref,const cod1ActorLease_t *l,
  out->receipt=cod1Actors[l->actorIndex].spawnCompletion.operation;
  if(cod1Actors[l->actorIndex].turretMount.mounted)
     out->occupiedGun=cod1Actors[l->actorIndex].turretMount.occupiedGun;
- /* A parent edge can never reference its own child. The actor slot
-  * therefore separates an ordinary selection from a record revision. */
- if(record){out->transaction=record->revision;out->row=record->parent.slot;}
+ /* Parent slots and the actor's own slot are distinct. Reserve another
+  * row beyond INIT and all passenger rows for an unbound record. */
+ if(record){
+   out->transaction=record->revision;
+   out->scriptedSelection=record->mapSelection;
+   out->scriptedAuxRevision=cod1Actors[l->actorIndex].scriptedAux.revision;
+   out->row=record->parent.epoch?record->parent.slot:2*MAX_GENTITIES+1;
+ }
  else if(!cod1Actors[l->actorIndex].scriptedController.selectionSerial){
   /* INIT and MAIN task numbers may coincide. No physical parent or
    * route slot can have this row. */
@@ -182,10 +200,10 @@ static int FactoryRetireQuiesce(const GscEntityRef *ref,const cod1ActorLease_t *
  }
  /* A routed passenger retains its link after releasing the heap record.
   * Leave the active MAIN and tree intact for the two-stage free. */
- if(!cod1NormalRecords[l->actorIndex]&&aux->link==FRESH_LINK_UNATTACHED)return 1;
  /* No callback between the last check and the two owner releases.
   * The generic free fence takes its before-image after the unlink. */
  if(cod1NormalRecords[l->actorIndex])ActorNormalReleaseOwned(l->actorIndex,aux);
+ if(aux->link==FRESH_LINK_UNATTACHED)return aux->record==FRESH_AUX_EMPTY;
  return EntityLinkDetach(ref,1)&&!EntityLinkOwner(ref)&&!cod1NormalRecords[l->actorIndex]&&
         aux->link==FRESH_LINK_UNATTACHED&&aux->record==FRESH_AUX_EMPTY;
 }

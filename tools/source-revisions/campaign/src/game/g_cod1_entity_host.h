@@ -232,6 +232,8 @@ typedef struct {
     GscEntityRef entity;
     cod1ActorLease_t lease;
     GscEntityRef occupiedGun;
+    /* A replacement MAIN can start at the same heap revision. */
+    uint64_t scriptedSelection,scriptedAuxRevision;
 } cod1ActorDeleteReceipt_t;
 typedef struct {
     GscEntityRef entity;
