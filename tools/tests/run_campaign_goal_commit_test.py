@@ -101,6 +101,7 @@ static cod1PlacedGoal_t G_Cod1TrainingPlacedGoal(const GscEntityRef*r,uint64_t s
  return p;
 }
 #define ActorMapNodeGoalCapture ActorMapGoalCapture
+#define ActorMapPositionCapture ActorMapGoalCapture
 #define ActorMapFollowCapture ActorMapGoalCapture
 #define ActorClockLease ActorGoalLease
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*o){

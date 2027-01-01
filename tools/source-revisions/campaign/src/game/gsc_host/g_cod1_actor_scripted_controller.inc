@@ -606,7 +606,9 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*,int)
 static int ActorMapRecordTracks(const C1GARecord*,unsigned,uint64_t,int);
 static int ActorMapDetachedNode(const cod1ActorLease_t*,const cod1ActorRecord_t*,
  const C1GARecord*,const C1NormalRecord*);
-static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
+static int ActorMapQueuedPosition(const cod1ActorLease_t*,const cod1ActorRecord_t*,
+ const C1GARecord*,const C1NormalRecord*);
+static int ActorMapCaptureGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int position){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -629,7 +631,7 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     !r->used||!r->notify||!p||!p->present||!p->revision||!p->mapSlot||!p->mapRegistration||
     p->mapSelection!=m->selectionSerial||!p->mapIdentity||p->mapIdentity!=r->notify->ownerIdentity||
-    (queued?!ActorMapDetachedNode(l,a,r,p):
+    (queued?!(position?ActorMapQueuedPosition(l,a,r,p):ActorMapDetachedNode(l,a,r,p)):
        (a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||!ActorMapScriptedStack(l,a,p->mapIdentity,p->mapRegistration)||
         !ActorMapRecordTracks(r,p->value.clip?p->value.clip:p->endOrdinal,p->mapRegistration,p->value.clip!=0)))||
     !ActorMapScriptedGoalPath(a,p->mapIdentity,p->mapRegistration)||
@@ -640,7 +642,13 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;
  out->resources=p->resources;out->revision=p->revision;out->tree=p->mapIdentity;
  out->slot=p->mapSlot;out->registration=p->mapRegistration;
- return queued?4:1;
+ return queued&&!position?4:1;
+}
+static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
+ return ActorMapCaptureGoalOwner(l,out,0);
+}
+static int ActorMapPositionCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
+ return ActorMapCaptureGoalOwner(l,out,1);
 }
 static int ActorMapRawGoalCurrent(const cod1ActorLease_t*l,const float position[3]){
  const float*raw;

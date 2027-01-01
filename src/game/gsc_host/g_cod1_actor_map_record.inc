@@ -313,6 +313,28 @@ static int ActorMapDetachedNode(const cod1ActorLease_t*l,const cod1ActorRecord_t
     a->turretMount.currentStack[0]==4&&ActorMapScriptedBase(l,a)&&
     ActorMapQueuedRebind(l,a,r,n);
 }
+/* An unparented spawned actor can receive its first position while
+ * the next idle animation is queued. Pin the outgoing disarmed leaf
+ * without consuming REPLACE or treating this as a passenger unlink. */
+static int ActorMapQueuedPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const C1GARecord*r,const C1NormalRecord*n){
+ const C1MapQueued*q=&cod1MapTrees.projection[l->actorIndex].queued;
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ return !q->detached&&!n->parent.epoch&&!n->parent.slot&&!n->parent.generation&&
+    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&EntityLinkScripted(a)&&
+    a->alive&&a->spawnCompletion.operation&&a->spawnCompletion.serial==l->serial&&
+    a->dynamicTargetApplied&&!a->placedTargetApplied&&
+    !a->goal.assignment&&!a->goal.assigned&&!a->positionAssignment&&!a->initialGoalAssignment&&
+    !a->goalGraphReceipt&&!a->pathGraphReceipt&&!a->pathPlanning&&!a->motion.active&&
+    !a->mapPath.push.selection&&!a->mapPath.push.frame&&!a->mapPath.push.tree&&
+    !a->mapPath.push.registration&&!a->mapPath.push.lower&&!a->mapPath.push.heldNode&&
+    !a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&!a->mapPath.contact.serial&&
+    !a->turretMount.claimedNode40&&!s->rawGoal.node0040&&!s->claimGraph&&
+    !s->rawGoal.entityGoal.epoch&&!s->rawGoal.entityGoal.slot&&!s->rawGoal.entityGoal.generation&&
+    !s->rawGoal.node004c&&!s->followPending&&
+    a->turretMount.currentStack[0]==4&&ActorMapScriptedBase(l,a)&&
+    ActorMapQueuedRebind(l,a,r,n);
+}
 static int ActorMapUnlinkOwner(const cod1ActorLease_t*l,const C1EntityLink*edge,
  const C1NormalRecord*n){
  const unsigned i=l->actorIndex;

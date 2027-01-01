@@ -507,6 +507,33 @@ int main(int argc,char**argv){
   DENY(NODE(),expiredLink);DENY(NODE(),rec.revision);DENY(NODE(),f->frame);
   assert(NODE());pending->detached=0;assert(!NODE());
 #undef NODE
+  /* The same command can replace a spawned idle without an unlink.
+   * Only a first position may attach to that outgoing record. */
+  detached.alive=1;detached.goal.changed=0;
+  detached.placedTargetApplied=0;detached.dynamicTargetApplied=1;
+  detached.spawnCompletion.operation=84;detached.spawnCompletion.serial=lease.serial;
+#define POSITION() ActorMapQueuedPosition(&lease,&detached,r,&rec)
+  assert(POSITION()&&!ActorMapDetachedNode(&lease,&detached,r,&rec));
+  DENY(POSITION(),pending->detached);DENY(POSITION(),pending->record);DENY(POSITION(),pending->aux);
+  DENY(POSITION(),rec.parent.slot);DENY(POSITION(),rec.parent.generation);DENY(POSITION(),rec.parent.epoch);
+  DENY(POSITION(),rec.updated);DENY(POSITION(),rec.mapRegistration);DENY(POSITION(),rec.value.clip);
+  DENY(POSITION(),detached.goal.assigned);DENY(POSITION(),detached.goal.assignment);
+  DENY(POSITION(),detached.initialGoalAssignment);DENY(POSITION(),detached.positionAssignment);
+  DENY(POSITION(),detached.placedTargetApplied);DENY(POSITION(),detached.spawnCompletion.serial);
+  DENY(POSITION(),detached.goalGraphReceipt);DENY(POSITION(),detached.pathGraphReceipt);
+  DENY(POSITION(),detached.scriptedAux.link);DENY(POSITION(),detached.mapPath.push.selection);
+  DENY(POSITION(),detached.mapPath.push.lower);DENY(POSITION(),detached.mapPath.push.heldNode);
+  DENY(POSITION(),detached.mapPath.contact.serial);DENY(POSITION(),detached.mapPath.frame);
+  DENY(POSITION(),s->rawGoal.node0040);DENY(POSITION(),s->rawGoal.node004c);
+  DENY(POSITION(),s->rawGoal.entityGoal.slot);DENY(POSITION(),s->followPending);DENY(POSITION(),s->claimGraph);
+  DENY(POSITION(),detached.combat.active);DENY(POSITION(),detached.critical.commands[0].state);
+  DENY(POSITION(),expiredLink);DENY(POSITION(),f->frame);
+  detached.spawnCompletion.operation=0;assert(!POSITION());detached.spawnCompletion.operation=84;
+  detached.alive=0;assert(!POSITION());detached.alive=1;
+  assert(POSITION());
+  detached.goal.assignment=detached.positionAssignment=detached.goalGraphReceipt=1;
+  assert(!POSITION()&&ActorMapRestartPosition(&lease,&detached));
+#undef POSITION
  }
  if(!spawned&&!moving){cod1ActorRecord_t fresh=*a;
   fresh.positionAssignment=0;
@@ -596,7 +623,7 @@ def source():
         ("map_update", "ActorMapRecordTracks ActorMapRegisteredLeaf ActorMapLiveRecord"),
         ("map_previous", "ActorMapPrefixFrame"),
         ("map_queued", "ActorMapDisarmedLeaf ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
-        ("map_record", "ActorMapQueuedRebind ActorMapDetachedNode"),
+        ("map_record", "ActorMapQueuedRebind ActorMapDetachedNode ActorMapQueuedPosition"),
         ("map_previous", "ActorMapPreviousOwner ActorMapStageDisarm ActorMapPreviousCommit"),
         ("scripted_controller", "ActorControllerActualCommit"),
         ("map_previous", "ActorMapSequenceExit ActorMapSequencePop"),

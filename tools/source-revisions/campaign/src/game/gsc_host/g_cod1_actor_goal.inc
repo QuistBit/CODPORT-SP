@@ -178,6 +178,7 @@ typedef struct {
     cod1ActorScriptedController_t controller;
 } C1MapGoalOwner;
 static int ActorMapGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
+static int ActorMapPositionCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapFollowCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapNodeGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
@@ -279,7 +280,7 @@ static int ActorMapSetDestination(const GscActorGoalRequest*input,const GscActor
        memcmp(&before,a,sizeof(before))||memcmp(&prior,s,sizeof(prior)))goto done;
     failure=entity?"follow owner changed":"position owner changed";
     if(entity&&!ActorMapLeaderCurrent(&order))goto done;
-    if((entity?ActorMapFollowCapture(l,&live):ActorMapGoalCapture(l,&live))!=mapped||
+    if((entity?ActorMapFollowCapture(l,&live):ActorMapPositionCapture(l,&live))!=mapped||
        memcmp(owner,&live,sizeof(live))||
        G_Cod1PositionGoalGraph(l->entity.epoch)!=graph||
        (follow&&(ActorFollowTarget(s)!=leader||leader->node0044!=anchor||leader->anchorTime!=anchorTime))||
@@ -396,7 +397,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     }
     if(!ActorGoalLease(&q.entity,&lease)||!nodes)return ActorGoalFailure(&q,error,size,"actor lease or node host");
     if(q.positional){
-        mapped=ActorMapGoalCapture(&lease,&owner);
+        mapped=ActorMapPositionCapture(&lease,&owner);
         if(mapped<0)return ActorGoalFailure(&q,error,size,"position controller or animation owner");
         /* 74490 -> 739A0 also runs when the vector is self.origin.
          * Equal coordinates preserve the path but still replace a node

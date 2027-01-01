@@ -656,6 +656,7 @@ typedef struct {int index;} C1AC14Node;
 typedef struct {uint64_t selection;} C1MapGoalOwner;
 static int swapped,replacementFault,orderMode=2;
 #define ActorMapFollowCapture ActorMapGoalCapture
+#define ActorMapPositionCapture ActorMapGoalCapture
 #define ActorClockLease ActorGoalLease
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*o){
  o->selection=replacementFault==9?45:44;
