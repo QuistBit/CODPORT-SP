@@ -21,17 +21,34 @@ static int FactoryRetireEdge(const GscEntityRef *child,const GscEntityRef *paren
  }
  return found;
 }
-/* A dead spawn still occupies a factory slot after state 6 detaches
- * its Sentient. Check the same hidden allocation across both free
- * callbacks, including the stage where its DObj has gone away. */
+/* A forced spawn can reclaim a selected death MAIN before 59510.
+ * Check the last physical visit, not the next clock waiting for scripts.
+ * 59693 switches contents at 500 ms. 59510 runs 750 ms after +2C,
+ * which 595B0 sets one game tick after entry. Neither runs here. */
+static int FactoryRetireDying(const cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ const C1FaceFrame*f=cod1FaceFrames+l->actorIndex;
+ const int tick=f->open?level.previousTime:f->tick;
+ return m->timer28==400&&m->base_entered_ms>=0&&m->base_entered_ms<=INT_MAX-550&&
+    m->timer2c==m->base_entered_ms+50&&m->timer34==m->base_entered_ms+550&&
+    (tick==level.time||tick==level.previousTime)&&tick>=m->base_entered_ms&&
+    tick-m->timer2c<750&&s->defaults.team>=1&&s->defaults.team<=3&&
+    a->nativeData.entity.nativeContents==(tick-m->base_entered_ms<500?
+       COD1_SPATIAL_ACTOR_CONTENTS:CONTENTS_CORPSE);
+}
+/* Check the same hidden allocation across both free callbacks, including
+ * the stage where its DObj has gone away. */
 static int FactoryRetireTopology(const GscEntityRef *ref,const cod1ActorLease_t *l){
  const cod1ActorRecord_t *a;
  if(DeleteTransactionTopology(ref,l))return 1;
  if(!DeleteTransactionShape(ref,l)||!ActorHiddenTopology(l,0,1))return 0;
  a=cod1Actors+l->actorIndex;
- return !a->modelBusy&&!a->modelMethodBusy&&a->spawnCompletion.operation&&
-    a->scriptedController.currentSource==GSC_MAP_DEATH&&a->scriptedController.timer28==401&&
-    ActorMapDeathSource(a)&&a->nativeData.entity.nativeContents==CONTENTS_CORPSE&&
+ if(a->modelBusy||a->modelMethodBusy||!a->spawnCompletion.operation||
+    a->scriptedController.currentSource!=GSC_MAP_DEATH||!ActorMapDeathSource(a))return 0;
+ if(a->scriptedController.timer28==400)return FactoryRetireDying(l);
+ return a->scriptedController.timer28==401&&a->nativeData.entity.nativeContents==CONTENTS_CORPSE&&
     cod1Sentients[l->sentientIndex].defaults.team==4;
 }
 static int FactoryRetireCandidate(const GscEntityRef *ref,cod1ActorLease_t *lease){
@@ -51,6 +68,26 @@ static int FactoryRetireMounted(const cod1ActorLease_t*l){
    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!a->turretMount.claimedNode40&&
    ActorMapTurretStack(a)&&ActorMapMountedPhysical(l);
 }
+/* Until 59510 the original path and enemy may still belong to this
+ * allocation. Their release is part of ActorRetireActor, not admission. */
+static int FactoryRetireDeathOwners(const cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const int count=C1PFShort(p,0x380),total=C1PFShort(p,0x382);
+ const GscEntityRef empty={0};
+ cod1ActorLease_t enemy;
+ if(a->scriptedController.timer28==401)
+    return !count&&!total&&!a->pathGraphReceipt&&ActorRefEqual(&s->enemy,&empty)&&
+       ActorRefEqual(&a->combat.enemy,&empty);
+ if(count<0||count>total||total>32||
+    (count?a->pathGraphReceipt!=a->goalGraphReceipt:(a->pathGraphReceipt||total))||
+    !s->enemyKnown||a->grenadePreparation.busy||
+    !ActorRefEqual(&a->combat.enemy,a->combat.active?&s->enemy:&empty))return 0;
+ if(!s->enemy.epoch)return ActorRefEqual(&s->enemy,&empty);
+ return SentientLeaseForEntity(&s->enemy,&enemy)&&enemy.sentientIndex!=l->sentientIndex&&
+    cod1Sentients[enemy.sentientIndex].nativeAttackers3c;
+}
 /* A native MAIN can be deleted without ever owning a state-9 record.
  * Reuse the live path owner proof, including a pending goal assignment.
  * A cover claim belongs to this allocation until ActorRetireSentient
@@ -69,7 +106,6 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
  const int initial=!a->scriptedController.selectionSerial;
  if(!a->alive){
   const cod1ActorScriptedController_t *m=&a->scriptedController;
-  const unsigned char *p=(const unsigned char*)a->defaults.pathWords;
   /* The delayed delete can wake while the next animation frame is
    * suspended in the scheduler. Only that bucket may release its own
    * unconsumed row. The former goal entity may already have retired. */
@@ -84,9 +120,8 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
         frame->frame-a->mapPath.frame!=1||!G_Cod1GscMapPathPartial(l,frame->identity,frame->frame)):
        (!frame->done||frame->frame!=a->mapPath.frame)))return "death clock";
   if(a->turretMount.mounted||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
-     a->motion.model||a->stationaryGoal||a->pathGraphReceipt||C1PFShort(p,0x380)||
-     s->enemy.epoch||a->combat.enemy.epoch||s->rawGoal.node0040||s->claimGraph||
-     a->turretMount.claimedNode40)return "death owner";
+     a->motion.model||a->stationaryGoal||s->rawGoal.node0040||s->claimGraph||
+     a->turretMount.claimedNode40||!FactoryRetireDeathOwners(l))return "death owner";
  }else if(!initial&&!a->turretMount.mounted){
   const int source=a->scriptedController.currentSource;
   /* A lifetime thread can expire during a state-11 edge. Only the
@@ -213,8 +248,10 @@ static int FactoryRetireAdmit(const GscEntityRef *ref,const cod1ActorLease_t *l,
  }
  else{
   out->transaction=cod1Actors[l->actorIndex].scriptedController.selectionSerial;
-   /* Never accept a route receipt for the subsequent corpse. */
-   out->row=!cod1Actors[l->actorIndex].alive?2*MAX_GENTITIES+2:
+   /* The same selection can survive 59510. Keep both death phases
+    * separate from each other as well as from the live route. */
+   out->row=!cod1Actors[l->actorIndex].alive?
+       2*MAX_GENTITIES+(cod1Actors[l->actorIndex].scriptedController.timer28==400?3:2):
        cod1Actors[l->actorIndex].scriptedAux.link==FRESH_LINK_ATTACHED?
       MAX_GENTITIES+1+cod1EntityLinks[ref->slot].parent.slot:ref->slot;
  }

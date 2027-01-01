@@ -66,11 +66,14 @@ static c1XAnimRow_t row;
 static c1XAnimTree_t tree={6};
 static struct {unsigned order[C1GA_COUNT];} cod1GenericSourceOrder;
 @RECORD@
-typedef struct {int invalid,currentSource,entered,initialized,initTask,force250,resumed4,nativeClass268,timer28;uint64_t actorSerial,selectionSerial,runtime,catalog,lastSelectionFrame;} cod1ActorScriptedController_t;
+typedef struct {int invalid,currentSource,entered,initialized,initTask,force250,resumed4,nativeClass268,timer28;
+ int timer2c,timer34,base_entered_ms;
+ uint64_t actorSerial,selectionSerial,runtime,catalog,lastSelectionFrame;} cod1ActorScriptedController_t;
 typedef struct {
  int alive,pathPlanning,stationaryGoal,modelBusy,modelMethodBusy;
  struct {struct {uint32_t nativeContents;}entity;} nativeData;
- struct {GscEntityRef enemy;} combat;
+ struct {GscEntityRef enemy;int active;} combat;
+ struct {int busy;} grenadePreparation;
  uint64_t pathGraphReceipt,goalGraphReceipt;
  uint64_t serial;
  GscEntityRef owner;
@@ -112,7 +115,7 @@ static C1NormalRecord*cod1NormalRecords[2];
 static cod1ActorRecord_t cod1Actors[2];
 @EQUAL@
 static int G_Cod1EntitySameAllocation(const GscEntityRef *r){return !retired&&(EntityLinkSame(r,&child)||(explicitUnlink&&EntityLinkSame(r,&parent)));}
-enum {CONTENTS_CORPSE=0x4000000};
+enum {CONTENTS_CORPSE=0x4000000,COD1_SPATIAL_ACTOR_CONTENTS=0x4000};
 static int deathSource;
 static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*l){*l=live;return G_Cod1EntitySameAllocation(r);}
 static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*l){
@@ -178,7 +181,8 @@ static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef*r,const cod1Acto
  return retired&&EntityLinkSame(r,&child)&&!memcmp(l,&live,sizeof(live));
 }
 typedef struct {unsigned node;} C1AC14Node;
-typedef struct {uint64_t claimGraph;struct {unsigned node0040;}rawGoal;struct {unsigned team;}defaults;GscEntityRef enemy;}cod1SentientRecord_t;
+typedef struct {uint64_t claimGraph;struct {unsigned node0040;}rawGoal;struct {unsigned team;}defaults;
+ GscEntityRef enemy;int enemyKnown;unsigned nativeAttackers3c;}cod1SentientRecord_t;
 static cod1SentientRecord_t cod1Sentients[2];
 typedef struct {int open,done,tick,count,nextNote;uint64_t identity,frame;
  int suppressed,gameFrame,selected;cod1ActorLease_t lease;int poisoned;}C1FaceFrame;
@@ -216,6 +220,13 @@ static int GscMapReceiverScope(const cod1ActorBankOwner_t*b,GscMapExecutionCerti
 static int retained;
 static int ActorLeaseRecordsValid(const cod1ActorLease_t*l){return retained&&ActorLeaseValid(l);}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return EntityLinkSame(a,b);}
+static const GscEntityRef enemyRef={1,0,9};
+static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*l){
+ if(ActorRefEqual(ref,&child)){*l=live;return 1;}
+ if(!ActorRefEqual(ref,&enemyRef))return 0;
+ *l=(cod1ActorLease_t){*ref,0,67,1-live.sentientIndex};
+ return 1;
+}
 @CLOCK_PARTIAL@
 @CLOCK_STATE@
 @CLOCK_RETIRE@
@@ -888,6 +899,62 @@ int main(void){
    deathSource=1;a->scriptedController.timer28=400;
    a->nativeData.entity.nativeContents=CONTENTS_CORPSE;
    assert(!h->candidate(&child,&l));
+   /* A second forced spawn can take a fallen combat owner before
+    * its death timer detaches the enemy, path or team. */
+   {
+    C1FaceFrame*f=cod1FaceFrames+1;
+    cod1ActorScriptedController_t*m=&a->scriptedController;
+    cod1SentientRecord_t*enemy=cod1Sentients+1-l.sentientIndex;
+    cod1SentientRecord_t before=*s,peer=*enemy;
+    cod1ActorDeleteReceipt_t dying;
+    unsigned char*p=(unsigned char*)a->defaults.pathWords;
+    int previous=level.previousTime,now=level.time;
+    s->enemyKnown=s->defaults.team=1;
+    level.time=109400;level.previousTime=f->tick=109350;
+    m->base_entered_ms=109150;m->timer2c=109200;m->timer34=109700;
+    a->nativeData.entity.nativeContents=COD1_SPATIAL_ACTOR_CONTENTS;
+    a->combat.active=1;a->combat.enemy=s->enemy=enemyRef;
+    enemy->nativeAttackers3c=1;
+    a->pathGraphReceipt=a->goalGraphReceipt;
+    C1PFSetShort(p,0x380,2);C1PFSetShort(p,0x382,4);
+    assert(h->candidate(&child,&l)&&h->admit(&child,&l,&r)&&h->notified(&r));
+    assert(!h->current(&route)&&r.row==2*MAX_GENTITIES+3);
+    STALE(a->nativeData.entity.nativeContents);STALE(m->timer28);STALE(m->timer2c);
+    STALE(m->timer34);STALE(m->base_entered_ms);STALE(f->tick);STALE(f->frame);
+    STALE(m->lastSelectionFrame);STALE(a->pathGraphReceipt);STALE(a->grenadePreparation.busy);
+    STALE(a->turretMount.claimedNode40);STALE(s->rawGoal.node0040);STALE(s->claimGraph);
+    STALE(a->combat.enemy.generation);STALE(s->enemy.slot);STALE(r.lease.serial);STALE(r.row);
+    s->enemyKnown=0;assert(!h->current(&r));s->enemyKnown=1;
+    s->defaults.team=4;assert(!h->candidate(&child,&l));s->defaults.team=1;
+    enemy->nativeAttackers3c=0;assert(!h->current(&r));enemy->nativeAttackers3c=1;
+    a->combat.enemy=s->enemy=child;assert(!h->current(&r));
+    a->combat.enemy=s->enemy=enemyRef;++s->enemy.generation;++a->combat.enemy.generation;
+    assert(!h->current(&r));a->combat.enemy=s->enemy=enemyRef;
+    C1PFSetShort(p,0x380,5);assert(!h->current(&r));C1PFSetShort(p,0x380,2);
+    C1PFSetShort(p,0x382,33);assert(!h->current(&r));C1PFSetShort(p,0x382,4);
+    assert(FactoryRetireQuiesce(&child,&l,current,&r)&&h->current(&r));
+    assert(ActorRefEqual(&s->enemy,&enemyRef)&&ActorRefEqual(&a->combat.enemy,&enemyRef));
+    assert(enemy->nativeAttackers3c==1&&C1PFShort(p,0x380)==2);
+    a->dobj.present=0;
+    assert(FactoryRetireTopology(&child,&l)&&!h->current(&r));
+    a->dobj.present=1;dying=r;
+    a->combat.active=0;a->combat.enemy=s->enemy=(GscEntityRef){0};
+    C1PFSetShort(p,0x380,0);C1PFSetShort(p,0x382,0);a->pathGraphReceipt=0;
+    for(int age=-1;age<=800;age++){
+     level.previousTime=f->tick=m->base_entered_ms+age;
+     level.time=f->tick+50;
+     a->nativeData.entity.nativeContents=COD1_SPATIAL_ACTOR_CONTENTS;
+     assert(h->candidate(&child,&l)==(age>=0&&age<500));
+     a->nativeData.entity.nativeContents=CONTENTS_CORPSE;
+     assert(h->candidate(&child,&l)==(age>=500&&age<800));
+    }
+    m->timer28=401;s->defaults.team=4;
+    assert(h->candidate(&child,&l)&&!h->current(&dying));
+    assert(h->admit(&child,&l,&r)&&h->current(&r));
+    m->timer28=400;s->defaults.team=1;--level.previousTime;--f->tick;
+    assert(h->candidate(&child,&l)&&!h->current(&r));
+    *enemy=peer;*s=before;level.time=now;level.previousTime=f->tick=previous;
+   }
    a->scriptedController.timer28=401;assert(!h->candidate(&child,&l));
    s->defaults.team=4;
    assert(h->candidate(&child,&l)&&!h->current(&route));
@@ -982,6 +1049,19 @@ int main(void){
    STALE(a->scriptedController.timer28);STALE(s->defaults.team);STALE(a->pathGraphReceipt);
    gscMapClockBucket=NULL;assert(!h->current(&r));gscMapClockBucket=w;
    assert(FactoryRetireQuiesce(&child,&l,current,&r)&&h->current(&r));
+   /* An open clock at age 500 still has the previous 450 ms body.
+    * Only the owner of the prepared row can retire it. */
+   a->scriptedController.timer28=400;
+   a->scriptedController.base_entered_ms=250;
+   a->scriptedController.timer2c=300;a->scriptedController.timer34=800;
+   s->defaults.team=2;s->enemyKnown=1;
+   assert(!h->candidate(&child,&l));
+   a->nativeData.entity.nativeContents=COD1_SPATIAL_ACTOR_CONTENTS;
+   assert(h->candidate(&child,&l)&&!h->current(&r));
+   assert(h->admit(&child,&l,&r)&&h->current(&r));
+   STALE(w->owners[1].lease.serial);STALE(f->tick);STALE(f->gameFrame);
+   STALE(q->generation);STALE(f->nextNote);STALE(f->count);STALE(f->suppressed);
+   assert(FactoryRetireQuiesce(&child,&l,current,&r)&&h->current(&r));
    *a=saved;*s=living;deathSource=0;r=route;
    assert(h->current(&r));
   }
@@ -1021,6 +1101,7 @@ int main(void){
  puts("PASS explicit unlink retains world pose and animation across 5 list positions and 160 failures");
  puts("PASS current and later clock rows, drained notes, 190 invalidations, retired actor and reused index");
  puts("PASS 10 routed Actor retirements, stale selections, busy frames, stray links and cover ownership");
+ puts("PASS death retirement before and after Sentient detach, 500/800 ms limits, retained enemy and path, open clocks");
  puts("PASS 10 linked Actor retirements, stale records, parent lists and real release before detach");
  puts("PASS 5 unbound MAIN retirements after real unlink, stale bindings and callback changes");
  puts("PASS 10 attached passengers after POP, parent revision and receipt changes, sibling preservation");
