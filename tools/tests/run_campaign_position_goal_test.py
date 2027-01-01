@@ -210,6 +210,10 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
 #define ActorCustomResumeSelection(o,a) 0
 #define ActorCustomDomain(o,a) (assert(0),0)
 static int currentLink;
+static int currentPeer;
+static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return currentPeer&&a==cod1Actors+l->actorIndex&&l->serial==a->serial&&a->mapPath.contact.serial==8;
+}
 static int EntityLinkScripted(const cod1ActorRecord_t*a){
  return a->scriptedAux.link==FRESH_LINK_UNATTACHED||(a->scriptedAux.link==FRESH_LINK_ATTACHED&&currentLink);
 }
@@ -549,6 +553,33 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  if(pathMove){
   BAD_PUSH(a.pathGraphReceipt);C1PFSetShort(path,0x382,3);
   assert(!ActorControllerRecordDomain(&op,&a));C1PFSetShort(path,0x382,4);
+ }
+ if(source==1&&base==4&&!direct){
+  cod1ActorRecord_t live=*cod1Actors,passenger=a;
+  cod1ActorActualState_t entered=actual;
+  cod1ActorCriticalState_t pending=queue;
+  int link=currentLink;
+  a.scriptedAux.link=FRESH_LINK_ATTACHED;a.mapPath.contact.serial=8;
+  currentLink=1;before=*cod1Actors=a;
+  assert(!ActorControllerRecordDomain(&op,&a));
+  currentPeer=1;assert(ActorControllerRecordDomain(&op,&a));
+  currentLink=0;assert(!ActorControllerRecordDomain(&op,&a));currentLink=1;
+  BAD_PUSH(before.mapPath.contact.serial);BAD_PUSH(a.mapPath.contact.serial);
+  BAD_PUSH(cod1Actors->mapPath.contact.serial);BAD_PUSH(cod1Actors->mapPath.category);
+  BAD_PUSH(cod1Actors->pathGraphReceipt);BAD_PUSH(cod1Actors->scriptedController.selectionSerial);
+  BAD_PUSH(cod1Actors->mapPath.frame);BAD_PUSH(op.q.step.frame_generation);
+  assert(ActorControllerScriptStart(&op,&entered,&pending)&&entered.top==1&&entered.stack[1]==9);
+  assert(!a.mapPath.source&&!a.mapPath.frame&&a.mapPath.contact.serial==8);
+  a.turretMount.currentTop=1;a.turretMount.currentStack[1]=9;a.critical.command_count=0;
+  m->force250=0;
+  assert(!ActorControllerRecordDomain(&op,&a));
+  before=*cod1Actors=a;
+  assert(ActorControllerRecordDomain(&op,&a));
+  BAD_PUSH(cod1Actors->mapPath.frame);BAD_PUSH(cod1Actors->mapPath.source);
+  BAD_PUSH(cod1Actors->mapPath.push.selection);BAD_PUSH(cod1Actors->mapPath.push.registration);
+  BAD_PUSH(a.mapPath.contact.serial);BAD_PUSH(cod1Actors->mapPath.contact.serial);
+  a.mapPath.contact.serial=0;assert(!ActorControllerRecordDomain(&op,&a));
+  currentPeer=0;currentLink=link;*cod1Actors=live;before=a=passenger;
  }
  assert(!memcmp(&before,&a,sizeof(a)));
  assert(ActorControllerScriptStart(&op,&actual,&queue));

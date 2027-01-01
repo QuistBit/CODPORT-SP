@@ -812,7 +812,7 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
         m->currentSource<=GSC_MAP_COVER_LAST))||
     !ActorControllerMobileBase(a)||!ActorMapScriptedBase(l,a)||
     a->stationaryGoal||a->pathPlanning||a->motion.busy||a->motion.model||
-    a->mapPath.contact.serial||!!cod1ActorGoalBusy!=writing||!a->goal.assignment||!a->goalGraphReceipt||
+    !!cod1ActorGoalBusy!=writing||!a->goal.assignment||!a->goalGraphReceipt||
     (writing&&(before||cod1ActorGoalCancelled||!ActorMapTravelPushNode(a,frame,0)))||
     (before&&(a->goalGraphReceipt!=before->goalGraphReceipt||
       a->initialGoalAssignment!=before->initialGoalAssignment||
@@ -823,6 +823,24 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
        (a->turretMount.currentStack[0]==1&&!ActorMapCoverFiring(a))):
       (a->scriptedAux.admitted!=1||a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||
        a->critical.stack[1]!=9)))return 0;
+ /* A stopped passenger can still touch its neighbour when the script
+  * queues a dismount. The physical contact survives route retirement
+  * in ENTER 9. Check the live actor and both SELECT images. 4E187
+  * owns separation and the reciprocal reference on the other actor. */
+ if(a->mapPath.contact.serial||(before&&before->mapPath.contact.serial)){
+  const cod1ActorRecord_t*live=cod1Actors+l->actorIndex;
+  if(!before||writing||m->currentSource!=1||m->lastSelectionFrame!=frame-1||
+     a->turretMount.currentStack[0]!=4||a->pathGraphReceipt||
+     live->scriptedController.selectionSerial!=m->selectionSerial||live->pathGraphReceipt||
+     (a->mapPath.push.selection?
+       (live->mapPath.frame||live->mapPath.goal||live->mapPath.source||
+        memcmp(&a->mapPath.push,&live->mapPath.push,sizeof(a->mapPath.push))):
+       (live->mapPath.source!=1||live->mapPath.frame!=m->lastSelectionFrame||
+        live->mapPath.push.selection||!ActorMapSelectedPath(live)))||
+     memcmp(&before->mapPath.contact,&a->mapPath.contact,sizeof(a->mapPath.contact))||
+     memcmp(&live->mapPath.contact,&a->mapPath.contact,sizeof(a->mapPath.contact))||
+     !ActorMapContactHeld(l,live))return 0;
+ }
  r=cod1GenericActors+l->actorIndex;
  if(!r->notify||r->notify->ownerIdentity!=tree||r->notify->serial==UINT64_MAX||
     r->runtime!=m->runtime||r->catalog!=m->catalog||memcmp(&r->lease,l,sizeof(*l)))return 0;
