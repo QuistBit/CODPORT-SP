@@ -318,6 +318,14 @@ static int ActorBulletAlly(const cod1ActorLease_t*l,const cod1LocationPart_t*hit
   hit->bone<a->dobj.summary.boneCount;
 }
 
+/* Actors can finish firing or striking during the changelevel fade.
+ * The player still blocks the ray, but G_Damage suppresses damage
+ * while reloading. A camera freeze alone does not grant this path. */
+static int ActorPlayerFadeContact(const gentity_t*t){
+ return t==g_entities&&t->r.linked&&t->health>0&&t->client&&
+    t->client->ps.pm_type==PM_FREEZE&&
+    (g_reloading.integer&(RELOAD_NEXTMAP_WAITING|RELOAD_ENDGAME));
+}
 static int ActorBulletPlayerCurrent(const C1ActorBulletContact*v){
  const gentity_t*t;
  cod1ActorLease_t l;int team;
@@ -327,6 +335,7 @@ static int ActorBulletPlayerCurrent(const C1ActorBulletContact*v){
    !memcmp(&l,&v->player,sizeof(l))&&t->client==v->client&&t->takedamage&&
    t->health==v->health&&t->flags==v->flags&&t->client->damage_blood==v->blood&&
    !t->client->noclip&&g_knockback.value==v->knockback&&
+   (v->before.pm_type!=PM_FREEZE||ActorPlayerFadeContact(t))&&
    !memcmp(&t->client->ps,&v->before,sizeof(v->before));
 }
 
@@ -359,7 +368,7 @@ static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
 /* Client contact and GAME 18800 are shared by bullets and melee.
  * Width filtering, friendly pass-through and penetration belong only
  * to the bullet path. The melee segment ends on the first contact. */
-static int ActorPlayerContactCapture(uint64_t epoch,C1ActorBulletContact*v,int slot){
+static int ActorPlayerContactRead(uint64_t epoch,C1ActorBulletContact*v,int slot,int ray){
   gentity_t*t;
   GscEntityRef ref;
   if(slot!=0||!epoch||v->player.serial)return 0;
@@ -367,13 +376,17 @@ static int ActorPlayerContactCapture(uint64_t epoch,C1ActorBulletContact*v,int s
   if(!t->client||!t->takedamage||!G_Cod1EntityCapture(t,&ref)||
      !TurretShotSentient(&ref,&v->player,&v->team)||v->player.kind!=COD1_ACTOR_LEASE_PLAYER||
      !v->player.serial||ref.epoch!=epoch||t->client->noclip||
-     t->client->ps.pm_type!=PM_NORMAL||t->client->ps.persistant[PERS_HWEAPON_USE])return 0;
+     (t->client->ps.pm_type!=PM_NORMAL&&(!ray||!ActorPlayerFadeContact(t)))||
+     t->client->ps.persistant[PERS_HWEAPON_USE])return 0;
   v->client=t->client;v->before=t->client->ps;v->blood=t->client->damage_blood;
   v->health=t->health;v->flags=t->flags;v->knockback=g_knockback.value;
   return 1;
 }
+static int ActorPlayerContactCapture(uint64_t epoch,C1ActorBulletContact*v,int slot){
+ return ActorPlayerContactRead(epoch,v,slot,0);
+}
 static int ActorPlayerContactBegin(C1ALCall*c,C1ActorBulletContact*v,int slot){
- return c->mapEye&&ActorPlayerContactCapture(c->entity.epoch,v,slot);
+ return c->mapEye&&ActorPlayerContactRead(c->entity.epoch,v,slot,1);
 }
 static int ActorPlayerImpactDamage(C1ActorBulletContact*v,const float dir[3],int damage,int noImpulse){
    int stance;
@@ -386,6 +399,10 @@ static int ActorPlayerImpactDamage(C1ActorBulletContact*v,const float dir[3],int
 }
 
 static int ActorPlayerContactDamage(C1ActorBulletContact*v,const float dir[3],int damage){
+ if(v->before.pm_type==PM_FREEZE){
+  v->after.remaining=v->health;
+  return !v->damage&&ActorBulletPlayerCurrent(v);
+ }
  return ActorPlayerImpactDamage(v,dir,damage,0);
 }
 
@@ -558,7 +575,7 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
    }
   }else{
    *stage=3;
-   if(!c->mapEye||!ActorPlayerContactCapture(c->entity.epoch,v,trace->entityNum))return 0;
+    if(!c->mapEye||!ActorPlayerContactRead(c->entity.epoch,v,trace->entityNum,1))return 0;
    for(unsigned i=0;i<3;i++)offset[i]=(float)((double)trace->endpos[i]-v->before.origin[i]);
    inside=C1AB14_PlayerWidth(dir,offset,&width);
    if(inside<0)return 0;

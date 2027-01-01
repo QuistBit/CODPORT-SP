@@ -251,6 +251,7 @@ static int ActorMeleeImpact(C1ALCall*c,const C1ActorAction*s,cod1LocationTraceRe
         if(!ActorPlayerContactBegin(c,&v,tr->entityNum)||!ActorMeleeBase(s,&damage))return 0;
         damage+=(int)(C1TB_Draw(&seed)%5u);
         if(!ActorPlayerContactDamage(&v,dir,damage))return 0;
+        damage=v.damage;
     }
     e=TurretShotAllocate(tr->endpos,&event);
     if(!e||!G_Cod1EntitySameAllocation(&event)||previous!=cod1TurretShotRandom.crt||

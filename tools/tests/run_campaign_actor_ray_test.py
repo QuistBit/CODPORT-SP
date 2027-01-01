@@ -32,6 +32,8 @@ gentity_t g_entities[MAX_GENTITIES];
 #include "bg_cod1_stance.h"
 #include "bg_cod1_turret_shot.h"
 vmCvar_t g_knockback;
+vmCvar_t g_reloading;
+static int loseFade;
 static gclient_t client;
 typedef struct { int kind,serial,actorIndex,sentientIndex; GscEntityRef entity; } cod1ActorLease_t;
 typedef struct { int mapEye,now; GscEntityRef entity; int(*current)(void*); void*ctx;
@@ -506,6 +508,7 @@ static gentity_t*TurretShotAllocate(const float*end,GscEntityRef*out){
  if(mode==14)client.ps.velocity[0]++;
  if(mode==114)valid=0;
  if(mode==74)g_entities[70].r.linkcount++;
+ if(loseFade)g_reloading.integer=0;
  return &g_entities[73];
 }
 static void TurretShotDrop(const GscEntityRef*ref){++drops;}
@@ -711,6 +714,28 @@ static void strikes(void){
    assert(out.kind==GSC_ACTOR_LOOK_RESULT_VOID);
   }
  }
+ for(i=0;i<11;i++){
+  C1ALCall c={0};C1ActorAction s={0};GscActorLookReply out={0};
+  gentity_t*t=g_entities;
+  memset(t,0,sizeof(*t));memset(&client,0,sizeof(client));
+  t->client=&client;t->health=i==7?0:1;t->takedamage=qtrue;
+  t->r.linked=i!=5;client.ps.pm_type=i==6?PM_DEAD:PM_FREEZE;
+  client.ps.persistant[PERS_HWEAPON_USE]=i==8;
+  client.noclip=i==9;
+  mode=i==1?27:0;player.serial=1;
+  g_reloading.integer=i==2?RELOAD_ENDGAME:i==3?0:i==4?RELOAD_FAILED:RELOAD_NEXTMAP_WAITING;
+  c.entity.slot=72;c.entity.generation=2;c.entity.epoch=5;c.mapEye=2;
+  s.asset=12;s.definition=19;s.eye.origin[0]=5;s.forward[0]=1;
+  loseFade=i==10;calls=links=drops=prepared=died=areas=events=0;fence=1;
+  cod1TurretShotRandom.crt=12345;baseDamage=150;
+  out.kind=GSC_ACTOR_LOOK_RESULT_VOID;
+  assert(ActorActionWorld(&c,&s,&out)==(i<3)&&calls==1);
+  assert(links==(i<3)&&events==(i<3||i==10)&&drops==(i==10));
+  assert(!prepared&&!died&&t->health==(i==7?0:1)&&!client.ps.pm_time&&!client.ps.velocity[0]);
+  assert(!client.damage_blood&&out.kind==GSC_ACTOR_LOOK_RESULT_VOID);
+  assert((cod1TurretShotRandom.crt!=12345)==(i<3));
+ }
+ g_reloading.integer=loseFade=0;memset(&client,0,sizeof(client));
  for(areaFault=1;areaFault<=18;areaFault++){
   C1ALCall c={0};
   C1ActorAction s={0};
@@ -862,6 +887,22 @@ int main(void){
     if(through)assert(incident[1]==(strike?62:125)&&trace.entityNum==ENTITYNUM_WORLD);
     else assert(trace.entityNum==0&&trace.startsolid&&trace.endpos[0]==10);
     g_entities[0].health--;assert(!ActorBulletContactCurrent(&v));g_entities[0].health++;
+     if(mode==80){
+      C1ActorBulletContact frozen={0},ordinary={0};
+      g_reloading.integer=RELOAD_NEXTMAP_WAITING;
+      client.ps.pm_type=PM_FREEZE;g_entities[0].r.linked=qtrue;calls=segments=0;
+      assert(!ActorPlayerContactCapture(c.entity.epoch,&ordinary,0));
+      C1B14TraceRequest(&q,rayOwner,rifle,start,end);
+      C1ActorRay ray={c.entity,c.lease,1,mountedFence,&rayOwner,
+          {c.entity,c.now,NULL,mountedFence,&rayOwner,&pathSeed,C1TB_Draw}};
+      if(rayOwner==72)assert(ActorBulletTrace(&c,&frozen,&q,&trace,dir,1,rifle,125,&stage,&pathSeed));
+      else assert(ActorBulletRay(&ray,&frozen,&q,&trace,dir,1,rifle,125,&stage));
+      assert(frozen.player.serial&&!frozen.damage&&frozen.after.remaining==600&&calls==1+rifle);
+      assert(ActorBulletContactCurrent(&frozen)&&!ActorPlayerImpactApply(&frozen));
+      assert(!rifle||incident[1]==62);
+      g_reloading.integer=0;assert(!ActorBulletContactCurrent(&frozen));
+      client.ps.pm_type=PM_NORMAL;g_entities[0].r.linked=qfalse;
+     }
    }else assert(!ok&&stage==2&&calls==1&&!segments&&!v.player.serial&&!v.damage);
    continue;
   }

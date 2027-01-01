@@ -35,6 +35,7 @@ typedef struct { unsigned serial; GscEntityRef entity; int kind; } cod1ActorLeas
 #define COD1_ACTOR_LEASE_PLAYER 1
 static int current=1,same=1,lifetime=1,campaign=1,leaseOK=1;
 static vmCvar_t knock;
+vmCvar_t g_reloading;
 #define g_knockback knock
 #define G_Cod1GscTestCombatCurrent(q) (current)
 #define G_Cod1EntitySameAllocation(q) (same)
@@ -438,7 +439,7 @@ def main():
     gun_def = finish[finish.index("typedef struct { GscEntityRef gun; int stop;"):finish.index("} C1GunPain;")+len("} C1GunPain;")]
     code = CHECK.replace("@CONTACT@", gun_def+"\n"+types+"\n"+source[a:source.index("} C1ActorBulletContact;", a) + len("} C1ActorBulletContact;")])
     funcs = []
-    for name in ("ActorPlayerContactCapture", "ActorPlayerImpactDamage"):
+    for name in ("ActorPlayerFadeContact", "ActorPlayerContactRead", "ActorPlayerContactCapture", "ActorPlayerImpactDamage"):
         at = source.index("static int " + name + "(")
         funcs.append(source[at:source.index("\n}", at)+2])
     code = code.replace("@DAMAGE@", "\n".join(funcs))
