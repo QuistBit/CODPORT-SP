@@ -136,7 +136,7 @@ struct C1ActorMapCommand {
  cod1ActorBankOwner_t bank;cod1ActorLease_t lease;GscActorCatalogView view;
  C1MapClipRead clips[6];
  uint64_t generation,revision,pose,peer,look,loco,face,scripted;
- uint64_t rootTask;
+ uint64_t rootTask,rootStep;
  uintptr_t slots;
  int now;
  const C1ActorPoseRead*triggerPose;

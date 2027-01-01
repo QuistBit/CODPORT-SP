@@ -1340,11 +1340,19 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*c=&a->scriptedController;
  const uint64_t dispatch=ActorMapPathDispatch(m);
- const int rootKnob=m->q&&!m->lookNodes&&a->alive&&
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const int root=m->q&&!m->lookNodes&&a->alive&&
     m->q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&!m->q->animation[1].ordinal&&
-    dispatch&&dispatch>=a->mapPath.frame&&dispatch-a->mapPath.frame<=1&&
-    cod1FaceFrames[i].done&&!cod1FaceFrames[i].open&&
-    ActorGenericBinding(m->q->animation+1,m->view.instance);
+    dispatch&&dispatch>=a->mapPath.frame&&dispatch-a->mapPath.frame<=1;
+ /* A spawn task can wake during STEP on its first search pose. The
+  * dispatch above checks the open bucket and its exact Actor. Pin
+  * that frame so a later closed clock cannot complete the edit. */
+ const uint64_t step=root&&!m->triggerPose&&!f->done&&f->open==1&&!f->suppressed&&
+    dispatch==a->mapPath.frame+1&&c->selectionSerial==1&&c->currentSource==GSC_MAP_REACQUIRE&&
+    !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
+    ActorMapCombatRoot(a)&&ActorMapTriggerPathEdit(m,cod1GenericActors+i)?dispatch:0;
+ const int rootKnob=step||(root&&f->done&&!f->open&&
+    ActorGenericBinding(m->q->animation+1,m->view.instance));
  const char*reason;
  if(!dispatch)reason="clock";
  else if(!(a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
@@ -1367,15 +1375,17 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  else if(!a->mapPath.goal||a->goal.assignment<a->mapPath.goal||
          !ActorMapRouteGoal(&m->lease,a))reason="goal";
  else if(cod1LocoResources.epoch!=cod1EntityEpoch||cod1LocoResources.busy)reason="resources";
- /* A spawn thread can resume on either side of the first clock step
-  * after MAIN selects a body. Its root knob edits a closed tree and has
-  * its own instruction receipt. Pin that task across current(). */
+ /* A root knob has its own instruction receipt. Keep the same side
+  * task and clock domain across current(). */
  else if(m->rootTask){
-  if(take&&rootKnob&&MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,1)==m->rootTask)return 1;
+  if(take&&rootKnob&&m->rootStep==step&&
+     MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,1)==m->rootTask)return 1;
   reason="side task";
  }
  else if(!take&&rootKnob&&
-    (m->rootTask=MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,0)))return 1;
+    (m->rootTask=MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,0))){
+  m->rootStep=step;return 1;
+ }
  else if(m->lookNodes?
     MapSessionPathAim(m->lookNodes,m->current,m->ctx,c->actorSerial,c->selectionSerial,dispatch,c->currentSource,take,a->mapPath.frame):
     MapSessionPathCommand(m->q,m->current,m->ctx,c->actorSerial,c->selectionSerial,dispatch,c->currentSource,take,a->mapPath.frame))return 1;

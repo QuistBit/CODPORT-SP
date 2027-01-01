@@ -79,7 +79,7 @@ typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoal
 static int valid=1,bound=1,unrouted=1,ordinary=1,cod1ActorGoalBusy,cod1NormalRecords[1];
 typedef struct {uint64_t selection,aux;} C1MapQueued;
 static struct {struct {C1MapQueued queued;} projection[1];} cod1MapTrees;
-typedef struct {uint64_t identity;int count,nextNote,tick;uint64_t frame;int done,open;} C1FaceFrame;
+typedef struct {uint64_t identity;int count,nextNote,tick;uint64_t frame;int done,open,suppressed;} C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[1];
 static cod1SentientRecord_t cod1Sentients[1];
 enum { FRESH_AUX_EMPTY=0,FRESH_AUX_OWNED=1,FRESH_LINK_UNATTACHED=0,FRESH_LINK_ATTACHED=2,FRESH_PREFIX_UNUSED=0,FRESH_PREFIX_QUEUE_COMMITTED=1,COD1_ACTOR_CAPACITY=1 };
@@ -261,7 +261,9 @@ static int pendingCombat;
 enum {GSC_ACTOR_ANIMATION_KNOB_ALL=7};
 typedef struct {int method;struct {unsigned ordinal;}animation[2];} TestCommand;
 typedef struct {cod1ActorLease_t lease;struct {uint64_t epoch,program;} bank;
- const TestCommand*q;int lookNodes;uint64_t frame,rootTask;} C1ActorMapCommand;
+ const TestCommand*q;int lookNodes;uint64_t frame,rootTask,rootStep;const void*triggerPose;} C1ActorMapCommand;
+#define ActorMapTriggerPathEdit(...) (abort(),0)
+#define ActorMapCombatRoot(...) (abort(),0)
 #define ActorGenericBinding(...) (abort(),0)
 #define MapSessionSideTask(...) (abort(),0)
 static uint64_t cod1EntityEpoch;
@@ -285,6 +287,8 @@ static int test_path_session(const TestCommand*q,uint64_t serial,uint64_t select
 static const char*rejectedClaim;
 #define G_Printf(format,id,time,reason,...) ((void)(rejectedClaim=(reason)))
 @COMMAND@
+#undef ActorMapTriggerPathEdit
+#undef ActorMapCombatRoot
 #undef G_Printf
 static int cod1EntityActive=1,cod1EntityReady=1,lookValid=1;
 static int ActorGoalLease(const GscEntityRef*ref,cod1ActorLease_t*l){

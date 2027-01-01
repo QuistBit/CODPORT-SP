@@ -27,10 +27,11 @@ typedef struct {cod1ActorLease_t lease;int tick,used,detachedMG;uint64_t revisio
  Notes*notify;int *nodes,*names;} C1GARecord;
 #include "gsc_host/g_cod1_actor_pose_read.h"
 typedef struct {int selected,done,open,count,nextNote,poisoned,scripted,tick,gameFrame;
- uint64_t frame,identity,runtime,catalog;cod1ActorLease_t lease;} C1FaceFrame;
+ uint64_t frame,identity,runtime,catalog;cod1ActorLease_t lease;int suppressed;} C1FaceFrame;
 typedef struct {int entered,invalid,currentSource,resumed4;uint64_t actorSerial,selectionSerial,lastSelectionFrame;} cod1ActorScriptedController_t;
 enum { FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0 };
-typedef struct {int alive;struct{int mounted;}turretMount;
+typedef struct {int alive;struct{int mounted,currentTop;}turretMount;
+ struct{int top,command_count;}critical;
  struct{int busy;}motion;struct{int record,link;}scriptedAux;
  struct{uint64_t frame,goal;int source;}mapPath;cod1ActorScriptedController_t scriptedController;
  struct{uint64_t assignment;}goal;} cod1ActorRecord_t;
@@ -38,7 +39,7 @@ typedef struct {uint64_t identity;struct{unsigned live,revision;}tree;} C1ActorX
 typedef struct {cod1ActorLease_t lease;const C1ActorPoseRead*triggerPose;
  const GscActorAnimationRequest*q;const GscActorLookRequest*lookNodes;
  int(*current)(void*);void*ctx;int now;struct{uint64_t epoch,program;}bank;
- struct{uint64_t instance,space;}view;uint64_t rootTask;} C1ActorMapCommand;
+ struct{uint64_t instance,space;}view;uint64_t rootTask,rootStep;} C1ActorMapCommand;
 static cod1ActorRecord_t cod1Actors[1];
 static C1GARecord cod1GenericActors[1];
 static C1ActorXAnim cod1ActorXAnim[1];
@@ -76,7 +77,14 @@ static int ActorMapCommandOwned(C1ActorMapCommand*m,const GscActorAnimationReque
 #define ActorMapTriggerFaceEdit(m,r) 0
 #define ActorMapTriggerInterrupt(m) 0
 #define ActorMapSuppressedDeath(a,f) 0
-#define G_Cod1GscMapPathPartial(l,id,f) 0
+static int partial,searchCurrent;
+static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t id,uint64_t frame){
+ return partial&&ActorLeaseValid(l)&&id==19&&frame==611;
+}
+static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
+ return searchCurrent&&a==cod1Actors&&a->mapPath.source==GSC_MAP_REACQUIRE&&
+     a->mapPath.goal==a->goal.assignment;
+}
 static struct {unsigned children;}cod1GenericDefinitions[C1GA_COUNT]={{1}};
 static struct {char name[64];unsigned flags;}cod1GenericNames[C1GA_COUNT];
 @review@
@@ -188,7 +196,7 @@ static void setup(unsigned method){
  cod1Actors->mapPath.source=GSC_MAP_COMBAT;
  cod1Actors->scriptedController=(cod1ActorScriptedController_t){1,0,GSC_MAP_COMBAT,0,23,8,610};
  settled=available=bound=receipt=vm=1;
- checked=edits=commits=mutation=0;
+ checked=edits=commits=mutation=partial=searchCurrent=0;
 }
 static int attempt(int active){
  TestCall t={lease,&cmd,&call.q};
@@ -289,10 +297,78 @@ static void root_knob(void){
  side=0;
  puts("PASS explicit root knob before and after STEP, side-task and MAIN leases, 34 refusals");
 }
+/* The independent base-pose task wakes while STEP is still advancing
+ * the first search selection. Its one-shot instruction must stay bound
+ * to the same partial face clock until the final review. */
+static void partial_root_knob(void){
+ int denied=0;
+ for(int finish=0;finish<2;++finish)for(int k=0;k<=(finish?26:23);++k){
+  C1MapSetReview review={0};
+  setup(GSC_ACTOR_ANIMATION_KNOB_ALL);
+  side=931;partial=searchCurrent=1;
+  cod1ActorRecord_t*a=cod1Actors;
+  C1FaceFrame*f=cod1FaceFrames;
+  a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_REACQUIRE;
+  a->scriptedController.selectionSerial=1;
+  a->mapPath.goal=a->goal.assignment=1;
+  cod1GenericActors->tick=f->tick=level.time;
+  f->frame=611;f->gameFrame=level.framenum;f->done=0;f->open=1;
+  call.q.animation[0].ordinal=9;
+  GscAnimationLengthRequest*root=call.q.animation+1;
+  root->runtime_identity=cmd.view.instance;
+  memcpy(root->tree,"generic_human",sizeof("generic_human"));memcpy(root->name,"root",sizeof("root"));
+  root->flags=GSC_ANIMATION_NODE_BRANCH|GSC_ANIMATION_NODE_IMPLICIT_ROOT;
+  original=call.q;
+  if(finish||!k){
+   assert(ActorMapReviewOwner(&cmd,&review,0)&&ActorMapPathCommandCurrent(&cmd,0));
+   assert(cmd.rootTask==side&&!call.initialSetTaken&&!checked);
+  }
+  switch(k){
+   case 1:partial=0;break;
+   case 2:++f->identity;break;
+   case 3:++f->frame;break;
+   case 4:++f->tick;break;
+   case 5:++f->gameFrame;break;
+   case 6:f->count=1;break;
+   case 7:f->nextNote=1;break;
+   case 8:f->suppressed=1;break;
+   case 9:f->open=0;break;
+   case 10:++a->scriptedController.selectionSerial;break;
+   case 11:a->scriptedController.lastSelectionFrame=a->mapPath.frame=609;break;
+   case 12:a->turretMount.currentTop=1;break;
+   case 13:a->critical.top=1;break;
+   case 14:a->critical.command_count=1;break;
+   case 15:++a->goal.assignment;break;
+   case 16:searchCurrent=0;break;
+   case 17:notes.pending[9]=1;break;
+   case 18:notes.pendingTick[9]=1;break;
+   case 19:memset(root,0,sizeof(*root));original=call.q;break;
+   case 20:side=0;break;
+   case 21:call.checking=1;break;
+   case 22:a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_COMBAT;break;
+   case 23:a->alive=0;break;
+   case 24:f->open=0;f->done=1;break;
+   case 25:++side;break;
+   case 26:++cmd.rootStep;break;
+  }
+  if(!k){
+   assert(ActorMapReviewOwner(&cmd,&review,1)&&ActorMapPathCommandCurrent(&cmd,1));
+   assert(call.initialSetTaken&&!checked&&!ActorMapPathCommandCurrent(&cmd,1));
+   assert(f->open&&!f->done&&f->frame==611&&a->mapPath.frame==610);
+  }else{
+   assert(!ActorMapPathCommandCurrent(&cmd,finish)&&!checked);
+   assert(finish||!cmd.rootTask);++denied;
+  }
+ }
+ side=0;
+ assert(denied==49);
+ puts("PASS root knob on the first partial search STEP and 49 stale owners or callbacks");
+}
 int main(void){
  int n,active,method;
  C1ActorPoseRead alien={0};
  root_knob();
+ partial_root_knob();
  assert(GSC_ACTOR_ANIMATION_PRONE_NODES==3&&GSC_ACTOR_ANIMATION_ENTER_PRONE==4);
  assert(GSC_ACTOR_ANIMATION_EXIT_PRONE==5&&GSC_ACTOR_ANIMATION_UPDATE_PRONE==9);
  setup(5);
