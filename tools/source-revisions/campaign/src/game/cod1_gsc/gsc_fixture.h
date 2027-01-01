@@ -3130,7 +3130,10 @@ void gsc_program_script_function_handles(const GscProgram *,const char *,const c
 #ifndef GSC_BULLET_TRACE_TYPES
 #define GSC_BULLET_TRACE_TYPES
 enum {GSC_EXPR_TARGET_BULLET_TRACE_NATIVE=1004};
-typedef struct {uint64_t program;int now_ms,actors;float start[3],end[3];} GscBulletTraceRequest;
+typedef struct {
+ uint64_t program;int now_ms,actors;float start[3],end[3];
+ GscEntityRef exclude; /* All zero for undefined. Never pass a bare slot. */
+} GscBulletTraceRequest;
 /* World/miss scope. Entity identities require a separate live-value contract.
  * surface0..22 native material table,23 miss/none; entity_kind0 none,1 world. */
 typedef struct {float fraction,position[3],normal[3];unsigned surface,entity_kind;} GscBulletTraceReply;

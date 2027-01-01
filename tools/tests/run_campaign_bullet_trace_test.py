@@ -1,0 +1,181 @@
+"""Trace from two real campaign VM modes through Session to GAME's spatial adapter."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+from run_campaign_vehicle_event_test import ROOT, CAMPAIGN, stage
+
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <math.h>
+#include "g_local.h"
+#include "gsc_fixture.h"
+#include "gsc_session.h"
+#include "bg_cod1_vehicle14.h"
+
+void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
+level_locals_t level;
+static GscSession *gscTestSession;
+static uint64_t gscTestMapEpoch=41;
+static const GscEntityRef owner={41,420,15};
+static int fault,queries,writes,validVM,physical;
+static int cert(uint64_t n){return n==41;}
+static uint64_t G_Cod1EntityMapEpoch(void){return 41;}
+static int GscVehicleMapCurrent(uint64_t epoch){return epoch==41;}
+static int GscMapLengthPrivate(const void*p,size_t n){return 0;}
+static void GscTestError(char*error,size_t n,const char*message){
+ if(error&&n)snprintf(error,n,"%s",message);
+}
+int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+ return physical&&!memcmp(r,&owner,sizeof(owner));
+}
+#include "gsc_host/g_cod1_bullet_trace.inc"
+int trap_Cod1SpatialPointTrace(const cod1SpatialTraceQuery_t*q,trace_t*out){
+ int world=fault==2;
+ assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
+ assert(q->start[0]==1&&q->start[1]==2&&q->start[2]==3);
+ assert(q->end[0]==7&&q->end[1]==2&&q->end[2]==3);
+ assert(q->passEntity[0]==(fault==1?ENTITYNUM_NONE:420)&&q->passEntity[1]==ENTITYNUM_NONE);
+ assert(q->contentsMask==(world?0x0280e031u:0x00802031u));
+ ++queries;
+ memset(out,0,sizeof(*out));
+ out->entityNum=world?ENTITYNUM_WORLD:ENTITYNUM_NONE;
+ out->fraction=world?.5f:1;
+ memcpy(out->endpos,q->end,12);
+ if(world){out->endpos[0]=4;out->plane.normal[0]=-1;CI_TraceSurface(out,13u<<20);}
+ switch(fault){
+  case 5:validVM=0;break;
+  case 7:physical=0;break;
+  case 8:gscTestMapEpoch++;break;
+  case 9:GscBulletTraceReset();break;
+  case 10:((cod1SpatialTraceQuery_t*)q)->passEntity[0]=ENTITYNUM_NONE;break;
+  case 11:out->entityNum=420;break;
+  case 12:return 0;
+  case 13:level.time++;break;
+ }
+ return COD1_SPATIAL_OK;
+}
+static int lookup(void*u,const char*name,const char*field,GscEntityRef*r,int*found,char*m,size_t n){
+ assert(!strcmp(name,"originator")&&!strcmp(field,"targetname"));
+ *r=owner;*found=1;return 1;
+}
+static int entity_write(void*u,const GscEntityRef*r,const float*p,char*m,size_t n){
+ assert(validVM&&!memcmp(r,&owner,sizeof(owner)));
+ assert(p[0]==(fault==2?4:7)&&p[1]==2&&p[2]==3);
+ ++writes;return 1;
+}
+static int valid(void*u,const GscEntityRef*e){return validVM&&!memcmp(e,&owner,sizeof(owner));}
+static int player(void*u,const GscPlayerNativeRequest*q,GscPlayerNativeResult*r,char*err,size_t n,int(*f)(void*),void*c){abort();return 0;}
+static int gate(void*u,uint64_t id,int t,int kind,int phase,int*on,char*e,size_t n){*on=0;return 1;}
+static int emit(void*u,uint64_t id,int t,const GscConsoleEvent*v,char*e,size_t n){abort();return 0;}
+static int fog(void*u,uint64_t id,int now,const GscFogEvent*e){abort();return 0;}
+static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n){
+ static char text[640];
+ const char *args="(1,2,3),(7,2,3),false,self";
+ if(strcmp(path,"maps/probe.gsc"))return 0;
+ switch(fault){
+  case 1:args="(1,2,3),(7,2,3),0,undefined";break;
+  case 2:args="(1,2,3),(7,2,3),true,self";break;
+  case 3:args="(1,2,3),(7,2,3),1,420";break;
+  case 4:args="(1,2,3),(7,2,3),0,invalid";break;
+  case 14:args="(1,2,3),(7,2,3),invalid,self";break;
+  case 15:args="invalid,(7,2,3),0,self";break;
+  case 16:args="(1,2,3),invalid,0,self";break;
+  case 17:args="(1,2,3),(7,2,3),0";break;
+ }
+ snprintf(text,sizeof(text),
+  "main(){e=getent(\"originator\",\"targetname\");e sample();}"
+  "sample(){invalid=\"invalid\";result=bulletTrace(%s);"
+  "if(isdefined(result[\"entity\"]))return;"
+  "if(result[\"fraction\"]!=%s)return;"
+  "if(result[\"surfacetype\"]!=\"%s\")return;"
+  "self setorigin(result[\"position\"]);}",
+  args,fault==2?"0.5":"1",fault==2?"metal":"none");
+ src->data=text;src->size=strlen(text);src->token=NULL;return 1;
+}
+static void release(void*u,const GscSessionSource*s){}
+static int current(void*u){return 1;}
+static void invalid_requests(void){
+ GscBulletTraceRequest q={0},bad;GscBulletTraceReply before,out;
+ char error[128];
+ q.program=5;q.now_ms=700;q.exclude=owner;
+ q.start[0]=1;q.end[0]=7;q.start[1]=q.end[1]=2;q.start[2]=q.end[2]=3;
+ memset(&before,0xa5,sizeof(before));
+#define REFUSE(field,value) do{bad=q;bad.field=value;out=before;\
+ assert(!GscBulletTraceQuery(NULL,&bad,&out,error,sizeof(error),current,NULL));\
+ assert(!queries&&!memcmp(&before,&out,sizeof(out))&&!gscBulletTraceBusy);}while(0)
+ REFUSE(exclude.epoch,0);REFUSE(exclude.epoch,42);REFUSE(exclude.generation,0);
+ REFUSE(exclude.generation,16);REFUSE(exclude.slot,ENTITYNUM_WORLD);REFUSE(exclude.slot,ENTITYNUM_NONE);
+ REFUSE(start[2],NAN);REFUSE(end[1],INFINITY);REFUSE(actors,2);REFUSE(actors,-1);
+ REFUSE(now_ms,-1);REFUSE(program,0);
+#undef REFUSE
+}
+static void trial(int stack,int bad){
+ char error[512]={0};
+ GscSessionHost source={1,NULL,script,release,fog};
+ GscEntityHost entities={NULL,lookup,entity_write,valid};
+ GscEntityAccessHost access={0};
+ GscEntityControlHost controls={0};
+ GscSessionConsoleHost console={NULL,gate,emit,emit};
+ GscPlayerNativeHost p={NULL,player};
+ GscMapExecutionCertificate map={41,cert};
+ GscSession*s;uint64_t id;
+ int ok;
+ fault=bad;gscTestMapEpoch=41;level.time=700;validVM=1;physical=bad!=6;
+ queries=writes=0;controls.setorigin=entity_write;
+ s=gscTestSession=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
+   NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
+   NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,error,sizeof(error));
+ #define MUST(call) do{if(!(call)){fprintf(stderr,"%s stack=%d case=%d queries=%d writes=%d %s\n",#call,stack,bad,queries,writes,error);abort();}}while(0)
+ MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
+ MUST(!gsc_session_select_bullet_trace(s,&gscBulletTraceHost,error,sizeof(error)));
+ MUST(gsc_session_select_root_map(s,&map,error,sizeof(error)));
+ MUST(gsc_session_select_bullet_trace(s,&gscBulletTraceHost,error,sizeof(error)));
+ if(!bad)invalid_requests();
+ ok=gsc_session_load(s,"maps/probe.gsc",1,&id,error,sizeof(error));
+ if(bad==3||bad==17)MUST(!ok&&!queries&&!writes&&error[0]);
+ else{
+  MUST(ok);
+  if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
+  ok=gsc_session_start(s,id,level.time,error,sizeof(error));
+  if(bad<3)MUST(ok&&queries==1&&writes==1);
+  else MUST(!ok&&!writes&&queries==(bad==5||(bad>=7&&bad<=13))&&error[0]);
+ }
+ MUST(!gscBulletTraceBusy&&gsc_session_destroy(s,error,sizeof(error)));
+ #undef MUST
+}
+int main(void){
+ for(int stack=0;stack<2;++stack)for(int bad=0;bad<=17;bad++)trial(stack,bad);
+ puts("PASS bulletTrace Session, two VMs, self and undefined, both masks, world and miss, 30 refused arguments and stale callbacks");
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    parser.add_argument("--base", action="store_true", help="compile against the original source tree")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        if not args.base:
+            stage(path)
+        game = (ROOT if args.base else path) / "src/game"
+        gsc = game / "cod1_gsc"
+        overlay = [] if args.base else ["/I", CAMPAIGN / "src/game"]
+        (path / "trace.c").write_text(CHECK, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
+                        "/D_CRT_SECURE_NO_WARNINGS", "/I", game, "/I", gsc,
+                        *overlay, "/I", ROOT / "src/game", "/I", ROOT / "src/qcommon",
+                        "trace.c", gsc / "gsc_fixture.c", gsc / "gsc_session.c", gsc / "gsc_native_imports.c",
+                        "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
+        subprocess.run([path / "trace.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

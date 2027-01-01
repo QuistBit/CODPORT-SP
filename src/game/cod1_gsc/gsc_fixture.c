@@ -3524,7 +3524,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             i->target=-1-ANIMATION_LENGTH_STATEMENT_TARGET;continue;
         }
         if(try_native&&bullet_trace_descriptor(g,i->name)){
-         if(bullet_trace_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: bulletTrace requires vector,vector,numeric boolean,undefined",i->line);return 0;}
+         if(bullet_trace_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: bulletTrace requires vector,vector,numeric boolean,entity or undefined",i->line);return 0;}
          i->target=-1-BULLET_TRACE_STATEMENT_TARGET;continue;
         }
         if(try_native&&vehicle_spawn_descriptor(g,i->name)){
