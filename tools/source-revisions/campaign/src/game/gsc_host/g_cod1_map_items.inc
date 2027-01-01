@@ -125,34 +125,40 @@ static const GscEntityFieldHost *GscMapItemFieldHost(void) {
  * A missing, stale or ambiguous allocation is never a script variable. */
 #include "../g_cod1_spawner.h"
 #include "../g_cod1_path_entity_host.h"
-enum { MAP_COUNT_NONE, MAP_COUNT_ITEM, MAP_COUNT_SPAWNER, MAP_COUNT_MULTIPLE };
+enum { MAP_COUNT_NONE, MAP_COUNT_ITEM, MAP_COUNT_SPAWNER, MAP_COUNT_MULTIPLE, MAP_COUNT_ACTOR };
 static int GscMapCountOwner(const GscEntityRef *ref) {
     GscEntityRef key;
     const gentity_t *body;
-    int item,spawner,multiple;
+    cod1ActorPathView_t view;
+    int item,spawner,multiple,actor;
     if(!ref)return MAP_COUNT_NONE;
     key=*ref;
     if(!GscMapItemCurrent(NULL)||!gscOrdinaryBspSelected||
        memcmp(ref,&key,sizeof(key))||!G_Cod1EntitySameAllocation(&key))return MAP_COUNT_NONE;
     body=g_entities+key.slot;
     multiple=body->classname&&!strcmp(body->classname,"trigger_multiple");
-    if(multiple){
+    actor=G_Cod1ActorPathRead(&key,&view);
+    if(multiple||actor){
         const GscEntityHost *entities=G_Cod1EntityHost();
         if(!entities||!entities->validate||entities->validate(entities->user,&key)!=1||
            memcmp(ref,&key,sizeof(key))||!G_Cod1EntitySameAllocation(&key)||
-           !gscOrdinaryBspSelected||level.spawning||level.restarted||
-           !body->classname||strcmp(body->classname,"trigger_multiple")||
-           G_Cod1PathTriggerRole(&key)!=2)return MAP_COUNT_NONE;
+           !gscOrdinaryBspSelected||level.spawning||level.restarted||!body->classname)return MAP_COUNT_NONE;
+        if(multiple&&(strcmp(body->classname,"trigger_multiple")||
+           G_Cod1PathTriggerRole(&key)!=2))return MAP_COUNT_NONE;
+        if(actor&&(!view.linked||!body->r.linked||body->client||body->r.bmodel||
+           memcmp(&view.lease.entity,&key,sizeof(key))||
+           !G_Cod1ActorLinkedAndAlive(&view.lease)))return MAP_COUNT_NONE;
     }
     item=G_Cod1ItemLifecycleOwns(&key)!=0;
     spawner=G_Cod1SpawnerIntakeIdentity(&key)!=0;
-    if(item+spawner+multiple!=1)return MAP_COUNT_NONE;
+    if(item+spawner+multiple+actor!=1)return MAP_COUNT_NONE;
+    if(actor)return MAP_COUNT_ACTOR;
     return multiple?MAP_COUNT_MULTIPLE:item?MAP_COUNT_ITEM:MAP_COUNT_SPAWNER;
 }
-/* Trigger_multiple has a live native int32 count. Role 2 also covers
- * trigger_once, so the exact class and completed BSP registration both
- * matter. The absence of a map key leaves the zero-initialized field. */
-static int GscMapMultipleBuffers(const GscEntityRef *ref,const GscStringCastValue *v,
+/* A spawned Actor has its own entity count, independent of the source
+ * spawner's remaining quota. It shares the signed native field and
+ * conversion rules with trigger_multiple. */
+static int GscMapCountBuffers(const GscEntityRef *ref,const GscStringCastValue *v,
     const char *error,size_t size) {
     return !GscMapItemStorageProtected(v,sizeof(*v))&&
         !CAR_Overlap(v,sizeof(*v),g_entities,sizeof(g_entities))&&
@@ -173,8 +179,9 @@ static int GscMapCountRead(void *user,const GscEntityRef *ref,
     switch(GscMapCountOwner(ref)){
     case MAP_COUNT_ITEM:return GscMapItemFieldRead(user,ref,name,out,error,size);
     case MAP_COUNT_SPAWNER:return G_Cod1SpawnerCountRead(ref,out,error,size);
+    case MAP_COUNT_ACTOR:
     case MAP_COUNT_MULTIPLE:
-        if(!GscMapMultipleBuffers(ref,out,error,size))return 0;
+        if(!GscMapCountBuffers(ref,out,error,size))return 0;
         memset(out,0,sizeof(*out));out->type=5;out->integer=g_entities[ref->slot].count;
         return 1;
     default:return 0;
@@ -188,9 +195,10 @@ static int GscMapCountWrite(void *user,const GscEntityRef *ref,
     switch(GscMapCountOwner(ref)){
     case MAP_COUNT_ITEM:return GscMapItemFieldWrite(user,ref,name,value,error,size);
     case MAP_COUNT_SPAWNER:return G_Cod1SpawnerCountWrite(ref,value,error,size);
+    case MAP_COUNT_ACTOR:
     case MAP_COUNT_MULTIPLE:{
         int32_t count;
-        if(!GscMapMultipleBuffers(ref,value,error,size)||memcmp(&copy,value,sizeof(copy)))return 0;
+        if(!GscMapCountBuffers(ref,value,error,size)||memcmp(&copy,value,sizeof(copy)))return 0;
         if(copy.type==5)count=copy.integer;
         else if(copy.type==4&&isfinite(copy.number)&&copy.number>=-2147483648.0&&
                 copy.number<2147483648.0)count=(int32_t)copy.number;

@@ -1,4 +1,4 @@
-"""Exercise native trigger_multiple.count through the map host and real BSP trigger registry."""
+"""Exercise native entity counts through the map host and real BSP trigger registry."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -10,6 +10,17 @@ from run_campaign_player_link_test import ROOT, GAME, span
 
 HOST = GAME / "gsc_host/g_cod1_map_items.inc"
 PRE = r"""
+#define COD1_GSC_TEST_WIP 1
+#include "g_cod1_actor.h"
+static int actor,linked,alive;
+int G_Cod1ActorPathRead(const GscEntityRef *q,cod1ActorPathView_t *v){
+ if(!actor||!G_Cod1EntitySameAllocation(q))return 0;
+ memset(v,0,sizeof(*v));v->lease.entity=*q;v->lease.serial=39;v->linked=linked;
+ return 1;
+}
+int G_Cod1ActorLinkedAndAlive(const cod1ActorLease_t *l){
+ return actor&&alive&&linked&&l->serial==39&&G_Cod1EntitySameAllocation(&l->entity);
+}
 static int current=1,gscOrdinaryBspSelected=1,item,spawner,bad,reads,writes;
 static GscEntityRef *swapKey;
 static GscStringCastValue *swapValue;
@@ -139,7 +150,41 @@ int main(void){
  e->classname="weapon";item=1;check(81);assert(fields->write(NULL,&brush,"count",&value,NULL,0));
  e->classname="actor";item=0;spawner=1;check(51);assert(fields->write(NULL,&brush,"count",&value,NULL,0));
  item=1;deny(&brush);assert(reads==2&&writes==2);
- printf("PASS 32 trigger_multiple masks, 576 native count conversions, %d rejected owners and item/spawner routing\n",refused);
+ item=spawner=0;actor=linked=alive=1;
+ e->r.bmodel=0;e->r.linked=1;
+ value.type=5;value.integer=0;e->count=14;
+ memcpy(&before,e,sizeof(before));before.count=0;
+ assert(fields->write(NULL,&brush,"count",&value,NULL,0));check(0);
+ assert(!memcmp(e,&before,sizeof(before)));
+ value.type=4;value.number=-13.875f;
+ assert(fields->write(NULL,&brush,"count",&value,NULL,0));check(-13);
+ value.number=INFINITY;assert(!fields->write(NULL,&brush,"count",&value,NULL,0));check(-13);
+ value.type=1;assert(!fields->write(NULL,&brush,"count",&value,NULL,0));check(-13);
+ for(i=0;i<15;i++){
+  q=brush;before=*e;
+  switch(i){
+   case 0:item=1;break;
+   case 1:spawner=1;break;
+   case 2:actor=0;break;
+   case 3:linked=0;break;
+   case 4:alive=0;break;
+   case 5:e->r.linked=0;break;
+   case 6:e->r.bmodel=1;break;
+   case 7:e->client=(gclient_t*)e;break;
+   case 8:q.generation++;break;
+   case 9:q.epoch++;break;
+   case 10:level.restarted=1;break;
+   case 11:level.spawning=1;break;
+   case 12:bad=1;break;
+   case 13:bad=2;break;
+   case 14:gscOrdinaryBspSelected=0;break;
+  }
+  deny(&q);*e=before;
+  current=gscOrdinaryBspSelected=actor=linked=alive=1;
+  bad=item=spawner=level.spawning=level.restarted=0;
+ }
+ prepare(2,0);deny(&brush);assert(reads==2&&writes==2);
+ printf("PASS trigger_multiple and live Actor counts, %d rejected owners and item/spawner routing\n",refused);
  return 0;
 }
 """
