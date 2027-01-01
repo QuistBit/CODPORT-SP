@@ -161,7 +161,9 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const Person*a){
 @PATH_CHECK@
 static int ActorControllerUnrouted(const Person*a){return !a->mapPath.frame;}
 static int ActorMapStoredGoal(const cod1ActorLease_t*l,const Person*a){return ActorMapRouteGoal(l,a);}
-static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const Person*a){return ActorMapRouteGoal(l,a);}
+static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const Person*a,int heldContact){
+ return !heldContact&&ActorMapRouteGoal(l,a);
+}
 typedef struct {int status;uint64_t receipt;float position[3],yaw;} cod1NodeGoalSource_t;
 static cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const unsigned*n){
  cod1NodeGoalSource_t s={!cod1GraphBusy&&!retiredGoal&&*n==17,cod1GraphReceipt,{5,0,0},0};
