@@ -315,16 +315,18 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
      (!a->goal.assigned||a->goal.assignment!=a->mapPath.replacement)))return 0;
  if(a->mapPath.timeout){
   const int tail=C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a);
-  /* Clearing the path counts can leave a stale slot at +6FE on an
-   * ordinary position order. On a combat node an expired wait can
-   * survive a return to open travel (211) or cover travel (100).
-   * Both require the no-blocker sentinel and no retry. */
+  /* Clearing the path counts leaves +6FE intact. An expired wait can
+   * outlive the peer even during open combat travel. Only a recorded
+   * setgoalnode replacement can retire that slot. It carries no contact,
+   * reciprocal yield, retry or route into the new assignment. */
   const int position=!a->combat.active&&!a->goal.assigned;
   const int base=a->turretMount.currentStack[0];
+  const int retiredPeer=tail>0&&tail<2046&&a->mapPath.replacement==a->goal.assignment;
   const int node=a->combat.active&&a->goal.assigned==1&&!a->positionAssignment&&
-     tail==2047&&a->turretMount.currentTop==1&&!a->defaults.cell0774&&
-     ((base==1&&m->timer28==100)||
-      (base==2&&m->timer28==211&&!a->turretMount.claimedNode40&&!a->combat.coverRoot));
+     a->turretMount.currentTop==1&&!a->defaults.cell0774&&
+     ((base==1&&m->timer28==100&&tail==2047)||
+      (base==2&&m->timer28==211&&!a->turretMount.claimedNode40&&!a->combat.coverRoot&&
+       (tail==2047||retiredPeer)));
   if((!position&&!node)||a->mapPath.timeout<0||a->mapPath.timeout>=level.time||
      ActorMapYieldState(a)||(unsigned)tail>2047u||tail==2046||
      /* A pending Leave on the original gait has no active hold. */

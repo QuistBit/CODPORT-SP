@@ -1988,6 +1988,31 @@ static void validateStop(void){
       NO_EXPIRED_OPEN(bad.combat.receipt++);NO_EXPIRED_OPEN(bad.pathGraphReceipt=bad.goalGraphReceipt);
       NO_EXPIRED_OPEN(bad.goal.assigned=0;bad.positionAssignment=bad.goal.assignment);
 #undef NO_EXPIRED_OPEN
+      {
+       cod1ActorRecord_t stale=ended;
+       stale.mapPath.replacement=stale.goal.assignment;
+       C1PFSetShort(stale.defaults.pathWords,0x38a,445);
+       assert(ActorMapChangedCombatTravelGoal(&stale)&&ActorMapOrdinaryStack(&stale));
+       assert(!ActorMapSelectedPath(&stale)&&!ActorMapCombatMoving(&stale));
+#define NO_RETIRED_PEER(change) do{bad=stale;change;assert(!ActorMapChangedCombatTravelGoal(&bad));}while(0)
+       NO_RETIRED_PEER(--bad.mapPath.replacement);
+       NO_RETIRED_PEER(bad.mapPath.timeout=level.time);NO_RETIRED_PEER(bad.defaults.cell0774=1);
+       NO_RETIRED_PEER(bad.mapPath.singleWait=1);NO_RETIRED_PEER(bad.pair=1);
+       NO_RETIRED_PEER(bad.mapPath.contact.serial=1);NO_RETIRED_PEER(bad.pathGraphReceipt=bad.goalGraphReceipt);
+       NO_RETIRED_PEER(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
+       NO_RETIRED_PEER(C1PFSetShort(bad.defaults.pathWords,0x38a,0));
+       NO_RETIRED_PEER(bad.combat.coverRoot=6);NO_RETIRED_PEER(bad.scriptedController.timer28=215);
+#undef NO_RETIRED_PEER
+       ActorMapStageCritical(&stale,stale.mapPath.frame+1);
+       assert(ActorMapHeldTravelGoal(&stale)&&ActorMapOrdinaryStack(&stale));
+       ActorMapSelectCategory(&stale,1);ActorFinishCategory(&stale);
+       stale.scriptedController.lastSelectionFrame=stale.mapPath.frame;
+       assert(Cod1ActorCriticalEnd(&stale.critical,0)==COD1_CRITICAL_LEFT);
+       assert(ActorMapHeldTravelGoal(&stale)&&ActorMapOrdinaryStack(&stale));
+       assert(ActorMapConsumeState(&stale,level.time,0)&&!stale.turretMount.currentTop);
+       assert(!ActorMapSelectedPath(&stale)&&!ActorMapHeldTravelGoal(&stale));
+       assert(ActorMapOrdinaryStack(&stale)&&!ActorMapCombatWait(&stale,level.time));
+      }
       ActorMapStageCritical(&ended,ended.mapPath.frame+1);
       assert(ActorMapHeldTravelGoal(&ended)&&ActorMapOrdinaryStack(&ended));
       ActorMapSelectCategory(&ended,1);ActorFinishCategory(&ended);
