@@ -367,7 +367,7 @@ static int stack_put(GscRuntime *r, Task *task, Frame *f, StackFrame *frame,
 static int stack_collect_if_needed(GscRuntime *r, Task *t) {
     if ((t != r->array_dispatch_root && t != r->array_dispatch_child) ||
         ((r->array_count < array_container_scan_threshold(r) || r->array_count < r->array_next_scan) &&
-         (r->array_entry_count < GSC_ARRAY_ENTRY_CAPACITY * 3 / 4 || r->array_entry_count < r->array_next_entry_scan)))
+         !array_entry_scan_due(r)))
         return 1;
     if (!array_collect_at_boundary(r, t)) return 0;
     r->array_next_scan = r->array_count + GSC_ARRAY_CONTAINER_CAPACITY / 32;

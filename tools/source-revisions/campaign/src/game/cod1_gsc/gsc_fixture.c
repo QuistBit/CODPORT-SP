@@ -6354,6 +6354,35 @@ static int local_identity_current(GscRuntime *r,const Value *v,int line) {
     if(v->kind==V_HUDELEM&&!hud_value_valid(r,v))return rfail(r,line,"invalid HUD element local value");
     return 1;
 }
+/* A child can discard a full node enumeration after the last scan
+ * counted it as live. If another result of that size would not fit,
+ * request one new scan at a safe statement. Never free by local ID:
+ * other tasks and object fields may still own the array. */
+enum { ARRAY_RECHECK_RELEASE = -1 };
+static int r238_array_reference_valid(const GscRuntime *,uint32_t,uint64_t);
+static void array_local_release_hint(GscRuntime *r,const Frame *f,int slot) {
+    uint32_t id;
+    uint64_t token;
+    if(!r->r238_array_value_cow_enabled||!r->r243_thread_start_enabled||
+       r->array_entry_count<GSC_ARRAY_ENTRY_CAPACITY/2||r->array_entry_count>GSC_ARRAY_ENTRY_CAPACITY||
+       r->array_count<1||r->array_count>array_container_limit(r))return;
+    if(f->compact){
+        const StackValue *old=f->compact->values+slot;
+        if(old->kind!=V_ARRAY)return;
+        id=old->u.reference.id;token=old->u.reference.token;
+    }else{
+        const Value *old=&f->classic->locals[slot].value;
+        if(old->kind!=V_ARRAY)return;
+        id=old->array;token=old->object_token;
+    }
+    if(r238_array_reference_valid(r,id,token)&&r->arrays[id-1].count<=r->array_entry_count&&
+       r->arrays[id-1].count>GSC_ARRAY_ENTRY_CAPACITY-r->array_entry_count)
+        r->array_next_entry_scan=ARRAY_RECHECK_RELEASE;
+}
+static int array_entry_scan_due(const GscRuntime *r) {
+    return r->array_next_entry_scan==ARRAY_RECHECK_RELEASE||
+        (r->array_entry_count>=GSC_ARRAY_WORKING_ENTRIES*3/4&&r->array_entry_count>=r->array_next_entry_scan);
+}
 static int stack_assign_cell(GscRuntime *r,Frame *f,int key,const StackValue *value,int line) {
     int slot,previous_count;
     StackValue identity;
@@ -6376,6 +6405,7 @@ static int stack_assign_cell(GscRuntime *r,Frame *f,int key,const StackValue *va
     previous_count=f->local_count;
     slot=stack_reserve_key(r,f,key,line);
     if(slot<0)return 0;
+    if(value->kind==V_UNDEFINED&&slot<previous_count)array_local_release_hint(r,f,slot);
     if(!stack_value_copy(&r->stack_strings,&f->compact->values[slot],value)){
         if(slot==previous_count){f->local_count=previous_count;f->compact->slots[key]=0;}
         return rfail(r,line,"invalid compact local value");
@@ -6383,7 +6413,7 @@ static int stack_assign_cell(GscRuntime *r,Frame *f,int key,const StackValue *va
     return 1;
 }
 static int assignment(GscRuntime *r,Frame *f,const char *name,Value v,int line) {
-    int slot;
+    int slot,previous_count;
     uint64_t allocation=f->allocation;
     if(game_array_selected(r,name)) {
         if(!game_array_value_valid(r,&v))
@@ -6394,15 +6424,18 @@ static int assignment(GscRuntime *r,Frame *f,const char *name,Value v,int line) 
     if(!local_identity_current(r,&v,line) || f->allocation!=allocation || !allocation)return 0;
     if(r->flow_enabled&&(literal_name(name)||!strcmp(name,"self")||!strcmp(name,"level")))
         return rfail(r,line,"reserved local binding");
+    previous_count=f->local_count;
     if(f->compact){
         StackValue fresh={0};
         if(!stack_value_pack(&r->stack_strings,&v,&fresh))return rfail(r,line,"cannot store compact local");
         slot=frame_local_reserve(r,f,name,line);
         if(slot<0){stack_value_clear(&r->stack_strings,&fresh);return 0;}
+        if(v.kind==V_UNDEFINED&&slot<previous_count)array_local_release_hint(r,f,slot);
         stack_value_clear(&r->stack_strings,&f->compact->values[slot]);
         f->compact->values[slot]=fresh;return 1;
     }
     slot=frame_local_reserve(r,f,name,line);
+    if(v.kind==V_UNDEFINED&&slot>=0&&slot<previous_count)array_local_release_hint(r,f,slot);
     return slot>=0 && frame_local_store(r,f,slot,&v,line);
 }
 /* Repeated names use one local, but still consume their own actuals.

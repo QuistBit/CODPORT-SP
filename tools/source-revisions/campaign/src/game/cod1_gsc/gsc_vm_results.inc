@@ -2269,7 +2269,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
              * may move handles. A native or result-bearing call still pins. */
             if((task==r->array_dispatch_root||task==r->array_dispatch_child) &&
                ((r->array_count>=array_container_scan_threshold(r) && r->array_count>=r->array_next_scan) ||
-                (r->array_entry_count>=GSC_ARRAY_ENTRY_CAPACITY*3/4 && r->array_entry_count>=r->array_next_entry_scan))){
+                array_entry_scan_due(r))){
                 entryRead=0; /* Collection rewrites VM-owned handles. */
                 if(!array_collect_at_boundary(r,task))return 0;
                 /* Leave room for the largest getentarray result. Rescan less often

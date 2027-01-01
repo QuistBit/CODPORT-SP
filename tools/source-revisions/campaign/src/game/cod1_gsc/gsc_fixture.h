@@ -260,10 +260,13 @@ typedef struct {
      * game-effects rollback or retry of a failed finalization is promised. */
     int (*finish)(void *, const GscActorSpawnTicket *, int published, char *, size_t);
 } GscActorSpawnHost;
-/* Nested level-owned effects can retain more than 5,000 members on
- * Stalingrad. Only game[] crosses the mission boundary. Its portable
- * envelope remains independent of this in-memory working set. */
-enum { GSC_ARRAY_CONTAINER_CAPACITY=256, GSC_ARRAY_ENTRY_CAPACITY=8192,
+/* A live map graph and one complete node enumeration must coexist.
+ * Stalingrad retains 7,914 members before the first 785-node result.
+ * An enumeration is an ordinary mutable array once published. Keep
+ * game[]'s portable envelope independent of both in-memory budgets. */
+enum { GSC_NODE_QUERY_CAPACITY=4096, GSC_ARRAY_WORKING_ENTRIES=8192,
+       GSC_ARRAY_CONTAINER_CAPACITY=256,
+       GSC_ARRAY_ENTRY_CAPACITY=GSC_ARRAY_WORKING_ENTRIES+GSC_NODE_QUERY_CAPACITY,
        GSC_GAME_TRANSFER_ENTRIES=4096,
        GSC_ARRAY_NUMERIC_KEY_MAX=255, GSC_ARRAY_KEY_CAPACITY=128 };
 
@@ -2632,7 +2635,6 @@ enum {GSC_NODE_FIELD_ORIGIN=1,GSC_NODE_FIELD_ANGLES,GSC_NODE_FIELD_TARGETNAME,
       GSC_NODE_FIELD_SCRIPT_DELAY,GSC_NODE_FIELD_SCRIPT_FALLBACK,GSC_NODE_FIELD_RADIUS};
 enum {GSC_NODE_VALUE_UNDEFINED=0,GSC_NODE_VALUE_INT32,GSC_NODE_VALUE_STRING,
       GSC_NODE_VALUE_VECTOR,GSC_NODE_VALUE_FLOAT};
-enum {GSC_NODE_QUERY_CAPACITY=4096};
 typedef struct {int kind,now_ms;char value[128],field[128];} GscNodeQueryRequest;
 typedef struct {int kind;int32_t integer;float vector[3];char text[128];float number;} GscNodeFieldValue;
 typedef struct {

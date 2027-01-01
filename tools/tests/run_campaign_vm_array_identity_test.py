@@ -1134,6 +1134,135 @@ static void check_results_depth(void){
     }
     printf("PASS nesting up to %d, %u private Results workspaces, LIFO and overflow\n",R243_THREAD_DEPTH,moves);
 }
+static unsigned catalogCount;
+static int catalogRead(void*ctx,const GscNodeQueryRequest*q,GscNodeRef*refs,size_t cap,size_t*count,
+                       char*error,size_t bytes,int(*current)(void*),void*lease){
+    unsigned n;
+    assert(ctx==&v&&current(lease)&&q->kind==GSC_NODE_QUERY_ALL&&cap==GSC_NODE_QUERY_CAPACITY);
+    assert(catalogCount<=cap);
+    *count=catalogCount;
+    for(n=0;n<*count;n++)refs[n]=(GscNodeRef){13,n,71};
+    return 1;
+}
+static int catalogValid(void*ctx,const GscNodeRef*ref,int now,int*alive,char*error,size_t bytes,
+                        int(*current)(void*),void*lease){
+    assert(ctx==&v&&current(lease)&&now==v.now_ms&&ref->index<catalogCount);
+    *alive=ref->epoch==13&&ref->generation==71;return 1;
+}
+/* At the first Stalingrad query 232 roots retain 2,016 arrays through
+ * 1,784 links. Only four of 7,918 entries are unreachable. Build an
+ * equivalent live count without depending on installed map assets. */
+enum { CATALOG_ROOTS=232, CATALOG_ARRAYS=2016, CATALOG_ROUNDS=8 };
+static StateField catalogFields[CATALOG_ROOTS+CATALOG_ROUNDS];
+static void catalog_setup(int live,int dead,int mode){
+    static const char *names[]={"nodes"};
+    static const StackLocalLayout layout={names,1,1};
+    static int budget;
+    Task *parent,*child;
+    Frame *f;
+    reset();
+    v.expand_map_tasks=v.lifetime_enabled=v.r237_frame_buckets_enabled=v.r243_thread_start_enabled=1;
+    v.array_count=CATALOG_ARRAYS+dead/2;v.array_entry_count=live+dead;
+    assert(v.array_entry_count<=GSC_ARRAY_ENTRY_CAPACITY&&!(dead%2));
+    memset(v.arrays,0,sizeof(v.arrays));memset(v.array_entries,0,sizeof(v.array_entries));
+    memset(catalogFields,0,sizeof(catalogFields));
+    v.state_fields=catalogFields;v.state_field_capacity=CATALOG_ROOTS+CATALOG_ROUNDS;
+    for(int i=0;i<CATALOG_ROOTS;i++){
+        catalogFields[i].used=1;reference(&catalogFields[i].value,i+1);
+    }
+    for(int i=0;i<live+dead;i++){
+        const int links=CATALOG_ARRAYS-CATALOG_ROOTS;
+        int owner=i>=live?CATALOG_ARRAYS+(i-live)/2:i<links?i/4:(i-links)%CATALOG_ARRAYS;
+        ArrayEntry *e=v.array_entries+i;
+        e->owner=owner+1;e->key.kind=V_NUMBER;e->key.number=v.arrays[owner].count++;
+        v.arrays[owner].numeric_count++;
+        if(i<links)reference(&e->value,CATALOG_ROOTS+i+1);
+        else{e->value.kind=V_NUMBER;e->value.number=(float)i;}
+    }
+    array_index_rebuild55(&v);
+    v.task_count=2;parent=v.lifetime_tasks[0]=v.tasks;child=v.lifetime_tasks[1]=parent+1;
+    parent->status=child->status=TASK_READY;parent->depth=child->depth=1;
+    parent->host_entry_pins=child->host_entry_pins=1;
+    budget=10;v.advancing=1;v.execution_budget=&budget;v.r243_thread_start_depth=1;
+    v.array_dispatch_root=parent;v.executing_task=v.array_dispatch_child=child;
+    v.state_enabled=v.node_queries_enabled=1;
+    program.node_queries_selected=1;
+    v.node_queries.user=&v;v.node_queries.query=catalogRead;v.node_queries.validate=catalogValid;
+    f=child->frames;f->allocation=1;
+    if(mode){
+        f->compact=GSC_RUNTIME_CALLOC(1,stack_local_storage_bytes(&layout));assert(f->compact);
+        stack_local_init_storage(f->compact,&layout,&v.stack_strings);
+    }else{
+        f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));assert(f->classic);
+    }
+    assert(stack_collect_if_needed(&v,child));
+    assert(v.array_count==CATALOG_ARRAYS&&v.array_entry_count==live);
+}
+static void check_catalog_children(void){
+    Value nodes={0},empty={0};
+    Task *child;
+    Frame *f;
+    /* Retain a smaller node subset from each pass across later remaps. */
+    catalogCount=785;catalog_setup(7914,4,0);
+    child=v.array_dispatch_child;f=child->frames;
+    for(int i=0;i<CATALOG_ROUNDS;i++){
+        StateField *subset=catalogFields+CATALOG_ROOTS+i;
+        ArrayEntry e={0};
+        assert(node_query_call(&v,GSC_NODE_QUERY_ALL,NULL,0,1,&nodes));
+        assert(assignment(&v,f,"nodes",nodes,1)&&stack_collect_if_needed(&v,child));
+        assert(frame_local_read(&v,f,0,&nodes)&&v.arrays[nodes.array-1].count==785);
+        assert(array_new(&v,1,&subset->value));subset->used=1;
+        e.owner=subset->value.array;e.key.kind=V_NUMBER;
+        e.value=v.array_entries[v.array_entry_count-1-i].value;
+        assert(e.value.kind==V_NODE&&e.value.node.index==784-i);
+        array_entry_append55(&v,&e);v.arrays[e.owner-1].count=v.arrays[e.owner-1].numeric_count=1;
+        assert(assignment(&v,f,"nodes",empty,1)&&stack_collect_if_needed(&v,child));
+    }
+    assert(array_collect_at_boundary(&v,child));
+    assert(v.array_count==CATALOG_ARRAYS+CATALOG_ROUNDS&&v.array_entry_count==7914+CATALOG_ROUNDS);
+    for(int i=0;i<CATALOG_ROUNDS;i++){
+        ArrayEntry *e=v.array_entries+7914+i;
+        assert(catalogFields[CATALOG_ROOTS+i].value.array==e->owner&&e->value.node.index==784-i);
+    }
+    frame_release(f);
+    /* Exactly one full catalog fits alongside the normal working set. */
+    catalogCount=GSC_NODE_QUERY_CAPACITY;catalog_setup(GSC_ARRAY_WORKING_ENTRIES,0,0);
+    child=v.array_dispatch_child;f=child->frames;
+    assert(node_query_call(&v,GSC_NODE_QUERY_ALL,NULL,0,1,&nodes));
+    assert(v.array_entry_count==GSC_ARRAY_ENTRY_CAPACITY&&v.array_entries[v.array_entry_count-1].value.node.index==catalogCount-1);
+    assert(assignment(&v,f,"nodes",nodes,1)&&stack_collect_if_needed(&v,child));
+    assert(assignment(&v,f,"nodes",empty,1)&&stack_collect_if_needed(&v,child));
+    assert(v.array_entry_count==GSC_ARRAY_WORKING_ENTRIES);
+    frame_release(f);
+    /* Leave more than a normal rescan interval but less than one result.
+     * Deleting the local requests a new graph walk at the next statement.
+     * A retained field alias keeps every row live and a second result must
+     * then fail atomically. Exercise both classic and compact local stores. */
+    for(int mode=0;mode<3;mode++){
+        const int live=GSC_ARRAY_ENTRY_CAPACITY-785-400;
+        catalogCount=785;catalog_setup(live,0,mode);
+        child=v.array_dispatch_child;f=child->frames;
+        for(int retain=0;retain<=1;retain++){
+            StackValue clear={0};
+            assert(node_query_call(&v,GSC_NODE_QUERY_ALL,NULL,0,1,&nodes));
+            assert(assignment(&v,f,"nodes",nodes,1)&&stack_collect_if_needed(&v,child));
+            assert(frame_local_read(&v,f,0,&nodes)&&v.array_entry_count==live+785);
+            if(retain){
+                catalogFields[CATALOG_ROOTS].used=1;
+                catalogFields[CATALOG_ROOTS].value=nodes;
+            }
+            if(mode==2)assert(stack_assign_cell(&v,f,0,&clear,1));
+            else assert(assignment(&v,f,"nodes",empty,1));
+            assert(stack_collect_if_needed(&v,child)&&v.array_entry_count==live+retain*785);
+        }
+        assert(!node_query_call(&v,GSC_NODE_QUERY_ALL,NULL,0,1,&empty));
+        assert(strstr(v.error,"node query array arena limit")&&v.array_count==CATALOG_ARRAYS+1&&
+               v.array_entry_count==live+785&&!empty.kind&&v.array_entries[live+784].value.node.index==784);
+        frame_release(f);
+    }
+    program.node_queries_selected=0;
+    puts("PASS 7914 live members and 8 node catalogs, full query, release, retained alias and atomic exhaustion");
+}
 static void check_statement_child_collection(void){
     int budget=5;
     Task *parent,*child;
@@ -1283,6 +1412,7 @@ static void check_retained_entities(void){
 int main(void){
     check_retained_entities();
     check_statement_child_collection();
+    check_catalog_children();
     check_hud_and_binding_tokens();
     check_results_depth();check_wait_workspace();check_wait_result_groups();check_field_bits();check_pair_store();check_cow_directory();check_wait_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;

@@ -356,7 +356,8 @@ static void array_collect_mark_graph(GscRuntime *r,ArrayCollection *c){
 static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budget) {
     ArrayCollection c;ArrayRootLog log;int n,live=0,entries=0,old_arrays,old_entries;
     if(!(r->program->grenade_items_selected||r->program->carbine_items_selected||r->r238_array_value_cow_enabled)||!r->arrays_enabled)return 1;
-    if(r->array_count<GSC_ARRAY_CONTAINER_CAPACITY/2&&r->array_entry_count<GSC_ARRAY_ENTRY_CAPACITY/2)return 1;
+    /* A larger query must not postpone collection of ordinary arrays. */
+    if(r->array_count<GSC_ARRAY_CONTAINER_CAPACITY/2&&r->array_entry_count<GSC_ARRAY_WORKING_ENTRIES/2)return 1;
     const int child=root&&root==r->array_dispatch_child;
     if(hook_budget){
         /* The bootstrap dispatcher still owns the sequence. Its previous
