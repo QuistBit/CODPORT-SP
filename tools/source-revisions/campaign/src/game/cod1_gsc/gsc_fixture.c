@@ -336,7 +336,7 @@ _Static_assert(MAX_LOCALS<=32,"classic array root mask width");
 #include "gsc_vm_local_lookup55.inc"
 #include "gsc_stack_locals.inc"
 enum { TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD };
-enum { EVENT_LEVEL=0, EVENT_ENTITY, EVENT_STRUCT, EVENT_VEHICLE_NODE };
+enum { EVENT_LEVEL=0, EVENT_ENTITY, EVENT_STRUCT, EVENT_VEHICLE_NODE, EVENT_PATH_NODE };
 typedef struct ResultsTask ResultsTask;
 #define R243_THREAD_DEPTH 32u
 /* One empty interpreter workspace per observed, concurrent native level.
@@ -349,7 +349,7 @@ typedef struct {
 } ResultsPool;
 typedef struct {
     int scope;uint32_t struct_id;
-    union {GscEntityRef owner;GscVehicleNodeRef vehicle;};
+    union {GscEntityRef owner;GscVehicleNodeRef vehicle;GscNodeRef node;};
     char event[128];
 } EndonSubscription;
 /* A direct call blocked in its callee retains the caller's control
@@ -369,7 +369,7 @@ _Static_assert(sizeof(ResultsWaitingCall)<=64,"event call control record");
 #endif
 typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_event_resume; struct GscEventTask *delivery_next; uint64_t serial,frame_sequence; int r237_enqueued; uint8_t wait_without_arrays,wait_result_arrays; uint16_t notify_slot; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
                  int event_scope; uint32_t event_struct_id;
-                 union {GscEntityRef event_owner;GscVehicleNodeRef event_vehicle;};
+    union {GscEntityRef event_owner;GscVehicleNodeRef event_vehicle;GscNodeRef event_node;};
                  Value initial_self;
                  unsigned host_entry_pins,retained_owner_refs,retained_archive_refs; int context_retired;
                  unsigned directory_slot; /* Physical index + 1, independent of notify and birth order. */

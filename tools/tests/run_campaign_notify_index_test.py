@@ -86,18 +86,28 @@ static void dispatch(int walk) {
 }
 static void filtered(int walk) {
     VmEventSource s=entity(45);
-    Task *p,*q,*z;
+    Task *p,*q,*z,*path;
     Value value={0};
-    setup_vm();p=fresh();q=fresh();z=fresh();
+    setup_vm();p=fresh();q=fresh();z=fresh();path=fresh();
     vm->executing_task=p;value.kind=V_NUMBER;value.number=5;
     assert(waittillmatch_register(vm,p,p->frames,&s,"filter",&value,1,1));
     vm->executing_task=q;
     assert(payload_register(vm,q,q->frames,&s,"filter",NULL,1,1));
     vm->executing_task=z;s.scope=EVENT_VEHICLE_NODE;
     assert(payload_register(vm,z,z->frames,&s,"filter",NULL,1,1));
+    vm->executing_task=path;s.scope=EVENT_PATH_NODE;
+    s.node=(GscNodeRef){s.vehicle.epoch,s.vehicle.index,s.vehicle.generation};
+    assert(payload_register(vm,path,path->frames,&s,"filter",NULL,1,1));
     vm->executing_task=NULL;
     assert(!vm->notify_untracked);
     vm->notify_untracked=walk;
+    check(&s,"filter");
+    s.node.generation++;
+    assert(payload_deliver_source(vm,&s,"filter",NULL,0,1,NULL,NULL,NULL)==0);
+    s.node.generation--;
+    assert(payload_deliver_source(vm,&s,"filter",NULL,0,1,NULL,NULL,NULL)==1);
+    assert(path->r237_enqueued&&z->status==TASK_EVENT&&p->status==TASK_EVENT&&q->status==TASK_EVENT);
+    s=entity(45);s.scope=EVENT_VEHICLE_NODE;
     check(&s,"filter");
     assert(payload_deliver_source(vm,&s,"filter",NULL,0,1,NULL,NULL,NULL)==1);
     assert(z->r237_enqueued&&p->status==TASK_EVENT&&q->status==TASK_EVENT);

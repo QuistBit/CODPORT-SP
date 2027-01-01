@@ -16,12 +16,12 @@ int gsc_runtime_select_endon(GscRuntime *r) {
        !r->results_enabled||r->entity_prepare_busy||r->entity_certificate_busy)return 0;
     r->endon_enabled=1;return 1;
 }
-/* Class 3 event sources are values, never synthetic entity slots or
- * structure numbers. The receiver is copied before invoking any host. */
+/* Path and vehicle nodes share a notification bucket but have separate
+ * identities. Copy the typed receiver before invoking either host. */
 typedef struct {
     int scope;
     uint32_t object;
-    union {GscEntityRef entity;GscVehicleNodeRef vehicle;};
+    union {GscEntityRef entity;GscVehicleNodeRef vehicle;GscNodeRef node;};
 } VmEventSource;
 static VmEventSource event_source(const GscEntityRef *owner,uint32_t object) {
     VmEventSource source={0};
@@ -81,12 +81,14 @@ static void event_store_waiter(Task *task,const VmEventSource *source) {
     task->event_scope=source->scope;
     task->event_struct_id=source->object;
     if(source->scope==EVENT_VEHICLE_NODE)task->event_vehicle=source->vehicle;
+    else if(source->scope==EVENT_PATH_NODE)task->event_node=source->node;
     else if(source->scope==EVENT_ENTITY)task->event_owner=source->entity;
     else memset(&task->event_owner,0,sizeof(task->event_owner));
 }
 static int event_subscription_matches(const EndonSubscription *s,const VmEventSource *source,const char *event) {
     return s->scope==source->scope&&s->struct_id==source->object&&!strcmp(s->event,event)&&
         (source->scope!=EVENT_ENTITY||entity_ref_equal(&s->owner,&source->entity))&&
+        (source->scope!=EVENT_PATH_NODE||node_ref_equal(&s->node,&source->node))&&
         (source->scope!=EVENT_VEHICLE_NODE||vehicle_node_ref_equal(&s->vehicle,&source->vehicle));
 }
 static int endon_register_source(GscRuntime *r,Task *task,const VmEventSource *source,
@@ -100,6 +102,7 @@ static int endon_register_source(GscRuntime *r,Task *task,const VmEventSource *s
     s=&task->endon[task->endon_count++];memset(s,0,sizeof(*s));
     s->scope=source->scope;s->struct_id=source->object;
     if(source->scope==EVENT_VEHICLE_NODE)s->vehicle=source->vehicle;
+    else if(source->scope==EVENT_PATH_NODE)s->node=source->node;
     else if(source->scope==EVENT_ENTITY)s->owner=source->entity;
     str_copy(s->event,sizeof(s->event),event);
     notify_register(r,task,s->scope,&s->owner);

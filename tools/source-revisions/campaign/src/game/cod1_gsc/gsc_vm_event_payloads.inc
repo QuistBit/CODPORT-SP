@@ -59,6 +59,7 @@ static int payload_matches_source(const Task *task,const VmEventSource *source,c
     return task->status==TASK_EVENT && task->event_scope==source->scope &&
         (source->scope!=EVENT_STRUCT || task->event_struct_id==source->object) &&
         (source->scope!=EVENT_ENTITY || entity_ref_equal(&task->event_owner,&source->entity)) &&
+        (source->scope!=EVENT_PATH_NODE || node_ref_equal(&task->event_node,&source->node)) &&
         (source->scope!=EVENT_VEHICLE_NODE || vehicle_node_ref_equal(&task->event_vehicle,&source->vehicle)) &&
         !strcmp(task->event,event);
 }
@@ -214,31 +215,36 @@ static int payload_deliver(GscRuntime *r,const GscEntityRef *owner,const char *e
  * notify still needs the same live receiver at the commit boundary. */
 typedef struct {
     GscRuntime *r;Task *task;uint64_t serial;
-    const GscVehicleNodeRef *receiver;int now,line;
-} VehicleEventGuard;
+    const VmEventSource *source;int now,line;
+} NodeEventGuard;
 /* A configured root born before any resource job has serial zero.
  * Match the issued serial and live task, including after host validation. */
-static int vehicle_event_task(const GscRuntime *r,const Task *t) {
+static int node_event_task(const GscRuntime *r,const Task *t) {
     return t&&r->executing_task==t&&task_member(r,t)&&t->serial<r->next_serial;
 }
-static int vehicle_event_current(void *opaque) {
-    VehicleEventGuard *guard=opaque;
+static int node_event_current(void *opaque) {
+    NodeEventGuard *guard=opaque;
     GscRuntime *r=guard->r;
     Task *t=guard->task;
+    const VmEventSource *source=guard->source;
     int live=0;
-    if(!vehicle_event_task(r,t)||t->status!=TASK_READY||t->context_retired||
+    if(!node_event_task(r,t)||t->status!=TASK_READY||t->context_retired||
        t->serial!=guard->serial||r->now_ms!=guard->now)
-        return rfail(r,guard->line,"vehicle-node event task changed");
-    if(!vehicle_node_ref_live(r,guard->receiver,guard->line,&live))return 0;
-    if(!live||!vehicle_event_task(r,t)||t->serial!=guard->serial||t->status!=TASK_READY||
+        return rfail(r,guard->line,"node event task changed");
+    if(source->scope==EVENT_PATH_NODE){
+        if(!node_ref_live(r,&source->node,guard->line,&live))return 0;
+    }else if(source->scope==EVENT_VEHICLE_NODE){
+        if(!vehicle_node_ref_live(r,&source->vehicle,guard->line,&live))return 0;
+    }else return rfail(r,guard->line,"invalid node event source");
+    if(!live||!node_event_task(r,t)||t->serial!=guard->serial||t->status!=TASK_READY||
        t->context_retired||r->now_ms!=guard->now)
-        return rfail(r,guard->line,"vehicle-node event receiver is stale");
+        return rfail(r,guard->line,"node event receiver is stale");
     return 1;
 }
 static int run_payload_event(GscRuntime *r,Task *task,Frame *frame,int descriptor,
     const Value *receiver,const Value *values,const int *args,int argc,int line) {
     char event[128];VmEventSource source={0};int alive;
-    VehicleEventGuard guard={0};
+    NodeEventGuard guard={0};
     if(!r->event_payloads_enabled||argc<1||argc>MAX_PARAMS||
        !event_string(r,values[0],event,sizeof(event),line))return 0;
     if(receiver) {
@@ -265,13 +271,17 @@ static int run_payload_event(GscRuntime *r,Task *task,Frame *frame,int descripto
             if(world_handle(r,receiver->object))return rfail(r,line,"world event owner requires class authority");
             if(!struct_value_valid(r,receiver))return rfail(r,line,"invalid structure event owner");
             source=event_source(NULL,receiver->object);
-        } else if(receiver->kind==V_VEHICLE_NODE) {
-            if(!vehicle_event_task(r,task))
-                return rfail(r,line,"vehicle-node event task unavailable");
-            source.scope=EVENT_VEHICLE_NODE;source.vehicle=receiver->vehicle_node;
+        } else if(receiver->kind==V_VEHICLE_NODE||receiver->kind==V_NODE) {
+            if(!node_event_task(r,task))
+                return rfail(r,line,"node event task unavailable");
+            if(receiver->kind==V_NODE){
+                source.scope=EVENT_PATH_NODE;source.node=receiver->node;
+            }else{
+                source.scope=EVENT_VEHICLE_NODE;source.vehicle=receiver->vehicle_node;
+            }
             guard.r=r;guard.task=task;guard.serial=task->serial;guard.now=r->now_ms;
-            guard.receiver=&source.vehicle;guard.line=line;
-            if(!vehicle_event_current(&guard))return 0;
+            guard.source=&source;guard.line=line;
+            if(!node_event_current(&guard))return 0;
         } else if(receiver->kind!=V_LEVEL)return rfail(r,line,"unsupported script event receiver");
     }
     if(descriptor==ENTITY_EVENT_ENDON) {
@@ -284,7 +294,7 @@ static int run_payload_event(GscRuntime *r,Task *task,Frame *frame,int descripto
         return payload_register(r,task,frame,&source,event,args,argc,line);
     if(descriptor!=ENTITY_EVENT_NOTIFY)return rfail(r,line,"invalid payload event descriptor");
     return payload_deliver_source(r,&source,event,values+1,argc-1,line,NULL,
-        source.scope==EVENT_VEHICLE_NODE?vehicle_event_current:NULL,&guard)>=0;
+        guard.source?node_event_current:NULL,&guard)>=0;
 }
 /* Copy every public byte range before entering a validation callback. No
  * external handles or runtime pointers are accepted, and stale entity values

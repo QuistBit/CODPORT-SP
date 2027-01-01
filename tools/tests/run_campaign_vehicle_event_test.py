@@ -41,6 +41,23 @@ static int send_event(GscRuntime *r,int task,int op,const Value *owner,const cha
     if(filter){args[1].kind=V_STRING;strcpy(args[1].str,filter);}
     return run_payload_event(r,t,f,op,owner,args,indices,filter?2:1,12);
 }
+static int check_path_node(void *ctx,const GscNodeRef *ref,int now,int *live,char *why,
+                           size_t cap,int (*current)(void *),void *lease){
+    GscRuntime *r=ctx;
+    assert(current(lease)==1&&now==150&&r->node_query_busy&&r->entity_method_busy);
+    assert(!r->vehicle_node_busy);
+    ++calls;
+    *live=(ref->epoch>0&&ref->generation>0&&ref->index<40);
+    if(mode==1)*live=0;
+    if(mode==2)*live=2;
+    if(mode==3)++((GscNodeRef*)ref)->generation;
+    if(mode==4)++r->now_ms;
+    if(mode==6)++r->executing_task->serial;
+    if(mode==7&&calls==2)*live=0;
+    if(mode==8&&calls==2)--r->task_count;
+    if(mode==9&&calls==2)r->next_serial=r->executing_task->serial;
+    return mode==5?0:1;
+}
 static GscRuntime *fresh(GscProgram *g){
     GscRuntime *r=calloc(1,sizeof(*r));int i;
     assert(r);r->program=g;
@@ -48,6 +65,8 @@ static GscRuntime *fresh(GscProgram *g){
     r->vehicle_nodes_enabled=r->state_enabled=r->arrays_enabled=1;
     r->event_payloads_enabled=r->endon_enabled=r->waittillmatch_enabled=1;
     r->vehicle_nodes.user=r;r->vehicle_nodes.validate=check_node;
+    g->node_queries_selected=r->node_queries_enabled=1;
+    r->node_queries.user=r;r->node_queries.validate=check_path_node;
     if(g->r237_frame_buckets_selected)assert(gsc_runtime_select_r237_frame_buckets(r));
     r->now_ms=150;r->task_count=7;r->next_serial=8;
     for(i=0;i<r->task_count;i++){
@@ -55,12 +74,72 @@ static GscRuntime *fresh(GscProgram *g){
     }
     return r;
 }
+static void path_events(GscProgram *g){
+    GscRuntime *r;
+    Value path={0},vehicle={0},other,changed,wrong;
+    const GscEntityRef same={UINT64_C(0x100000008),19,4};
+    path.kind=V_NODE;path.node=(GscNodeRef){same.epoch,19,4};
+    vehicle.kind=V_VEHICLE_NODE;vehicle.vehicle_node=(GscVehicleNodeRef){same.epoch,19,4};
+    other=changed=wrong=path;
+    ++other.node.index;++changed.node.generation;wrong.node.epoch=8;
+    mode=0;calls=0;r=fresh(g);
+    /* A loop can run on a path node while the actor itself is a model.
+     * The same reference numbers in other domains must not cancel it. */
+    assert(send_event(r,0,ENTITY_EVENT_ENDON,&path,NULL));
+    assert(send_event(r,0,ENTITY_EVENT_ENDON,&path,NULL)&&r->tasks[0].endon_count==1);
+    assert(send_event(r,0,ENTITY_EVENT_WAITTILL,&path,NULL));
+    assert(send_event(r,1,ENTITY_EVENT_WAITTILLMATCH,&path,"end"));
+    assert(send_event(r,2,ENTITY_EVENT_WAITTILL,&vehicle,NULL));
+    assert(send_event(r,3,ENTITY_EVENT_WAITTILL,&other,NULL));
+    assert(send_event(r,4,ENTITY_EVENT_WAITTILL,&changed,NULL));
+    assert(send_event(r,5,ENTITY_EVENT_ENDON,&vehicle,NULL));
+    assert(send_event(r,5,ENTITY_EVENT_ENDON,&other,NULL)&&r->tasks[5].endon_count==2);
+    assert(send_event(r,6,ENTITY_EVENT_NOTIFY,&wrong,NULL));
+    assert(!endon_matches(r,r->tasks,&same,"land")&&!payload_matches(r->tasks,&same,"land"));
+    assert(payload_deliver(r,&same,"land",NULL,0,12)==0);
+    for(int i=0;i<5;i++)assert(r->tasks[i].status==TASK_EVENT);
+    assert(send_event(r,6,ENTITY_EVENT_NOTIFY,&path,"start"));
+    assert(r->tasks[0].status==TASK_DEAD&&r->tasks[0].context_retired);
+    assert(r->tasks[5].status==TASK_READY&&r->tasks[5].endon_count==2);
+    assert(r->tasks[1].status==TASK_EVENT);
+    assert(send_event(r,6,ENTITY_EVENT_NOTIFY,&path,"end"));
+    assert(r->tasks[1].status==TASK_READY&&!r->tasks[1].event_match_active);
+    for(int i=2;i<5;i++)assert(r->tasks[i].status==TASK_EVENT);
+    assert(send_event(r,6,ENTITY_EVENT_NOTIFY,&vehicle,NULL));
+    assert(r->tasks[2].status==TASK_READY&&r->tasks[5].status==TASK_DEAD);
+    assert(r->tasks[3].status==TASK_EVENT&&r->tasks[4].status==TASK_EVENT);
+    assert(send_event(r,6,ENTITY_EVENT_NOTIFY,&changed,NULL));
+    assert(r->tasks[3].status==TASK_EVENT&&r->tasks[4].status==TASK_READY);
+    assert(!r->error[0]);free(r);
+    for(int i=1;i<=9;i++){
+        mode=0;r=fresh(g);
+        assert(send_event(r,0,ENTITY_EVENT_WAITTILL,&path,NULL));
+        assert(send_event(r,1,ENTITY_EVENT_ENDON,&path,NULL));
+        calls=0;mode=i;
+        assert(!send_event(r,6,ENTITY_EVENT_NOTIFY,&path,NULL));
+        assert(r->error[0]&&r->tasks[0].status==TASK_EVENT&&!r->entity_method_busy&&!r->node_query_busy);
+        assert(r->tasks[1].status==TASK_READY&&r->tasks[1].endon_count==1&&calls==(i>=7?2:1));
+        free(r);
+    }
+    mode=0;calls=0;r=fresh(g);r->node_queries_enabled=0;
+    assert(!send_event(r,0,ENTITY_EVENT_ENDON,&path,NULL)&&r->error[0]&&!calls);
+    assert(!r->tasks[0].endon_count);free(r);
+    r=fresh(g);wrong=path;wrong.node.generation=0;
+    assert(!send_event(r,0,ENTITY_EVENT_WAITTILL,&wrong,NULL)&&r->error[0]&&!calls);
+    assert(r->tasks[0].status==TASK_READY);free(r);
+    r=fresh(g);r->tasks[0].serial=0;
+    assert(send_event(r,0,ENTITY_EVENT_ENDON,&path,NULL));
+    assert(send_event(r,6,ENTITY_EVENT_NOTIFY,&path,NULL)&&r->tasks[0].status==TASK_DEAD);
+    free(r);
+    puts("PASS path events, separate node domains, identity, matching, endon and commit validation");
+}
 int main(void){
     GscProgram *g=calloc(1,sizeof(*g));
     GscRuntime *r;Task *tasks;
     Value node={0},level={0},other,changed,wrong;
     GscEntityRef same={UINT64_C(0x100000008),19,4};
     assert(g);
+    path_events(g);calls=0;
     node.kind=V_VEHICLE_NODE;node.vehicle_node=(GscVehicleNodeRef){same.epoch,19,4};
     other=changed=wrong=node;
     ++other.vehicle_node.index;++changed.vehicle_node.generation;
