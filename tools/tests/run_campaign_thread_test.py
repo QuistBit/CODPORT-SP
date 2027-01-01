@@ -13,6 +13,7 @@ POP = r"""
 #include <stdio.h>
 #include <string.h>
 #include "g_cod1_actor_state_consumer_core.h"
+#include "g_cod1_actor_scripted_queue_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 enum {FRESH_LINK_UNATTACHED=0,FRESH_LINK_ATTACHED=1,FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0,FRESH_PREFIX_QUEUE_COMMITTED=1};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
@@ -273,6 +274,42 @@ int main(void){
   STALE_COMBAT(q.positionAssignment);STALE_COMBAT(q.initialGoalAssignment);
   STALE_COMBAT(q.combat.active);STALE_COMBAT(q.mapPath.push.lower);
 #undef STALE_COMBAT
+  /* The linked combat passenger receives animscripted while its custom
+   * MAIN still owns 10. The reducer queues one SET 9 over the same base. */
+  {
+   cod1ActorRecord_t next=q,prior,bad;
+   next.critical.native_cell02a4=1;
+   assert(Cod1ActorScriptedQueuePush(&next.critical)==1);
+   next.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
+   prior=next;
+   assert(next.critical.command_count==1&&next.critical.commands[0].operation==1);
+   assert(ActorCustomScriptQueue(&next)&&ActorCustomScriptOwner(&next,42));
+   assert(!ActorCustomCurrent(&next)&&!ActorCustomScriptOwner(&next,43));
+   assert(!ActorCustomPop(&next,1650)&&!memcmp(&prior,&next,sizeof(next)));
+#define BAD_PASSENGER(edit) do{bad=next;edit;assert(!ActorCustomScriptOwner(&bad,42));}while(0)
+   BAD_PASSENGER(bad.scriptedAux.link=FRESH_LINK_UNATTACHED);
+   BAD_PASSENGER(bad.scriptedAux.actorSerial++);BAD_PASSENGER(bad.scriptedAux.record++);
+   BAD_PASSENGER(bad.scriptedAux.prefix=FRESH_PREFIX_UNUSED);
+   BAD_PASSENGER(bad.critical.commands[0].operation=2);BAD_PASSENGER(bad.critical.commands[0].state=10);
+   BAD_PASSENGER(bad.critical.stack[0]=4);BAD_PASSENGER(bad.combat.receipt++);
+   BAD_PASSENGER(bad.goal.assigned=1);BAD_PASSENGER(bad.initialGoalAssignment++);
+   BAD_PASSENGER(bad.positionAssignment=bad.initialGoalAssignment=0);
+   BAD_PASSENGER(bad.turretMount.claimedNode40=1);BAD_PASSENGER(bad.combat.coverRoot=1);
+   BAD_PASSENGER(bad.mapPath.push.heldNode=1);BAD_PASSENGER(bad.mapPath.contact.serial=1);
+   BAD_PASSENGER(bad.mapPath.releasedTree=0);BAD_PASSENGER(bad.mapPath.push.selection=1);
+   BAD_PASSENGER(bad.mapPath.releasedSelection=bad.scriptedController.selectionSerial);
+   BAD_PASSENGER(bad.mapPath.releasedFrame=bad.scriptedController.lastSelectionFrame);
+   BAD_PASSENGER(bad.mapPath.goal++);BAD_PASSENGER(bad.mapPath.frame++);
+   BAD_PASSENGER(bad.mapPath.source=4);BAD_PASSENGER(bad.mapPath.kind=0);
+#undef BAD_PASSENGER
+   bad=q;bad.critical.native_cell02a4=1;
+   bad.turretMount.currentTop=bad.critical.top=2;
+   bad.turretMount.currentStack[2]=bad.critical.stack[2]=COD1_CRITICAL_STATE;
+   assert(Cod1ActorScriptedQueuePush(&bad.critical)==1);
+   bad.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
+   assert(!ActorCustomScriptQueue(&bad)&&!ActorCustomScriptOwner(&bad,42));
+   puts("PASS linked combat passenger SET9 replaces custom 10 on base 2");
+  }
   q.positionAssignment=q.initialGoalAssignment=0;
   assert(ActorCustomCurrent(&q));
   q.mapPath.releasedFrame=32;assert(!ActorCustomCurrent(&q));q.mapPath.releasedFrame=21;

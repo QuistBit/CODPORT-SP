@@ -15,7 +15,7 @@ static int ActorCustomScriptQueue(const cod1ActorRecord_t*a){
  const int top=a->turretMount.currentTop;
  const int base=a->turretMount.currentStack[0];
  const cod1ActorStateCommand_t*cmd=a->critical.commands;
- if((top!=1&&top!=2)||(base!=4&&base!=1)||
+ if((top!=1&&top!=2)||(base!=4&&base!=1&&!(base==2&&top==1))||
     a->turretMount.currentStack[1]!=10||a->critical.top!=1||
     a->critical.stack[0]!=base||a->critical.stack[1]!=9||
     a->critical.command_count!=top)return 0;
@@ -24,8 +24,20 @@ static int ActorCustomScriptQueue(const cod1ActorRecord_t*a){
  return cmd[top-1].operation==1&&cmd[top-1].state==9;
 }
 static int ActorCustomGroundDomain(const cod1ActorRecord_t*,int);
+static int ActorCustomBase(const cod1ActorRecord_t*);
 static int ActorCustomScriptOwner(const cod1ActorRecord_t*a,uint64_t program){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int base=a->turretMount.currentStack[0];
+ /* A linked passenger can replace 10 with 9 while combat stays suspended.
+  * Keep the original position and released clip through EXIT10. ENTER9
+  * records its own selection on the same tree. */
+ if(base==2&&(a->scriptedAux.link!=FRESH_LINK_ATTACHED||!EntityLinkScripted(a)||
+    a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
+    !ActorCustomBase(a)||a->goal.assigned||!a->positionAssignment||
+    a->turretMount.claimedNode40||a->combat.coverRoot||a->mapPath.push.heldNode||
+    a->mapPath.contact.serial||!a->mapPath.releasedTree||
+    a->mapPath.goal!=a->goal.assignment||a->mapPath.source!=GSC_MAP_CUSTOM||
+    a->mapPath.kind!=1||a->mapPath.frame!=m->lastSelectionFrame))return 0;
  return ActorCustomScriptQueue(a)&&a->alive&&ActorControllerUnrouted(a)&&
    m->currentSource==GSC_MAP_CUSTOM&&m->nativeClass268==1&&
    a->custom244.program==program&&a->custom244.runtime==m->runtime&&
@@ -34,8 +46,8 @@ static int ActorCustomScriptOwner(const cod1ActorRecord_t*a,uint64_t program){
    !a->pathGraphReceipt&&!a->mapTraverse.serial&&!a->mapTurret.source&&
    !a->mapPath.directInit&&!a->mapPath.directTree&&
    (a->scriptedAux.link==FRESH_LINK_UNATTACHED?ActorCustomGroundDomain(a,1):
-    (a->scriptedAux.link==FRESH_LINK_ATTACHED&&a->turretMount.currentStack[0]==4&&
-     !a->combat.active&&!a->mapPath.push.selection));
+    (a->scriptedAux.link==FRESH_LINK_ATTACHED&&!a->mapPath.push.selection&&
+     (base==2||(base==4&&!a->combat.active))));
 }
 static int ActorCustomSet(const cod1ActorRecord_t*a){
  return a->critical.command_count==1&&a->critical.commands[0].operation==1&&

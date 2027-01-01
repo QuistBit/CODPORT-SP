@@ -1487,7 +1487,7 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
  base=actual.stack[0];
  if(base!=4&&(!o->map.bank.program||!ActorMapScriptedBase(&o->lease,a)))goto done;
  if(o->map.bank.program&&m->currentSource==GSC_MAP_CUSTOM){
-  if((base!=4&&base!=1)||o->recordPointerBefore||!ActorMapRouteScript(o,a))goto done;
+  if((base!=4&&base!=1&&base!=2)||o->recordPointerBefore||!ActorMapRouteScript(o,a))goto done;
   cb.context=o;cb.invoke=ActorControllerStateCallback;
   if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=1||actual.stack[0]!=base||
      actual.stack[1]!=9||!m->force250||queue.command_count)goto done;
