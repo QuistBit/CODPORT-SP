@@ -30,7 +30,7 @@ typedef struct {int map_path_main;} Task;
 typedef struct { char name[64]; } C1ActorXAnimCommand;
 #include "g_cod1_actor_read_phase.h"
 typedef struct { unsigned actorIndex;struct {unsigned epoch;} entity; } Lease;
-typedef struct { cod1ActorReadPhase_t phase;struct {Lease lease;}header;int scripted,frame; } C1ActorPoseRead;
+typedef struct { cod1ActorReadPhase_t phase;struct {Lease lease;}header;int scripted,frame,pendingMuzzle; } C1ActorPoseRead;
 typedef struct {
  Lease lease;
  int now;const GscActorLookRequest*lookNodes;
@@ -52,9 +52,13 @@ static C1MapClipRead clip;
 static c1XAnimRow_t row;
 static const char*name="";
 static int live=1,selected=1;
-typedef struct { int current,alive;unsigned aimNodes154[6];struct {int frame;} mapPath;
+typedef struct { int current,alive;unsigned aimNodes154[6];struct {int frame,source;} mapPath;
  struct {int currentStack[2],mounted;} turretMount; } cod1ActorRecord_t;
-enum { C1_POSE_DEATH_BLEND=3 };
+enum { C1_POSE_DEATH_SIGHT=2,C1_POSE_DEATH_BLEND=3 };
+static const GscActorAnimationRequest*endAim;
+static int ActorMapDeathAimEnd(const Lease*l,const GscActorAnimationRequest*q){
+ return !l->actorIndex&&q&&q==endAim&&q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0];
+}
 typedef struct {int count,nextNote,done,open,frame,tick,gameFrame,identity;} C1FaceFrame;
 static cod1ActorRecord_t cod1Actors[1];
 static C1FaceFrame cod1FaceFrames[1]={{0,0,1,0,5,500,10,7}};
@@ -133,6 +137,21 @@ int main(void){
   BAD(prior.header.lease.entity.epoch,8);BAD(prior.frame,0);BAD(prior.scripted,0);
   BAD(q.method,GSC_ACTOR_ANIMATION_FLAGGED_RESTART);BAD(q.notify[0],'x');
   prior.phase.generation=f->frame+1;
+  {
+   cod1ActorRecord_t*owner=cod1Actors;
+   owner->mapPath.source=GSC_MAP_CUSTOM;owner->turretMount.currentStack[0]=4;
+   prior.pendingMuzzle=ActorMapPriorBlendMode(owner,&q,0);
+   assert(prior.pendingMuzzle==C1_POSE_DEATH_SIGHT&&!ActorMapBlendClock(&m));
+   assert(ActorMapPriorBlendMode(owner,&q,1)==1);
+   endAim=&q;
+   assert(ActorMapPathDispatch(&m)==prior.phase.generation);
+   BAD(q.method,GSC_ACTOR_ANIMATION_CLEAR);BAD(q.notify[0],'x');BAD(m.lookNodes,&look);
+   BAD(valid,0);BAD(wave,0);BAD(prior.phase.previousTime,440);
+   endAim=NULL;assert(!ActorMapPathDispatch(&m));
+   owner->mapPath.source=2;assert(ActorMapPriorBlendMode(owner,&q,0)==1);
+   *owner=(cod1ActorRecord_t){0};prior.pendingMuzzle=0;
+   puts("PASS pending custom aim release checks the closed tree and command again");
+  }
   q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL;
   q.animation[0].ordinal=n;q.animation[1].ordinal=1;
   strcpy(q.notify,"bodyTransition");

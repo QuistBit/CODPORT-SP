@@ -1535,7 +1535,12 @@ static int ActorMapFacialPose(const GscActorAnimationRequest*q){
  * A new expression, a parent blend or a restart cannot borrow it. */
 static int ActorMapPriorBlendMode(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q,int facial){
  if(a->alive)return 0;
- if(a->turretMount.currentStack[0]!=6)return 1;
+ /* EXIT 10 has released the physical tag lease. Borrow the closed
+  * nonphysical pose used by sight. The command itself is verified
+  * separately by ActorMapDeathAimEnd before and after the callback. */
+ if(a->turretMount.currentStack[0]!=6)
+  return !facial&&a->mapPath.source==GSC_MAP_CUSTOM&&q->method==GSC_ACTOR_ANIMATION_SET?
+      C1_POSE_DEATH_SIGHT:1;
  if(!facial)return q->method==GSC_ACTOR_ANIMATION_CLEAR?C1_POSE_DEATH_BLEND:1;
  if(q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialPose(q)&&
     !cod1GenericDefinitions[q->animation[0].ordinal].children&&!q->animation[1].ordinal&&

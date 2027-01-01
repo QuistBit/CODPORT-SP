@@ -208,6 +208,7 @@ static int ActorMapReviewPrivate(const void*p,size_t n){
 extern int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*);
 static int ActorMapFacialPose(const GscActorAnimationRequest*);
 static int ActorMapPendingCommand(const cod1ActorRecord_t*,const GscActorAnimationRequest*);
+static int ActorMapDeathAimEnd(const cod1ActorLease_t*,const GscActorAnimationRequest*);
 /* A lethal hit queues SET 6 before the outgoing MAIN receives
  * killanimscript. Aiming can resume in that same VM wave, after the
  * stance knobs. Require the exact outgoing controller and all six
@@ -338,6 +339,10 @@ static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const C1GARecord
  const C1ActorPoseRead*p=m->triggerPose;
  const C1FaceFrame*f=cod1FaceFrames+m->lease.actorIndex;
  const GscActorAnimationRequest*q=m->q;
+ /* The nonphysical read alone never authorizes a blend. Recheck
+  * the outgoing shoot group and command on both sides of current(). */
+ if(p&&p->pendingMuzzle==C1_POSE_DEATH_SIGHT&&
+    (m->lookNodes||!ActorMapDeathAimEnd(&m->lease,q)))return 0;
  return p&&(ActorMapTriggerAim(m)||(q&&!m->lookNodes&&
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0])||
      ActorMapTriggerPathEdit(m,r)||ActorMapTriggerFaceEdit(m,r)||ActorMapTriggerInterrupt(m))))&&
@@ -1111,6 +1116,8 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  if(ActorMapPendingAim(a,q,lookNodes))return 1;
  if(lookNodes)return 0;
  if(a->turretMount.currentStack[0]!=6){
+  if(q&&q->method==GSC_ACTOR_ANIMATION_SET&&a->scriptedController.currentSource==GSC_MAP_CUSTOM)
+   return ActorMapDeathAimEnd(l,q);
   const int valid=a->scriptedController.currentSource==GSC_MAP_CUSTOM?
       ActorMapDeathFacing(l,q):ActorMapPendingAnimation(a,q);
   if(!valid&&q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART){
@@ -1139,6 +1146,34 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
   case GSC_ACTOR_ANIMATION_EXIT_PRONE:case GSC_ACTOR_ANIMATION_UPDATE_PRONE:return 1;
   default:return 0;
  }
+}
+/* An aim waiter can end after EXIT 10 and before SET 6. The outgoing
+ * tree still owns the shoot blend group (profile 14, ordinal 13).
+ * Drop its weight only when the retained fire bindings actually belong
+ * to that group. Do not select or restart a pose, or replace a note. */
+static int ActorMapDeathAimEnd(const cod1ActorLease_t*l,const GscActorAnimationRequest*q){
+ const unsigned i=l->actorIndex,n=13;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const C1GARecord*r=cod1GenericActors+i;
+ static const GscAnimationLengthRequest empty[5]={{0}};
+ const c1XAnimRow_t*row;
+ unsigned j;
+ if(!q||q->method!=GSC_ACTOR_ANIMATION_SET||q->notify[0]||
+    q->animation[0].ordinal!=n||memcmp(q->animation+1,empty,sizeof(empty))||
+    q->scalar_bits[0]||q->scalar_bits[1]>=0x7f800000u||q->scalar_bits[2]!=0x3f800000u||
+    m->currentSource!=GSC_MAP_CUSTOM||m->runtime!=q->runtime_identity||m->catalog!=q->catalog_identity||
+    !ActorMapDeathFacing(l,NULL)||!ActorMapAimNodes(a->aimNodes154)||
+    !cod1GenericDefinitions[n].children||(cod1GenericDefinitions[n].flags&3u)||
+    !r->notify||r->notify->pending[n]||r->notify->pendingTick[n]||r->notify->flags[n].token)return 0;
+ for(j=3;j<6;j++){
+  const unsigned leaf=a->aimNodes154[j];
+  if(leaf>=C1GA_COUNT||cod1GenericDefinitions[leaf].children||
+     !C1AGT14_Descendant(cod1GenericDefinitions,leaf,n))return 0;
+ }
+ row=C1XAnimGet(&cod1ActorXAnim[i].tree,n);
+ return row&&!row->flag.token&&row->server.goalWeight>0&&row->server.goalWeight<=1&&
+        row->server.currentWeight>=0&&row->server.currentWeight<=1;
 }
 /* Report only a failed command. No tree, VM or borrow may be
  * re-entered while handling an invalidated receiver. */

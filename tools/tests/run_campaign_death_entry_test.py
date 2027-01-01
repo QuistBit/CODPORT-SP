@@ -33,7 +33,7 @@ enum { GSC_ACTOR_ANIMATION_ANIM_MODE=20,GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART,
  GSC_ACTOR_ANIMATION_EXIT_PRONE,GSC_ACTOR_ANIMATION_UPDATE_PRONE };
 typedef struct { int method; } GscActorLookRequest;
 enum { GSC_ACTOR_ANIMATION_AIM_NODES=18,GSC_ACTOR_LOOK_AIM_AT_POS=1 };
-enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
+enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=64,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
        GSC_ACTOR_ANIMATION_KNOB_ALL=7,GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11,GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,GSC_ACTOR_ANIMATION_KNOB_RESTART=19 };
 typedef struct { int children;unsigned flags,parent; } c1agt14Definition_t;
 static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT];
@@ -45,8 +45,8 @@ typedef struct { unsigned nameCount;uint64_t serial,generation[C1GA_COUNT],pendi
 typedef struct { Registration*notify;C1GANameEntry*names; } C1GARecord;
 static C1GARecord cod1GenericActors[1];
 static struct { int tree; } cod1ActorXAnim[1];
-static c1XAnimRow_t weighted;
-static c1XAnimRow_t* C1XAnimGet(int*tree,unsigned n){assert(tree==&cod1ActorXAnim->tree);return n==14?&weighted:NULL;}
+static c1XAnimRow_t weighted,*shoot;
+static c1XAnimRow_t* C1XAnimGet(int*tree,unsigned n){assert(tree==&cod1ActorXAnim->tree);return n==14?&weighted:n==13?shoot:NULL;}
 typedef struct { unsigned actorIndex,sentientIndex; GscEntityRef entity;uint64_t serial; } cod1ActorLease_t;
 typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
 enum { FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0,FRESH_LINK_UNATTACHED=0 };
@@ -552,6 +552,46 @@ int main(void){
 #define MAY_FACE(q) ActorMapAnimationLease(&row.lease.entity,&peer,(q),NULL)
    assert(MAY_FACE(NULL)&&MAY_FACE(&angle)&&!ActorMapPendingCommand(a,&angle));
    assert(!ActorMapAnimationLease(&row.lease.entity,&peer,NULL,&look));
+   /* An outgoing aim waiter drops the existing shoot group. It has
+    * no authority to start another clip or set a different binding. */
+   {
+    static const unsigned nodes[]={42,40,41,17,15,16};
+    GscActorAnimationRequest end={0};
+    Registration note={0};C1GARecord prior=*cod1GenericActors;
+    c1XAnimRow_t root={{1,.25f,1},{0}};
+    shoot=&root;cod1GenericActors->notify=&note;
+    end.method=GSC_ACTOR_ANIMATION_SET;end.animation[0].ordinal=13;
+    end.scalar_bits[1]=0x3e4ccccdu;end.scalar_bits[2]=0x3f800000u;
+    end.runtime_identity=m->runtime;end.catalog_identity=m->catalog;
+    memcpy(a->aimNodes154,nodes,sizeof(nodes));
+    cod1GenericDefinitions[13].children=3;
+    cod1GenericDefinitions[14].parent=13;cod1GenericDefinitions[14].children=3;
+    for(int k=15;k<=17;k++)cod1GenericDefinitions[k].parent=14;
+    saved=*a;
+    assert(MAY_FACE(&end)&&!ActorMapPendingCommand(a,&end)&&!memcmp(a,&saved,sizeof(saved)));
+#define NO_END(field,value) do{unsigned char temp[sizeof(field)];memcpy(temp,&(field),sizeof(field));     (field)=(value);assert(!MAY_FACE(&end));memcpy(&(field),temp,sizeof(field));assert(MAY_FACE(&end));}while(0)
+    NO_END(end.method,GSC_ACTOR_ANIMATION_CLEAR);NO_END(end.method,GSC_ACTOR_ANIMATION_KNOB);
+    NO_END(end.method,GSC_ACTOR_ANIMATION_AIM_NODES);NO_END(end.notify[0],'x');
+    NO_END(end.scalar_bits[0],0x3f800000u);NO_END(end.scalar_bits[1],0x7f800000u);
+    NO_END(end.scalar_bits[1],0xbf800000u);NO_END(end.scalar_bits[2],0);
+    NO_END(end.animation[0].ordinal,14);NO_END(end.animation[0].ordinal,39);
+    NO_END(end.animation[1].ordinal,13);NO_END(end.animation[5].ordinal,42);
+    NO_END(end.runtime_identity,99);NO_END(end.catalog_identity,99);
+    NO_END(a->aimNodes154[0],0);NO_END(a->aimNodes154[3],42);
+    NO_END(cod1GenericDefinitions[13].children,0);NO_END(cod1GenericDefinitions[13].flags,2);
+    NO_END(cod1GenericDefinitions[15].parent,0);NO_END(cod1GenericDefinitions[16].children,1);
+    NO_END(shoot,NULL);NO_END(root.flag.token,14);NO_END(root.server.goalWeight,0);
+    NO_END(root.server.goalWeight,1.1f);NO_END(root.server.currentWeight,NAN);
+    NO_END(cod1GenericActors->notify,NULL);NO_END(note.pending[13],3);NO_END(note.pendingTick[13],20);
+    NO_END(note.flags[13].token,14);NO_END(cod1FaceFrames->done,0);NO_END(cod1FaceFrames->open,1);
+    NO_END(cod1FaceFrames->count,1);NO_END(cod1FaceFrames->tick,level.time);
+    NO_END(cod1FaceFrames->identity,9);NO_END(cod1ActorReserve.record,cod1GenericActors);
+    NO_END(m->actorSerial,9);NO_END(a->mapPath.push.selection,0);NO_END(failure,2);
+#undef NO_END
+    assert(!memcmp(a,&saved,sizeof(saved))&&root.server.goalWeight==1&&!note.serial);
+    memset(cod1GenericDefinitions,0,sizeof(cod1GenericDefinitions));
+    memset(a->aimNodes154,0,sizeof(a->aimNodes154));*cod1GenericActors=prior;shoot=NULL;
+   }
 #define WRONG_ANGLE(edit) do{GscActorAnimationRequest bad=angle;edit;assert(!MAY_FACE(&bad));}while(0)
    WRONG_ANGLE(bad.method=GSC_ACTOR_ANIMATION_CLEAR);
    WRONG_ANGLE(bad.method=GSC_ACTOR_ANIMATION_AIM_NODES);
@@ -1224,6 +1264,7 @@ def main():
               function(selection, "ActorMapDeathSource"),
               function(ready, "ActorMapCustomDeathPose"),
               function(placed, "ActorMapPendingAnimation"), function(placed, "ActorMapDeathFacing"),
+              function(placed, "ActorMapDeathAimEnd"),
               placed[placed.index("static int ActorMapAnimationLease("):placed.index("\n}", placed.index("static int ActorMapAnimationLease("))+2],
               function(ready, "ActorMapDeathReady").replace("ActorMapDeathReady(", "DeathReady("),
               function(ready, "ActorMapPendingTagLease"),function(ready, "ActorMapFallingLease"),
