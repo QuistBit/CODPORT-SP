@@ -63,6 +63,7 @@ FIXTURE = r"""
 #include <string.h>
 #include "bg_cod1_path_search.h"
 #include "bg_cod1_path_navigation.h"
+#include "bg_cod1_actor_path_step14.h"
 
 enum {MAX_GENTITIES=8, COD1_ACTOR_CAPACITY=2, COD1_SENTIENT_CAPACITY=3, COD1_ACTOR_NO_INDEX=99,
       COD1_ACTOR_LEASE_PLAYER=1, COD1_ACTOR_LEASE_ACTOR=2, SLOT=5, PARENT=6};
@@ -341,6 +342,87 @@ static void compare(int scenario,int mutation,int point){
  observe(0,scenario,mutation,point,&a);observe(1,scenario,mutation,point,&b);
  assert(!memcmp(&a,&b,sizeof(a)));
 }
+typedef struct {int mode,calls,reads,action;} Extension;
+static int extendCurrent(void*p){
+ Extension*c=p;
+ /* The final service check runs after the graph has been released. */
+ assert(graphBusy||c->reads>2);c->reads++;
+ if(c->mode==8&&c->reads==2)++cod1GraphTopologyRevision;
+ return !(c->mode==9&&c->reads==3);
+}
+static int extendTrace(void*p,int cap,const float*a,const float*b,const float*lo,const float*hi,
+                       int pass,uint32_t mask,c1mmp14Trace_t*t){
+ assert(cap==1&&pass==2047);
+ memset(t,0,sizeof(*t));t->fraction=1;memcpy(t->end,b,12);
+ if(a[2]!=b[2]){
+  assert(a[2]-b[2]==72);t->fraction=.25f;t->normal[2]=1;t->end[2]=a[2]-18;
+ }
+ return 1;
+}
+static int extendPath(void*ctx,const unsigned char*p,const float*pos,unsigned char*out){
+ Extension*c=ctx;
+ cod1ActorRouteGraphInput_t in={0};
+ cod1ActorRouteGraphServices_t services={ActorRouteSight,extendTrace,extendCurrent,c};
+ cod1ActorRouteGraphPlan_t plan,before;
+ c->calls++;in.extendPath=1;in.graphReceipt=41;
+ in.request.now=level.time;in.request.team=C1PFWord(p,0x3c0);
+ in.request.allowTraverse=(C1PFWord(p,0x3b8)>>4)&1;in.path.nearestNode=-1;
+ memcpy(in.request.origin,pos,12);memcpy(in.request.goal,p+0x38c,12);
+ memcpy(in.path.words,p,C1PF_BYTES);
+ switch(c->mode){
+ case 1:in.graphReceipt++;break;
+ case 2:in.request.goal[0]++;break;
+ case 3:in.path.nearestNode=0;break;
+ case 4:in.request.team=3-in.request.team;break;
+ case 5:in.request.allowTraverse=!in.request.allowTraverse;break;
+ case 6:in.extendPath=2;break;
+ case 7:C1PFSetShort(in.path.words,0x380,9);break;
+ case 10:in.request.nodeSlot=1;break;
+ case 11:in.request.now++;break;
+ case 12:in.request.tagLinked=1;break;
+ }
+ memset(&plan,0x53,sizeof(plan));memcpy(&before,&plan,sizeof(before));
+ if(!G_Cod1NodeGraphPlanActorPath(&session,11,&in,&services,&plan)){
+  assert(!memcmp(&before,&plan,sizeof(before)));
+  return 0;
+ }
+ assert(plan.graphReceipt==41&&plan.topologyRevision==51);
+ c->action=plan.result.action;
+ memcpy(out,plan.path.words,C1PF_BYTES);
+ return 1;
+}
+static void partial(void){
+ const float pos[]={0,0,0},root[]={10.5f,-.2f,0};
+ for(int count=2;count<=8;count++)for(int team=1;team<=2;team++)
+ for(int traverse=0;traverse<=1;traverse++)for(int lost=0;lost<=1;lost++)
+ for(int bad=0;bad<=12;bad++){
+  unsigned char p[C1PF_BYTES]={0},old[C1PF_BYTES],reference[C1PF_BYTES];
+  Extension x={bad};
+  C1PathStepTrace t={1,-1,NULL,NULL,&x,extendPath};
+  C1PathHeading h={0};C1PathStep step,before;
+  setup(0);
+  for(int j=0;j<32;j++){
+   C1PFSetFloat(p,28*j,16.f*(count-1-j));C1PFSetFloat(p,28*j+12,1);C1PFSetFloat(p,28*j+20,16);
+  }
+  C1PFSetShort(p,0x380,count);C1PFSetShort(p,0x382,32);C1PFSetShort(p,0x38a,2047);
+  C1PFSetFloat(p,0x38c,lost?400:60);C1PFSetFloat(p,0x398,1);C1PFSetFloat(p,0x3a4,1);
+  C1PFSetFloat(p,0x3ac,64);C1PFSetFloat(p,0x3b0,32768);C1PFSetFloat(p,0x3c4,16);
+  C1PFSetWord(p,0x3b8,0x24|(traverse<<4));C1PFSetWord(p,0x3bc,200);C1PFSetWord(p,0x3c0,team);
+  memcpy(old,p,sizeof(p));memset(&step,0x55,sizeof(step));memcpy(&before,&step,sizeof(step));
+  assert(C1PFUpdate(reference,p,pos,1,0,-1,NULL,NULL,NULL)==2);
+  int ok=C1PathStepPrepare(&step,p,&h,pos,root,t);
+  if(ok!=!bad)fprintf(stderr,"extension refused count=%d team=%d traverse=%d missing=%d fault=%d calls=%d action=%d reads=%d started=%d borrowed=%d sights=%d\n",count,team,traverse,lost,bad,x.calls,x.action,x.reads,started,borrowed,sights);
+  assert(ok==!bad&&x.calls==1&&!graphBusy&&!h.next&&!memcmp(old,p,sizeof(p)));
+  if(!ok){assert(!memcmp(&before,&step,sizeof(step)));continue;}
+  assert(step.history.next==1&&step.step>10&&step.step<11);
+  assert(C1PNUpdate(reference,p,&graph,pos,1,0,-1,level.time,ActorRouteSight,extendTrace,NULL,&x));
+  assert(!memcmp(reference,step.path,sizeof(reference)));
+  assert(x.action==(lost?C1PN_ACTOR_ROUTE_RETAINED:C1PN_ACTOR_ROUTE_BUILT));
+  assert(!C1PFShort(step.path,0x384)&&C1PFWord(step.path,0x3bc)==(lost?200:350));
+  t.extend=NULL;assert(!C1PathStepPrepare(&step,p,&h,pos,root,t));
+ }
+ puts("PASS 56 partial route steps against navigation, 672 stale or malformed extensions");
+}
 int main(void){
  unsigned char records[232]={0};
  C1PSNode nodes[2]={0};
@@ -363,6 +445,12 @@ int main(void){
  C1NTree*tree=C1NTreeBuild(records,sizeof(records),2);
  graph=(C1PNGraph){records,2,tree,nodes};
  assert(tree&&C1PNGraphMatchesSearch(&graph));
+ {
+  C1PSLink links[2]={{1,{1,1,1,1},400},{0,{1,1,1,1},400}};
+  graph.links=links;graph.linkCount=2;nodes[1].first=1;
+  partial();
+  graph.links=NULL;graph.linkCount=0;nodes[1].first=0;
+ }
  for(int i=0;i<3;i++)compare(i,0,0);
  for(int bounded=0;bounded<=1;bounded++)for(int k=0;k<4;k++){
   C1PSRegion region={0};

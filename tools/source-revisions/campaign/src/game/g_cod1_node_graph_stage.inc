@@ -1118,6 +1118,31 @@ static const C1PNGraph*Cod1ActorRouteGraphBorrow(void*opaque){
  Cod1ActorRouteGraphCall*c=opaque;
  return Cod1ActorRouteGraphCurrent(c)?Cod1RouteGraphView():NULL;
 }
+/* Continue a truncated route against the graph that produced it. This
+ * search starts at the current position, without either Sentient cache
+ * or a replacement of the script destination. An unreachable search
+ * retains the old path, as in C1PNUpdate. */
+static int Cod1ActorRouteExtend(Cod1ActorRouteGraphCall*call,const cod1ActorRouteGraphInput_t*in,
+                               cod1ActorRouteGraphPlan_t*out){
+ const C1PNActorRouteRequest*r=&in->request;
+ const unsigned char*p=in->path.words;
+ const unsigned flags=C1PFWord(p,0x3b8)&~0x20u;
+ const C1PNGraph*g;
+ int built=0;
+ if(in->extendPath!=1||r->tagLinked||r->pursue||r->nodeSlot||r->regionSearch||
+    r->planeCount||r->moveAllowanceSquared!=0||r->team!=(int)C1PFWord(p,0x3c0)||
+    r->allowTraverse!=(int)((flags>>4)&1)||memcmp(r->goal,p+0x38c,12)||
+    in->path.nearestNode!=-1||in->path.nearestValid||in->path.nearestFallback||
+    C1PFUpdate(out->path.words,p,r->origin,1,0,-1,NULL,NULL,NULL)!=2||
+    !(g=Cod1ActorRouteGraphBorrow(call)))return 0;
+ memcpy(&out->path,&in->path,sizeof(out->path));
+ C1PFSetWord(out->path.words,0x3b8,flags);
+ if(!C1PNRoute(out->path.words,&built,out->path.words,g,r->origin,r->goal,r->team,
+               r->allowTraverse,r->now,Cod1ActorRouteGraphSight,Cod1ActorRouteGraphTrace,NULL,call)||
+    !C1PFData(out->path.words,r->origin))return 0;
+ out->result.action=built?C1PN_ACTOR_ROUTE_BUILT:C1PN_ACTOR_ROUTE_RETAINED;
+ return 1;
+}
 int G_Cod1NodeGraphPlanActorPath(GscSession*s,uint64_t id,const cod1ActorRouteGraphInput_t*input,
  const cod1ActorRouteGraphServices_t*services,cod1ActorRouteGraphPlan_t*out){
  Cod1ActorRouteGraphCall call={0};
@@ -1142,9 +1167,11 @@ int G_Cod1NodeGraphPlanActorPath(GscSession*s,uint64_t id,const cod1ActorRouteGr
   if(!value.request.tagLinked&&C1PFShort(value.path.words,0x380)>0)goto done;
   value.path.nearestNode=-1;value.path.nearestValid=value.path.nearestFallback=0;
  }
- if(!C1PNActorRouteKernel(&plan.path,&plan.result,&value.path,NULL,Cod1ActorRouteGraphBorrow,&value.request,
-    Cod1ActorRouteGraphSight,Cod1ActorRouteGraphTrace,NULL,&call)||
-    !Cod1ActorRouteGraphCurrent(&call))goto done;
+ if(value.extendPath){
+  if(!Cod1ActorRouteExtend(&call,&value,&plan))goto done;
+ }else if(!C1PNActorRouteKernel(&plan.path,&plan.result,&value.path,NULL,Cod1ActorRouteGraphBorrow,&value.request,
+    Cod1ActorRouteGraphSight,Cod1ActorRouteGraphTrace,NULL,&call))goto done;
+ if(!Cod1ActorRouteGraphCurrent(&call))goto done;
  plan.graphReceipt=call.pin.receipt;plan.topologyRevision=call.pin.revision;
  ok=1;
 done:

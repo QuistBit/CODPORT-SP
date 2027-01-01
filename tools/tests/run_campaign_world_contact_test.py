@@ -362,6 +362,11 @@ def main():
     wall = step[step.index("/* A step can touch three different surfaces"):step.index("/* 572C0 leaves the GSC orientation")]
     travel = (ROOT / "src/game/gsc_host/g_cod1_actor_reacquire.inc").read_text(encoding="utf-8")
     travel = travel[travel.index("/* 52E37 uses"):travel.index("static int ActorMapSideReach(")]
+    # These contact fixtures have complete paths. No graph lookup is
+    # legal here. The route-value test exercises the extension callback.
+    travel = (travel[:travel.index("static int ActorMapExtendTravel(")]
+              + "static int ActorMapExtendTravel(void*c,const unsigned char*p,const float*x,unsigned char*o){abort();return 0;}\n"
+              + travel[travel.index("static int ActorMapPrepareTravel("):])
     code = (CHECK.replace("/* map contact gate */", gate).replace("@GAME@", ground + wall + travel)
             .replace("static cod1PathContact_t physical;", fields + "static cod1PathContact_t physical;"))
     with tempfile.TemporaryDirectory() as work:

@@ -128,6 +128,7 @@ typedef struct {
  c1mmp14Query_t query;
  C1PRContact contact;
  void*ctx;
+ int (*extend)(void*,const unsigned char*,const float*,unsigned char*);
 } C1PathStepTrace;
 /* 52BE2. 0x40 selects the final approach. The test uses the XY
  * displacement to the indexed path point, independent of stride,
@@ -153,8 +154,15 @@ static int C1PathStepInner(C1PathStep*out,const unsigned char*p,const C1PathHead
     C1PSOverlap(out,sizeof(*out),position,12)||C1PSOverlap(out,sizeof(*out),root,12))return 0;
  v.history=*h;
  v.step=(float)sqrt((double)root[0]*root[0]+(double)root[1]*root[1]);
- if(!isfinite(v.step)||v.step>10000||C1PFUpdate(v.path,p,position,trace.skipTrace,0,trace.passedIsActor,
-   trace.query,trace.contact,trace.ctx)!=1)return 0;
+ if(!isfinite(v.step)||v.step>10000)return 0;
+ const int status=C1PFUpdate(v.path,p,position,trace.skipTrace,0,trace.passedIsActor,
+                             trace.query,trace.contact,trace.ctx);
+ /* 5FA70 asks for another search at the last quarter of a truncated
+  * route. Its result already contains the new lookahead. Do not advance
+  * the cursor, history or movement budget a second time. */
+ if(status==2){
+  if(!trace.extend||!trace.extend(trace.ctx,p,position,v.path)||!C1PFData(v.path,position))return 0;
+ }else if(status!=1)return 0;
  C1PNDeltaRaw(v.delta,v.path,v.step);
  if(!C1MMP14_Vec(v.delta)||!C1PathHeadingYaw(&v.history,v.path,v.step,&v.heading,&v.retainFacing))return 0;
  v.traverse=C1PathTraverseArrival(v.path,position,v.delta);

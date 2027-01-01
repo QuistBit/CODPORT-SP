@@ -9,6 +9,7 @@ typedef struct {
  C1PNActorPath path;
  C1PNActorRouteRequest request;
  uint64_t graphReceipt;
+ int extendPath;
 } cod1ActorRouteGraphInput_t;
 typedef struct {
  C1NRTrace sight;

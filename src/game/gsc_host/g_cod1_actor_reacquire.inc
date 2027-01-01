@@ -128,22 +128,46 @@ static int ActorMapStepProbe(void*ctx,const float*a,const float*b,const float*mi
  return w->peer.lease.serial&&ActorMapBoundProbe(w,ActorMapStepCurrent,&w->peer,
   &w->bounds,w->serverFlags,a,b,mins,maxs,probe,hit);
 }
+static int ActorMapExtendTravel(void*ctx,const unsigned char*path,const float*position,unsigned char*out){
+ C1MapStepCheck*w=ctx;
+ C1MapMovement*move=w->move;
+ C1MapPoseCall*frame=move->owner;
+ const cod1ActorLease_t*l=&frame->clock.owner.lease;
+ C1MapReplan c={0};
+ cod1ActorRouteGraphInput_t input={0};
+ cod1ActorRouteGraphServices_t services={ActorRouteSight,ActorRouteTrace,ActorMapReplanPinned,&c};
+ c.move=move;c.team=cod1Sentients[l->sentientIndex].defaults.team;
+ memcpy(c.planes,cod1Actors[l->actorIndex].suppressionPlanes,sizeof(c.planes));
+ if(path!=move->path||!move->graph||move->graph!=move->pathGraph||
+    !ActorEnemyEndpoint(l,&c.nearest)||!ActorMapReplanCurrent(&c))return 0;
+ input.graphReceipt=move->graph;input.extendPath=1;
+ input.path.nearestNode=-1;memcpy(input.path.words,path,C1PF_BYTES);
+ input.request.now=frame->request.now;input.request.team=c.team;
+ input.request.allowTraverse=(C1PFWord(path,0x3b8)>>4)&1;
+ memcpy(input.request.origin,position,12);memcpy(input.request.goal,path+0x38c,12);
+ if(!G_Cod1GscMapReplan(frame->clock.q,frame->borrowed,&input,&services,&c.plan)||
+    !ActorMapReplanCurrent(&c)||c.plan.graphReceipt!=move->graph||
+    (c.plan.result.action!=C1PN_ACTOR_ROUTE_BUILT&&c.plan.result.action!=C1PN_ACTOR_ROUTE_RETAINED))return 0;
+ memcpy(out,c.plan.path.words,C1PF_BYTES);
+ return 1;
+}
 static int ActorMapPrepareTravel(C1MapMovement*c,C1PathStep*out,const float*position,
  const float*root,unsigned previous){
  const unsigned i=c->owner->clock.owner.lease.actorIndex;
  const int stamp=(int32_t)C1PFWord(c->path,0x3bc),tail=C1PFShort(c->path,0x38a);
  C1MapStepCheck w={0};
- C1PathStepTrace t={1,-1,NULL,NULL,NULL};
+ C1PathStepTrace t={1,-1,NULL,NULL,&w,ActorMapExtendTravel};
+ w.move=c;
  /* WORLD and NONE have neither a Sentient nor a disconnect time.
   * The common stamped path needs no new provider calls. */
  if((previous==2046||previous==2047)&&stamp>0)
   return C1PathStepPrepare(out,c->path,&c->history,position,root,t);
- w.move=c;w.retry=cod1Actors[i].defaults.cell0774;
+ w.retry=cod1Actors[i].defaults.cell0774;
  if(!ActorMapWallRemember(c,&w.owners,previous)||
     !ActorContactCurrent(previous,&c->fields.contacts.hit))return 0;
  t.skipTrace=C1PWRetry(&w.owners.hit[0].plane,stamp,c->owner->request.now,w.retry);
  if(!t.skipTrace){
-  t.query=ActorMapStepTrace;t.ctx=&w;
+  t.query=ActorMapStepTrace;
   if(C1PFShort(c->path,0x384)!=0&&tail!=2047){
    const C1MapWallHit*h=w.owners.hit+1;
    if((unsigned)tail>=ENTITYNUM_WORLD||!ActorMapWallRemember(c,&w.owners,tail)||!h->plane.sentient)return 0;
