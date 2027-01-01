@@ -20,7 +20,7 @@ def probe():
     spawn = (SRC / "game/gsc_host/g_cod1_actor_spawn_factory.inc").read_text(encoding="utf-8")
     members = section(spatial, "typedef struct {", '#include "sv_cod1_location_trace.h"')
     walker = section(spatial, "static cod1SpatialActorState_t cod1SpatialActors", "/* Exact native two-pass")
-    link = section(apply, "static int CS_LinkModelArea(", "static int CAM_LinkReady(")
+    link = section(apply, "static int CS_ModelAreaBounds(", "static int CAM_LinkReady(")
     occupancy = section(spawn, "static int ActorSpawnArea(", "static int ActorSpawnSample(")
     return (TEST.replace("@SV@", members + walker)
             .replace("@LINK@", link).replace("@GAME@", occupancy))
@@ -144,6 +144,26 @@ int main(void){
  sv_worldSectors[0].children[0]=sv_worldSectors+1;sv_worldSectors[0].children[1]=sv_worldSectors+2;
  sv_worldSectors[1].axis=sv_worldSectors[2].axis=-1;
  sv_worldSectors[1].entities=sv.svEntities+1;
+ /* A running soldier can swap a rifle without relinking. That model
+  * transaction checks the stored area bit for bit after the motion link.
+  * Rounding z + height before adding the margin crosses an ULP here. */
+ place(-488.962921f,2624.12354f,-8.87456226f,flag);
+ assert(cod1SpatialActors[1].areaMaxs[2]==(float)((double)g_entities[1].r.currentOrigin[2]+72.0+1.0));
+ assert(cod1SpatialActors[1].areaMins[2]==(float)((double)g_entities[1].r.currentOrigin[2]-1.0));
+ {
+  cod1SpatialActorState_t next=cod1SpatialActors[1];
+  vec3_t low,high;
+  assert(CS_ModelAreaBounds(&next,&model.topology,low,high));
+  assert(VectorCompare(next.areaMins,cod1SpatialActors[1].areaMins));
+  assert(VectorCompare(next.areaMaxs,cod1SpatialActors[1].areaMaxs));
+  assert(low[0]==next.origin[0]-16 && high[0]==next.origin[0]+16);
+  assert(next.areaMins[0]==next.origin[0]-64 && next.areaMaxs[0]==next.origin[0]+64);
+  next.hasDObj=0;
+  assert(CS_ModelAreaBounds(&next,NULL,low,high));
+  assert(VectorCompare(next.areaMins,low)&&VectorCompare(next.areaMaxs,high));
+  next.maxs[2]=next.origin[2]=FLT_MAX;
+  assert(!CS_ModelAreaBounds(&next,NULL,low,high));
+ }
  /* A sector candidate can intersect only the DObj envelope. */
  check(74,50,-65,flag,0,1);
  check(-74,0,0,flag,0,1);

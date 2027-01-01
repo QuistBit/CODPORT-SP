@@ -94,23 +94,47 @@ static int CS_FreshBodyModel(int slot,cod1SpatialActorState_t*state){
  state->topologySerial=object->serial;
  return 1;
 }
+/* Motion and model-only changes must produce identical areas. Round
+ * only after including the margin. A float intermediate can move a
+ * single face by one ULP on fractional steps, invalidating a later
+ * attachment change which deliberately keeps the existing area link. */
+static int CS_ModelAreaBounds(cod1SpatialActorState_t *state,
+    const c1mBounds_t *bounds,vec3_t low,vec3_t high) {
+    int i;
+    for(i=0;i<3;++i) {
+        double a=(double)state->origin[i]+state->mins[i]-1.0;
+        double b=(double)state->origin[i]+state->maxs[i]+1.0;
+        if (a< -FLT_MAX || b>FLT_MAX) return 0;
+        low[i]=state->areaMins[i]=(float)a; high[i]=state->areaMaxs[i]=(float)b;
+    }
+    if (state->hasDObj && (state->flags & UINT32_C(0x18))) {
+        for(i=0;i<2;++i) {
+            double a,b;
+            if (state->flags & COD1_SPATIAL_NATIVE_DOBJ_FLAG) {
+                a=(double)state->origin[i]-64.0;
+                b=(double)state->origin[i]+64.0;
+            } else {
+                a=(double)state->origin[i]+bounds->mins[i];
+                b=(double)state->origin[i]+bounds->maxs[i];
+            }
+            if (a< -FLT_MAX || b>FLT_MAX || a>b) return 0;
+            state->areaMins[i]=(float)a;state->areaMaxs[i]=(float)b;
+        }
+    }
+    return CS_Bounds(state->areaMins,state->areaMaxs);
+}
 /* Pure current-model bounds for a keyed motion relink. No topology rebuild. */
 static int CS_LinkModelArea(int slot,cod1SpatialActorState_t *state){
- c1mBounds_t bounds;int i;const cod1DObjInstance_t*object=cod1DObjInstances[slot];
+ c1mBounds_t bounds;vec3_t low,high;const cod1DObjInstance_t*object=cod1DObjInstances[slot];
  if(!object||!CS_KeyEqual(&object->key,&state->key)||
     !(cod1SpatialActors[slot].active?CS_ModelLaneCurrent(slot):CS_FreshBodyModel(slot,state))||
     !C1DT_FirstModelBounds(&object->topology,&bounds))return 0;
- for(i=0;i<3;i++){state->areaMins[i]=state->origin[i]+state->mins[i]-1;state->areaMaxs[i]=state->origin[i]+state->maxs[i]+1;}
- if(state->flags&UINT32_C(0x18))for(i=0;i<2;i++){
-  if(state->flags&COD1_SPATIAL_NATIVE_DOBJ_FLAG){state->areaMins[i]=state->origin[i]-64;state->areaMaxs[i]=state->origin[i]+64;}
-  else{state->areaMins[i]=state->origin[i]+bounds.mins[i];state->areaMaxs[i]=state->origin[i]+bounds.maxs[i];}
- }
- return CS_Bounds(state->areaMins,state->areaMaxs);
+ return CS_ModelAreaBounds(state,&bounds,low,high);
 }
 static int CAM_LinkReady(const cod1ActorModelApply_t *input,sharedEntity_t *entity,
     const cod1DObjSummary_t *summary,cod1SpatialActorState_t *state) {
     const cod1SpatialActorState_t *old=&cod1SpatialActors[input->build.key.slot];
-    int i,lastLeaf,leafs[MAX_TOTAL_ENT_LEAFS];
+    int lastLeaf,leafs[MAX_TOTAL_ENT_LEAFS];
     vec3_t low,high;
     if (!sv_numworldSectors || !CM_HasV59() || !old->active ||
         !CS_KeyEqual(&old->key,&input->build.key) ||
@@ -121,26 +145,8 @@ static int CAM_LinkReady(const cod1ActorModelApply_t *input,sharedEntity_t *enti
         !CS_Finite(entity->r.currentOrigin) || !CS_Finite(entity->r.currentAngles) ||
         !CS_Bounds(entity->r.mins,entity->r.maxs)) return COD1_DOBJ_STALE;
     *state=*old; state->hasDObj=input->modelIndex!=0;
-    for(i=0;i<3;++i) {
-        double a=(double)entity->r.currentOrigin[i]+entity->r.mins[i]-1.0;
-        double b=(double)entity->r.currentOrigin[i]+entity->r.maxs[i]+1.0;
-        if (a< -FLT_MAX || b>FLT_MAX) return COD1_DOBJ_INVALID;
-        low[i]=state->areaMins[i]=(float)a; high[i]=state->areaMaxs[i]=(float)b;
-    }
-    if (input->modelIndex && (input->nativeServerFlags & UINT32_C(0x18))) {
-        for(i=0;i<2;++i) {
-            double a,b;
-            if (input->nativeServerFlags & COD1_SPATIAL_NATIVE_DOBJ_FLAG) {
-                a=(double)entity->r.currentOrigin[i]-64.0;
-                b=(double)entity->r.currentOrigin[i]+64.0;
-            } else {
-                a=(double)entity->r.currentOrigin[i]+summary->firstModelBounds.mins[i];
-                b=(double)entity->r.currentOrigin[i]+summary->firstModelBounds.maxs[i];
-            }
-            if (a< -FLT_MAX || b>FLT_MAX || a>b) return COD1_DOBJ_INVALID;
-            state->areaMins[i]=(float)a;state->areaMaxs[i]=(float)b;
-        }
-    }
+    if (!CS_ModelAreaBounds(state,&summary->firstModelBounds,low,high))
+        return COD1_DOBJ_INVALID;
     /* Preflight the unchanged hull/PVS before a destructive ordinary unlink.
      * No FS, allocator or GAME callback follows this point before publish. */
     if (!CM_BoxLeafnums(low,high,leafs,MAX_TOTAL_ENT_LEAFS,&lastLeaf))
