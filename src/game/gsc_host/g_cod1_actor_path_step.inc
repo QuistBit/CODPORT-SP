@@ -1258,10 +1258,11 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const int aiming=combat&&!moving&&(!stopped||searching);
  const int returning=(moving||(!combat&&!dying&&!pain&&!traversal&&!custom&&!stopped))&&
                      a->defaults.allocation.cell025c!=1;
+ const int arrivalReturn=returning&&!combat&&ActorCustomArrivalMotion(a);
  const int stopReturn=held&&!aiming&&a->defaults.allocation.cell025c!=7;
  const int rootMotion=aiming||dying||pain||traversal||custom||returning||stopReturn;
  const int category=traversal?ActorMapTraverseMotionCategory(a):
-    returning?ActorMapTravelReturnCategory(a):
+    arrivalReturn?3:returning?ActorMapTravelReturnCategory(a):
      stopReturn?ActorMapStopReturnCategory(a):
     aiming&&searching?ActorMapSearchMotionCategory(a):
     rootMotion?a->mapPath.category:(stopped?7:1);
@@ -1381,7 +1382,20 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
     * for the active base angles, not the script override block. */
    if(!C1PathHeldHeading(&c.history,c.path,category,f.base))goto fail;
    f.enemy=NULL;
-   }else if(dying||pain||traversal||c.overrideMode==1||((cover||atCover||custom)&&!c.overrideMode))f.enemy=NULL;
+  }else if(arrivalReturn&&!c.overrideMode){
+   /* A retained mode 3 has no travel delta. Keep the existing angles
+    * when neither the attention scan nor a visible target supplies one. */
+   f.enemy=NULL;
+   if(c.notice.target.serial){
+    float v[2];
+    int face=c.notice.face;
+    memcpy(v,life+0xc,sizeof(v));
+    if(face&&(v[0]||v[1])&&C1PFShort(c.path,0x380)>0)
+     face=ActorMapMovingFacing(c.path,position,c.notice.enemy,q->now);
+    if(face<0)goto fail;
+    if(face){f.enemy=c.notice.enemy;c.offset130=c.notice.offset;}
+   }else if(interest&&(!ActorInterestPoint(&c,interestOrigin,&f.enemy)||!ActorMapMovementCurrent(&c)))goto fail;
+  }else if(dying||pain||traversal||c.overrideMode==1||((cover||atCover||custom)&&!c.overrideMode))f.enemy=NULL;
   else if(c.target.serial&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word)&&
           (!ActorMapHiddenPoint(&c,a,q->now,interestOrigin,&f.enemy)||!ActorMapMovementCurrent(&c))){
    headingRefused="combat-node";goto fail;
@@ -1513,6 +1527,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   stage=12;
   if(!ActorMapTraverseUnchanged(a,plan.path,&arrival)||!ActorMapMovementCurrent(&c))goto fail;
  }
+ if(arrivalReturn&&!ActorCustomArrivalMotion(a))goto fail;
  if(wall.planned&&!ActorMapReplanCurrent(&wall))goto fail;
  if(released&&!ActorMapFreedSupport(&c.fields,e,q->now))goto fail;
  if(wall.planned){

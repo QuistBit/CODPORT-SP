@@ -21,6 +21,7 @@ typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {uint64_t program,runtime;int module,function;} GscActorCallable;
 typedef struct {
  int entered,invalid,currentSource,force250,resumed4,nativeClass268,base_entered_ms,criticalEnteredMs;
+ int timer28,requestedClass269;unsigned requestedCategory260,lastCategory258;
  uint64_t selectionSerial,lastSelectionFrame,actorSerial,runtime,revision,initTask;
 } cod1ActorScriptedController_t;
 typedef struct {
@@ -33,15 +34,17 @@ typedef struct {
  struct {uint64_t selection,frame,aux;GscEntityRef parent;GscActorCallable function;
          uint64_t gunTree,arrivalTree,arrivalGoal;GscEntityRef gun;int gunSource;}customReturn;
  struct {unsigned lifeWords[32],pathWords[246],cell0774;
-  struct {unsigned cell0120,cell0134;}allocation;
+  struct {unsigned cell0120,cell0134,cell025c;}allocation;
  }defaults;
+ unsigned nativeMode264;
+ struct {struct {float history[3];} orientation;struct {unsigned nativeEntityFlags;} entity;} nativeData;
  struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],mounted,claimedNode40;
          int initialized,pendingOwnerNotify,pendingStateNotify,pendingStand;
          uint64_t serial;GscEntityRef requestedGun,occupiedGun;}turretMount;
  struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;}combat;
  struct {int busy,model;}motion;
  struct {int assigned,changed;uint64_t assignment;}goal;
- struct {int kind,source;uint64_t goal,replacement,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
+ struct {int kind,source,category;uint64_t goal,replacement,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
          uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux,releasedQueueFrame;
          int singleWait,timeout;GscEntityRef releasedParent;
           struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;}push;}mapPath;
@@ -332,11 +335,37 @@ int main(void){
   x.mapPath.source=c->currentSource=1;x.mapPath.kind=c->nativeClass268=0;
   c->selectionSerial++;c->resumed4=0;
   assert(ActorCustomResumeOwner(&x)&&!ActorCustomLinked(&x));
+  /* The outgoing custom MAIN leaves +264 at mode 3. Selection reads
+   * it before clearing it. The next ordinary visit uses category 1. */
+  x.mapPath.source=c->currentSource=gait;
+  x.mapPath.category=1;x.pathGraphReceipt=x.goalGraphReceipt;
+  c->timer28=500;x.nativeMode264=3;
+  x.defaults.allocation.cell0120=4;x.defaults.allocation.cell0134=0;
+  ActorSelectCategory(&x,1,0,0);
+  assert(!ActorCustomArrivalMotion(&x));
+  x.nativeMode264=0;ActorFinishCategory(&x);
+  assert(ActorCustomArrivalMotion(&x));
+#define BAD_MODE(edit) do{invalid=x;edit;assert(!ActorCustomArrivalMotion(&invalid));}while(0)
+  BAD_MODE(invalid.customReturn.arrivalTree++);BAD_MODE(invalid.customReturn.arrivalGoal++);
+  BAD_MODE(invalid.customReturn.frame++);BAD_MODE(invalid.customReturn.selection++);
+  BAD_MODE(invalid.customReturn.function.function++);BAD_MODE(invalid.scriptedAux.revision++);
+  BAD_MODE(invalid.pathGraphReceipt++);BAD_MODE(invalid.mapPath.frame++);
+  BAD_MODE(invalid.defaults.allocation.cell025c=1);BAD_MODE(invalid.scriptedController.lastCategory258=4);
+  BAD_MODE(invalid.nativeMode264=3);BAD_MODE(invalid.scriptedController.requestedCategory260=3);
+  BAD_MODE(invalid.scriptedController.timer28=400);BAD_MODE(invalid.mapPath.category=2);
+  BAD_MODE(invalid.scriptedController.nativeClass268=1);BAD_MODE(invalid.mapPath.kind=1);
+  BAD_MODE(invalid.scriptedController.force250=1);BAD_MODE(invalid.combat.active=1);
+  BAD_MODE(invalid.turretMount.currentTop=1);BAD_MODE(invalid.critical.top=1);
+  BAD_MODE(invalid.critical.command_count=1);BAD_MODE(invalid.critical.stack[0]=1);
+  BAD_MODE(invalid.scriptedController.currentSource=1);
+#undef BAD_MODE
+  ActorSelectCategory(&x,1,0,0);ActorFinishCategory(&x);
+  assert(x.defaults.allocation.cell025c==1&&!ActorCustomArrivalMotion(&x));
   ++c->lastSelectionFrame;++x.mapPath.frame;
   assert(!ActorCustomResumeOwner(&x));
   cod1EntityLinks[1].parent=parent;
  }
- puts("PASS initial walk/run arrival PUSH10 path retirement, fixed angle, tree identity, return and stale markers");
+ puts("PASS initial walk/run arrival PUSH10 path retirement, fixed angle, tree identity, POP10 mode 3 and stale markers");
  /* StopUseTurret followed by animcustom in the same VM wave. There
   * has never been a scripted clip. The actual base stays 3 to POP. */
  {
@@ -1894,6 +1923,8 @@ def main():
         visit = actor / "g_cod1_actor_custom_visit.inc"
         imported = [read_function(registry, "static cod1ActorCriticalState_t ActorStateQueueKernel("),
                     read_function(registry, "static void ActorStateQueueCommit("),
+                    read_function(registry, "static void ActorSelectCategory("),
+                    read_function(registry, "static void ActorFinishCategory("),
                     read_function(controller, "static void ActorControllerActualRead("),
                     read_function(controller, "static void ActorControllerActualCommit("),
                     read_function(controller, "static int ActorMapScriptedPush("),
@@ -1910,7 +1941,7 @@ def main():
                     read_function(select, "static int ActorCustomGroundTransition(")]
         imported += [read_function(select, "static int " + name + "(") for name in
                      ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomPassengerNode", "ActorCustomBase", "ActorCustomScriptQueue", "ActorCustomGroundDomain", "ActorCustomScriptOwner", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomSelectionOwner", "ActorCustomCurrent", "ActorCustomGroundFacing",
-                      "ActorCustomResumeOwner", "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
+                      "ActorCustomResumeOwner", "ActorCustomArrivalMotion", "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
         imported += [read_function(visit, "static int " + name + "(") for name in
                      ("ActorCustomPopState", "ActorCustomPop")]
         (path / "pop.c").write_text(POP.replace("/* imported POP */", "\n".join(imported)), encoding="utf-8")

@@ -330,6 +330,19 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
    m->lastSelectionFrame>=a->customReturn.frame&&GscMapOrdinarySource(m->currentSource)&&
    m->currentSource!=GSC_MAP_DEATH&&m->currentSource!=GSC_MAP_PAIN;
 }
+/* POP10 already pins the outgoing function, tree, goal and selection.
+ * On the very next selection 570D0 can choose mode 3 before +264 is
+ * cleared. Keep that rotation-only interval off the new travel cursor. */
+static int ActorCustomArrivalMotion(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return a->customReturn.arrivalTree&&a->defaults.allocation.cell025c==3&&
+   m->lastCategory258==3&&!m->requestedCategory260&&!a->nativeMode264&&
+   !m->nativeClass268&&!m->force250&&m->timer28==500&&
+   (m->currentSource==2||m->currentSource==3)&&m->currentSource==a->mapPath.source&&
+   !a->mapPath.kind&&a->mapPath.category==1&&!a->turretMount.currentTop&&
+   !a->critical.top&&!a->critical.command_count&&a->critical.stack[0]==4&&
+   !a->combat.active&&a->pathGraphReceipt==a->goalGraphReceipt&&ActorCustomResumeOwner(a);
+}
 static int ActorCustomLinked(const cod1ActorRecord_t*a){
  return a->scriptedAux.link==FRESH_LINK_ATTACHED&&ActorCustomResumeOwner(a);
 }
