@@ -535,6 +535,24 @@ static int StrikeTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResul
   if(mode==25)out->trace.entityNum=0;
   if(mode==26)out->part.actor.slot=71;
  }
+ if(mode>=27&&mode<=36){
+  /* A losing box contributes startsolid to a later player or world
+   * impact. The winning plane and endpoint must still be its own. */
+  const float low[]={-10,-10,-20},high[]={10,10,20},zero[3]={0};
+  trace_t overlap;
+  assert(C1PC_MovingBoxTrace(&overlap,q->start,q->end,zero,zero,low,high,zero,CONTENTS_BODY));
+  assert(overlap.startsolid&&!overlap.allsolid&&overlap.fraction==1);
+  out->trace.startsolid=overlap.startsolid;out->trace.plane.normal[0]=-1;
+  out->trace.contents=CONTENTS_BODY;
+  if(mode==28||mode==36)out->trace.entityNum=ENTITYNUM_WORLD;
+  if(mode==28||mode==29)out->trace.contents=CONTENTS_SOLID;
+  if(mode==30)out->trace.plane.normal[0]=0;
+  if(mode==31)out->trace.startsolid=(qboolean)2;
+  if(mode==32)out->trace.allsolid=qtrue;
+  if(mode==33)out->trace.fraction=0;
+  if(mode==34)out->trace.endpos[2]=.01f;
+  if(mode==35)out->trace.entityNum=71;
+ }
  if(mode>=110){
   out->trace.entityNum=71;
   out->part.kind=mode==110?COD1_LOCATION_BOX:COD1_LOCATION_SURFACE;
@@ -574,7 +592,8 @@ vmCvar_t g_debugMove;
 @MELEE@
 static void strikes(void){
  unsigned i;
- for(mode=0;mode<=26;mode++)for(i=0;i<256;i++){
+ for(mode=0;mode<=36;mode++)for(i=0;i<256;i++){
+  const int playerHit=mode==0||mode==27,worldHit=mode==2||mode==28;
   C1ALCall c={0};
   C1ActorAction s={0};
   gentity_t*e=g_entities+73,*t=g_entities;
@@ -598,15 +617,15 @@ static void strikes(void){
   if(mode==20)client.ps.pm_type=PM_DEAD;
   out.kind=GSC_ACTOR_LOOK_RESULT_VOID;
   ok=ActorActionWorld(&c,&s,&out);
-  assert(ok==(mode<4||mode==21)&&calls==1);
-  if(mode>=21)assert(areas==(mode==21)&&!events&&!drops);
-  assert(links==(mode==0||mode==2)&&(!links||!drops));
+  assert(ok==(mode<4||mode==21||playerHit||worldHit)&&calls==1);
+  if(mode>=21&&!playerHit&&!worldHit)assert(areas==(mode==21)&&!events&&!drops);
+  assert(links==(playerHit||worldHit)&&(!links||!drops));
   if(links){
    assert(e->s.eType==ET_EVENTS+EV_COD1_MELEE_HIT&&e->s.eventParm==20);
-   assert(e->s.otherEntityNum2==72&&e->s.otherEntityNum==(mode?ENTITYNUM_WORLD:0));
+   assert(e->s.otherEntityNum2==72&&e->s.otherEntityNum==(worldHit?ENTITYNUM_WORLD:0));
    assert(areas==1&&events==1);
   }
-  if(mode==0){
+  if(playerHit){
    int amount;
    GscEntityRef victim;
    assert(cod1TurretShotRandom.crt==seed&&t->health==health-damage);
@@ -640,7 +659,7 @@ static void strikes(void){
   assert(probed==1&&notified==1&&!events&&!links);
  }
  puts("PASS 18 brush and area refusals, clipped misses, 10 damage-trigger contacts including stale owners");
- puts("PASS 6912 melee traces, player and world contacts, overlapping misses, stale owners, event and RNG");
+ puts("PASS 9472 melee traces, player and world contacts, overlapping hits and misses, stale owners, event and RNG");
  areaFault=0;
  for(mode=110;mode<=128;mode++)for(i=0;i<32;i++){
   C1ALCall c={0};C1ActorAction s={0};GscActorLookReply out={0};

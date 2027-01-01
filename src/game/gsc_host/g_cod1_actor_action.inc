@@ -323,7 +323,14 @@ static int ActorActionWorld(C1ALCall *c,const C1ActorAction *s,GscActorLookReply
          * wins the trace. Keep the full segment for damage triggers. */
         if((tr->startsolid!=qfalse&&tr->startsolid!=qtrue)||
            tr->entityNum!=ENTITYNUM_NONE||memcmp(tr->endpos,q.end,12))return 0;
-    }else if(tr->startsolid||(tr->entityNum!=ENTITYNUM_WORLD&&tr->entityNum!=0))return 0;
+    }else{
+        /* Leaving another volume can set startsolid before a later
+         * player capsule or world face wins the melee ray. Check the
+         * winning contents, plane and float endpoint just as for shots.
+         * A DObj contact above uses the location provider's double step. */
+        if(tr->entityNum!=ENTITYNUM_WORLD&&tr->entityNum!=0)return 0;
+        if(tr->startsolid&&(tr->startsolid!=qtrue||!ActorBulletLocation(&q,&result)))return 0;
+    }
     if(!ActorActionArea(c,s,q.start,tr->endpos))return 0;
     return tr->fraction==1||(tr->surfaceFlags&0x10)||ActorMeleeImpact(c,s,&result,dir,out);
 }
