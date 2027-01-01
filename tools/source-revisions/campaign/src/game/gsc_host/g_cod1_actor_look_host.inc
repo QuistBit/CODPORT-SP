@@ -452,6 +452,14 @@ static int ActorSessionLookRequest(const C1ALCall*c,const C1FaceFrame*f,int note
 static int ActorLookCommandRead(C1ALCall*c,int verify){
  unsigned i=c->lease.actorIndex;
  int allowed=0;
+ /* A burst can query the opponent's eyes again after firing. An
+  * attached, manually stepped death tree has no ordinary pose row.
+  * Use the same current head as Shoot, with the original GetEye
+  * request and Session receiver checked again on every read. */
+ if(c->mapEye==1&&i<COD1_ACTOR_CAPACITY&&cod1FaceFrames[i].suppressed)
+  return !c->poseRead&&ActorRefEqual(&c->entity,&c->lease.entity)&&
+     ActorSessionLookRequest(c,cod1FaceFrames+i,0)&&
+     ActorMapShotTargetRead(&c->lease,c->now,&c->eye,verify);
  if(verify&&c->eye.shotSelection)return ActorMapShotTargetCurrent(c);
  if(i<COD1_ACTOR_CAPACITY&&!cod1FaceFrames[i].frame&&cod1FaceFrames[i].tick<c->now)
   allowed=ActorSessionLookRequest(c,cod1FaceFrames+i,0);
@@ -1002,7 +1010,7 @@ static int ActorMapReacquireEye(const cod1ActorLease_t*target,float point[3]){
    * is blocked. Side probes use that same target in the same visit.
    * Never substitute the actor origin or a previous occupant's pose. */
   if(!ActorMapOpponentLease(&target->entity,&actual)||memcmp(&actual,target,sizeof(actual))||
-     g_entities[target->entity.slot].client||!ActorMapEyeRead(target,level.time,&frame,0))return 0;
+     g_entities[target->entity.slot].client||!ActorMapShotTargetRead(target,level.time,&frame,0))return 0;
   eye=cod1ActorEyes+target->actorIndex;
   if(!eye->valid||!eye->direction||eye->tick!=level.time||memcmp(&eye->lease,target,sizeof(*target))||
      !C1TeleportFinite(eye->origin))return 0;

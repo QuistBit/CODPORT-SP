@@ -124,16 +124,21 @@ static int ActorGoalLease(const Ref*r,cod1ActorLease_t*out){
 static int ActorMapDeathSightLease(const Ref*r,cod1ActorLease_t*out){
  return falling==1&&target.kind==COD1_ACTOR_LEASE_ACTOR&&SentientLeaseForEntity(r,out);
 }
-static int priorAge;
+static int priorAge,manual;
 static int ActorMapEyeRead(const cod1ActorLease_t*t,int now,C1MapEyeRead*f,int verify){
  assert(now==level.time);
  if(verify&&f->tick!=now-priorAge)return 0;
  f->tick=now-priorAge;
- return validQuest&&ActorLeaseValid(t);
+ return !manual&&validQuest&&ActorLeaseValid(t);
 }
-/* The eye suite exercises the suppressed death row. These samples
- * all read an ordinary committed or partial frame. */
+/* The eye suite checks the real suppressed tree and its revision.
+ * Here a manual head cannot satisfy an ordinary pose read. */
 static int ActorMapShotTargetRead(const cod1ActorLease_t*t,int now,C1MapEyeRead*f,int verify){
+ if(manual){
+  if(manual!=1||falling!=1||!validQuest||!ActorLeaseValid(t)||
+     now!=level.time||(verify&&f->tick!=now))return 0;
+  f->tick=now;return 1;
+ }
  return ActorMapEyeRead(t,now,f,verify);
 }
 static const gentity_t*G_Cod1CompletedLocalPlayer(void){return g_entities;}
@@ -264,6 +269,14 @@ static void enemyEyes(void){
   DENY_EYE(copy.serial,1111);DENY_EYE(validQuest,0);DENY_EYE(alive,0);
   DENY_EYE(g_entities[571].client,&player);
 #undef DENY_EYE
+  falling=manual=1;
+  assert(ActorMapReacquireEye(&copy,got)&&!memcmp(got,eye->origin,12));
+  assert(ActorMapReacquirePoint(&copy,point)&&point[2]==got[2]-16);
+  manual=2;assert(!ActorMapReacquirePoint(&copy,point));
+  manual=1;falling=2;assert(!ActorMapReacquirePoint(&copy,point));
+  falling=1;eye->tick-=50;assert(!ActorMapReacquirePoint(&copy,point));eye->tick+=50;
+  eye->lease.serial++;assert(!ActorMapReacquirePoint(&copy,point));eye->lease.serial--;
+  falling=manual=0;
  }
  target=(cod1ActorLease_t){{7,0,1},987,0,0,COD1_ACTOR_LEASE_PLAYER};
  g_entities[0].client=&player;g_entities[0].r.currentOrigin[2]=11;player.ps.height=36;

@@ -321,6 +321,7 @@ enum {GSC_SPATIAL_GET_EYE=2};
 #define MapSessionLookCaller(...) (assert(0),0)
 #define MapSessionTagReader(...) (assert(0),0)
 #define ActorMapShotTargetCurrent(...) (assert(0),0)
+#define ActorMapShotTargetRead(...) (assert(0),0)
 """)
     parts.append(runpy.run_path(str(ROOT / "tools/tests/run_campaign_eye_test.py"))["initial_request"](look))
     a = look.index("static int ActorLookScope(C1ALCall*c){")

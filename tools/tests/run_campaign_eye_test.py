@@ -125,6 +125,7 @@ static int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*cu
 }
 static int MapSessionTagReader(const GscEntityRef*e,const GscActorLookRequest*q,uint64_t rt,int now,int(*cb)(void*),void*p){return 0;}
 static int ActorMapShotTargetCurrent(C1ALCall*);
+static int ActorMapShotTargetRead(const cod1ActorLease_t*,int,C1MapEyeRead*,int);
 /* initial request */
 static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){++normalReads;return live;}
 static int priorFall;
@@ -442,6 +443,32 @@ int main(void){
    NO_HEAD(a->selected,0);NO_HEAD(a->serial,20);NO_HEAD(attached,0);
    NO_HEAD(c.current,SessionShot);NO_HEAD(shot.method,GSC_ACTOR_LOOK_MELEE);NO_HEAD(shot.tag[0],'T');
    NO_HEAD(c.eye.shotSelection,0);NO_HEAD(c.eye.shotRevision,69);NO_HEAD(cod1ActorXAnim[1].tree.revision,47);
+   /* After Shoot returns, the same burst may ask the Session for
+    * the opponent's eyes while the death tree is still suppressed. */
+   {
+    C1ALCall previous=c;
+    c.mapEye=1;c.current=SessionShot;c.ctx=&mapped;
+    spatial=mapped;c.source=&mapped;c.copy=&spatial;c.bytes=sizeof(mapped);
+    memset(&c.eye,0,sizeof(c.eye));
+    assert(ActorLookCommandRead(&c,0)&&ActorLookCommandRead(&c,1));
+    assert(c.eye.shotSelection==30&&c.eye.shotRevision==68&&!c.eye.partial);
+    assert(ActorMapDeathHeadLease(&t)&&ActorMapEyeTagOwned(&t,NULL));
+#define NO_QUERY(member,value) do{ \
+ unsigned char restore[sizeof(member)];memcpy(restore,&(member),sizeof(member));(member)=(value); \
+ assert(!ActorLookCommandRead(&c,1));memcpy(&(member),restore,sizeof(member));assert(ActorLookCommandRead(&c,1)); \
+}while(0)
+    NO_QUERY(c.ctx,&spatial);NO_QUERY(c.current,ActorBlastEyeCurrent);
+    NO_QUERY(c.source,&spatial);NO_QUERY(c.bytes,1);NO_QUERY(c.mapEye,3);
+    NO_QUERY(c.poseRead,&receipt);NO_QUERY(c.mapCommand,&command);
+    NO_QUERY(spatial.receiver.generation,15);NO_QUERY(c.entity.generation,15);
+    NO_QUERY(c.lease.serial,40);NO_QUERY(attached,0);NO_QUERY(live,1);
+    NO_QUERY(m->selectionSerial,31);NO_QUERY(m->revision,69);NO_QUERY(c.eye.shotRevision,69);
+    NO_QUERY(f->tick,200);NO_QUERY(f->suppressed,0);NO_QUERY(f->open,1);
+    NO_QUERY(f->count,1);NO_QUERY(f->nextNote,1);NO_QUERY(f->done,1);
+#undef NO_QUERY
+    c=previous;
+    puts("PASS Session GetEye between the final burst and team detach, no generic tag or pose access");
+   }
    *f=beforeFace;*a=beforeActor;
    assert(!ActorMapShotTargetRead(&c.lease,250,&c.eye,1));
    c.eye=saved;
@@ -894,6 +921,7 @@ static C1GARecord cod1GenericActors[2];""")
         section("static int ActorMapLookCommand(", "/* A cover MAIN"),
     ))
     unused = "static int ActorMapShotTargetCurrent(C1ALCall*c){assert(0);return 0;}\n"
+    unused += "#define ActorMapShotTargetRead(...) (assert(0),0)\n"
     return prefix + reader + unused + COMMAND.replace("/* command functions */", functions)
 
 
