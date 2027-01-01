@@ -167,6 +167,12 @@ static int DeleteTransactionOrdinaryGuard(const GscEntityRef *entity,int commit)
     return 1;
 }
 static int DeleteTransactionTopology(const GscEntityRef *,const cod1ActorLease_t *);
+static int FactoryRetireTopology(const GscEntityRef *,const cod1ActorLease_t *);
+static int DeleteFreeTopology(const cod1ActorDeleteOwnerHooks_t *owner,
+                              const GscEntityRef *ref,const cod1ActorLease_t *lease) {
+    return owner->candidate==factoryRetireHooks.candidate?
+        FactoryRetireTopology(ref,lease):DeleteTransactionTopology(ref,lease);
+}
 static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
     gentity_t before;cod1ActorRecord_t actor,expected;int live,result;
     if(!cod1DeleteFreeFence.active||!ActorRefEqual(entity,&cod1DeleteFreeFence.entity))return 1;
@@ -178,7 +184,7 @@ static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
        memcmp(cod1DeleteFreeFence.services,&cod1DeleteFreeFence.api,sizeof(cod1DeleteFreeFence.api)))return 0;
     if(cod1DeleteFreeFence.isActor) {
         if(!DeleteTransactionOwnerCurrent(entity->epoch,&cod1DeleteFreeFence.owner)||
-           !DeleteTransactionTopology(entity,&cod1DeleteFreeFence.lease))return 0;
+           !DeleteFreeTopology(&cod1DeleteFreeFence.owner,entity,&cod1DeleteFreeFence.lease))return 0;
         if(cod1DeleteFreeFence.runtimeActor){
             if(cod1DeleteFreeFence.stage<0||cod1DeleteFreeFence.stage>1)return 0;
             expected=cod1DeleteFreeFence.runtimeOwner;
@@ -204,7 +210,7 @@ static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
        memcmp(cod1DeleteFreeFence.services,&cod1DeleteFreeFence.api,sizeof(cod1DeleteFreeFence.api)))return 0;
     if(cod1DeleteFreeFence.isActor){
         result=DeleteTransactionOwnerCurrent(entity->epoch,&cod1DeleteFreeFence.owner)&&
-            DeleteTransactionTopology(entity,&cod1DeleteFreeFence.lease)&&
+            DeleteFreeTopology(&cod1DeleteFreeFence.owner,entity,&cod1DeleteFreeFence.lease)&&
             !memcmp(&actor,&cod1Actors[cod1DeleteFreeFence.lease.actorIndex],sizeof(actor));
         if(result&&cod1DeleteFreeFence.runtimeActor)cod1DeleteFreeFence.stage++;
         return result;
@@ -417,7 +423,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         if(!(runtimeActor==DELETE_FACTORY_ACTOR?
                 FactoryRetireQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall):
                 RuntimeActorDeleteQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall))||
-           !DeleteTransactionTopology(&request.entity,&actor))goto done;
+           !DeleteFreeTopology(&owner,&request.entity,&actor))goto done;
     }
     if(isActor&&!runtimeActor&&!ActorMapRetireLinkedRecord(&actor,1)){
         failure="linked animation";goto done;

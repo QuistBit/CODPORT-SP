@@ -50,9 +50,11 @@ static Notes notes={28};
 static c1XAnimTree_t tree={6};
 static struct {unsigned order[C1GA_COUNT];} cod1GenericSourceOrder;
 @RECORD@
-typedef struct {int invalid,currentSource,entered,initialized,initTask,force250,resumed4,nativeClass268;uint64_t actorSerial,selectionSerial,runtime,catalog,lastSelectionFrame;} cod1ActorScriptedController_t;
+typedef struct {int invalid,currentSource,entered,initialized,initTask,force250,resumed4,nativeClass268,timer28;uint64_t actorSerial,selectionSerial,runtime,catalog,lastSelectionFrame;} cod1ActorScriptedController_t;
 typedef struct {
- int alive,pathPlanning,stationaryGoal;
+ int alive,pathPlanning,stationaryGoal,modelBusy,modelMethodBusy;
+ struct {struct {uint32_t nativeContents;}entity;} nativeData;
+ struct {GscEntityRef enemy;} combat;
  uint64_t pathGraphReceipt,goalGraphReceipt;
  uint64_t serial;
  GscEntityRef owner;
@@ -94,9 +96,23 @@ static C1NormalRecord*cod1NormalRecords[2];
 static cod1ActorRecord_t cod1Actors[2];
 @EQUAL@
 static int G_Cod1EntitySameAllocation(const GscEntityRef *r){return !retired&&(EntityLinkSame(r,&child)||(explicitUnlink&&EntityLinkSame(r,&parent)));}
-static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*l){*l=live;return G_Cod1EntitySameAllocation(r);}
-static int DeleteTransactionTopology(const GscEntityRef*r,const cod1ActorLease_t*l){
+enum {CONTENTS_CORPSE=0x4000000};
+static int deathSource;
+static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*l){*l=live;return G_Cod1EntitySameAllocation(r);}
+static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*l){
+ return ActorClockLease(r,l)&&cod1Actors[l->actorIndex].alive;
+}
+static int DeleteTransactionShape(const GscEntityRef*r,const cod1ActorLease_t*l){
  return G_Cod1EntitySameAllocation(r)&&!memcmp(&live,l,sizeof(live));
+}
+static int DeleteTransactionTopology(const GscEntityRef*r,const cod1ActorLease_t*l){
+ return DeleteTransactionShape(r,l)&&cod1Actors[l->actorIndex].alive;
+}
+static int ActorHiddenTopology(const cod1ActorLease_t*l,int busy,int death){
+ return death&&!busy&&!cod1Actors[l->actorIndex].alive&&!cod1Actors[l->actorIndex].dobj.busy;
+}
+static int ActorMapDeathSource(const cod1ActorRecord_t*a){
+ return deathSource&&!a->alive&&a->mapPath.source==GSC_MAP_DEATH&&a->mapPath.goal==a->goal.assignment;
 }
 static int RuntimeActorDeleteIdle(void){return 1;}
 static int ActorFactoryCompletedTarget(const cod1ActorLease_t*l,uint64_t r,uint64_t c){
@@ -146,7 +162,7 @@ static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef*r,const cod1Acto
  return retired&&EntityLinkSame(r,&child)&&!memcmp(l,&live,sizeof(live));
 }
 typedef struct {unsigned node;} C1AC14Node;
-typedef struct {uint64_t claimGraph;struct {unsigned node0040;}rawGoal;}cod1SentientRecord_t;
+typedef struct {uint64_t claimGraph;struct {unsigned node0040;}rawGoal;struct {unsigned team;}defaults;GscEntityRef enemy;}cod1SentientRecord_t;
 static cod1SentientRecord_t cod1Sentients[2];
 typedef struct {int open,done,tick,count,nextNote;uint64_t identity,frame;
  int suppressed,gameFrame,selected;cod1ActorLease_t lease;}C1FaceFrame;
@@ -605,6 +621,44 @@ int main(void){
    assert(gunStops==1&&!gun.actor.epoch&&!a->turretMount.mounted&&!h->current(&mounted));
    assert(!FactoryRetireQuiesce(&child,&l,current,&mounted)&&gunStops==1);
    *a=saved;assert(h->current(&r));
+  }
+  /* The spawner reclaims a detached corpse long after the damage
+   * notification. The selected death MAIN outlives its old goal. */
+  {
+   cod1ActorRecord_t saved=*a;
+   cod1ActorDeleteReceipt_t route=r;
+   cod1SentientRecord_t*s=cod1Sentients+l.sentientIndex;
+   a->alive=0;
+   assert(!h->candidate(&child,&l)&&!h->current(&route));
+   a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_DEATH;
+   deathSource=1;a->scriptedController.timer28=400;
+   a->nativeData.entity.nativeContents=CONTENTS_CORPSE;
+   assert(!h->candidate(&child,&l));
+   a->scriptedController.timer28=401;assert(!h->candidate(&child,&l));
+   s->defaults.team=4;
+   assert(h->candidate(&child,&l)&&!h->current(&route));
+   assert(h->admit(&child,&l,&r)&&r.row==2*MAX_GENTITIES+2&&h->notified(&r));
+   assert(!DeleteTransactionTopology(&child,&l)&&FactoryRetireTopology(&child,&l));
+   STALE(a->nativeData.entity.nativeContents);STALE(a->scriptedController.timer28);
+   STALE(a->mapPath.source);STALE(a->scriptedController.currentSource);STALE(a->mapPath.goal);
+   STALE(a->scriptedController.selectionSerial);STALE(a->scriptedController.lastSelectionFrame);
+   STALE(a->modelBusy);STALE(a->modelMethodBusy);STALE(a->motion.model);STALE(a->dobj.busy);
+   STALE(a->stationaryGoal);STALE(a->pathGraphReceipt);STALE(a->combat.enemy.epoch);
+   STALE(s->defaults.team);STALE(s->enemy.epoch);STALE(s->rawGoal.node0040);STALE(s->claimGraph);
+   STALE(a->turretMount.claimedNode40);STALE(a->turretMount.mounted);
+   STALE(a->scriptedAux.record);STALE(a->scriptedAux.link);STALE(e->owner.epoch);
+   STALE(cod1EntityLinkHeads[index]);STALE(cod1MapTrees.projection[1].queued.selection);
+   STALE(cod1FaceFrames[1].frame);STALE(cod1FaceFrames[1].count);STALE(cod1FaceFrames[1].nextNote);
+   STALE(cod1FaceFrames[1].open);STALE(cod1ActorGoalBusy);STALE(cod1GenericMapOwner.epoch);
+   C1PFSetShort((unsigned char*)a->defaults.pathWords,0x380,1);assert(!h->current(&r));
+   C1PFSetShort((unsigned char*)a->defaults.pathWords,0x380,0);
+   deathSource=0;assert(!h->current(&r));deathSource=1;
+   assert(FactoryRetireQuiesce(&child,&l,current,&r)&&h->current(&r));
+   a->dobj.present=0;
+   assert(FactoryRetireTopology(&child,&l)&&!h->current(&r));
+   ++l.serial;assert(!FactoryRetireTopology(&child,&l));--l.serial;
+   *a=saved;s->defaults.team=0;deathSource=0;
+   assert(!h->current(&r)&&h->current(&route));r=route;
   }
   /* Goal radius can resume delete before the last path segment is consumed. */
   unsigned char*p=(unsigned char*)a->defaults.pathWords;

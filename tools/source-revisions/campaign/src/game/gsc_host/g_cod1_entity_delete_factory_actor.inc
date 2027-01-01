@@ -21,8 +21,22 @@ static int FactoryRetireEdge(const GscEntityRef *child,const GscEntityRef *paren
  }
  return found;
 }
+/* A dead spawn still occupies a factory slot after state 6 detaches
+ * its Sentient. Check the same hidden allocation across both free
+ * callbacks, including the stage where its DObj has gone away. */
+static int FactoryRetireTopology(const GscEntityRef *ref,const cod1ActorLease_t *l){
+ const cod1ActorRecord_t *a;
+ if(DeleteTransactionTopology(ref,l))return 1;
+ if(!DeleteTransactionShape(ref,l)||!ActorHiddenTopology(l,0,1))return 0;
+ a=cod1Actors+l->actorIndex;
+ return !a->modelBusy&&!a->modelMethodBusy&&a->spawnCompletion.operation&&
+    a->scriptedController.currentSource==GSC_MAP_DEATH&&a->scriptedController.timer28==401&&
+    ActorMapDeathSource(a)&&a->nativeData.entity.nativeContents==CONTENTS_CORPSE&&
+    cod1Sentients[l->sentientIndex].defaults.team==4;
+}
 static int FactoryRetireCandidate(const GscEntityRef *ref,cod1ActorLease_t *lease){
- return ActorGoalLease(ref,lease)&&cod1Actors[lease->actorIndex].spawnCompletion.operation!=0;
+ return ActorClockLease(ref,lease)&&cod1Actors[lease->actorIndex].spawnCompletion.operation&&
+    (cod1Actors[lease->actorIndex].alive||FactoryRetireTopology(ref,lease));
 }
 /* The spawner can retire a gunner during its running weapon MAIN.
  * Both allocations must still name each other. A pending UseTurret
@@ -53,7 +67,23 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
   * completed allocation for eviction before its first MAIN. There is
   * an INIT task to retire but no selected route or animation record. */
  const int initial=!a->scriptedController.selectionSerial;
- if(!initial&&!a->turretMount.mounted){
+ if(!a->alive){
+  const cod1ActorScriptedController_t *m=&a->scriptedController;
+  const unsigned char *p=(const unsigned char*)a->defaults.pathWords;
+  /* The outgoing goal is historical. The corpse must own a completed
+   * death clock, no pending gesture, path, gun, attachment or target.
+   * Do not consult a former goal entity which may itself be retired. */
+  if(initial||!m->initTask||m->force250||m->resumed4||m->lastSelectionFrame!=a->mapPath.frame||
+     !ActorLocomotionControllerCurrent(a,l->serial)||!ActorMapFaceBound(i)||
+     !ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=ref->epoch||
+     cod1MapTrees.projection[i].queued.selection||cod1ActorGoalBusy||
+     frame->open||!frame->done||frame->count||frame->nextNote||frame->tick>level.time||
+     frame->frame!=a->mapPath.frame)return "death clock";
+  if(a->turretMount.mounted||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+     a->motion.model||a->stationaryGoal||a->pathGraphReceipt||C1PFShort(p,0x380)||
+     s->enemy.epoch||a->combat.enemy.epoch||s->rawGoal.node0040||s->claimGraph||
+     a->turretMount.claimedNode40)return "death owner";
+ }else if(!initial&&!a->turretMount.mounted){
   const int source=a->scriptedController.currentSource;
   /* A lifetime thread can expire during a state-11 edge. Only the
    * active, selected edge owns that MAIN. Its return and pending
@@ -73,6 +103,7 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
           edge->parent.epoch||edge->next||edge->actorSerial||edge->named)
     return "route parent link";
  if(cod1EntityLinkHeads[ref->slot])return "route child links";
+ if(!a->alive)return NULL;
  if(initial){
     if(!a->scriptedController.initTask||!ActorMapFirstVisit(l,a)||
        frame->open||frame->suppressed||frame->count||frame->nextNote||
@@ -101,7 +132,7 @@ static const char*FactoryRetireProblem(const GscEntityRef *ref,const cod1ActorLe
  const C1NormalRecord *record;
  const C1GARecord *graph;
  unsigned i;
- if(!DeleteTransactionTopology(ref,l))return "entity topology";
+ if(!FactoryRetireTopology(ref,l))return "entity topology";
  if(!RuntimeActorDeleteIdle()||
     cod1EntityLinkBusy||cod1NormalOperation.busy||cod1NormalUpdate.busy||actorStop.busy||
     cod1ControllerOperation.busy||cod1ControllerAnimation.busy||cod1FaceFrameOperation||
@@ -110,7 +141,7 @@ static const char*FactoryRetireProblem(const GscEntityRef *ref,const cod1ActorLe
  graph=cod1GenericActors+i;record=cod1NormalRecords[i];
  if(!cod1GenericMapOwner.program||a->spawnCompletion.program!=cod1GenericMapOwner.program||
     !ActorFactoryCompletedTarget(l,graph->runtime,graph->catalog))return "spawn owner";
- if(!a->alive||!a->spatial.linked||!g_entities[ref->slot].r.linked||!a->dobj.present)return "actor world link";
+ if(!a->spatial.linked||!g_entities[ref->slot].r.linked||!a->dobj.present)return "actor world link";
  if(a->motion.active||a->motion.busy||a->pathPlanning)return "actor motion";
  if(a->turretMount.mounted?!FactoryRetireMounted(l):
     a->turretMount.requestedGun.epoch||a->turretMount.occupiedGun.epoch)return "turret ownership";
@@ -172,7 +203,9 @@ static int FactoryRetireAdmit(const GscEntityRef *ref,const cod1ActorLease_t *l,
  }
  else{
   out->transaction=cod1Actors[l->actorIndex].scriptedController.selectionSerial;
-  out->row=cod1Actors[l->actorIndex].scriptedAux.link==FRESH_LINK_ATTACHED?
+   /* Never accept a route receipt for the subsequent corpse. */
+   out->row=!cod1Actors[l->actorIndex].alive?2*MAX_GENTITIES+2:
+       cod1Actors[l->actorIndex].scriptedAux.link==FRESH_LINK_ATTACHED?
       MAX_GENTITIES+1+cod1EntityLinks[ref->slot].parent.slot:ref->slot;
  }
  return 1;
