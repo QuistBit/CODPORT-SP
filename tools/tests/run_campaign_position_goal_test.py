@@ -43,7 +43,7 @@ typedef struct {
  unsigned suppressionPlanes[4];
  uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment,positionAssignment;
  struct {uint64_t operation,program,runtime,catalog,serial;} spawnCompletion;
- struct {int top,command_count,stack[4];struct {int operation,state;}commands[1];} critical;
+ struct {int top,command_count,stack[4];cod1ActorStateCommand_t commands[2];} critical;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorGoalSnapshot_t goal;
  unsigned char rawGoalCell078f;
@@ -52,6 +52,7 @@ typedef struct {
  cod1ActorTurretMount_t turretMount;
  GscEntityRef owner;
  struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
+ struct {uint64_t serial;} mapTraverse;
  struct {uint32_t pathWords[246],cell0774;struct {int cell0120,cell025c;} allocation;} defaults;
  int nativeMode264;
  struct {uint64_t runtime,program;int module,function;} custom244;
@@ -209,7 +210,8 @@ static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return physical&&l-
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
 }
-#define ActorCustomScriptOwner(a,p) (assert(0),0)
+#define ActorCustomGroundDomain(a,p) (assert(0),0)
+#define ActorCustomBase(a) (assert(0),0)
 #define ActorCustomCurrent(a) (assert(0),0)
 #define ActorCustomResumeOwner(a) 0
 #define ActorCustomReturned(a,f) 0
@@ -224,6 +226,7 @@ static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*
 static int EntityLinkScripted(const cod1ActorRecord_t*a){
  return a->scriptedAux.link==FRESH_LINK_UNATTACHED||(a->scriptedAux.link==FRESH_LINK_ATTACHED&&currentLink);
 }
+@CUSTOM_SCRIPT_OWNER@
 @FIRST@
 static int TrainingJumperLanding(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
 static int FoleyArrivedSelect(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
@@ -382,6 +385,46 @@ static void push_node(const cod1ActorLease_t*l,const cod1ActorRecord_t*selected,
  assert(ActorMapNodeGoalCapture(l,&current)==2&&memcmp(&current,&first,sizeof(first)));
  --a->scriptedAux.revision;cod1ActorGoalBusy=0;
 #undef BAD_NODE
+ {
+  const cod1ActorRecord_t traveller=*a;
+  cod1ActorGoalSnapshot_t node=a->goal;
+  const int wasLinked=currentLink;
+  memset(&a->combat,0,sizeof(a->combat));
+  memset(a->defaults.pathWords,0,sizeof(a->defaults.pathWords));
+  a->mapPath.goal=1;a->pathGraphReceipt=0;a->rawGoalCell078f=0;
+  a->scriptedController.currentSource=a->mapPath.source=GSC_MAP_CUSTOM;
+  a->scriptedController.nativeClass268=a->mapPath.kind=1;
+  a->mapPath.category=a->defaults.allocation.cell025c=4;
+  a->scriptedController.timer28=500;
+  a->custom244.program=op.map.bank.program;a->custom244.runtime=a->scriptedController.runtime;
+  memcpy(a->customLabel248,"<custom>",sizeof("<custom>"));
+  a->turretMount.currentTop=2;a->turretMount.currentStack[0]=a->critical.stack[0]=4;
+  a->turretMount.currentStack[1]=10;a->turretMount.currentStack[2]=COD1_CRITICAL_STATE;
+  a->critical.command_count=2;
+  a->critical.commands[0].operation=3;a->critical.commands[0].state=0;
+  a->critical.commands[1].operation=1;a->critical.commands[1].state=9;
+  a->goal.assigned=a->goal.changed=a->positionAssignment=0;
+  memset(&a->goal.node,0,sizeof(a->goal.node));a->goal.assignment=1;
+  a->targetAttempted=a->positionPostinit=a->dynamicTargetApplied=1;a->placedTargetApplied=0;
+  a->spawnCompletion.serial=a->serial;a->spawnCompletion.operation=42;
+  a->scriptedAux.link=FRESH_LINK_ATTACHED;currentLink=1;
+  assert(ActorMapNodeGoalCapture(l,&first)==2);
+  cod1ActorGoalBusy=1;
+  assert(ActorMapNodeGoalCapture(l,&current)==2&&!memcmp(&current,&first,sizeof(first)));
+#define BAD_CREW(field) do{++(field);assert(ActorMapNodeGoalCapture(l,&current)<0);--(field);}while(0)
+  BAD_CREW(a->spawnCompletion.serial);BAD_CREW(a->initialGoalAssignment);BAD_CREW(a->mapPath.push.selection);
+  BAD_CREW(a->mapPath.goal);BAD_CREW(a->mapPath.replacement);BAD_CREW(a->scriptedAux.link);
+  BAD_CREW(a->critical.commands[0].state);BAD_CREW(a->critical.commands[1].operation);
+  BAD_CREW(a->mapPath.contact.serial);BAD_CREW(a->pathGraphReceipt);BAD_CREW(a->custom244.program);
+  BAD_CREW(a->turretMount.claimedNode40);BAD_CREW(a->mapPath.timeout);BAD_CREW(cod1ActorGoalCancelled);
+#undef BAD_CREW
+  cod1ActorGoalBusy=0;currentLink=0;assert(ActorMapNodeGoalCapture(l,&current)<0);currentLink=1;
+  a->goal=node;a->goal.assignment=a->mapPath.replacement=2;a->goal.changed=1;
+  assert(ActorMapNodeGoalCapture(l,&current)<0);
+  assert(ActorMapMovementBeforePush(l,a,71,f->identity,op.map.bank.program));
+  --a->mapPath.replacement;assert(!ActorMapMovementBeforePush(l,a,71,f->identity,op.map.bank.program));
+  *a=traveller;currentLink=wasLinked;
+ }
  /* Model the successful node write and retirement of the old route. */
  a->goal.assignment=a->mapPath.replacement=28;a->goal.changed=1;a->rawGoalCell078f=0;
  a->goal.position[0]=s->rawGoal.position[0]=++publication.position[0];
@@ -1578,6 +1621,9 @@ def main():
     initial.append(function(ready, "ActorMapQueuedInitGoal"))
     initial.append(function(ready, "ActorMapInitialGoalOwner"))
     initial.append(function(vm, "locomotion_first_source"))
+    custom = (ROOT / "src/game/gsc_host/g_cod1_actor_custom_select.inc").read_text(encoding="utf-8")
+    code = code.replace("@CUSTOM_SCRIPT_OWNER@", function(custom, "ActorCustomScriptQueue") + "\n" +
+                        function(custom, "ActorCustomScriptOwner"))
     code = code.replace("@FIRST@", "\n".join(initial))
     controller = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
     pain = (ROOT / "src/game/gsc_host/g_cod1_actor_map_pain.inc").read_text(encoding="utf-8")
@@ -1591,7 +1637,7 @@ def main():
         "ActorMapScriptedBase", "ActorMapScriptedStack", "ActorMapScriptedClockOwner",
         "ActorControllerFreshDomain", "ActorMapScriptedGoal", "ActorMapScriptedStartDomain",
         "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorCustomGroundPush", "ActorCustomCoverPush", "ActorMapTravelPushNode", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
-        "ActorMapRouteEnter", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
+        "ActorMapRouteEnter", "ActorMapStoppedPassengerNode", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback", "ActorControllerScriptStart")) + "\n" +
         function(ready, "ActorMapRunningGoalSnapshot") + "\n" + function(ready, "ActorMapNodeGoalCapture") + "\n" +
         function(ready, "ActorMapFollowCapture") + "\n" +

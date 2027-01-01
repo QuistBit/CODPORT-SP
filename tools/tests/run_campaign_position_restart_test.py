@@ -189,7 +189,8 @@ static int ActorControllerScope(const C1ControllerOperation*o){
 
 #define DENY(expr,x) do{++(x);assert(!(expr));--(x);++negative;}while(0)
 int main(int argc,char**argv){
- const int spawned=argc==2&&!strcmp(argv[1],"spawn-node");
+ const int stopped=argc==2&&!strcmp(argv[1],"stopped-passenger");
+ const int spawned=stopped||(argc==2&&!strcmp(argv[1],"spawn-node"));
  const int passenger=argc==2&&!strcmp(argv[1],"passenger-node");
  const U initial=argc==2&&!strcmp(argv[1],"combat-initial")?1:
      argc==2&&!strcmp(argv[1],"combat-initial-revised")?2:0;
@@ -496,6 +497,30 @@ int main(int argc,char**argv){
  a->positionAssignment=a->initialGoalAssignment=0;assert(ActorControllerFreshDomain(a));
  a->positionAssignment=a->initialGoalAssignment=1;
  if(spawned){*a=initialSpawn;expectNode=1;}
+ if(stopped){
+  /* A spawned ally reached a later node and was linked during STOP.
+   * Keep the node, tree and exact live parent for the next idle. */
+  a->alive=r->used=1;a->scriptedAux.link=FRESH_LINK_ATTACHED;
+  cod1EntityLinks[lease.entity.slot].parent=rec.parent=(GscEntityRef){lease.entity.epoch,42,3};
+  a->initialGoalAssignment=0;a->goal.assignment=3;
+  a->mapPath.push.tree=f->identity;a->mapPath.push.frame=m->lastSelectionFrame;
+  a->mapPath.push.selection=179;rec.mapSelection=m->selectionSerial=180;
+  a->mapPath.push.registration=17;
+  rec.mapRegistration=notes.serial=notes.generation[n]=row->registrationGeneration=18;
+  assert(ActorMapRestartPosition(&lease,a)&&ActorMapScriptedPush(a,1,18));
+  BAD_POS(a->goal.node.generation);BAD_POS(a->goalGraphReceipt);BAD_POS(a->goal.position[1]);
+  BAD_POS(a->initialGoalAssignment);BAD_POS(a->positionAssignment);BAD_POS(a->goal.assigned);
+  BAD_POS(a->spawnCompletion.serial);BAD_POS(a->dynamicTargetApplied);BAD_POS(a->placedTargetApplied);
+  BAD_POS(a->combat.active);BAD_POS(a->combat.receipt);BAD_POS(a->turretMount.claimedNode40);
+  BAD_POS(a->mapPath.push.frame);BAD_POS(a->mapPath.push.tree);BAD_POS(a->mapPath.push.selection);
+  BAD_POS(a->mapPath.push.heldNode);BAD_POS(a->mapPath.push.lower);BAD_POS(expiredLink);
+  BAD_POS(a->mapPath.frame);BAD_POS(a->pathGraphReceipt);BAD_POS(a->pathPlanning);
+  BAD_POS(s->followPending);BAD_POS(s->claimGraph);BAD_POS(s->rawGoal.node0040);
+  a->scriptedAux.link=FRESH_LINK_UNATTACHED;assert(!ActorMapRestartPosition(&lease,a));
+  a->scriptedAux.link=FRESH_LINK_ATTACHED;a->goal.assignment=1;assert(!ActorMapRestartPosition(&lease,a));
+  a->goal.assignment=3;a->mapPath.push.registration=0;assert(!ActorMapRestartPosition(&lease,a));
+  a->mapPath.push.registration=17;
+ }
  if(moving){
   /* The next clip retains the suspended combat base and its current
    * assignment, on foot or aboard a vehicle. */
@@ -584,6 +609,10 @@ int main(int argc,char**argv){
  assert(ActorMapPreviousOwner(&c,&old,0)&&c.previousRecord==&rec&&old.dispatch==113);
 #define BAD_PRE(x) DENY(ActorMapPreviousOwner(&c,&old,1),x)
  if(moving){BAD_PRE(a->mapPath.push.registration);BAD_PRE(a->combat.enemy.generation);}
+ if(stopped){
+  BAD_PRE(a->mapPath.push.registration);BAD_PRE(rec.parent.generation);
+  BAD_PRE(cod1EntityLinks[lease.entity.slot].parent.generation);
+ }
  BAD_PRE(graph);BAD_PRE(a->initialGoalAssignment);BAD_PRE(a->critical.command_count);
  BAD_PRE(rec.updated);BAD_PRE(rec.revision);BAD_PRE(rec.endOrdinal);BAD_PRE(rec.lease.entity.generation);
  BAD_PRE(rec.mapSlot);BAD_PRE(rec.mapSelection);BAD_PRE(rec.mapRegistration);BAD_PRE(rec.resources);
@@ -684,8 +713,20 @@ int main(int argc,char**argv){
    cod1GenericMapOwner.program=19;cod1GenericMapOwner.epoch=lease.entity.epoch;
    cod1ScriptedResources.revision=rec.resources;r->used=1;
    assert(ActorMapCaptureGoalOwner(&lease,&first,1)==1&&first.record==&rec);
-   assert(ActorMapCaptureGoalOwner(&lease,&check,0)<0);
+   assert(ActorMapCaptureGoalOwner(&lease,&check,0)==4&&!memcmp(&first,&check,sizeof(first)));
    cod1ActorGoalBusy=1;
+#define READ_NODE() (ActorMapCaptureGoalOwner(&lease,&check,0)==4)
+   assert(READ_NODE()&&!memcmp(&first,&check,sizeof(first)));
+   DENY(READ_NODE(),parent->generation);DENY(READ_NODE(),rec.parent.slot);
+   DENY(READ_NODE(),rec.parent.epoch);DENY(READ_NODE(),expiredLink);
+   DENY(READ_NODE(),pending->detached);DENY(READ_NODE(),pending->record);
+   DENY(READ_NODE(),pending->aux);DENY(READ_NODE(),a->critical.commands[0].state);
+   DENY(READ_NODE(),a->initialGoalAssignment);DENY(READ_NODE(),a->positionAssignment);
+   DENY(READ_NODE(),a->goal.assignment);DENY(READ_NODE(),a->pathGraphReceipt);
+   DENY(READ_NODE(),a->mapPath.push.selection);DENY(READ_NODE(),a->combat.active);
+   DENY(READ_NODE(),s->rawGoal.node0040);DENY(READ_NODE(),rec.updated);
+   assert(READ_NODE()&&!memcmp(&first,&check,sizeof(first)));
+#undef READ_NODE
 #define READ_VECTOR() (ActorMapCaptureGoalOwner(&lease,&check,1)==1)
    assert(READ_VECTOR()&&!memcmp(&first,&check,sizeof(first)));
    DENY(READ_VECTOR(),parent->generation);DENY(READ_VECTOR(),rec.parent.slot);
@@ -709,7 +750,7 @@ int main(int argc,char**argv){
    assert(!ActorMapRestartPosition(&lease,a));
    *a=before=stage=saved;*parent=rec.parent=(GscEntityRef){0};o.recordBefore=rec;r->used=0;
 #undef READ_VECTOR
-   puts("PASS first passenger position during queued replacement, unchanged parent and restart");
+   puts("PASS first passenger node or vector during queued replacement, unchanged parent and restart");
   }
   detached.goal.assignment=detached.positionAssignment=detached.goalGraphReceipt=1;
   assert(!POSITION()&&ActorMapRestartPosition(&lease,&detached));
@@ -729,6 +770,10 @@ int main(int argc,char**argv){
  BAD_Q(o.map.exited9);BAD_Q(before.goal.assignment);BAD_Q(before.initialGoalAssignment);
  BAD_Q(before.positionAssignment);BAD_Q(before.goalGraphReceipt);BAD_Q(before.goal.position[2]);
  if(spawned){BAD_Q(before.goal.node.generation);BAD_Q(a->spawnCompletion.serial);BAD_Q(a->placedTargetApplied);}
+ if(stopped){
+  BAD_Q(a->mapPath.push.registration);BAD_Q(rec.parent.generation);
+  BAD_Q(cod1EntityLinks[lease.entity.slot].parent.generation);
+ }
  if(moving){BAD_Q(before.goal.node.generation);BAD_Q(a->mapPath.push.registration);
   BAD_Q(a->combat.enemy.generation);BAD_Q(a->placedTargetApplied);}
  BAD_Q(q->ordinal);BAD_Q(q->record);BAD_Q(q->frame);BAD_Q(q->registration);BAD_Q(q->slot);BAD_Q(q->aux);
@@ -763,14 +808,12 @@ int main(int argc,char**argv){
  m->force250=0;before=stage=*a;assert(ActorControllerRecordDomain(&o,a));
  seal.identity=o.treeOwnerIdentity;seal.queued=*q;
  assert(!ActorMapStartPredecessor(&seal,&lease,a,r,f));
- if(moving){
-  a->mapPath.push.selection=m->selectionSerial;a->mapPath.push.frame=f->frame;
-  a->mapPath.push.registration=q->registration;
- }
+ if(a->mapPath.push.selection)
+  ActorMapRenewPush(a,actual.stack[0],m->selectionSerial,f->frame,q->registration);
  ++m->selectionSerial;m->lastSelectionFrame=f->frame;
  assert(!ActorControllerRecordDomain(&o,a)&&ActorMapStartPredecessor(&seal,&lease,a,r,f));
- if(moving){
-  assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==(vector?position:passenger?2:30));
+ if(moving||stopped){
+  assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==(stopped?3:vector?position:passenger?2:30));
   assert(a->initialGoalAssignment==initial&&a->positionAssignment==position&&a->goal.assigned==!vector);
   assert(ActorMapScriptedPush(a,1,19)&&!ActorMapScriptedPush(a,1,18));
  }else assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==1&&a->initialGoalAssignment==1);
@@ -781,7 +824,7 @@ int main(int argc,char**argv){
  assert(!ActorMapStartPredecessor(&seal,&lease,a,r,f)&&releases==1);
  printf("PASS retained %s, queued 9 -> EXIT9 -> ENTER9 -> next MAIN, %d rejected mutations\n",
          initial==2?"spawn combat revised INIT":initial?"spawn combat INIT":vector?"spawn combat position":
-         passenger?"linked combat passenger node":moving?"placed combat node":spawned?"spawn node":"INIT position",negative);
+         stopped?"linked stopped passenger node":passenger?"linked combat passenger node":moving?"placed combat node":spawned?"spawn node":"INIT position",negative);
  return 0;
 }
 """
@@ -798,7 +841,7 @@ def source():
 
     parts = []
     for name, functions in (
-        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapRestartPosition ActorMapRestartSelection ActorMapScriptedPredecessor ActorControllerRecordDomain"),
+        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapStoppedPassengerNode ActorMapRenewPush ActorMapRestartPosition ActorMapRestartSelection ActorMapScriptedPredecessor ActorControllerRecordDomain"),
         ("map_route", "ActorMapPositionFields ActorMapPositionOnGraph ActorMapPositionBound ActorMapStoredGoal"),
         ("map_update", "ActorMapRecordTracks ActorMapRegisteredLeaf ActorMapLiveRecord"),
         ("path_step", "ActorMapScriptedPositionOwner ActorMapScriptedPositionFrame"),
@@ -828,7 +871,7 @@ def main():
                         "/I" + str(ROOT / "src/game"), *flags, "work.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "work.exe"], cwd=path, check=True)
-        for mode in ("spawn-node", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node"):
+        for mode in ("spawn-node", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node", "stopped-passenger"):
             subprocess.run([path / "work.exe", mode], cwd=path, check=True)
 
 if __name__ == "__main__":

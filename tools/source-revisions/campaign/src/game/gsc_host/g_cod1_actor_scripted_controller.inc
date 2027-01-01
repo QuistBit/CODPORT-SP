@@ -624,6 +624,10 @@ static int ActorMapCaptureGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
  const C1GARecord*r=cod1GenericActors+i;
  const int queued=cod1MapTrees.projection[i].queued.selection!=0;
  const int passenger=!position&&!queued&&a->scriptedAux.link==FRESH_LINK_ATTACHED;
+ /* A group order can arrive in the wake that queued the dismount.
+  * For a first node on a linked crewman, bind the same outgoing record
+  * and parent as a vector. Only the node establishes an INIT serial. */
+ const int queuedDestination=queued&&(position||a->scriptedAux.link==FRESH_LINK_ATTACHED);
  memset(out,0,sizeof(*out));
  if(cod1GenericMapOwner.program&&!p&&m->entered&&!m->currentSource&&!m->selectionSerial&&
     !a->mapPath.frame&&(a->spawnCompletion.operation?a->dynamicTargetApplied:a->placedTargetApplied))
@@ -637,11 +641,11 @@ static int ActorMapCaptureGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
     !m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||m->currentSource!=4||
     m->force250||m->resumed4||!m->selectionSerial||!m->lastSelectionFrame||
     a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.record!=FRESH_AUX_OWNED||
-    (!passenger&&!(position&&queued)&&a->scriptedAux.link!=FRESH_LINK_UNATTACHED)||
+    (!passenger&&!queuedDestination&&a->scriptedAux.link!=FRESH_LINK_UNATTACHED)||
     !r->used||!r->notify||!p||!p->present||!p->revision||!p->mapSlot||!p->mapRegistration||
     p->mapSelection!=m->selectionSerial||!p->mapIdentity||p->mapIdentity!=r->notify->ownerIdentity||
     (passenger&&!ActorMapLinkedNode(l,a,r,p))||
-    (queued?!(position?ActorMapQueuedPosition(l,a,r,p):ActorMapDetachedNode(l,a,r,p)):
+    (queued?!(queuedDestination?ActorMapQueuedPosition(l,a,r,p):ActorMapDetachedNode(l,a,r,p)):
        (a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||!ActorMapScriptedStack(l,a,p->mapIdentity,p->mapRegistration)||
         !ActorMapRecordTracks(r,p->value.clip?p->value.clip:p->endOrdinal,p->mapRegistration,p->value.clip!=0)))||
     !ActorMapScriptedGoalPath(a,p->mapIdentity,p->mapRegistration)||
@@ -793,8 +797,26 @@ static int ActorMapCombatTravel(const cod1ActorRecord_t*);
  * The selected gait owns that path until the node write retires it. */
 static int ActorMapTravelPushNode(const cod1ActorRecord_t*a,uint64_t frame,int changed){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- if(!frame||!m->lastSelectionFrame||m->lastSelectionFrame!=frame-1||
-    a->turretMount.currentTop||a->turretMount.currentStack[0]!=2||
+ if(!frame||!m->lastSelectionFrame||m->lastSelectionFrame!=frame-1)return 0;
+ /* A group order can reach a mounted passenger between the end of
+  * a custom firing action and entry into its dismount. The caller
+  * checks the exact EXIT 10 / ENTER 9 queue and the released leaf.
+  * Only the initial implicit position may become a first node. */
+ if(m->currentSource==GSC_MAP_CUSTOM){
+  if(a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=10||
+     a->turretMount.claimedNode40||a->combat.active||a->combat.receipt||
+     a->scriptedAux.link!=FRESH_LINK_ATTACHED||!a->spawnCompletion.operation||
+     a->spawnCompletion.serial!=a->serial||a->dynamicTargetApplied!=1||a->placedTargetApplied||
+     a->mapPath.push.selection||a->mapPath.push.heldNode||a->mapPath.goal!=1||
+     a->mapPath.source!=GSC_MAP_CUSTOM||a->mapPath.kind!=1||a->mapPath.category!=4||
+     a->mapPath.frame!=m->lastSelectionFrame||a->mapPath.contact.serial||
+     a->mapPath.singleWait||a->mapPath.timeout||a->pathGraphReceipt||
+     a->positionAssignment||a->initialGoalAssignment)return 0;
+  return changed?(a->goal.assigned==1&&a->goal.changed==1&&a->goal.assignment==2&&
+                  a->mapPath.replacement==a->goal.assignment):
+                 (!a->goal.assigned&&!a->goal.changed&&a->goal.assignment==1&&!a->mapPath.replacement);
+ }
+ if(a->turretMount.currentTop||a->turretMount.currentStack[0]!=2||
     a->critical.stack[0]!=2||a->critical.top!=1||a->critical.stack[1]!=9||
     a->critical.command_count!=1||a->critical.commands[0].operation!=2||
     a->critical.commands[0].state!=9||!ActorMapCombatTravel(a)||
@@ -996,6 +1018,28 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
  a->mapPath.releasedAux=0;
  return ActorControllerUnrouted(a);
 }
+/* An ordinary stop can reach a later script node before boarding.
+ * The linked passenger retains that node across vehicle idle clips.
+ * This is distinct from an INIT goal with no suspended MAIN. */
+static int ActorMapStoppedPassengerNode(const cod1ActorRecord_t*a){
+ return a->turretMount.currentStack[0]==4&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
+    a->spawnCompletion.operation&&a->spawnCompletion.serial==a->serial&&
+    a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
+    a->goal.assigned==1&&a->goal.assignment>1&&!a->positionAssignment&&!a->initialGoalAssignment&&
+    !a->turretMount.claimedNode40&&!a->mapPath.push.heldNode&&!a->mapPath.push.lower&&
+    a->mapPath.push.selection&&a->mapPath.push.registration;
+}
+/* REPLACE 9 keeps a suspended base. The live queue certified the old
+ * clip and tree before EXIT. Chain its registration to the next MAIN. */
+static void ActorMapRenewPush(cod1ActorRecord_t*a,int base,uint64_t selection,uint64_t frame,uint64_t registration){
+ if(base==2||base==1||ActorMapStoppedPassengerNode(a)||
+    (base==4&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+     a->spawnCompletion.operation&&a->initialGoalAssignment==a->goal.assignment)){
+  a->mapPath.push.selection=selection;
+  a->mapPath.push.frame=frame;
+  a->mapPath.push.registration=registration;
+ }else memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
+}
 /* A loop may restart on an INIT node or position. A spawned crewman
  * can also receive setgoalpos between two scripted clips. Keep the
  * existing graph, require the same receiver and exclude routed goals. */
@@ -1032,7 +1076,9 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
        !a->mapPath.push.selection&&!a->mapPath.push.heldNode&&!a->turretMount.claimedNode40)||
       (base==2&&a->combat.active&&a->goal.assignment==1&&
        !a->initialGoalAssignment&&!a->positionAssignment));
-  if((!combatNode&&!(spawned&&(initialNode||initialPosition)))||
+  const int stoppedNode=ActorMapStoppedPassengerNode(a)&&
+     ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0);
+  if((!combatNode&&!stoppedNode&&!(spawned&&(initialNode||initialPosition)))||
      !EntityLinkScripted(a)||a->mapPath.push.lower||
      (a->mapPath.push.selection?
        (!a->mapPath.push.tree||a->scriptedController.selectionSerial<=1||
@@ -1583,16 +1629,8 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
    m->resumed4=0;
   }
   if(!C1AST14_MainSelected(&a->scriptState))goto done;
-  if(replaced&&o->map.bank.program&&a->mapPath.push.selection){
-    if(base==2||base==1||(base==4&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
-       a->spawnCompletion.operation&&a->initialGoalAssignment==a->goal.assignment)){
-     /* REPLACE 9 keeps the base suspended. The live queue certified the old
-     * clip and tree before EXIT. Chain its registration to the next MAIN. */
-    a->mapPath.push.selection=selection;
-    a->mapPath.push.frame=input->frame_generation;
-    a->mapPath.push.registration=o->map.queued.registration;
-   }else memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
-  }
+  if(replaced&&o->map.bank.program&&a->mapPath.push.selection)
+   ActorMapRenewPush(a,base,selection,input->frame_generation,o->map.queued.registration);
   m->currentSource=4;m->selectionSerial=selection+1;
   m->lastSelectionFrame=input->frame_generation;
  }else if(!m->selectionSerial)goto done;

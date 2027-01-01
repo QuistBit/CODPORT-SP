@@ -111,6 +111,18 @@ int main(void){
   BAD_NODE(ride.mapPath.push.heldNode);BAD_NODE(ride.scriptedAux.link);
 #undef BAD_NODE
   ride.goalGraphReceipt=0;assert(!ActorCustomCurrent(&ride));
+  ride.goalGraphReceipt=9;ride.initialGoalAssignment=0;
+  ride.goal.assignment=ride.mapPath.replacement=2;ride.goal.changed=1;
+  assert(!ActorCustomCurrent(&ride)&&ActorCustomSelectionOwner(&ride,1));
+#define BAD_SUPERSEDED(v) do{++(v);assert(!ActorCustomSelectionOwner(&ride,1));--(v);}while(0)
+  BAD_SUPERSEDED(ride.mapPath.replacement);BAD_SUPERSEDED(ride.initialGoalAssignment);
+  BAD_SUPERSEDED(ride.positionAssignment);BAD_SUPERSEDED(ride.combat.receipt);
+  BAD_SUPERSEDED(ride.spawnCompletion.serial);BAD_SUPERSEDED(ride.mapPath.contact.serial);
+  BAD_SUPERSEDED(ride.turretMount.claimedNode40);BAD_SUPERSEDED(ride.scriptedAux.link);
+#undef BAD_SUPERSEDED
+  ride.goal.changed=0;assert(!ActorCustomSelectionOwner(&ride,1));ride.goal.changed=1;
+  ride.mapPath.goal=2;assert(ActorCustomCurrent(&ride));
+  ride.mapPath.replacement=0;assert(!ActorCustomCurrent(&ride));
  }
  assert(ActorCustomCurrent(&a)&&!ActorCustomLinked(&a));
  /* A rooted, unlinked custom MAIN has a different predecessor from

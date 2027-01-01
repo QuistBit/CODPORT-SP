@@ -90,12 +90,20 @@ static int ActorCustomShape(const cod1ActorRecord_t*a){
 /* The vehicle still owns the pose when a group order supersedes the
  * passenger's position. No node claim or movement path is transferred. */
 static int ActorCustomPassengerNode(const cod1ActorRecord_t*a){
- return a->alive&&a->spawnCompletion.operation&&a->spawnCompletion.serial==a->serial&&
-   a->dynamicTargetApplied==1&&!a->placedTargetApplied&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
-   a->turretMount.currentStack[0]==2&&a->combat.active==1&&
-   a->goal.assigned==1&&a->goal.assignment>1&&!a->initialGoalAssignment&&!a->positionAssignment&&
-   !a->turretMount.claimedNode40&&!a->combat.coverRoot&&!a->mapPath.push.heldNode&&
-   !a->mapPath.contact.serial&&!a->pathPlanning&&!a->pathGraphReceipt;
+ const int base=a->turretMount.currentStack[0];
+ if(!a->alive||!a->spawnCompletion.operation||a->spawnCompletion.serial!=a->serial||
+    a->dynamicTargetApplied!=1||a->placedTargetApplied||a->scriptedAux.link!=FRESH_LINK_ATTACHED||
+    a->goal.assigned!=1||!a->goalGraphReceipt||a->positionAssignment||
+    a->turretMount.claimedNode40||a->combat.coverRoot||a->mapPath.push.heldNode||
+    a->mapPath.contact.serial||a->pathPlanning||a->pathGraphReceipt)return 0;
+ /* A passenger can receive the node during boarding or later while
+  * the custom MAIN owns its first implicit position. Only a complete
+  * chain of node writes can replace the selected position in place. */
+ if(base==4&&!a->combat.active&&!a->combat.receipt)
+  return a->goal.assignment==1?a->initialGoalAssignment==1:
+     a->goal.assignment>1&&!a->initialGoalAssignment&&a->scriptedController.currentSource==GSC_MAP_CUSTOM&&
+     a->mapPath.replacement==a->goal.assignment;
+ return base==2&&a->combat.active==1&&a->goal.assignment>1&&!a->initialGoalAssignment;
 }
 /* REPLACE(9,10) does not pop or resume a suspended combat base.
  * Before EXIT9 use the same PUSH witness as a linked clip restart.
@@ -104,13 +112,7 @@ static int ActorCustomPassengerNode(const cod1ActorRecord_t*a){
 static int ActorCustomBase(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(a->turretMount.currentStack[0]==4){
-  /* A group order can set the initial node during the boarding clip.
-   * Keep that destination when the passenger starts its custom MAIN. */
-  if(a->goal.assigned&&(a->goal.assigned!=1||a->goal.assignment!=1||
-     a->initialGoalAssignment!=1||!a->goalGraphReceipt||!a->spawnCompletion.operation||
-     a->spawnCompletion.serial!=a->serial||a->dynamicTargetApplied!=1||a->placedTargetApplied||
-     a->scriptedAux.link!=FRESH_LINK_ATTACHED||a->turretMount.claimedNode40||
-     a->combat.coverRoot||a->mapPath.push.heldNode))return 0;
+  if(a->goal.assigned&&!ActorCustomPassengerNode(a))return 0;
   return !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch&&
      !a->mapPath.push.selection&&!a->positionAssignment;
  }
