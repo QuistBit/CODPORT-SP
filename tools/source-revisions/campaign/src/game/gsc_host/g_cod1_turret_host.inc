@@ -13,6 +13,10 @@
 typedef struct {
  GscEntityRef owner,actor,target;
  int used,modelIndex,poseTick,pendingStateNotify;
+ uint64_t playerSerial;
+ int playerItem,playerSpeed,playerAim;
+ float playerReach;
+ uint32_t playerShots;
  int turretClass;C1TRPlaced placed;
  float controls[3],arc[4];
  int animated;float phases[3],weights[3];
@@ -45,7 +49,10 @@ static C1TRecord cod1Turrets[C1T_CAPACITY];
 typedef struct {int valid;C1TRecord owner;gentity_t body;} C1TMaskRecord;
 static C1TMaskRecord cod1TurretMasks[C1T_CAPACITY];
 static c1mrResource_t cod1TurretModel;
-typedef struct {cod1ModelResourceReference_t reference;c1mrResource_t resource;} C1TScriptedModel;
+typedef struct {cod1ModelResourceReference_t reference;
+ c1mrResource_t resource;
+ C1TRecord rifle;
+} C1TScriptedModel;
 static C1TScriptedModel cod1ScriptedModels[C1T_CAPACITY];
 static C1TRPlaced cod1TurretDefs[C1TR_BIPOD_COUNT];
 static c1aw14Skeleton_t *cod1TurretAnimatedSkeleton;
@@ -229,6 +236,7 @@ static int ActorMapPendingTagLease(const GscEntityRef*,cod1ActorLease_t*);
 #include "g_cod1_actor_physical_dobj_pose.inc"
 #include "g_cod1_turret_shot_host.inc"
 #include "g_cod1_turret_player.inc"
+#include "g_cod1_turret_player_projectile.inc"
 int G_Cod1TurretSpawn(gentity_t *ent) {
  GscEntityRef ref;C1TRecord record;gentity_t original;char *value;int i,j,model,index,turretClass;
  const char *fields[C1TR_OVERRIDE_COUNT]={0};const float *arcs;

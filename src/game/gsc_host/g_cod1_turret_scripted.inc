@@ -80,6 +80,20 @@ int G_Cod1ScriptedTurretStep(cod1TurretStep_t*step,int(*current)(void*),void*ctx
  gun.config.minPitch=d->pitchMin;gun.config.maxPitch=d->pitchMax;
  gun.config.minYaw=d->yawMin;gun.config.maxYaw=d->yawMax;
  gun.config.pitchRate=work.pitchRate;gun.config.yawRate=work.yawRate;
+#ifdef COD1_TURRET_WEAPON
+ if(work.playerSerial){
+  C1TRModel tags;
+  const C1TRecord*previous=&cod1ScriptedModels[work.pool].rifle;
+  if(!C1TR_Tags(model,&tags)||tags.aim<0||work.playerFireMs<=0||
+     work.playerItem<=0||work.playerSpeed<=0||!(work.playerReach>0))return 0;
+  gun.playerSerial=work.playerSerial;gun.handler=12;gun.playerAim=tags.aim;
+  gun.playerItem=work.playerItem;gun.playerSpeed=work.playerSpeed;
+  gun.playerReach=work.playerReach;gun.placed.weapon.fireMs=work.playerFireMs;
+  if(previous->playerSerial==work.playerSerial&&ActorRefEqual(&previous->owner,&gun.owner)){
+   gun.actor=previous->actor;gun.playerShots=previous->playerShots;
+  }
+ }
+#endif
  *s=work.tracking;
  s->flags=(uint32_t)d->flags;s->trackingState=d->state;s->pitchLimit=d->pitchLimit;
  gun.controls[0]=s->pitch;gun.controls[1]=s->yaw;gun.controls[2]=s->pitchCorrection;
@@ -90,6 +104,9 @@ int G_Cod1ScriptedTurretStep(cod1TurretStep_t*step,int(*current)(void*),void*ctx
  work.record.private78=gun.scan78;work.record.restPitch=gun.restPitch;
  work.record.targetChanged=s->targetChangedMs;
  memcpy(work.record.targetPoint,s->trackedPoint,sizeof(work.record.targetPoint));
+#ifdef COD1_TURRET_WEAPON
+ if(work.playerSerial)cod1ScriptedModels[work.pool].rifle=gun;
+#endif
  *step=work;
  return 1;
 }

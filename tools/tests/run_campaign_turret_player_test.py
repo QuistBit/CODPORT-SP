@@ -1,4 +1,4 @@
-"""Exercise player USE, command ownership, arc limits and real placed-gun shot timing."""
+"""Exercise player USE, ownership, arcs and shot timing on placed guns and scripted rifles."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -17,6 +17,7 @@ CHECK = r"""
 #include "bg_cod1_turret_mount.h"
 #include "bg_cod1_turret_constructor14.h"
 #include "bg_cod1_turret_shot.h"
+#include "bg_cod1_vehicle_ordnance.h"
 
 typedef float vec3_t[3];
 #define VectorCopy(a,b) memcpy((b),(a),sizeof(vec3_t))
@@ -56,6 +57,7 @@ static struct {int integer;} g_debugMove;
 static gentity_t g_entities[5];
 static gclient_t client;
 static int cod1EntityReady=1,linked,blocks,events,commands,packets,rays,impacts,damages;
+static int rounds,links,drops,expireOnAllocate,cancelRound;
 static uint64_t cod1EntityEpoch=13,cod1TurretFrameBusyEpoch;
 static cod1ActorBankOwner_t cod1GenericMapOwner={29};
 static cod1PlayerLifetime_t life;
@@ -76,33 +78,69 @@ static cod1PlayerLifetime_t G_Cod1PlayerLifetimeValue(const GscEntityRef*r){
 #define ActorGoalBuffers(a,n,b,m,c,d) (!ActorOverlap(a,n,b,m))
 @RECORD@
 static C1TRecord cod1Turrets[C1T_CAPACITY];
+static struct {C1TRecord rifle;} cod1ScriptedModels[C1T_CAPACITY];
+static uint64_t factorySerial;
+uint64_t G_Cod1TurretFactoryNavigation(const GscEntityRef*ref){
+ return !blocks&&ActorRefEqual(ref,&gun)?factorySerial:0;
+}
 static c1mrResource_t cod1TurretModel;
 static uint64_t cod1TurretResourceEpoch;
 @FIND@
 @SHOT@
 static gentity_t*TurretShotAllocate(const float point[3],GscEntityRef*out){
- assert(point[0]==91&&point[1]==8&&point[2]==32);*out=eventRef;return g_entities+3;
+ assert(point[0]==91&&point[1]==8&&point[2]==32);
+ g_entities[3].s.otherEntityNum2=ENTITYNUM_NONE;
+ if(expireOnAllocate)++factorySerial;
+ *out=eventRef;return g_entities+3;
 }
-static void TurretShotDrop(const GscEntityRef*r){assert(0);}
+static void TurretShotDrop(const GscEntityRef*r){
+ assert((expireOnAllocate||cancelRound)&&ActorRefEqual(r,&eventRef));++drops;
+}
 static void TurretShotPacket(gentity_t*event,const C1TSRecord*s,int now,unsigned kind,
                              const float*p,const float*f,const float*u){
  assert(event==g_entities+3&&kind==C1TS_EVENT_SHOT&&now==level.time&&p[0]==91);
- assert(s->serial==(unsigned)packets+1&&s->loopRemaining==300&&s->lastFrame==now);
+ assert(s->serial==(unsigned)packets+1&&s->loopRemaining==(factorySerial?0:300)&&s->lastFrame==now);
+ assert(ActorRefEqual(&s->owner,&gun)&&(!factorySerial||rounds==packets+1));
  assert(fabsf(f[2])<.001f&&u[2]>.99f);
  ++packets;
 }
-static void trap_LinkEntity(gentity_t*e){assert(e==g_entities+3&&e->s.otherEntityNum2==0);}
+static void trap_LinkEntity(gentity_t*e){
+ assert(e==g_entities+3&&e->s.otherEntityNum2==0&&packets==links+1);++links;
+}
 static void trap_SendServerCommand(int slot,const char*command){
  assert(!slot&&!strcmp(command,"cod1turretview 2 0 170 -25 15 -18 36"));
  assert(events==commands*2+1);++commands;
 }
 #include "gsc_host/g_cod1_turret_player.inc"
 
+/* Use the real C1VFire14_Launch and stop at the game's projectile allocator. */
+#define G_COD1_WORLD_SHOT_H
+static int G_Cod1TurretPlayerProjectile(const GscEntityRef*p,const GscEntityRef*weapon,int item,
+                                       const C1VFire14Rocket*launch,int(*current)(void*),void*ctx){
+ assert(ActorRefEqual(p,&player)&&ActorRefEqual(weapon,&gun)&&item==37&&factorySerial==74);
+ assert(cod1TurretShotBusyEpoch==gun.epoch&&current(ctx)&&!G_Cod1TurretUseKey(p,NULL,1));
+ assert(launch->baseTime==level.time-50&&launch->due==level.time+30000);
+ assert(launch->origin[0]==91&&launch->origin[1]==8&&launch->origin[2]==32);
+ assert(launch->velocity[0]==-10000&&launch->velocity[1]==0&&launch->velocity[2]==0);
+ assert(launch->angles[0]==0&&launch->angles[1]==180&&launch->angles[2]==0);
+ if(cancelRound){
+  client.pers.cmd.buttons=0;
+  assert(!current(ctx));
+  return 0;
+ }
+ assert(packets==rounds&&links==rounds&&!rays&&!g_entities[2].s.loopSound);
+ ++rounds;return 1;
+}
+#include "gsc_host/g_cod1_turret_player_projectile.inc"
+
 int G_Cod1GscPlacedGunEvent(const cod1ActorBankOwner_t*bank,const GscEntityRef*ref,int now,int ownerChange){
  GscEntityRef answer={0};
  int enter=!(events&1);
  assert(bank==&cod1GenericMapOwner&&ActorRefEqual(ref,&gun)&&now==level.time&&ownerChange);
- assert(TurretPlayerOwnerCurrent(cod1Turrets,now,&answer)==enter);
+ if(factorySerial){
+  assert(G_Cod1ScriptedTurretOccupant(ref,factorySerial,&answer));
+  assert(!!answer.epoch==enter);
+ }else assert(TurretPlayerOwnerCurrent(cod1Turrets,now,&answer)==enter);
  assert(!G_Cod1TurretUseKey(&player,enter?NULL:&gun,1));
  if(enter)assert(ActorRefEqual(&answer,&player)&&g_entities->r.ownerNum==2&&
                  g_entities[2].r.ownerNum==0&&client.ps.viewlocked_entNum==2);
@@ -142,6 +180,8 @@ static void setup(void){
  memset(&client,0,sizeof(client));memset(g_entities,0,sizeof(g_entities));
  memset(&cod1TurretPlayer,0,sizeof(cod1TurretPlayer));memset(r,0,sizeof(*r));
  memset(cod1TurretShots,0,sizeof(cod1TurretShots));
+ memset(cod1ScriptedModels,0,sizeof(cod1ScriptedModels));factorySerial=0;
+ rounds=links=drops=expireOnAllocate=cancelRound=0;
  level.previousTime=950;level.time=1000;level.framenum=20;
  events=commands=rays=packets=linked=blocks=impacts=damages=0;life.completion=42;
  g_entities[1].takedamage=1;
@@ -179,6 +219,75 @@ static void detached(void){
  assert(!(client.ps.stats[STAT_COD1_MODE]&COD1_TURRET_WEAPON));
  assert(g_entities->r.ownerNum==ENTITYNUM_NONE&&g_entities[2].r.ownerNum==ENTITYNUM_NONE);
  assert(client.ps.viewlocked_entNum==ENTITYNUM_NONE&&!G_Cod1TurretUseKey(&player,NULL,1));
+}
+static C1TRecord*rifleSetup(void){
+ C1TRecord*r=&cod1ScriptedModels[3].rifle;
+ setup();*r=*cod1Turrets;
+ memset(cod1Turrets,0,sizeof(cod1Turrets));
+ memset(cod1TurretShots,0,sizeof(cod1TurretShots));
+ cod1TurretPlayer.distance[0]=0;
+ factorySerial=r->playerSerial=74;
+ r->modelIndex=g_entities[2].s.modelindex=5;
+ r->poseTick=g_entities[2].s.cod1TurretTick=level.time;
+ r->playerReach=46;r->playerSpeed=10000;r->playerItem=37;
+ r->placed.weapon.fireMs=500;r->placed.weapon.script[0]=0;
+ r->pose.bones=10;r->playerAim=1;r->pose.p[1][2]=14;
+ return r;
+}
+static void rifleTurn(C1TRecord*r){
+ level.previousTime=level.time;level.time+=50;level.framenum++;
+ assert(TurretRifleKey(&gun));
+ r->poseTick=g_entities[2].s.cod1TurretTick=level.time;
+}
+static void rifle(void){
+ C1TRecord*r=rifleSetup();
+ GscEntityRef answer;
+ float c[3],lo[2],hi[2];
+ uint32_t seed;
+ assert(!TurretFind(&gun)&&TurretPlayerGun(&gun)==r&&G_Cod1TurretUsePoint(&gun,c)&&c[2]==30);
+ ++factorySerial;
+ assert(!G_Cod1TurretUsePoint(&gun,c)&&!G_Cod1TurretUseKey(&player,&gun,1));
+ --factorySerial;
+ ++r->modelIndex;assert(!G_Cod1TurretUseKey(&player,&gun,1));--r->modelIndex;
+ r->playerAim=10;assert(!G_Cod1TurretUsePoint(&gun,c));r->playerAim=1;
+ assert(G_Cod1TurretUseKey(&player,&gun,1));client.ps.origin[0]++;
+ rifleTurn(r);assert(!cod1TurretPlayer.pending.life&&!r->actor.epoch&&!events&&!commands);detached();
+ assert(G_Cod1TurretUseKey(&player,&gun,1));++life.completion;
+ rifleTurn(r);assert(!cod1TurretPlayer.pending.life&&!r->actor.epoch&&!events&&!commands);detached();
+ assert(G_Cod1TurretUseKey(&player,&gun,1)&&TurretRifleKey(&gun)&&!events&&!r->actor.epoch);
+ rifleTurn(r);
+ assert(events==1&&commands==1&&TurretPlayerAttached(r));
+ assert(G_Cod1ScriptedTurretOccupant(&gun,factorySerial,&answer)&&ActorRefEqual(&answer,&player));
+ assert(!G_Cod1ScriptedTurretOccupant(&gun,factorySerial+1,&answer));
+ assert(G_Cod1TurretPlayerView(&player,c,lo,hi)&&c[1]==170&&lo[1]==-18&&hi[0]==15);
+ assert(TurretRifleFire(&gun)&&!rounds);
+ client.pers.cmd.buttons=BUTTON_ATTACK;
+ seed=cod1TurretShotRandom.crt;
+ ++factorySerial;
+ assert(!G_Cod1TurretPlayerView(&player,c,lo,hi)&&!TurretRifleFire(&gun));
+ --factorySerial;
+ r->poseTick=level.previousTime;assert(TurretRifleFire(&gun)&&!rounds);r->poseTick=level.time;
+ expireOnAllocate=1;
+ assert(!TurretRifleFire(&gun)&&drops==1&&!cod1TurretShotBusyEpoch);
+ --factorySerial;expireOnAllocate=0;cancelRound=1;
+ assert(!TurretRifleFire(&gun)&&drops==2&&!cod1TurretShotBusyEpoch);
+ assert(!rounds&&!r->playerShots&&!packets&&!links&&cod1TurretShotRandom.crt==seed&&
+        cod1TurretPlayer.nextShot==level.time);
+ cancelRound=0;client.pers.cmd.buttons=BUTTON_ATTACK;
+ for(unsigned n=1;n<=2;n++){
+  assert(TurretRifleFire(&gun)&&r->playerShots==n&&packets==n&&links==n&&rounds==n);
+  C1TB_Draw(&seed);C1TB_Draw(&seed);
+  assert(!g_entities[2].s.loopSound&&!cod1TurretShotBusyEpoch&&!rays&&
+         cod1TurretPlayer.nextShot==level.time+500&&cod1TurretShotRandom.crt==seed);
+  for(int elapsed=0;elapsed<500;elapsed+=50){
+   assert(TurretRifleFire(&gun)&&rounds==n&&cod1TurretShotRandom.crt==seed);
+   rifleTurn(r);
+  }
+ }
+ assert(G_Cod1TurretUseKey(&player,NULL,1));rifleTurn(r);detached();
+ assert(events==2&&commands==1&&!r->actor.epoch&&G_Cod1ScriptedTurretOccupant(&gun,factorySerial,&answer)&&!answer.epoch);
+ assert(TurretRifleFire(&gun)&&rounds==2&&links==2&&client.ps.weapon==23);
+ puts("PASS factory rifle, deferred USE, serial changes, cancelled launch, two 500 ms shots and exit");
 }
 int main(void){
  C1TRecord*r=cod1Turrets;
@@ -253,6 +362,7 @@ int main(void){
  turn();assert(!r->actor.epoch&&events==2&&client.ps.stats[STAT_COD1_MODE]==COD1_VEHICLE_WEAPON&&
                g_entities->r.ownerNum==1&&client.ps.viewlocked_entNum==1);
  puts("PASS player emplacement, deferred USE, real shot plans, wrapped arcs, exit and allocation retirement");
+ rifle();
  return 0;
 }
 """
@@ -280,6 +390,6 @@ if __name__ == "__main__":
         path = Path(work)
         (path / "player.c").write_text(source(), encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise",
-                        "/D_CRT_SECURE_NO_WARNINGS", "/I", OVERLAY, "/I", GAME, *flags,
+                        "/D_CRT_SECURE_NO_WARNINGS", "/I", OVERLAY, "/I", GAME, "/I", GAME / "gsc_host", *flags,
                         "player.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "player.exe"], check=True, cwd=path)

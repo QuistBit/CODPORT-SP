@@ -19,6 +19,11 @@ static int mounted,outputs,invoked,mutate;
 static GscSession bridge;
 typedef struct {uint64_t serial;GscEntityRef owner,target;C1TS14Record record;c1ttState_t tracking;} GscTurretFactoryRow;
 static GscTurretFactoryRow factoryRow;
+static GscEntityRef seated;
+static int G_Cod1ScriptedTurretOccupant(const GscEntityRef*gun,uint64_t serial,GscEntityRef*out){
+ assert(gscFactoryTurretBusy&&serial==9&&ActorRefEqual(gun,&factoryRow.owner));
+ *out=seated;return 1;
+}
 static int G_Cod1TurretFactoryOwns(const GscEntityRef *q){return ActorRefEqual(q,&factoryRow.owner);}
 static GscTurretFactoryRow *GscTurretFactoryFind(const GscEntityRef *q){
  return G_Cod1TurretFactoryOwns(q)?&factoryRow:NULL;
@@ -67,6 +72,7 @@ static void reset(void){
  memset(cod1Turrets,0,sizeof(cod1Turrets));
  memset(cod1TurretShots,0,sizeof(cod1TurretShots));
  memset(&factoryRow,0,sizeof(factoryRow));
+ memset(&seated,0,sizeof(seated));
  cod1Turrets[0].owner=cod1TurretShots[0].owner=pool[1].ref;
  cod1Turrets[0].used=cod1TurretShots[0].used=cod1TurretMasks[0].valid=1;
  cod1TurretShots[0].accuracy=.5f;cod1TurretShotEpoch=4;
@@ -98,7 +104,9 @@ static void run(int stack,int fault){
   "main(){f=getent(\"spare\",\"targetname\");f setTargetEntity(getent(\"new\",\"targetname\"));"
   "if(!isdefined(f getTurretTarget()))f setorigin((5,0,0));}",
   "main(){f=getent(\"spare\",\"targetname\");t=f getTurretTarget();}",
-  "main(){f=getent(\"spare\",\"targetname\");t=f getTurretTarget();}"
+  "main(){f=getent(\"spare\",\"targetname\");t=f getTurretTarget();}",
+  "main(){f=getent(\"spare\",\"targetname\");p=f getTurretOwner();p setorigin((2,0,0));}",
+  "main(){f=getent(\"spare\",\"targetname\");p=f getTurretOwner();}"
  };
  reset();controls.setorigin=note;
  if(fault!=1)cod1Turrets[0].actor=pool[2].ref;
@@ -114,6 +122,7 @@ static void run(int stack,int fault){
  if(fault==4)pool[2].ref.generation++;
  if(fault==5)pool[3].ref.generation++;
  if(fault==6)cod1TurretShotBusyEpoch=4;
+ if(fault>=13){seated=pool[2].ref;if(fault==14)++seated.generation;}
  assert(g&&gsc_program_select_endon(g)&&gsc_program_select_r237_frame_buckets(g)&&
         gsc_program_select_r243_thread_start(g)&&gsc_program_select_map_turret_commands(g));
  assert(gsc_module_compile(g,"probe",body[fault],err,sizeof(err)));
@@ -129,7 +138,7 @@ static void run(int stack,int fault){
  assert(gsc_runtime_select_r232_turrets(r,&host));
  if(stack)assert(gsc_runtime_select_stack_vm(r,err,sizeof(err)));
  ok=gsc_start_with_map(r,&map,running,NULL);
- if(!!ok!=(fault<2||(fault>=7&&fault<=10))){fprintf(stderr,"case %d ok=%d invoked=%d %s\n",fault,ok,invoked,gsc_runtime_error(r));abort();}
+ if(!!ok!=(fault<2||(fault>=7&&fault<=10)||fault==13)){fprintf(stderr,"case %d ok=%d invoked=%d %s\n",fault,ok,invoked,gsc_runtime_error(r));abort();}
  assert(!activeMapTurretCommand&&!gscFactoryTurretBusy);
  if(fault==0){
   assert(outputs==44&&invoked==7&&cod1TurretShots[0].accuracy==.75f&&factoryRow.record.accuracy==2.f);
@@ -139,6 +148,7 @@ static void run(int stack,int fault){
  else if(fault==8)assert(outputs==2&&!invoked&&cod1TurretShots[0].accuracy==.5f);
  else if(fault==9)assert(outputs==8&&invoked==4&&!factoryRow.target.epoch&&factoryRow.record.flags==64);
  else if(fault==10)assert(outputs==32&&invoked==2&&ActorRefEqual(&factoryRow.target,&pool[4].ref));
+ else if(fault==13)assert(outputs==4&&invoked==1);
  else assert(!outputs&&invoked==1&&cod1TurretShots[0].accuracy==.5f);
  gsc_runtime_free(r);gsc_program_free(g);
 }
@@ -150,7 +160,7 @@ static int change(void*data){
 }
 int main(void){
  int i,j;GscTurretRequest q={0};GscTurretReply reply,old;
- for(j=0;j<2;j++)for(i=0;i<13;i++)run(j,i);
+ for(j=0;j<2;j++)for(i=0;i<15;i++)run(j,i);
  for(mutate=1;mutate<=3;mutate++){
   reset();q.entity=pool[1].ref;q.now_ms=level.time;
   cod1Turrets[0].actor=pool[2].ref;

@@ -2,6 +2,7 @@
  * setmodel owns the registered resource. The ordinary entity visit uses
  * its live transform and samples the actual unoccupied rig before aiming. */
 #include "g_cod1_turret_scripted.h"
+#include "../bg_cod1_turret_wire.h"
 #include "../g_cod1_turret_factory.h"
 #include "../bg_cod1_turret_spawn_resources14.h"
 #include "../bg_cod1_turret_initial_pose14.h"
@@ -192,7 +193,7 @@ int G_Cod1TurretFactoryScript(void*u,const GscTurretRequest*input,GscTurretReply
  GscTurretFactoryRow*r;GscTurretRequest q;GscTurretReply reply;uint64_t program,serial;
  int now=level.time,frame=level.framenum,previous=level.previousTime,ok=0,state;
  uint32_t before,word=0;C1TS14Record snapshot;int query,target;
- GscEntityRef requested,answer={0},cleared={0};
+ GscEntityRef requested,answer={0},cleared={0},occupant={0};
  c1ttState_t tracked;
  if(!gscFactoryTurretSerial)return -1;
  program=gsc_session_map_turret_pending(u,input,out,error,size,current,ctx);
@@ -210,8 +211,8 @@ int G_Cod1TurretFactoryScript(void*u,const GscTurretRequest*input,GscTurretReply
  if(query||target){
   memset(&reply,0,sizeof(reply));reply.kind=GSC_TURRET_RESULT_VOID;
   if(query){
-   /* No occupant in the factory's unoccupied controller. An actual
-    * tracking result, if present, must still name a live generation. */
+   if(q.kind==GSC_TURRET_GET_OWNER&&
+      !G_Cod1ScriptedTurretOccupant(&q.entity,serial,&answer))goto done;
    if(q.kind==GSC_TURRET_GET_TARGET&&
       !G_Cod1TurretTrackedEntity(r->owner.epoch,before,tracked.hasTarget,tracked.targetIdentity,&answer))goto done;
    reply.kind=answer.epoch?GSC_TURRET_RESULT_ENTITY:GSC_TURRET_RESULT_UNDEFINED;
@@ -222,6 +223,9 @@ int G_Cod1TurretFactoryScript(void*u,const GscTurretRequest*input,GscTurretReply
     !GscTurretWordOwner(r,&q.entity,u,serial,program,now,frame,previous)||
     memcmp(&r->record,&snapshot,sizeof(snapshot))||memcmp(&r->tracking,&tracked,sizeof(tracked))||
     memcmp(&r->target,&requested,sizeof(requested))||
+     (q.kind==GSC_TURRET_GET_OWNER&&
+       (!G_Cod1ScriptedTurretOccupant(&q.entity,serial,&occupant)||
+        memcmp(&occupant,&answer,sizeof(answer))))||
     (answer.epoch&&!G_Cod1EntitySameAllocation(&answer))||
     (q.kind==GSC_TURRET_SET_TARGET_ENTITY&&!G_Cod1EntitySameAllocation(&q.argument)))goto done;
  if(query){*out=reply;ok=1;goto done;}
@@ -383,6 +387,27 @@ static int GscTurretDueCurrent(void*ctx){
   !memcmp(t->row,&t->before,sizeof(t->before))&&GscTurretFactoryThreadCurrent(ref,t->before.serial)&&
   !memcmp(g_entities+ref->slot,&t->body,sizeof(t->body));
 }
+/* Other factory guns include vehicle machine guns. A matching model by
+ * itself cannot grant player controls to a scripted weapon. */
+static int GscTurretRifleStep(const GscTurretFactoryRow*r,cod1TurretStep_t*step){
+ const cwDef_t*w=r->resource;
+ double speed,delay,reach;
+ if(r->record.stance!=2||Q_stricmp(w->name,"ptrs41_antitank_rifle")||
+    Q_stricmp(r->model,COD1_TURRET_PTRS_MODEL))return 1;
+ speed=CW_Number(w,"projectileSpeed");
+ /* Weapon registration has already converted seconds to milliseconds. */
+ delay=CW_Number(w,"fireTime");
+ reach=CW_Number(w,"playerPositionDist");
+ if(r->spawn.weaponId!=r->definition+1||!r->serial||
+    strcmp(CW_String(w,"weaponClass"),"turret")||strcmp(CW_String(w,"weaponType"),"projectile")||
+    strcmp(CW_String(w,"stance"),"prone")||CW_Number(w,"projImpactExplode")!=1||
+    !(speed>=1&&speed<=INT_MAX)||speed!=(int)speed||
+    !(delay>=1&&delay<=10000)||delay!=(int)delay||!(reach>0&&reach<=1000000))return 0;
+ step->playerSerial=r->serial;
+ step->playerItem=r->definition+1;step->playerSpeed=(int)speed;
+ step->playerFireMs=(int)delay;step->playerReach=(float)reach;
+ return 1;
+}
 int G_Cod1TurretFactoryTurn(const GscEntityRef*ref,int*changed){
  GscTurretFactoryRow*r=GscTurretFactoryFind(ref);
  GscTurretDue t;
@@ -407,7 +432,8 @@ int G_Cod1TurretFactoryTurn(const GscEntityRef*ref,int*changed){
   step.pool=(int)(r-gscFactoryTurrets);
   step.pitchRate=(float)CW_Number(r->resource,"vertTurnSpeed");
   step.yawRate=(float)CW_Number(r->resource,"horTurnSpeed");
-  if(!G_Cod1ScriptedTurretStep(&step,GscTurretDueCurrent,&t))goto done;
+  if(!GscTurretRifleStep(r,&step)||
+     !G_Cod1ScriptedTurretStep(&step,GscTurretDueCurrent,&t))goto done;
   if(r->record.soundMsec>0){
    if(!r->shotSerial)goto done;
    step.record.soundMsec=r->record.soundMsec>50?r->record.soundMsec-50:0;
@@ -424,7 +450,7 @@ int G_Cod1TurretFactoryTurn(const GscEntityRef*ref,int*changed){
  if(!GscTurretDueCurrent(&t))goto done;
  *changed=(step.record.state==0)!=(r->record.state==0);
  r->record=step.record;r->tracking=step.tracking;
- if(r->shotSerial)G_Cod1ScriptedTurretSample(&step);
+ if(r->shotSerial||step.playerSerial)G_Cod1ScriptedTurretSample(&step);
  r->due=next;r->handler=handler;ok=1;
 done:
  gscFactoryTurretBusy=0;

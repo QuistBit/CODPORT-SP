@@ -294,7 +294,7 @@ static int TurretTurnDecide(C1TMapTurn*t,c1ttState_t*s,C1TGunTurn*g){
   }
  }
 #ifdef COD1_TURRET_WEAPON
- if(!t->scriptCurrent&&r->actor.epoch&&!r->actor.slot){
+ if((!t->scriptCurrent||r->playerSerial)&&r->actor.epoch&&!r->actor.slot){
   TurretTurnClear(s);
   return TurretPlayerAim(t->live,s);
  }
@@ -316,8 +316,13 @@ static int TurretScriptedDue(C1TRecord *record,const c1mrResource_t *model,
  c1ttState_t step;
  int ok=0;
  if(!record||!model||!current||cod1TurretFrameBusyEpoch||!record->used||
-    record->actor.epoch||!record->owner.epoch||!G_Cod1EntitySameAllocation(&record->owner)||
+    !record->owner.epoch||!G_Cod1EntitySameAllocation(&record->owner)||
     (unsigned)first>1||current(ctx)!=1)return 0;
+#ifdef COD1_TURRET_WEAPON
+ if(record->actor.epoch&&(first||!record->playerSerial||!TurretPlayerAttached(record)))return 0;
+#else
+ if(record->actor.epoch)return 0;
+#endif
  r=*record;
  t.live=&r;t.epoch=r.owner.epoch;t.now=level.time;
  t.previous=level.previousTime;t.frame=level.framenum;
@@ -431,7 +436,13 @@ int G_Cod1TurretPlacedTurn(gentity_t*e){
  r=TurretFind(&ref);
  if(!r){
   int changed;
+#ifdef COD1_TURRET_WEAPON
+  if(!TurretRifleKey(&ref))return 0;
+#endif
   if(!G_Cod1TurretFactoryTurn(&ref,&changed))return 0;
+#ifdef COD1_TURRET_WEAPON
+  if(!TurretRifleFire(&ref))return 0;
+#endif
   if(!changed)return 1;
   return G_Cod1TurretFactoryOwns(&ref)&&
     G_Cod1GscPlacedGunEvent(&cod1GenericMapOwner,&ref,level.time,0)&&

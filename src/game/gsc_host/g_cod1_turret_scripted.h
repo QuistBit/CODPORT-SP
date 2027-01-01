@@ -13,7 +13,12 @@ typedef struct {
  C1TS14Record record;
  c1ttState_t tracking;
  float pitchRate,yawRate;
+ /* Filled only by a factory that owns a playable projectile rifle. */
+ uint64_t playerSerial;
+ int playerItem,playerSpeed,playerFireMs;
+ float playerReach;
 } cod1TurretStep_t;
+int G_Cod1ScriptedTurretOccupant(const GscEntityRef*,uint64_t,GscEntityRef*);
 /* Only the active factory allocation can supply this immutable muzzle and
  * ammunition snapshot. The caller publishes the returned shot after the
  * physical ray and its map events have both committed. */

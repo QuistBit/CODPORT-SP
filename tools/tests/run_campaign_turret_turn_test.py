@@ -345,8 +345,19 @@ static int G_Cod1TurretFactoryOwns(const GscEntityRef*ref){return GscTurretFacto
 static int G_Cod1TurretPlacedOwner(const GscEntityRef*ref){return TurretFind(ref)!=NULL;}
 static int G_Cod1TurretPlacedSlotBusy(unsigned i){return i!=0||TEST_GUN.used;}
 double CW_Number(const cwDef_t*d,const char*key){
+ if(!strcmp(key,"projectileSpeed"))return 10000;
+ if(!strcmp(key,"fireTime"))return 500;
+ if(!strcmp(key,"playerPositionDist"))return 46;
+ if(!strcmp(key,"projImpactExplode"))return 1;
  assert(d==&definition&&(!strcmp(key,"vertTurnSpeed")||!strcmp(key,"horTurnSpeed")));
  return 40;
+}
+const char *CW_String(const cwDef_t*d,const char*key){
+ assert(d==&definition);
+ if(!strcmp(key,"stance"))return "prone";
+ if(!strcmp(key,"weaponClass"))return "turret";
+ if(!strcmp(key,"weaponType"))return "projectile";
+ abort();
 }
 static int trap_FS_FOpenFile(const char*name,int*h,int mode){
  int i=strncmp(name,"xmodel/",7)!=0;
@@ -396,7 +407,26 @@ int G_Cod1ScriptedTurretStop(const GscEntityRef*r,uint32_t serial,int(*current)(
 void G_Cod1ScriptedTurretSample(const cod1TurretStep_t*step){
  assert(step->owner.epoch==41);++factorySamples;
 }
+@PTRS_MODEL@
 @FACTORY_TURN@
+static void rifleDefinition(void){
+ GscTurretFactoryRow r={0};cod1TurretStep_t step={0};
+ r.resource=&definition;r.serial=74;r.record.stance=2;
+ r.definition=36;r.spawn.weaponId=37;
+ strcpy(r.model,COD1_TURRET_PTRS_MODEL);
+ assert(GscTurretRifleStep(&r,&step)&&!step.playerSerial);
+ strcpy(definition.name,"PTRS41_Antitank_Rifle");
+ r.record.stance=0;
+ assert(GscTurretRifleStep(&r,&step)&&!step.playerSerial);
+ r.record.stance=2;r.model[0]='?';
+ assert(GscTurretRifleStep(&r,&step)&&!step.playerSerial);
+ r.model[0]='x';r.spawn.weaponId=36;
+ assert(!GscTurretRifleStep(&r,&step)&&!step.playerSerial);
+ r.spawn.weaponId=37;
+ assert(GscTurretRifleStep(&r,&step)&&step.playerSerial==74&&step.playerItem==37&&
+        step.playerFireMs==500&&step.playerSpeed==10000&&step.playerReach==46);
+ memset(&definition,0,sizeof(definition));
+}
 /* Use the installed gun and the real turn. Supply controlled HEAD data
  * only when its typed request, callback, context and live lease agree. */
 static int ActorEyeInvoke(void*u,const GscSpatialNativeRequest*q,GscSpatialNativeResult*r,
@@ -1191,6 +1221,7 @@ int main(void){
  unsigned char model[4096],parts[8192];
  uint32_t lengths[2];
  _setmode(_fileno(stdin),_O_BINARY);
+ rifleDefinition();
  assert(fread(lengths,4,2,stdin)==2&&lengths[0]<=sizeof(model)&&lengths[1]<=sizeof(parts));
  assert(fread(model,1,lengths[0],stdin)==lengths[0]&&fread(parts,1,lengths[1],stdin)==lengths[1]);
  assert(C1MR_DecodeResource("mg42_bipod",model,lengths[0],"MG42_bipod1",parts,lengths[1],&loaded));
@@ -1300,6 +1331,9 @@ def main():
         bank = (GAME / "cod1_precache.h").read_text(encoding="utf-8")
         code = code.replace("@PRECACHE_TYPES@", bank[bank.index("#define COD1_PRECACHE_VERSION"):bank.rindex("#endif")])
         factory = (OVERLAY / "gsc_host/g_cod1_turret_factory.inc").read_text(encoding="utf-8")
+        wire = (GAME / "bg_cod1_turret_wire.h").read_text(encoding="utf-8")
+        code = code.replace("@PTRS_MODEL@", next(line for line in wire.splitlines()
+                            if line.startswith("#define COD1_TURRET_PTRS_MODEL ")))
         code = code.replace("@FACTORY_ROW@", factory[factory.index("typedef struct {"):factory.index("static GscTurretFactoryRow gscFactoryTurretBefore")])
         code = code.replace("@MODEL_STORAGE@", host[host.index("typedef struct {cod1ModelResourceReference_t reference;"):host.index("static C1TRPlaced cod1TurretDefs")])
         code = code.replace("@FACTORY_TURN@", factory[factory.index("typedef struct {", factory.index("static int GscTurretFactoryFrames(")):])

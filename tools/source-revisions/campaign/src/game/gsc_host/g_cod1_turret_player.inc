@@ -1,6 +1,23 @@
-/* Player ownership of an ordinary placed gun. The gun and the player
+/* Player ownership of a placed gun or a factory rifle. The gun and the player
  * retain their existing entities. No Actor lease is assigned to a client. */
 extern int G_Cod1GscPlacedGunEvent(const cod1ActorBankOwner_t*,const GscEntityRef*,int,int);
+extern uint64_t G_Cod1TurretFactoryNavigation(const GscEntityRef*);
+
+/* The factory owns the type-10 gun. This separate pose cache has no
+ * bipod slot, Actor lease or animation tree. Match both lifetimes. */
+static C1TRecord*TurretPlayerRifle(const GscEntityRef*ref,uint64_t serial){
+ if(!serial||!ref||!G_Cod1EntitySameAllocation(ref))return NULL;
+ for(unsigned i=0;i<C1T_CAPACITY;i++){
+  C1TRecord*r=&cod1ScriptedModels[i].rifle;
+  if(r->used&&r->playerSerial==serial&&ActorRefEqual(ref,&r->owner)&&
+     r->modelIndex>0&&r->modelIndex==g_entities[ref->slot].s.modelindex)return r;
+ }
+ return NULL;
+}
+static C1TRecord*TurretPlayerGun(const GscEntityRef*ref){
+ C1TRecord*r=TurretFind(ref);
+ return r?r:TurretPlayerRifle(ref,G_Cod1TurretFactoryNavigation(ref));
+}
 
 static int TurretPlayerLife(const C1TPlayerKey*k){
  return k->life&&k->player.slot==0&&G_Cod1EntitySameAllocation(&k->player)&&
@@ -28,19 +45,19 @@ static int TurretPlayerPosition(const C1TPlayerKey*k,const C1TRecord*r){
  const gentity_t*e=g_entities+k->gun.slot;
  const playerState_t*ps=&g_entities[k->player.slot].client->ps;
  float delta[3],axis[3],angles[3]={0},d,reach,width;
- if((unsigned)r->placed.index>=C1TR_BIPOD_COUNT||!r->placed.weapon.script[0]||
+ if((!r->playerSerial&&((unsigned)r->placed.index>=C1TR_BIPOD_COUNT||!r->placed.weapon.script[0]))||
     memcmp(e->r.currentOrigin,k->base,12)||memcmp(e->r.currentAngles,k->angles,12))return 0;
  for(unsigned i=0;i<3;i++)
   if(!C1TT_Finite(k->base[i],1000000)||!C1TT_Finite(k->angles[i],3600)||
      !C1TT_Finite(ps->origin[i],1000000)||!C1TT_Finite(ps->viewangles[i],3600))return 0;
- reach=cod1TurretPlayer.distance[r->placed.index];
+ reach=r->playerSerial?r->playerReach:cod1TurretPlayer.distance[r->placed.index];
  width=ps->maxs[0]-ps->mins[0];
  if(!(reach>0&&width>0&&width<reach))return 0;
  angles[1]=k->angles[1];AngleVectors(angles,axis,NULL,NULL);
  VectorSubtract(k->base,ps->origin,delta);
  d=DotProduct(delta,axis);
  return d>0&&d<=reach+width&&fabsf(delta[0]*axis[1]-delta[1]*axis[0])<=width&&
-    fabsf(delta[2]-ps->viewheight)<=reach;
+    fabsf(delta[2]-(r->playerSerial?0:ps->viewheight))<=reach;
 }
 static int TurretPlayerCanEnter(const C1TPlayerKey*k,const C1TRecord*r){
  const gentity_t*p=g_entities;
@@ -62,10 +79,13 @@ static int TurretPlayerCanEnter(const C1TPlayerKey*k,const C1TRecord*r){
 int G_Cod1TurretUsePoint(const GscEntityRef*target,float out[3]){
  C1TRModel tags;const C1TRecord*r;const gentity_t*e;
  if(!target||!out||!ActorGoalBuffers(target,sizeof(*target),out,12,NULL,0)||
-    !(r=TurretFind(target))||!r->placed.weapon.script[0]||
-    cod1TurretResourceEpoch!=target->epoch||
-    (r->poseTick!=level.time&&r->poseTick!=level.previousTime)||
-    !C1TR_Model(&cod1TurretModel,&tags)||tags.bones!=r->pose.bones)return 0;
+    !(r=TurretPlayerGun(target))||
+    (r->poseTick!=level.time&&r->poseTick!=level.previousTime))return 0;
+ if(r->playerSerial){
+  if(r->playerAim<0||(unsigned)r->playerAim>=r->pose.bones||r->pose.bones>C1MR_BONES_MAX)return 0;
+  tags.aim=r->playerAim;
+ }else if(!r->placed.weapon.script[0]||cod1TurretResourceEpoch!=target->epoch||
+          !C1TR_Model(&cod1TurretModel,&tags)||tags.bones!=r->pose.bones)return 0;
  e=&g_entities[target->slot];
  return e->s.cod1TurretTick==r->poseTick&&e->s.modelindex==r->modelIndex&&
         C1NSO_Transform(e->r.currentOrigin,e->r.currentAngles,r->pose.p[tags.aim],out);
@@ -79,7 +99,8 @@ int G_Cod1TurretUseKey(const GscEntityRef*player,const GscEntityRef*target,int p
     cod1TurretPlayer.busy||cod1TurretFrameBusyEpoch||cod1TurretShotBusyEpoch||
     !G_Cod1EntitySameAllocation(player)||!g_entities->client)return 0;
  if(target){
-  if(!(r=TurretFind(target))||!G_Cod1TurretNavigationMask(target,&mask)||!(mask&0x200000u))return 0;
+  if(!(r=TurretPlayerGun(target))||
+     (!r->playerSerial&&(!G_Cod1TurretNavigationMask(target,&mask)||!(mask&0x200000u))))return 0;
   k.player=*player;k.gun=*target;k.heldWeapon=g_entities->client->ps.weapon;
   k.life=G_Cod1PlayerLifetimeValue(player).completion;
   VectorCopy(g_entities->client->ps.origin,k.origin);
@@ -89,7 +110,7 @@ int G_Cod1TurretUseKey(const GscEntityRef*player,const GscEntityRef*target,int p
  }else{
   GscEntityRef owner;
   k=cod1TurretPlayer.seat;
-  if(!k.life||!(r=TurretFind(&k.gun))||!TurretPlayerOwnerCurrent(r,level.time,&owner)||
+  if(!k.life||!(r=TurretPlayerGun(&k.gun))||!TurretPlayerOwnerCurrent(r,level.time,&owner)||
      !ActorRefEqual(player,&owner))return 0;
   k.leave=1;
  }
@@ -116,7 +137,7 @@ int G_Cod1TurretPlayerView(const GscEntityRef*player,float center[3],float minim
  const C1TPlayerKey*k=&cod1TurretPlayer.seat;
  C1TRecord*r;
  if(!k->life||!player||!center||!minimum||!maximum||!ActorRefEqual(player,&k->player)||
-    !(r=TurretFind(&k->gun))||!TurretPlayerAttached(r)||!C1TT_Config(&r->config)||
+    !(r=TurretPlayerGun(&k->gun))||!TurretPlayerAttached(r)||!C1TT_Config(&r->config)||
     !ActorGoalBuffers(player,sizeof(*player),center,12,NULL,0)||
     !ActorGoalBuffers(player,sizeof(*player),minimum,8,NULL,0)||
     !ActorGoalBuffers(player,sizeof(*player),maximum,8,NULL,0)||
@@ -126,6 +147,21 @@ int G_Cod1TurretPlayerView(const GscEntityRef*player,float center[3],float minim
  minimum[0]=r->config.minPitch;minimum[1]=r->config.minYaw;
  maximum[0]=r->config.maxPitch;maximum[1]=r->config.maxYaw;
  return 1;
+}
+/* This query runs with the factory locked. Its caller owns the live
+ * factory record and supplies the checked serial across the callback. */
+int G_Cod1ScriptedTurretOccupant(const GscEntityRef*ref,uint64_t serial,GscEntityRef*out){
+ const C1TPlayerKey*k=&cod1TurretPlayer.seat;
+ C1TRecord*r;
+ if(!ref||!out||!serial||!G_Cod1EntitySameAllocation(ref))return 0;
+ r=TurretPlayerRifle(ref,serial);
+ if(!k->life||!ActorRefEqual(&k->gun,ref)){
+  if(r&&r->actor.epoch)return 0;
+  memset(out,0,sizeof(*out));
+  return 1;
+ }
+ return r&&TurretPlayerOwnerCurrent(r,level.time,out)&&
+        g_entities->r.ownerNum==(int)ref->slot&&g_entities[ref->slot].r.ownerNum==(int)out->slot;
 }
 static void TurretPlayerDetach(const C1TPlayerKey*k){
  gentity_t*p=g_entities;
@@ -148,7 +184,7 @@ static void TurretPlayerRetire(const GscEntityRef*ref){
   memset(k,0,sizeof(*k));
  k=&cod1TurretPlayer.seat;
  if(k->life&&(ActorRefEqual(ref,&k->gun)||ActorRefEqual(ref,&k->player))){
-  C1TRecord*r=TurretFind(&k->gun);
+  C1TRecord*r=TurretPlayerGun(&k->gun);
   if(r&&ActorRefEqual(&r->actor,&k->player))memset(&r->actor,0,sizeof(r->actor));
   TurretPlayerDetach(k);
  }
@@ -185,18 +221,27 @@ static int TurretPlayerKey(C1TRecord*r){
   * query getTurretOwner. Re-read the same allocation after the callback. */
  cod1TurretPlayer.busy=1;
  ok=G_Cod1GscPlacedGunEvent(&cod1GenericMapOwner,&k.gun,level.time,1);
- if(ok&&!leave&&TurretFind(&k.gun)==r&&TurretPlayerAttached(r)){
+ if(ok&&!leave&&TurretPlayerGun(&k.gun)==r&&TurretPlayerAttached(r)){
   char command[192];
   Com_sprintf(command,sizeof(command),"cod1turretview %u %.8g %.8g %.8g %.8g %.8g %.8g",
     k.gun.slot,k.angles[0],k.angles[1],r->config.minPitch,r->config.maxPitch,r->config.minYaw,r->config.maxYaw);
   trap_SendServerCommand((int)k.player.slot,command);
-  ok=TurretFind(&k.gun)==r&&TurretPlayerAttached(r);
+  ok=TurretPlayerGun(&k.gun)==r&&TurretPlayerAttached(r);
  }
  if(cod1EntityEpoch==k.gun.epoch)cod1TurretPlayer.busy=0;
- if(!ok||TurretFind(&k.gun)!=r)return 0;
+ if(!ok||TurretPlayerGun(&k.gun)!=r)return 0;
  if(g_debugMove.integer>1)
   G_Printf("[turret] player %s gun=%u tick=%d\n",leave?"exit":"enter",k.gun.slot,level.time);
  return leave?!r->actor.epoch:ActorRefEqual(&r->actor,&k.player);
+}
+/* Finish both sides and notify outside the factory's sampled turn. */
+static int TurretRifleKey(const GscEntityRef*ref){
+ const C1TPlayerKey*k=&cod1TurretPlayer.pending,*seat=&cod1TurretPlayer.seat;
+ C1TRecord*r;
+ if((!k->life||!ActorRefEqual(&k->gun,ref))&&
+    (!seat->life||!ActorRefEqual(&seat->gun,ref)))return 1;
+ r=TurretPlayerRifle(ref,G_Cod1TurretFactoryNavigation(ref));
+ return r&&TurretPlayerKey(r);
 }
 /* Control is relative to the locked gun base. An arc crossing 180 must
  * choose the short turn before applying the map's asymmetric limits. */
