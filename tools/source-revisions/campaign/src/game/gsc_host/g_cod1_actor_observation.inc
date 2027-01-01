@@ -369,8 +369,12 @@ static int ActorThreatCurve(const cod1ActorLease_t*l,float distance,double*out){
   const float scale=cod1Sentients[l->sentientIndex].defaults.scariness;
   int index;
   if(!s->weaponPresent||!memchr(s->weapon,0,sizeof(s->weapon))||!s->weapon[0]||
-     !CW_RegistryRevision()||(index=CW_Find(s->weapon))<0||index>255||
-     !(def=CW_Get(index))||!isfinite(scale)||!CW_String(def,"aiEffectiveRange")[0]||
+     !CW_RegistryRevision()||!isfinite(scale))return 0;
+  /* Scripted disarm (including the Powcamp guard) is a real state.
+   * There is no ranged contribution and no weapons/sp/none file. */
+  if(!strcmp(s->weapon,"none")){*out=0;return 1;}
+  if((index=CW_Find(s->weapon))<0||index>255||
+     !(def=CW_Get(index))||!CW_String(def,"aiEffectiveRange")[0]||
      !CW_String(def,"aiMissRange")[0])return 0;
   nearValue=(float)CW_Number(def,"aiEffectiveRange");farValue=(float)CW_Number(def,"aiMissRange");
   if(!isfinite(nearValue)||!isfinite(farValue))return 0;

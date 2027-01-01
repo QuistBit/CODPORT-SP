@@ -65,7 +65,8 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){
  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
  return s->activation>=0&&s->serial&&l->serial==s->serial&&ActorRefEqual(&l->entity,&s->owner);
 }
-static unsigned CW_RegistryRevision(void){return 1;}
+static unsigned registry=1;
+static unsigned CW_RegistryRevision(void){return registry;}
 static int CW_Find(const char*s){return !strcmp(s,"fixture")?1:-1;}
 static const cwDef_t*CW_Get(int n){static int one=1;return n==1?&one:NULL;}
 static const char*CW_String(const cwDef_t*w,const char*k){return *w?"1":"";}
@@ -264,9 +265,38 @@ static void retarget(void){
  puts("PASS 2048 combat losses and reacquisitions, 4096 stale prior or absent bindings");
  puts("PASS 2048 combat target changes, 10240 stale or invalid owners, counters and repeat scans");
 }
+static void unarmed(void){
+ cod1ActorLease_t guard=spawn(7,11,1),target=spawn(2,12,2);
+ cod1ActorRecord_t*g=cod1Actors+guard.actorIndex;
+ cod1ActorScriptStrings_t*s=&g->scriptStrings;
+ C1ThreatNodes nodes={0};
+ C1ThreatScore scored;
+ double value;
+ level.time=279250;
+ strcpy(s->weapon,"none");
+ for(int i=0;i<4;i++){
+  int range=i==0?0:i==1?160:i==2?320:2000;
+  assert(ActorThreatCurve(&guard,(float)range,&value)&&value==0);
+  see(&guard,&target,range);
+  assert(ActorThreatScore(&guard,&target,g->observations.row+2,&nodes,&scored));
+  assert(scored.compared&&scored.difference<=0);
+  if(i==1)assert(scored.difference==-1);
+ }
+ g_entities[target.entity.slot].r.currentOrigin[0]=0;
+ see(&target,&guard,160);
+ assert(ActorThreatScore(&target,&guard,cod1Actors[target.actorIndex].observations.row+7,&nodes,&scored));
+ assert(scored.compared&&scored.difference==1);
+ registry=0;assert(!ActorThreatCurve(&guard,200,&value));registry=1;
+ s->weaponPresent=0;assert(!ActorThreatCurve(&guard,200,&value));s->weaponPresent=1;
+ strcpy(s->weapon,"none2");assert(!ActorThreatCurve(&guard,200,&value));
+ strcpy(s->weapon,"none");cod1Sentients[7].defaults.scariness=NAN;
+ assert(!ActorThreatCurve(&guard,200,&value));
+ memset(g_entities,0,sizeof(g_entities));
+ puts("PASS unarmed guard and target ranking, missing weapon and registry checks");
+}
 int main(void){
  int n,i;
- memory();retarget();
+ unarmed();memory();retarget();
  for(n=0;n<2048;n++){
   unsigned team=1+(n&1);
   cod1ActorLease_t l,t,v,f;
