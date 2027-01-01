@@ -201,7 +201,8 @@ static int ActorMapCoverClaimQueued(const cod1ActorRecord_t*a){
  * combat MAIN enters a critical animation. ActorMapNodeRoute retires
  * both counts and the path receipt when the actor is already on the
  * node. ENTER 1 must verify that claim and choose arrival in this case.
- * The outgoing combat MAIN keeps its selected root until POP. */
+ * The outgoing combat MAIN keeps its selected root until POP. Both
+ * open combat actions can yield to a critical stance transition here. */
 static int ActorMapCoverCritical(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
@@ -221,7 +222,7 @@ static int ActorMapCoverCritical(const cod1ActorRecord_t*a){
            (total||a->pathGraphReceipt||a->defaults.cell0774))||
     !GscMapCoverSource(a->combat.coverRoot)||!ActorCoverBinding(a))return 0;
  if(!a->turretMount.currentTop)
-  return a->turretMount.currentStack[0]==2&&m->timer28==200&&heading==3&&
+  return a->turretMount.currentStack[0]==2&&(m->timer28==200||m->timer28==202)&&heading==3&&
     m->lastSelectionFrame==a->mapPath.frame&&
     a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
     a->critical.command_count==2&&a->critical.commands[0].operation==1&&

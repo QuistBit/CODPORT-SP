@@ -2058,6 +2058,15 @@ static void validateStop(void){
     assert(ActorMapCoverQueued(&q)&&!ActorMapCoverClaimQueued(&q)&&ActorMapOrdinaryStack(&q));
     assert(ActorMapSelectedPath(&q)&&ActorMapCombatRoot(&q)&&ActorMapInterruptRow(&q)==2);
     assert(!ActorMapCombatMoving(&q)&&!ActorMapCoverFiring(&q)&&!memcmp(&q,&prior,sizeof(q)));
+    /* A crouch-to-stand notetrack can finish just after an interrupt
+     * queued cover and the transition entered a critical section. */
+    q.scriptedController.timer28=202;
+    C1PFSetShort(q.defaults.pathWords,0x380,3);
+    C1PFSetShort(q.defaults.pathWords,0x382,3);
+    prior=q;
+    assert(ActorMapCoverCritical(&q)&&ActorMapOrdinaryStack(&q)&&ActorMapCoverQueued(&q));
+    assert(ActorMapSelectedPath(&q)&&ActorMapCombatRoot(&q)&&ActorMapInterruptRow(&q)==2);
+    assert(!ActorMapCombatMoving(&q)&&!ActorMapCoverFiring(&q)&&!memcmp(&q,&prior,sizeof(q)));
 #define BAD_COVER_PUSH(op) do{bad=q;op;assert(!ActorMapCoverQueued(&bad));}while(0)
     BAD_COVER_PUSH(bad.alive=0);BAD_COVER_PUSH(bad.critical.command_count=1);
     BAD_COVER_PUSH(bad.critical.command_count=3);BAD_COVER_PUSH(bad.critical.top=0);
@@ -2069,6 +2078,8 @@ static void validateStop(void){
     BAD_COVER_PUSH(bad.mapPath.goal++);BAD_COVER_PUSH(bad.scriptedController.actorSerial++);
     BAD_COVER_PUSH(bad.scriptedController.selectionSerial=0);BAD_COVER_PUSH(bad.scriptedController.force250=1);
     BAD_COVER_PUSH(bad.scriptedController.currentSource=2);BAD_COVER_PUSH(bad.scriptedController.timer28=100);
+    BAD_COVER_PUSH(bad.scriptedController.timer28=201);BAD_COVER_PUSH(bad.scriptedController.timer28=208);
+    BAD_COVER_PUSH(C1PFSetShort(bad.defaults.pathWords,0x382,2));
     BAD_COVER_PUSH(bad.scriptedController.lastSelectionFrame--);BAD_COVER_PUSH(bad.mapPath.source=2);
     BAD_COVER_PUSH(bad.defaults.allocation.cell0120=4);BAD_COVER_PUSH(bad.mapPath.kind=1);
     BAD_COVER_PUSH(C1PFSetShort(bad.defaults.pathWords,0x380,0));
@@ -2096,7 +2107,7 @@ static void validateStop(void){
     assert(ActorMapConsumeState(&q,level.time,0)&&!q.turretMount.currentTop);
     assert(ActorMapOrdinaryStack(&q)&&!ActorMapCoverCritical(&q)&&!ActorMapSelectedPath(&q));
     assert(ActorMapInterruptRow(&q)==1&&q.scriptedController.selectionSerial==16);
-    puts("PASS SET 1 + PUSH 8, 25 bad queues or owners, held root and POP");
+    puts("PASS SET 1 + PUSH 8 from actions 200/202, 28 bad queues or owners, held root and POP");
    }
    assert(ActorMapInterruptRow(&cover)==2);
    mutated=cover;mutated.alive=0;assert(!ActorMapInterruptRow(&mutated));

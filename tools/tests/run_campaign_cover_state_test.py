@@ -335,8 +335,10 @@ int main(int argc,char**argv){
   memcpy(g_entities[0].r.currentOrigin,target,12);
   C1PFSetFloat(p,0x38c,target[0]+1);
   assert(!ActorMapConsumeCover(&l,c.now)&&a->critical.command_count==2);
-  for(int distance=0;distance<=3;distance++){
+  for(int action=200;action<=202;action+=2)for(int distance=0;distance<=3;distance++){
    *a=queued;
+   m->timer28=action;
+   assert(ActorMapCoverCritical(a)&&ActorMapCoverQueued(a));
    g_entities[0].r.currentOrigin[0]=target[0]+distance;
    assert(ActorMapConsumeCover(&l,c.now)&&ActorMapCoverCritical(a));
    assert(m->timer28==(distance<3?101:100)&&m->base_entered_ms==500&&m->criticalEnteredMs==500);
