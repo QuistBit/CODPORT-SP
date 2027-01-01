@@ -625,9 +625,10 @@ int gsc_program_link_with_events(GscProgram *program, const char *entry_module,
  * Entity keys use the complete host reference. Entity origin/angles retain
  * their host-backed meaning; level fields with those names are ordinary state.
  * Arrays, expression threads and script expression results remain unsupported. */
-/* Legacy default/initial allocation quantum. The separately selected owned
- * arena ceiling is a portable memory policy, not an original native pool size. */
-enum { GSC_STATE_FIELD_CAPACITY=256, GSC_STATE_FIELD_OWNED_LIMIT=8192 };
+/* Keep the small initial allocation. Long defensive waves can retain
+ * more than 8192 script fields before the last objective starts.
+ * The owned arena grows on demand, with one-based 16-bit slot links. */
+enum { GSC_STATE_FIELD_CAPACITY=256, GSC_STATE_FIELD_OWNED_LIMIT=32768 };
 int gsc_runtime_select_owned_state_arena(GscRuntime *,uint32_t max_fields);
 int gsc_program_link_with_state(GscProgram *program, const char *entry_module,
                                 char *error, size_t error_size);

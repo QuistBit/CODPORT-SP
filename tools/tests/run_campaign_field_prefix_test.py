@@ -106,6 +106,25 @@ int main(void){
     assert(!state_fields_search_start(r)&&!earliest(r));
     store(r,2,0);store(r,1,1);store(r,0,0);
     assert(earliest(r)==3&&state_fields_search_start(r)<=3);
+    /* Grow past both battle-sized boundaries. Reuse an older slot
+     * while keeping the original keys and the highest one intact. */
+    {
+        Value level={0};level.kind=V_LEVEL;
+        assert(r->state_field_capacity==GSC_STATE_FIELD_CAPACITY);
+        assert(state_fields_reserve_free(r,8192-3,1)&&r->state_field_capacity==8192);
+        store(r,8191,1);
+        assert(state_fields_reserve_free(r,8192,1)&&r->state_field_capacity==16384);
+        store(r,8192,0);
+        assert(state_field_index(r,&level,"field8191")==8191);
+        assert(state_fields_reserve_free(r,16384,1)&&r->state_field_capacity==32768);
+        store(r,32767,1);
+        assert(state_fields_indexed(r)&&state_field_index(r,&level,"field8192")==8192);
+        assert(state_field_index(r,&level,"field0")==0);
+        assert(state_fields_can_fit(r,32768-6)&&!state_fields_can_fit(r,32768-5));
+        drop(r,8191);assert(state_field_index(r,&level,"field8191")==-1);
+        store(r,8191,0);
+        assert(state_field_index(r,&level,"field32767")==32767&&earliest(r)==3);
+    }
     assert(scanned&&skipped&&skipped<=scanned);
     state_fields_release(r);
     assert(!r->error[0]);
