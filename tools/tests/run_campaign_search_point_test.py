@@ -24,6 +24,7 @@ static int Cod1PlacedGraphCurrent(void){return 1;}
 
 #define COD1_SENTIENT_CAPACITY 1
 #define COD1_ACTOR_LEASE_ACTOR 1
+#define FRESH_LINK_ATTACHED 2
 #define G_Printf printf
 static struct {int integer;} g_debugMove;
 static struct {struct {float currentOrigin[3];}r;} g_entities[2];
@@ -41,6 +42,7 @@ typedef struct {
  uint64_t serial,goalGraphReceipt,pathGraphReceipt;
  unsigned sentientIndex,nativeThreatCount7c8;
  int alive,pathPlanning;
+ struct {int link,revision;}scriptedAux;
  struct {int claimedNode40Known,claimedNode40,currentStack[2],currentTop;}turretMount;
  struct {int active,coverRoot;uint64_t receipt;C1AC14Node candidates[C1AC14_MAX];}combat;
  struct {uint64_t assignment;}goal;
@@ -85,14 +87,39 @@ static int ActorMapSideSight(C1MapSide*v,const float*eye,const float*target,int*
  ++queries;*out=visible;return fail!=2;
 }
 static int ActorCoverReplacement(C1MapPathOperation*c,cod1ActorRecord_t*a){return 0;}
+static int ActorLinkedBaseCurrent(const cod1ActorRecord_t*a){
+ return a->scriptedAux.link==FRESH_LINK_ATTACHED&&a->scriptedAux.revision==7;
+}
+static const C1PNGraph*noBorrow(void*ctx){assert(0);return NULL;}
 static int ActorCoverRoute(C1MapEngagement*c,const cod1ActorRouteRequest_t*r,C1PNActorRouteResult*out){
  cod1ActorRecord_t*a=c->actor;
  unsigned char*p=a->defaults.pathWords;
- assert(r->time==level.time&&r->allowTraverse&&r->nodeSlot&&r->nodeSlot<=10);
+ assert(r->time==level.time&&r->allowTraverse&&r->nodeSlot<=10);
  assert(ActorRefEqual(&r->actor,&self.entity)&&op.actor.pathPlanning);
- assert(!memcmp(r->goal,cod1GraphStaged->records+116*(r->nodeSlot-1)+0x38,12));
  ++paths;
  if(fail==6)return 0;
+ if(a->scriptedAux.link==FRESH_LINK_ATTACHED){
+  C1PNActorRouteRequest input={0};
+  C1PNActorPath before={0},after;
+  memcpy(before.words,p,sizeof(before.words));before.actor0774=a->defaults.cell0774;
+  input.tagLinked=1;input.allowTraverse=r->allowTraverse;input.nodeSlot=r->nodeSlot;
+  memcpy(input.goal,r->goal,12);input.team=c->member->defaults.team;input.now=r->time;
+  if(!C1PNActorRouteKernel(&after,out,&before,NULL,noBorrow,&input,NULL,NULL,NULL,NULL))return 0;
+  assert(out->action==C1PN_ACTOR_ROUTE_LINKED_CLEAR&&!out->startQueries&&!out->goalQueries);
+  memcpy(p,after.words,sizeof(after.words));a->pathGraphReceipt=0;a->defaults.cell0774=after.actor0774;
+  if(fail==7)++a->scriptedAux.revision;
+  if(fail==8)a->pathGraphReceipt=42;
+  if(fail==9)a->pathPlanning=1;
+  if(fail==10)++cod1Sentients[0].enemy.generation;
+  if(fail==11)C1PFSetShort(p,0x382,1);
+  if(fail==12)a->defaults.cell0774=1;
+  if(fail==13)out->action=C1PN_ACTOR_ROUTE_EMPTY;
+  if(fail==14)out->action=C1PN_ACTOR_ROUTE_BUILT;
+  if(fail==15)++out->startQueries;
+  if(fail==16)++out->goalQueries;
+  return 1;
+ }
+ assert(r->nodeSlot&&!memcmp(r->goal,cod1GraphStaged->records+116*(r->nodeSlot-1)+0x38,12));
  if(route){
   C1PFSetWord(p,0x380,points*65537u);
   memcpy(p+0x38c,r->goal,12);a->pathGraphReceipt=fail==7?41:42;
@@ -129,6 +156,42 @@ static C1MapEngagement reset(int team,int fault){
  return (C1MapEngagement){&self,a,s,level.time,&op};
 }
 static int onPoint;
+static void passenger(int team){
+ for(int cover=0;cover<2;++cover)for(int fault=0;fault<=22;++fault){
+  C1MapEngagement c=reset(team,fault);
+  cod1ActorRecord_t*a=c.actor;
+  cod1SentientRecord_t*s=cod1Sentients;
+  C1AC14Node n={0};
+  int pass=-1;
+  n.kind=cover?3:13;n.position[0]=onPoint?0.f:8.f;
+  a->scriptedAux.link=FRESH_LINK_ATTACHED;a->scriptedAux.revision=7;
+  a->defaults.cell0774=c.now+350;
+  if(cover){a->turretMount.currentStack[0]=4;a->scriptedController.timer28=500;a->combat.active=0;}
+  switch(fault){
+   case 1:++a->scriptedAux.revision;break;
+   case 2:s->rawGoal.node0040=1;break;
+   case 17:s->claimGraph=42;break;
+   case 18:a->turretMount.claimedNode40=1;break;
+   case 19:++a->combat.receipt;break;
+   case 20:n.index=2048;break;
+   case 21:n.kind=0;break;
+   case 22:n.position[1]=NAN;break;
+  }
+  assert(ActorMapNodeRoute(&c,&enemy,&n,&pass)==!fault);
+  assert(paths==(fault==0||(fault>=3&&fault<=16)));
+  if(!fault){
+   assert(!pass&&!a->pathPlanning&&!a->pathGraphReceipt&&!a->defaults.cell0774);
+   assert(!C1PFWord(a->defaults.pathWords,0x380)&&!s->rawGoal.node0040&&!s->claimGraph);
+   assert(!a->turretMount.claimedNode40&&!memcmp(s,&op.sentient,sizeof(*s)));
+  }
+ }
+ C1MapEngagement c=reset(team,0);
+ c.actor->scriptedAux.link=FRESH_LINK_ATTACHED;c.actor->scriptedAux.revision=7;
+ int next=-1;
+ visible=1;
+ assert(ActorMapReacquireNodes(&c,&enemy,&next)&&next==205&&paths==1);
+ assert(c.actor->nativeThreatCount7c8==9&&!c.member->rawGoal.node0040&&!c.member->claimGraph);
+}
 static void check(int team){
  cod1ActorRecord_t*a=cod1Actors;
  cod1SentientRecord_t*s=cod1Sentients;
@@ -182,6 +245,7 @@ int main(void){
   }
   g.tree=C1NTreeBuild(data,sizeof(data),10);assert(g.tree);
   for(int team=1;team<=2;++team){
+   passenger(team);
    for(points=1;points<=32;++points)for(route=0;route<3;++route)
     for(visible=0;visible<=1;++visible)check(team);
    if(!onPoint){
@@ -209,6 +273,7 @@ int main(void){
  }
  puts("PASS 768 search decisions, ordered point scans, physical reservations, script goals and 5000 ms release");
  puts("PASS 22 refused sight, route, target or graph changes and two occupied candidates");
+ puts("PASS linked cover and search clear without travel or claims, 176 stale or malformed cases");
  return 0;
 }
 """

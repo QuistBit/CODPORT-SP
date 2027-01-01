@@ -227,6 +227,7 @@ static int ActorMapLeaveSearchPoint(C1MapEngagement*c){
 static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
  const C1AC14Node*n,int*pass){
  cod1ActorRecord_t*a=c->actor;
+ const int linked=a->scriptedAux.link==FRESH_LINK_ATTACHED;
  C1MapPathOperation*operation=c->operation;
  const cod1ActorLease_t*l=c->owner;
  const float*from=g_entities[l->entity.slot].r.currentOrigin;
@@ -237,6 +238,12 @@ static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
  C1PNActorRouteResult result={0};
  cod1ActorRouteRequest_t request={0};
  if(!C1AC14Position(from))return 0;
+ /* A passenger can see a candidate from the moving parent. Its world
+  * position cannot establish arrival or a claim, even inside one unit.
+  * Use the same linked path clear as pursuit, without a 52270 endpoint. */
+ if(linked&&(!ActorLinkedBaseCurrent(a)||c->member->rawGoal.node0040||c->member->claimGraph||
+    a->turretMount.claimedNode40||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
+    (!C1AC14Valid(n)&&!C1AC14ReacquireNode(n))))return 0;
  if(c->member->rawGoal.node0040){
   C1AC14Node owned;
   if(!ActorClaimRead(l,c->now,&owned))return 0;
@@ -248,14 +255,15 @@ static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
      !(ActorCoverReplacement(operation,a)&&C1AC14Valid(&owned)))return 0;
  }
  *pass=1;
- if(x*x+y*y+z2<=1){
+ if(!linked&&x*x+y*y+z2<=1){
   if(!C1PFRetire(p,p,from))return 0;
   C1PFSetWord(p,0x380,0);a->pathGraphReceipt=0;a->defaults.cell0774=0;
   return 1;
  }
  memcpy(&operation->actor,a,sizeof(*a));memcpy(&operation->sentient,c->member,sizeof(*c->member));
  operation->actor.pathPlanning=1;
- request.actor=l->entity;request.time=c->now;request.allowTraverse=1;request.nodeSlot=n->index+1;
+ request.actor=l->entity;request.time=c->now;request.allowTraverse=1;
+ if(!linked)request.nodeSlot=n->index+1;
  memcpy(request.goal,n->position,12);
  if(!ActorCoverRoute(c,&request,&result)||
     !ActorMapPathOwner(operation)||!ActorMapRouteGoal(l,a)||!ActorLeaseValid(target)||
@@ -263,6 +271,12 @@ static int ActorMapNodeRoute(C1MapEngagement*c,const cod1ActorLease_t*target,
  if(g_debugMove.integer>1)
   G_Printf("[combat travel] owner=%u tick=%d node=%u action=%d start=%d end=%d count=%d length=%.2f\n",
    l->entity.slot,c->now,n->index,result.action,result.start.node,result.goal.node,C1PFShort(p,0x380),C1PFFloat(p,0x3ac));
+ if(linked){
+  if(result.action!=C1PN_ACTOR_ROUTE_LINKED_CLEAR||result.startQueries||result.goalQueries||
+     a->pathPlanning||a->pathGraphReceipt||a->defaults.cell0774||C1PFWord(p,0x380)||
+     !ActorLinkedBaseCurrent(a))return 0;
+  *pass=0;return 1;
+ }
  if(result.action==C1PN_ACTOR_ROUTE_EMPTY){*pass=0;return 1;}
  if((result.action!=C1PN_ACTOR_ROUTE_RETAINED&&result.action!=C1PN_ACTOR_ROUTE_BUILT)||
     a->pathGraphReceipt!=a->goalGraphReceipt||!C1PFData(p,from)||
