@@ -178,6 +178,7 @@ typedef struct {
     cod1ActorScriptedController_t controller;
 } C1MapGoalOwner;
 static int ActorMapGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
+static int ActorMapFollowCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapNodeGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 /* Diagnose a refused command from its copy. A callback can change the
  * request, retire the actor or supply a more precise node error. */
@@ -269,12 +270,14 @@ static int ActorMapSetDestination(const GscActorGoalRequest*input,const GscActor
     if(current(ctx)!=1||cod1ActorGoalCancelled||now!=level.time||!cod1EntityReady||
        level.spawning||level.restarted||!ActorMapAvailable()||
        !ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size)||memcmp(input,q,sizeof(*input))||
-       !ActorGoalLease(&q->entity,&lease)||!ActorSameSenseOwner(l,&lease)||
+       !(entity?ActorClockLease(&q->entity,&lease):ActorGoalLease(&q->entity,&lease))||
+       !ActorSameSenseOwner(l,&lease)||
        (atOrigin&&!g_entities[l->entity.slot].r.linked)||
        memcmp(&before,a,sizeof(before))||memcmp(&prior,s,sizeof(prior)))goto done;
     failure=entity?"follow owner changed":"position owner changed";
     if(entity&&!ActorMapLeaderCurrent(&order))goto done;
-    if(ActorMapGoalCapture(l,&live)!=mapped||memcmp(owner,&live,sizeof(live))||
+    if((entity?ActorMapFollowCapture(l,&live):ActorMapGoalCapture(l,&live))!=mapped||
+       memcmp(owner,&live,sizeof(live))||
        G_Cod1PositionGoalGraph(l->entity.epoch)!=graph||
        (follow&&(ActorFollowTarget(s)!=leader||leader->node0044!=anchor||leader->anchorTime!=anchorTime))||
        !ActorGoalReadPosition(l,&verify,&checked,follow)||!ActorSameSenseOwner(&enemy,&checked)||
@@ -287,6 +290,9 @@ static int ActorMapSetDestination(const GscActorGoalRequest*input,const GscActor
         if(changed){
             ActorMapLeaderCommit(&order,a,s);
             ActorGoalPublishPosition(a,s,mapped,graph,1);
+            /* SET 6 has already replaced the travel order. No later
+             * movement selection will adopt this Sentient revision. */
+            if(!a->alive)a->mapPath.goal=a->goal.assignment;
         }
         /* 74520 writes -1 even when 73810 skipped a repeated identity. */
         s->defaults.cell0020=-1.0f;
@@ -347,8 +353,8 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     if(cod1ActorGoalBusy){cod1ActorGoalCancelled=1;return ActorGoalFailure(&q,error,size,"reentrant assignment");}
     now=level.time;if(q.now_ms<0||!cod1EntityReady||level.spawning||level.restarted||!ActorMapAvailable())return ActorGoalFailure(&q,error,size,"map lifetime");
     if(q.positional==2){
-        if(ActorGoalLease(&q.entity,&lease)){
-            mapped=ActorMapGoalCapture(&lease,&owner);
+        if(ActorClockLease(&q.entity,&lease)){
+            mapped=ActorMapFollowCapture(&lease,&owner);
             if(mapped<0)return ActorGoalFailure(&q,error,size,"follow controller or animation owner");
             if(mapped)return ActorMapSetDestination(input,&q,&lease,mapped,&owner,now,current,context,error,size);
         }

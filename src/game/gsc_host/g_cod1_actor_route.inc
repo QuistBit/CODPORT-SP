@@ -281,7 +281,7 @@ static int ActorRouteTrace(void*context,int capsule,const float*a,const float*b,
  * the actor and both Sentients across the reads and discard the trial. */
 typedef struct {
  cod1ActorLease_t owner,leader;
- int now,previous,frame,goalBusy;
+ int now,previous,frame,goalBusy,dying;
  unsigned previousDestination;
  const C1FollowGoalPlan*plan;
  const cod1FollowRequest_t*query;
@@ -296,7 +296,8 @@ static int ActorFollowProbeOwners(const C1FollowProbe*c){
  return c->now==level.time&&c->frame==level.framenum&&c->previous==level.previousTime&&
   !level.spawning&&!level.restarted&&cod1EntityReady&&!cod1ActorGoalCancelled&&
   c->goalBusy==!!cod1ActorGoalBusy&&ActorLeaseValid(l)&&ActorLeaseValid(&c->leader)&&
-  a->alive&&a->nativeDataInitialized&&!a->pathPlanning&&
+  (c->dying?(!a->alive&&c->plan->replacing&&a->critical.stack[0]==6):a->alive)&&
+  a->nativeDataInitialized&&!a->pathPlanning&&
   s->nearestGraphReceipt==q->graph&&s->observation54==(unsigned)c->in->path.nearestNode+1&&
   s->rawGoal.node004c==c->previousDestination&&s->defaults.team==(unsigned)c->in->request.team&&
   a->defaults.allocation.followmin==q->minimum&&a->defaults.allocation.followmax==q->maximum&&
@@ -328,6 +329,10 @@ static int ActorProbeFollowPath(const cod1ActorRecord_t*actor,const cod1Sentient
     actor!=cod1Actors+c.owner.actorIndex||!ActorPerceptionMemberLease(target,&c.leader)||
     (C1PFShort((const unsigned char*)actor->defaults.pathWords,0x380)>0&&actor->pathGraphReceipt!=q->graph))return 0;
  c.now=q->now;c.previous=level.previousTime;c.frame=level.framenum;c.goalBusy=!!cod1ActorGoalBusy;
+ /* The mapped replacement already pinned the pending SET 6. A cached
+  * node still needs the formation probe before the goal can commit.
+  * Do not change lifetime during the trial or admit automatic refresh. */
+ c.dying=!actor->alive;
  c.plan=plan;c.query=q;c.in=&in;c.previousDestination=self->rawGoal.node004c;
  memcpy(in.path.words,actor->defaults.pathWords,sizeof(in.path.words));
  /* A replacement starts the reachability trial with the counts already

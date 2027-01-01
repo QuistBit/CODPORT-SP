@@ -227,6 +227,8 @@ static int ActorMapQueuedTree(const C1MapQueued*q,const cod1ActorLease_t*l,
  const C1GARecord*r,uint64_t id,uint64_t frame){return 0;}
 /* Issued replacement and EXIT9 ownership have a dedicated fixture in position_restart. */
 static int ActorMapQueuedSelection(const C1ControllerOperation*o,const C1GARecord*r){return 0;}
+static int pendingCombat;
+#define ActorMapPendingCommand(...) pendingCombat
 @SCRIPTED@
 /* VM instruction and face-clock leases are tested separately. With an
  * ordinary stack already rejected, only the queued predecessor may pass
@@ -239,7 +241,6 @@ static int sessionReads,sessionAccept;
 enum {GSC_ACTOR_INTERRUPT_POINT=99};
 #define ActorMapPathDispatch(m) ((m)->frame)
 #define ActorLocomotionControllerCurrent(...) 0
-#define ActorMapPendingCommand(...) 0
 #define ActorMapPendingAim(...) 0
 #define GscMapControllerSource(n) ((unsigned)((n)-1)<3||(n)==GSC_MAP_COVER_FIRST||(n)==GSC_MAP_COMBAT)
 #define ActorMapTriggerAim(m) (!(m)->q&&(m)->lookNodes==10)
@@ -1366,6 +1367,39 @@ int main(void){
    ++d->mapPath.frame;assert(!ActorMapDeathReady(&row,frame));--d->mapPath.frame;
    ++d->goal.position[0];assert(!ActorMapDeathReady(&row,frame));--d->goal.position[0];
    assert(ActorMapDeathReady(&row,frame));
+   {
+    C1MapGoalOwner follow,check;
+    C1FaceFrame saved=*cod1FaceFrames;
+    Notify notify={47,12},*previous=cod1GenericActors->notify;
+    uint64_t epoch=cod1GenericMapOwner.epoch;
+    cod1GenericMapOwner.epoch=lease.entity.epoch;
+    cod1GenericActors->notify=&notify;
+    *cod1FaceFrames=(C1FaceFrame){47,0,0,level.previousTime,frame-1,1,0};
+    d->turretMount.currentStack[0]=1;d->critical.stack[0]=6;
+    d->critical.command_count=1;d->critical.commands[0].operation=1;d->critical.commands[0].state=6;
+    d->pathGraphReceipt=0;C1PFSetWord((unsigned char*)d->defaults.pathWords,0x380,0);
+    assert(ActorMapFollowCapture(&lease,&follow)==-1);
+    pendingCombat=1;
+    assert(ActorMapFollowCapture(&lease,&follow)==2);
+    cod1ActorGoalBusy=1;
+    assert(ActorMapFollowCapture(&lease,&check)==2&&!memcmp(&follow,&check,sizeof(check)));
+#define BAD_FOLLOW(x) do{++(x);assert(ActorMapFollowCapture(&lease,&check)==-1);--(x);}while(0)
+    BAD_FOLLOW(cod1ActorGoalCancelled);BAD_FOLLOW(cod1NormalRecords[0]);
+    BAD_FOLLOW(cod1FaceFrames->frame);BAD_FOLLOW(cod1FaceFrames->open);BAD_FOLLOW(cod1FaceFrames->tick);
+    BAD_FOLLOW(cod1FaceFrames->count);BAD_FOLLOW(cod1FaceFrames->nextNote);
+    BAD_FOLLOW(cod1GenericMapOwner.epoch);BAD_FOLLOW(cod1MapTrees.projection[0].queued.selection);
+    BAD_FOLLOW(d->goal.node.generation);BAD_FOLLOW(d->pathGraphReceipt);BAD_FOLLOW(d->scriptedAux.link);
+    BAD_FOLLOW(d->scriptedAux.record);BAD_FOLLOW(d->scriptedController.actorSerial);
+    BAD_FOLLOW(d->scriptedController.resumed4);BAD_FOLLOW(d->scriptedController.force250);
+    BAD_FOLLOW(d->stationaryGoal);BAD_FOLLOW(d->turretMount.mounted);
+#undef BAD_FOLLOW
+    cod1FaceFrames->frame=frame;cod1FaceFrames->tick=level.time;
+    assert(ActorMapFollowCapture(&lease,&check)==2);
+    d->turretMount.currentStack[0]=6;assert(ActorMapFollowCapture(&lease,&check)==-1);
+    d->critical.command_count=0;assert(!ActorMapFollowCapture(&lease,&check));
+    cod1ActorGoalBusy=pendingCombat=0;*cod1FaceFrames=saved;cod1GenericActors->notify=previous;
+    cod1GenericMapOwner.epoch=epoch;
+   }
   }
   {
    cod1ActorRecord_t b=a,before;
@@ -1471,6 +1505,7 @@ def main():
         "ActorMapRouteEnter", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback", "ActorControllerScriptStart")) + "\n" +
         function(ready, "ActorMapRunningGoalSnapshot") + "\n" + function(ready, "ActorMapNodeGoalCapture") + "\n" +
+        function(ready, "ActorMapFollowCapture") + "\n" +
         function(route, "ActorMapScriptedResumeOwner"))
     code = code.replace("@COMMAND@", function(route, "ActorMapPathCommandCurrent"))
     with tempfile.TemporaryDirectory() as temp:

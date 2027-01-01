@@ -284,6 +284,8 @@ static int Cod1GraphResourceCurrent(const int*r){
  if(fault==20)++cod1Actors[1].observations.row[0].word[1];
  if(fault==21)++cod1Actors[1].observationTargets[0].serial;
  if(fault==22)cod1Actors[1].motion.busy=1;
+ if(fault==23)cod1Actors[1].alive=!cod1Actors[1].alive;
+ if(fault==24)cod1Actors[1].critical.stack[0]=4;
  return 1;
 }
 static int ActorLeaseValid(const cod1ActorLease_t*l){
@@ -653,6 +655,8 @@ static void replayFollow(void){
 typedef struct {int index;} C1AC14Node;
 typedef struct {uint64_t selection;} C1MapGoalOwner;
 static int swapped,replacementFault,orderMode=2;
+#define ActorMapFollowCapture ActorMapGoalCapture
+#define ActorClockLease ActorGoalLease
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*o){
  o->selection=replacementFault==9?45:44;
  return orderMode;
@@ -789,10 +793,61 @@ static void mappedCached(void){
  }
  fault=0;
  puts("PASS releasing a shared point with cached route, new destination, blocked path and ten failures");
+ /* A lethal order can still have a cached starting node. Do the real
+  * graph trial with retired counts, retaining the outgoing combat claim. */
+ for(int miss=0;miss<2;miss++)for(int fail=0;fail<7;fail++){
+  static const int errors[]={0,1,7,10,20,23,24};
+  setupOrder(0,0,1,7,5000,0,500);
+  a->alive=0;a->turretMount.currentStack[0]=1;a->critical.stack[0]=6;
+  a->mapPath.goal=a->goal.assignment;
+  s->observation54=5;s->nearestGraphReceipt=9;
+  C1PFSetFloat((unsigned char*)a->defaults.pathWords,0x3b0,32768);
+  C1PFSetShort((unsigned char*)a->defaults.pathWords,0x38a,2047);
+  for(unsigned k=0;k<8;k++){
+   nodes[116*k+0x20]=1;nodes[116*k+0x24]=(unsigned char)!miss;
+  }
+  checks=queries=0;fault=errors[fail];
+  int ok=mappedOrder();
+  assert(ok==!fail&&checks&&!cod1GraphBusy);
+  assert(!swapped&&s->rawGoal.node0040==4&&s->claimGraph==9);
+  if(fail){
+   assert(a->goal.assignment==8&&a->pathGraphReceipt==9&&!s->rawGoal.entityGoal.epoch);
+   assert(a->defaults.pathWords[0x380/4]==(7|(7<<16)));
+  }else{
+   assert(a->mapPath.goal==9&&a->goal.assignment==9&&!a->pathGraphReceipt);
+   assert(!a->alive&&a->critical.stack[0]==6&&ActorFollowTarget(s)==cod1Sentients);
+   assert(!a->defaults.pathWords[0x380/4]&&s->followPending==(unsigned)miss);
+  }
+ }
+ fault=0;
+ puts("PASS cached follow trial after lethal damage, two results and twelve stale callbacks");
 }
 /* 739A0 and 73810 read the projected base, even between a request
  * and its consumption. Neither the physical base nor an overlay owns
  * the decision. Include the graph and both path counts in this test. */
+static void dyingOrder(void){
+ cod1ActorRecord_t*a=cod1Actors+1;
+ cod1SentientRecord_t*s=cod1Sentients+1;
+ for(int i=0;i<3;i++){
+  setupOrder(0,0,1,7,5000,0,350);
+  a->alive=0;a->turretMount.currentStack[0]=1;a->critical.stack[0]=6;
+  a->mapPath.goal=a->goal.assignment;
+  replacementFault=i==1?9:i==2?12:0;
+  assert(mappedOrder()==!i);
+  assert(!a->alive&&!swapped&&s->rawGoal.node0040==4&&s->claimGraph==9);
+  assert(a->turretMount.currentStack[0]==1&&a->turretMount.claimedNode40);
+  assert(a->mapPath.goal==a->goal.assignment);
+  if(i){
+   assert(a->goal.assignment==8&&a->pathGraphReceipt==9&&!s->rawGoal.entityGoal.epoch);
+   assert(a->defaults.pathWords[0x380/4]==(7|(7<<16)));
+  }else{
+   assert(a->critical.stack[0]==6&&a->goal.assignment==9&&a->positionAssignment==9);
+   assert(!a->pathGraphReceipt&&!a->defaults.pathWords[0x380/4]&&ActorFollowTarget(s)==cod1Sentients);
+   assert(s->defaults.cell0020==-1.f);
+  }
+ }
+ replacementFault=0;
+}
 static void baseClaims(void){
  static const int physical[]={1,2,4,5};
  static const unsigned counts[]={0,2,32};
@@ -972,7 +1027,7 @@ static void mappedOrders(void){
  puts("PASS active follow, shared claims and 12 rejected changes during selection");
 }
 int main(void){
-    matrix(0);matrix(1);boundaries();followers();followTravel();pending();replayFollow();mappedOrders();terminalTravel();
+    matrix(0);matrix(1);boundaries();followers();followTravel();pending();replayFollow();mappedOrders();terminalTravel();dyingOrder();
     return 0;
 }
 """

@@ -22,6 +22,7 @@ typedef struct {float cell0020,goalradius;} cod1SentientDefaults_t;
 typedef struct {int active,model,busy,arrived;uint64_t assignment,notified;} cod1ActorMotion_t;
 typedef struct {
  cod1ActorNativeData_t nativeData;
+ int alive;
  struct {int active;} combat;
  struct {int currentStack[4],currentTop,mounted;} turretMount;
  struct {struct {uint64_t serial;} contact;uint64_t goal,replacement;int category,kind,source;} mapPath;
@@ -88,6 +89,8 @@ static cod1PlacedGoal_t G_Cod1TrainingPlacedGoal(const GscEntityRef*r,uint64_t s
  return p;
 }
 #define ActorMapNodeGoalCapture ActorMapGoalCapture
+#define ActorMapFollowCapture ActorMapGoalCapture
+#define ActorClockLease ActorGoalLease
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*o){
  memset(o,0,sizeof(*o));o->tree=1;o->revision=26;
  if(cod1ActorGoalBusy&&fault==7)++o->tree;

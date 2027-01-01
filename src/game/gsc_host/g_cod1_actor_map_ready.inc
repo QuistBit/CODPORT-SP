@@ -87,6 +87,34 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
  }
  return ActorMapRunningGoalSnapshot(l,out);
 }
+/* The ally array still contains a lethally hit combatant until 59510
+ * detaches its Sentient. A follow order in that same script wave must
+ * update the formation while leaving SET 6 and the physical claim to
+ * EXIT. This is a Sentient edit, never a new movement selection. */
+static int ActorMapFollowCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ if(a->alive)return ActorMapGoalCapture(l,out);
+ if(!cod1GenericMapOwner.program||!a->critical.command_count)return 0;
+ if((a->turretMount.currentStack[0]!=1&&a->turretMount.currentStack[0]!=2)||
+    !ActorMapPendingCommand(a,NULL)||!ActorGenericMapMatches(&cod1GenericMapOwner)||
+    cod1GenericMapOwner.epoch!=l->entity.epoch||!ActorMapFaceBound(i)||
+    m->actorSerial!=l->serial||!m->initTask||m->force250||m->resumed4||
+    a->stationaryGoal||a->turretMount.mounted||cod1NormalRecords[i]||
+    a->scriptedAux.record!=FRESH_AUX_EMPTY||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+    cod1MapTrees.projection[i].queued.selection||(cod1ActorGoalBusy&&cod1ActorGoalCancelled)||
+    !f->done||f->open||f->count||f->nextNote||
+    (f->tick!=level.previousTime&&f->tick!=level.time)||
+    (f->frame!=a->mapPath.frame&&
+     (f->tick!=level.time||f->frame<=a->mapPath.frame||f->frame-a->mapPath.frame!=1))||
+    (C1PFShort(p,0x380)?(a->pathGraphReceipt!=a->goalGraphReceipt||
+       !C1PFData(p,g_entities[l->entity.slot].r.currentOrigin)):a->pathGraphReceipt!=0)||
+    !ActorMapStoredGoal(l,a))return -1;
+ return ActorMapRunningGoalSnapshot(l,out);
+}
 /* ActorDamageFinish has already popped state 9 and freed its record.
  * Do not treat this as a completed clip or grant a live actor a resume. */
 static int ActorMapDeathPosition(const cod1ActorLease_t*,const cod1ActorRecord_t*,uint64_t*);
