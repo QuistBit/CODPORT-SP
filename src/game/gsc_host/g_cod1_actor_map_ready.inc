@@ -426,7 +426,8 @@ static int ActorMapFirstVisit(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
 /* The caller already checked a running route and the scripted queue.
  * A stored position alone is not a request for this first node visit. */
 static int ActorMapFirstDispatch(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
- if(!a->spawnCompletion.operation&&(!a->initialGoalAssignment||a->scriptedController.selectionSerial))return 0;
+ if(!a->spawnCompletion.operation&&(a->scriptedController.selectionSerial||
+    (!a->initialGoalAssignment&&!ActorMapPlacedFollow(l,a))))return 0;
  return ActorMapFirstVisit(l,a)?3:-1;
 }
 /* A placed actor can receive setgoalnode after INIT, before a scripted

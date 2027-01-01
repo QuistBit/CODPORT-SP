@@ -990,14 +990,30 @@ static int ActorMapDirectInitOwner(const cod1ActorRecord_t*a,const cod1ActorLeas
     !a->spawnCompletion.catalog&&a->placedTargetApplied&&!a->dynamicTargetApplied&&
     ActorRefEqual(&a->owner,&l->entity)&&FreshBootstrapTarget(l);
 }
-/* 4D84C may complete without an animation request. Only an explicit
- * post-INIT goal starts a placed Actor here. Perception can already
+/* PostInit can bind a placed ally to the player before any setgoal*
+ * call. The order lives on its Sentient. Validate that relation before
+ * the first visit and again after FirstGoal binds a position to it.
+ * A script assignment or a plain stored origin has its own dispatch. */
+static int ActorMapPlacedFollow(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const cod1SentientRecord_t*s,*leader;
+ if(!a->alive||a->spawnCompletion.operation||!a->placedTargetApplied||a->dynamicTargetApplied||
+    a->stationaryGoal||a->initialGoalAssignment||a->positionAssignment||a->goal.assigned||
+    a->goal.changed||!ActorLeaseValid(l))return 0;
+ s=cod1Sentients+l->sentientIndex;
+ if(s->defaults.team!=2||s->rawGoal.entityGoal.slot||s->rawGoal.entityGoal.epoch!=l->entity.epoch||
+    !(leader=ActorFollowTarget(s))||leader->defaults.team!=2||
+    !s->chainGraph||s->chainGraph!=G_Cod1PositionGoalGraph(l->entity.epoch))return 0;
+ return a->goal.assignment?
+    a->goal.assignment==1&&a->goalGraphReceipt==s->chainGraph&&ActorMapRawGoalCurrent(l,a->goal.position):
+    !a->goalGraphReceipt&&!s->rawGoal.node0040&&!s->claimGraph;
+}
+/* 4D84C may complete without an animation request. Perception can already
  * have changed the actual state before this first selection commits. */
 static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_t*l,uint64_t program){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int death=!a->alive&&a->mapPath.source==GSC_MAP_DEATH&&ActorMapDeathSource(a);
  return (a->alive||death)&&ActorMapDirectInitOwner(a,l,program)&&
-   (death||a->spawnCompletion.operation||((a->goal.assigned==1||
+   (death||a->spawnCompletion.operation||ActorMapPlacedFollow(l,a)||((a->goal.assigned==1||
     (!a->goal.assigned&&a->positionAssignment==a->goal.assignment))&&a->goal.assignment&&
     a->initialGoalAssignment==a->goal.assignment&&a->goalGraphReceipt))&&
    !a->stationaryGoal&&m->initialized&&m->entered&&!m->invalid&&m->initTask&&
