@@ -40,10 +40,11 @@ HEAD=r"""
 #include "bg_cod1_actor_gait14.h"
 #include "g_cod1_actor_postinit_target.h"
 #include "bg_cod1_actor_path_step14.h"
+#include "cod1_actor_perception14.h"
 
 static float ActorFloatFromBits(uint32_t x){float y;memcpy(&y,&x,4);return y;}
 typedef struct {float pitch,yaw,yawCopy;} cod1ActorOrientationDefaults_t;
-enum { COD1_SENTIENT_CAPACITY=4,COD1_ACTOR_LEASE_ACTOR=2,COD1_ACTOR_LEASE_PLAYER=1 };
+enum { COD1_SENTIENT_CAPACITY=C1PER14_SLOTS,COD1_ACTOR_CAPACITY=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_ACTOR_LEASE_PLAYER=1 };
 typedef struct {uint64_t epoch;unsigned slot,generation;} Ref;
 typedef Ref GscEntityRef;
 enum { COD1_CRITICAL_STATE=8 };
@@ -51,7 +52,8 @@ typedef struct {Ref owner;uint64_t serial;} Cod1ObservationTarget;
 typedef struct {Ref entity;uint64_t serial;unsigned sentientIndex,kind;} cod1ActorLease_t;
 typedef struct {
  Cod1ObservationTarget observationTargets[COD1_SENTIENT_CAPACITY];
- struct {struct {uint32_t word[16];} row[COD1_SENTIENT_CAPACITY];} observations;
+ c1per14Memory_t observations;
+ unsigned sentientIndex;uint64_t serial;Ref owner;
  int alive;
  struct {int currentTop,currentStack[2];}turretMount;
  struct {int source,category,kind;uint64_t frame,goal;}mapPath;
@@ -65,6 +67,7 @@ typedef struct {
 } cod1ActorRecord_t;
 typedef struct {
  int enemyKnown;Ref enemy;struct {unsigned team;} defaults;
+ int activation;unsigned actorIndex;uint64_t serial;Ref owner;
 } cod1SentientRecord_t;
 
 static struct {int time;} level;
@@ -115,6 +118,12 @@ static int ActorInterestPoint(C1MapMovement*c,float origin[3],const float**point
   if(query==-2)return 1;
   if(query==-3)actor.observations.row[1].word[2]++;
   if(query==-4)actor.observationTargets[1].serial++;
+  if(query==-6)return 1;
+  if(query==-7)return 0;
+  if(query==-8)actor.observations.row[1].word[9]++;
+  if(query==-9)cod1History[0][1].releasedSerial--;
+  if(query==-10)actor.observationTargets[1]=(Cod1ObservationTarget){opponent.entity,opponent.serial};
+  if(query==-11)cod1Sentients[0].serial++;
   origin[0]=-10;origin[1]=20;origin[2]=5;*point=origin;
   return 1;
  }
@@ -154,6 +163,25 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  uint32_t *row=a->observations.row[1].word;
  row[0]=fraction>0;float visibility=.5f*fraction;memcpy(row+1,&visibility,4);
  row[2]=q->now-age;
+ if(fault<=-5){
+  /* The previous opponent has left a physical history row. The new
+   * enemy has a valid lease and has not been sampled by this observer. */
+  Cod1ObservationHistory*h=cod1History[0]+1;
+  a->owner=cod1Sentients[0].owner=owner.entity;
+  a->serial=cod1Sentients[0].serial=owner.serial;
+  a->observationTargets[1]=(Cod1ObservationTarget){0};
+  a->turretMount.currentTop=1;a->turretMount.currentStack[1]=8;
+  a->mapPath.source=1;
+  h->observerSerial=owner.serial;h->releasedSerial=opponent.serial-1;h->epoch=owner.entity.epoch;
+  row[9]=0x44700000;memcpy(h->tail,row+1,sizeof(h->tail));
+  if(fault==-12)h->observerSerial++;
+  if(fault==-13)h->releasedSerial=opponent.serial;
+  if(fault==-14)h->epoch++;
+  if(fault==-15)h->tail[14]++;
+  if(fault==-16)a->observationTargets[1].owner=opponent.entity;
+  if(fault==-17)h->releasedSerial=0;
+  if(fault==-18)row[0]=0x100;
+ }
  C1PFSetWord(c.path,0x3bc,q->now-3000);
  C1PFSetShort(c.path,0x380,remaining);
  memcpy(a->defaults.pathWords,c.path,sizeof(c.path));a->pathGraphReceipt=a->goalGraphReceipt=9;
@@ -197,7 +225,7 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
   @ANGLE@
  }else{
   unsigned char life[256]={0};
-  if(remaining>0){float speed=55;memcpy(life+12,&speed,4);}
+  if(remaining>0&&fault>-5){float speed=55;memcpy(life+12,&speed,4);}
   memcpy(plan.path,c.path,sizeof(c.path));plan.history=c.history;
   plan.heading=120;t->category=category;
   if(c.releasedGait){
@@ -309,6 +337,16 @@ int main(void){
  assert(exercise(1,202,500,0,7,0,1,4,0,0)&&!requests&&fabsf(result.desired-90.f)<.01f);
  assert(exercise(1,202,550,0,7,0,1,4,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
  assert(exercise(2,211,550,0,7,0,1,4,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
+ /* A held stop during a sidestep resolves a node for the replacement,
+  * without granting a live visibility fraction from the retired row. */
+ assert(exercise(2,211,67400,0,7,2,0,4,0,-5)&&requests==1&&fabsf(result.desired-180.f)<.01f);
+ assert(!actor.observationTargets[1].serial&&ActorObservationReused(&actor,&opponent));
+ {float seen;assert(!ActorMapSightFraction(&actor,&opponent,level.time-67400,0,&seen));}
+ assert(exercise(2,211,67400,0,7,2,0,4,0,-6)&&requests==1&&invariant());
+ for(int fault=-7;fault>=-18;--fault){
+  assert(!exercise(2,211,67400,0,7,2,0,4,0,fault)&&requests==(fault>=-11));
+  assert(headingRefused&&!strcmp(headingRefused,"travel-node"));
+ }
  assert(exercise(2,202,550,0,7,0,1,3,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
  for(int aiming=0;aiming<=1;aiming++){
   assert(exercise(1,215,550,0,aiming?7:1,0,aiming,4,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
@@ -376,7 +414,10 @@ def source():
     dispatch=take(step[step.index(" if(!rootMotion){"):],"  }else if(c.overrideMode==2){","  if(!plan.traverse&&c.notice.target.serial)")
     code=code.replace("@DISPATCH@",dispatch.lstrip()[1:])
     code=code.replace("@TRAVEL@",direct).replace("@LIVE@",live).replace("@GATE@",target).replace("@ANGLE@",angles)
-    return "\n".join((HEAD,fn(read(prefix+"registry.inc"),"ActorQuantizeAngle"),facing,
+    registry=read(prefix+"registry.inc")
+    history=take(registry,"typedef struct {\n    uint64_t observerSerial, releasedSerial, epoch;","/* Zero means no ownership")
+    history+=take(read(prefix+"observation.inc"),"static uint64_t ActorHistoryRead(","/* 6AF28")
+    return "\n".join((HEAD,history,fn(registry,"ActorQuantizeAngle"),facing,
                       fn(read(prefix+"map_combat.inc"),"ActorMapSightFraction"),notice,watch,code))
 
 

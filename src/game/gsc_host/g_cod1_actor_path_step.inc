@@ -548,8 +548,19 @@ static int ActorMapHiddenPoint(C1MapMovement*c,const cod1ActorRecord_t*a,int now
  if(!c->target.serial||c->target.sentientIndex>=COD1_SENTIENT_CAPACITY||now<0)return 0;
  row=a->observations.row[c->target.sentientIndex].word;
  memcpy(sample,row,sizeof(sample));
- if((sample[0]&255u)||sample[2]>(unsigned)now||
-    !ActorMapSightFraction(a,&c->target,(int)sample[2],0,&seen))return 0;
+ if((sample[0]&255u)||!sample[2]||sample[2]>(unsigned)now)return 0;
+ if(!a->observationTargets[c->target.sentientIndex].serial){
+  /* A sidestep can still hold the previous heading when a new enemy
+   * takes a retired Sentient slot. The retained row cannot supply
+   * visibility. Resolve a fresh graph point for the live pair and
+   * verify that the same release still owns the untouched history. */
+  const unsigned j=c->target.sentientIndex;
+  const uint64_t released=ActorHistoryRead(a,j);
+  return released&&ActorObservationReused(a,&c->target)&&
+      ActorInterestPoint(c,origin,point)&&!memcmp(sample,row,sizeof(sample))&&
+      ActorHistoryRead(a,j)==released;
+ }
+ if(!ActorMapSightFraction(a,&c->target,(int)sample[2],0,&seen))return 0;
  return ActorInterestPoint(c,origin,point)&&!memcmp(sample,row,sizeof(sample))&&
     ActorMapSightFraction(a,&c->target,(int)sample[2],0,&seen);
 }
