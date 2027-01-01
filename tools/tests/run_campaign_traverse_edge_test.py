@@ -154,6 +154,10 @@ static float ActorFloatFromBits(unsigned u){float f;memcpy(&f,&u,4);return f;}
 static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a){return a->critical;}
 static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*s){a->critical=*s;}
 @ARRIVE@
+/* Exercise the route's actual category gate before it rolls the frame. */
+static int overlayCategory(const cod1ActorRecord_t*a){
+ return !@CATEGORY_REFUSAL@;
+}
 static void startVisit(int base,int upper){
  cod1ActorRecord_t*a=cod1Actors;
  setup(6,5);
@@ -250,6 +254,26 @@ static void traversal(void){
      BAD_STOP(bad.turretMount.currentStack[0]=2);BAD_STOP(++bad.goal.assignment);
      BAD_STOP(bad.mapPath.category=1);BAD_STOP(bad.nativeMode264=anim);
 #undef BAD_STOP
+     /* A stop selected on leaving cover can push 8 while the old
+      * gravity mode still owns motion. Route and movement must agree. */
+     stop.turretMount.currentTop=stop.critical.top=1;
+     stop.critical.stack[0]=1;stop.critical.command_count=0;
+     stop.turretMount.currentStack[1]=stop.critical.stack[1]=COD1_CRITICAL_STATE;
+     assert(!ActorMapSearchMotionCategory(&stop)&&overlayCategory(&stop));
+     ++stop.mapPath.frame;
+     assert(!overlayCategory(&stop));
+     ++stop.scriptedController.lastSelectionFrame;
+     assert(ActorMapStopReturnCategory(&stop)==anim&&overlayCategory(&stop));
+#define BAD_HELD(x) do{bad=stop;x;assert(!overlayCategory(&bad));}while(0)
+     BAD_HELD(++bad.scriptedController.selectionSerial);BAD_HELD(bad.mapPath.motionReturn.frame=0);
+     BAD_HELD(bad.mapPath.motionReturn.frame=bad.mapPath.frame+1);
+     BAD_HELD(bad.turretMount.currentTop=0);BAD_HELD(bad.turretMount.currentStack[1]=7);
+     BAD_HELD(bad.mapPath.motionReturn.source=GSC_MAP_COMBAT);BAD_HELD(++bad.goal.assignment);
+     BAD_HELD(bad.turretMount.currentStack[0]=2);BAD_HELD(bad.combat.active=0);
+     BAD_HELD(bad.scriptedController.timer28=101);BAD_HELD(bad.scriptedController.nativeClass268=1);
+     BAD_HELD(bad.scriptedController.requestedCategory260=7);BAD_HELD(bad.nativeMode264=anim);
+     BAD_HELD(bad.mapPath.motionReturn.mode=5);BAD_HELD(bad.mapPath.category=1);
+#undef BAD_HELD
     }
     for(int travel=2;travel<=3;travel++){
      cod1ActorRecord_t ordinary=b,bad;
@@ -273,7 +297,7 @@ static void traversal(void){
      BAD_ORDINARY(bad.mapPath.source=bad.scriptedController.currentSource=1);
 #undef BAD_ORDINARY
     }
-    assert(ActorMapSearchMotionCategory(&b)==anim);saved=b;
+    assert(ActorMapSearchMotionCategory(&b)==anim&&overlayCategory(&b));saved=b;
     for(int travel=1;travel<=3;travel++)for(int from=1;from<=2;from++){
      cod1ActorRecord_t move=b,bad;
      move.mapPath.source=move.scriptedController.currentSource=travel;
@@ -411,6 +435,9 @@ def main():
         part("path_step", "/* 52BE2, 61500.", '#include "g_cod1_actor_custom_motion.inc"'),
     ]
     code = code.replace("@ARRIVE@", "\n".join(checks))
+    route = (SRC / "gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
+    start = route.index("(a->defaults.allocation.cell025c!=", route.index("  stage=18;"))
+    code = code.replace("@CATEGORY_REFUSAL@", route[start:route.index("||", start)])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "endpoint.c").write_text(code, encoding="utf-8")

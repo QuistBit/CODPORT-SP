@@ -998,12 +998,14 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   * observation, as on return from pain or traversal. */
  if((!run||c->returned)&&!ActorMapPathObserve(c,error,cap))goto done;
  if(!run&&a->turretMount.currentTop){
-  /* 593BE observes the world and retains the active source.
+  /* 593BE retains the active source. A stop after leaving cover can
+   * still own the previous animation mode, as in ActorMapMotionStep.
    * Planning against the new goal resumes with the underlying state. */
   stage=18;
   if(!ActorMapOrdinaryStack(a)||m->currentSource!=a->mapPath.source||
      !(a->combat.active?ActorMapRetainedCombatShape(a):ActorMapCriticalRoute(a))||
-      (a->defaults.allocation.cell025c!=a->mapPath.category&&!ActorMapSearchMotionCategory(a))||
+      (a->defaults.allocation.cell025c!=a->mapPath.category&&!ActorMapSearchMotionCategory(a)&&
+       !ActorMapStopReturnCategory(a))||
       m->nativeClass268!=a->mapPath.kind)goto done;
   if(a->combat.active){
    C1MapEngagement held={l,a,t,q->now,c,s,id};
