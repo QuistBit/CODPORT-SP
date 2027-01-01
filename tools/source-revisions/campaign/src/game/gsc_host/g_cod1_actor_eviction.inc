@@ -45,13 +45,20 @@ static int ActorRoomCurrent(const ActorRoom *room) {
 static int ActorRoomFlags(const ActorRoom *room,unsigned i,unsigned *flags) {
     const cod1ActorLease_t *l=room->leases+i;
     const ActorProjectedEntryContext *c=room->projected;
+    const cod1ActorRecord_t *a=cod1Actors+i;
     *flags=(unsigned)g_entities[l->entity.slot].spawnflags;
-    if(!(*flags&4u)&&cod1Actors[i].alive&&cod1Sentients[l->sentientIndex].defaults.team==2){
+    if(!(*flags&4u)&&a->alive&&cod1Sentients[l->sentientIndex].defaults.team==2){
         int held=gsc_session_spawn_level_ref(c->session,c->session_id,&room->request->source,
                                              &l->entity,room->now);
         if(held<0)return 0;
         if(held)*flags|=4u;
     }
+    /* A second forced spawn can run before the first scripted PUSH
+     * enters MAIN. The factory cannot retire that pending command.
+     * Recheck its INIT owner, queue and link on every pool read. */
+    if(!(*flags&4u)&&a->spawnCompletion.operation&&
+       a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&ActorMapQueuedInitGoal(l,a))
+        *flags|=4u;
     return 1;
 }
 static int ActorRoomCandidate(const ActorRoom *room,unsigned i) {
