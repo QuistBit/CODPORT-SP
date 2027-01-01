@@ -230,7 +230,7 @@ static int ActorMeleeBody(C1ALCall*c,C1ActorBulletContact*v,const cod1LocationTr
 /* GAME 48900 emits event 166 for a sentient and 167 on world impact.
  * Only damageable targets consume the one modulo-five draw. */
 static int ActorMeleeImpact(C1ALCall*c,const C1ActorAction*s,cod1LocationTraceResult_t*result,
-                            const float dir[3],GscActorLookReply*out){
+                            const float dir[3],const cod1VehicleBullet_t*obstacle,GscActorLookReply*out){
     C1ActorBulletContact v={0};
     trace_t*tr=&result->trace;
     uint32_t previous=cod1TurretShotRandom.crt,seed=previous;
@@ -242,6 +242,11 @@ static int ActorMeleeImpact(C1ALCall*c,const C1ActorAction*s,cod1LocationTraceRe
     if(result->part.kind){
         if(!ActorMeleeBase(s,&damage)||!ActorMeleeBody(c,&v,result,dir,damage,&seed))return 0;
         damage=v.strikes?v.struck[0].plan.take:0;
+    }else if(obstacle->serial){
+        /* Pin the receiver across event allocation. This is a surface
+         * impact only, never commit the vehicle's bullet damage plan. */
+        if(obstacle->owner.slot!=(unsigned)tr->entityNum||!G_Cod1VehicleBulletCurrent(obstacle))return 0;
+        v.hull=*obstacle;
     }else if(!world){
         if(!ActorPlayerContactBegin(c,&v,tr->entityNum)||!ActorMeleeBase(s,&damage))return 0;
         damage+=(int)(C1TB_Draw(&seed)%5u);
@@ -287,6 +292,7 @@ static int ActorActionWorld(C1ALCall *c,const C1ActorAction *s,GscActorLookReply
     cod1LocationTraceRequest_t q={0},sent;
     cod1LocationTraceResult_t result={0};
     cod1LocationPart_t none={0};
+    cod1VehicleBullet_t obstacle={0};
     trace_t *tr=&result.trace;
     int i;
     q.version=COD1_LOCATION_TRACE_VERSION;q.bytes=sizeof(q);
@@ -353,11 +359,34 @@ static int ActorActionWorld(C1ALCall *c,const C1ActorAction *s,GscActorLookReply
          * player capsule or world face wins the melee ray. Check the
          * winning contents, plane and float endpoint just as for shots.
          * A DObj contact above uses the location provider's double step. */
-        if(tr->entityNum!=ENTITYNUM_WORLD&&tr->entityNum!=0)return 0;
         if(tr->startsolid&&(tr->startsolid!=qtrue||!ActorBulletLocation(&q,&result)))return 0;
+        if(tr->entityNum!=ENTITYNUM_WORLD&&tr->entityNum!=0){
+            GscEntityRef ref;
+            const gentity_t*e;
+            int normal=0;
+            if(tr->entityNum<0||tr->entityNum>=level.num_entities||tr->entityNum>=ENTITYNUM_WORLD||
+               tr->entityNum==q.owner||tr->surfaceFlags||!(tr->contents&q.mask)||
+               (tr->contents&CONTENTS_BODY))return 0;
+            e=g_entities+tr->entityNum;
+            if(!e->inuse||!e->r.linked||e->r.bmodel||e->s.number!=tr->entityNum||
+               e->s.eType!=ET_GENERAL||e->s.density!=COD1_VEHICLE_NET_MARKER||
+               e->r.contents!=tr->contents||!G_Cod1EntityCapture(e,&ref)||
+               !G_Cod1VehicleBulletRead(&ref,0,&obstacle))return 0;
+            for(i=0;i<3;i++){
+                volatile float delta=q.end[i]-q.start[i];
+                volatile float step=tr->fraction*delta;
+                volatile float at=q.start[i]+step;
+                if(at!=tr->endpos[i])return 0;
+                if(tr->plane.normal[i]){
+                    if(normal||fabsf(tr->plane.normal[i])!=1||tr->plane.normal[i]*delta>=0)return 0;
+                    normal=1;
+                }
+            }
+            if(!normal)return 0;
+        }
     }
     if(!ActorActionArea(c,s,q.start,tr->endpos))return 0;
-    return tr->fraction==1||(tr->surfaceFlags&0x10)||ActorMeleeImpact(c,s,&result,dir,out);
+    return tr->fraction==1||(tr->surfaceFlags&0x10)||ActorMeleeImpact(c,s,&result,dir,&obstacle,out);
 }
 
 /* The victim may still own the preceding pose when CatchMeleeNote

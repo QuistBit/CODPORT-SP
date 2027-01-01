@@ -454,6 +454,10 @@ int trap_Cod1SpatialArea(const cod1SpatialAreaQuery_t*q,int*slots,int cap,int*co
  ++areas;
  assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
  assert(q->contentsMask==(0x400000u|CONTENTS_TRIGGER)&&cap==MAX_GENTITIES);
+ if(mode>=58&&mode<=74){
+  if(mode==73)g_entities[70].r.linkcount++;
+  *count=0;return COD1_SPATIAL_OK;
+ }
  assert(q->mins[0]==5&&q->maxs[0]==(mode==1||mode==21?69:21));
  memset(t,0,sizeof(*t));t->s.number=70;t->inuse=qtrue;t->r.linked=qtrue;
  t->classname="trigger_damage";t->s.modelindex=17;
@@ -501,6 +505,7 @@ static gentity_t*TurretShotAllocate(const float*end,GscEntityRef*out){
  if(mode==13)g_entities[0].flags++;
  if(mode==14)client.ps.velocity[0]++;
  if(mode==114)valid=0;
+ if(mode==74)g_entities[70].r.linkcount++;
  return &g_entities[73];
 }
 static void TurretShotDrop(const GscEntityRef*ref){++drops;}
@@ -553,6 +558,24 @@ static int StrikeTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResul
   if(mode==33)out->trace.fraction=0;
   if(mode==34)out->trace.endpos[2]=.01f;
   if(mode==35)out->trace.entityNum=71;
+ }
+ if(mode>=58&&mode<=74){
+  const float lo[]={21.125f,-36,-36},hi[]={93.125f,36,36},zero[3]={0};
+  trace_t*t=&out->trace;
+  assert(C1PC_MovingBoxTrace(t,q->start,q->end,zero,zero,lo,hi,zero,0x2080));
+  assert(!t->startsolid&&!t->allsolid&&t->fraction==.25f);
+  t->entityNum=70;VectorSet(t->endpos,21,0,0);
+  if(mode==59)t->startsolid=qtrue;
+  if(mode==60)t->entityNum=72;
+  if(mode==61)t->entityNum=-1;
+  if(mode==62)t->contents=CONTENTS_BODY;
+  if(mode==63)t->contents=0x2000;
+  if(mode==64)t->plane.normal[0]=1;
+  if(mode==65)t->plane.normal[0]=0;
+  if(mode==66)t->endpos[2]=.01f;
+  if(mode==67)t->surfaceFlags=0x10;
+  if(mode==68)t->startsolid=(qboolean)2;
+  if(mode==69)t->plane.normal[1]=1;
  }
  if(mode>=37&&mode<=57){
   const float mins[]={-70,-70,-70},maxs[]={70,70,70},zero[3]={0};
@@ -615,7 +638,8 @@ vmCvar_t g_debugMove;
 @MELEE@
 static void strikes(void){
  unsigned i;
- for(mode=0;mode<=57;mode++)for(i=0;i<256;i++){
+ for(mode=0;mode<=74;mode++)for(i=0;i<256;i++){
+  const int vehicleHit=mode==58||mode==59;
   const int playerHit=mode==0||mode==27,worldHit=mode==2||mode==28;
   C1ALCall c={0};
   C1ActorAction s={0};
@@ -653,17 +677,25 @@ static void strikes(void){
    case 55:truck.deleteAttempted=1;break;
    case 56:b->r.maxs[0]=66;break;
    case 57:b->r.bmodel=qtrue;break;
+   case 70:b->r.linked=qfalse;break;
+   case 71:b->s.density=COD1_SCRIPT_MODEL_NET_MARKER;break;
+   case 72:truck.deleteAttempted=1;break;
+   }
+   if(mode>=58){
+    VectorSet(b->r.mins,21.125f,-36,-36);VectorSet(b->r.maxs,93.125f,36,36);
+    if(i&1)b->health=-999;
    }
    ok=ActorActionWorld(&c,&s,&out);
-   assert(b->health==380&&!prepared);
+   assert(b->health==(mode>=58&&(i&1)?-999:380)&&!prepared);
    truck.deleteAttempted=0;*b=old;
   }else ok=ActorActionWorld(&c,&s,&out);
-  assert(ok==(mode<4||mode==21||mode==37||playerHit||worldHit)&&calls==1);
-  if(mode>=21&&!playerHit&&!worldHit)assert(areas==(mode==21)&&!events&&!drops);
-  assert(links==(playerHit||worldHit)&&(!links||!drops));
+  assert(ok==(mode<4||mode==21||mode==37||playerHit||worldHit||vehicleHit)&&calls==1);
+  if(mode>=21&&!playerHit&&!worldHit&&!vehicleHit)
+   assert(areas==(mode==21||mode>=73)&&events==(mode==74)&&drops==events);
+  assert(links==(playerHit||worldHit||vehicleHit)&&(!links||!drops));
   if(links){
    assert(e->s.eType==ET_EVENTS+EV_COD1_MELEE_HIT&&e->s.eventParm==20);
-   assert(e->s.otherEntityNum2==72&&e->s.otherEntityNum==(worldHit?ENTITYNUM_WORLD:0));
+   assert(e->s.otherEntityNum2==72&&e->s.otherEntityNum==(worldHit?ENTITYNUM_WORLD:vehicleHit?70:0));
    assert(areas==1&&events==1);
   }
   if(playerHit){
@@ -700,7 +732,7 @@ static void strikes(void){
   assert(probed==1&&notified==1&&!events&&!links);
  }
  puts("PASS 18 brush and area refusals, clipped misses, 10 damage-trigger contacts including stale owners");
- puts("PASS 14848 melee traces, player and world, blocked vehicle, overlaps, stale owners, event and RNG");
+ puts("PASS 19200 melee traces, player and world, vehicle surfaces, overlaps, stale owners, event and RNG");
  areaFault=0;
  for(mode=110;mode<=128;mode++)for(i=0;i<32;i++){
   C1ALCall c={0};C1ActorAction s={0};GscActorLookReply out={0};
