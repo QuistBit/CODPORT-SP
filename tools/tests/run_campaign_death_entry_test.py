@@ -97,8 +97,16 @@ typedef struct {
 typedef struct { unsigned node; } C1AC14Node;
 static struct { int integer; } g_debugMove;
 #define G_Printf printf
-static struct { struct { unsigned node0040; float position[3]; } rawGoal; } cod1Sentients[1];
+static struct { struct { unsigned node0040; float position[3]; } rawGoal;struct {unsigned team;}defaults; } cod1Sentients[1];
 static cod1ActorRecord_t cod1Actors[1];
+static int cod1EntityReady=1;
+static uint64_t cod1ActorEngineSceneBusyEpoch;
+static struct {int spawning,restarted;}level;
+static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*l){
+ if(!r||!ActorRefEqual(r,&cod1Actors->owner))return 0;
+ memset(l,0,sizeof(*l));l->entity=*r;l->serial=cod1Actors->serial;return 1;
+}
+static int ActorMapScriptedDeathPose(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return 0;}
 typedef struct { int active,hasDObj;uint64_t topologySerial;unsigned contents; } cod1SpatialActorState_t;
 static struct { struct { int linked; } r; } g_entities[1];
 static int failure,traces,released,links,detached;
@@ -515,12 +523,32 @@ int main(void){
    a->goal.assigned=a->goal.assignment=a->initialGoalAssignment=a->mapPath.goal=a->rawGoalCell078f=1;
    a->goalGraphReceipt=9;
    assert(ActorMapGoalDeath(a)&&DeathReady(&row,55)&&!ActorMapPendingCommand(a,NULL));
+   /* An earlier actor can sample this peer before it consumes SET 6.
+    * A physical trace, tag read or pending animation gets no such grant. */
+   cod1ActorLease_t peer;
+   a->spatial.linked=1;a->owner.slot=490;a->owner.generation=4;
+   row.lease.entity=a->owner;cod1Sentients->defaults.team=1;
+#define SEE_CUSTOM() ActorMapDeathSightLease(&row.lease.entity,&peer)
+   saved=*a;
+   assert(SEE_CUSTOM()&&!memcmp(&peer,&row.lease,sizeof(peer))&&!memcmp(&saved,a,sizeof(saved)));
+   assert(!ActorMapPendingTagLease(&row.lease.entity,&peer)&&!ActorMapFallingLease(&row.lease.entity,&peer,1));
+   for(failure=14;failure<=16;failure++)assert(!SEE_CUSTOM());failure=0;
+   ++row.lease.entity.generation;assert(!SEE_CUSTOM());--row.lease.entity.generation;
+   ++cod1FaceFrames[0].identity;assert(!SEE_CUSTOM());--cod1FaceFrames[0].identity;
+   cod1Sentients->defaults.team=2;assert(SEE_CUSTOM());
+   cod1Sentients->defaults.team=3;assert(!SEE_CUSTOM());cod1Sentients->defaults.team=1;
+   a->spatial.linked=0;assert(!SEE_CUSTOM());a->spatial.linked=1;
+   cod1ActorEngineSceneBusyEpoch=a->owner.epoch;assert(!SEE_CUSTOM());cod1ActorEngineSceneBusyEpoch=0;
+   cod1NormalRecords[0]=a;assert(!SEE_CUSTOM());cod1NormalRecords[0]=NULL;
+   cod1MapTrees.projection[0].queued.selection=1;assert(!SEE_CUSTOM());cod1MapTrees.projection[0].queued.selection=0;
+   a->motion.busy=1;assert(!SEE_CUSTOM());a->motion.busy=0;
+   assert(SEE_CUSTOM()&&!memcmp(&saved,a,sizeof(saved)));
    assert(!DeathReady(&row,54)&&!DeathReady(&row,56));
    for(failure=14;failure<=16;failure++)assert(!DeathReady(&row,55));failure=0;
    ++cod1FaceFrames[0].identity;assert(!DeathReady(&row,55));--cod1FaceFrames[0].identity;
    ++row.lease.serial;assert(!DeathReady(&row,55));--row.lease.serial;
 #define BAD_CUSTOM(edit) do{cod1ActorRecord_t before=*a;edit;saved=*a; \
-   assert(!ActorMapGoalDeath(a)&&!DeathReady(&row,55)); \
+   assert(!ActorMapGoalDeath(a)&&!DeathReady(&row,55)&&!SEE_CUSTOM()); \
    assert(!ActorMapDeathStep(&c)&&!memcmp(a,&saved,sizeof(saved)));*a=before;}while(0)
    BAD_CUSTOM(a->mapPath.kind=0);BAD_CUSTOM(m->nativeClass268=0);BAD_CUSTOM(m->currentSource=3);
    BAD_CUSTOM(a->mapPath.source=1);BAD_CUSTOM(a->mapPath.frame--);BAD_CUSTOM(a->mapPath.goal++);
@@ -537,6 +565,7 @@ int main(void){
    BAD_CUSTOM(a->mapPath.contact.serial=2);BAD_CUSTOM(a->mapTraverse.serial=1);
    BAD_CUSTOM(a->mapPath.category=7);BAD_CUSTOM(m->timer28=215);
 #undef BAD_CUSTOM
+#undef SEE_CUSTOM
    saved=*a;assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&!released);
    assert(a->mapPath.deathFrom==GSC_MAP_CUSTOM&&a->mapPath.deathSelection==105&&a->mapPath.deathGoal==1);
    assert(!memcmp(&saved.goal,&a->goal,sizeof(a->goal))&&a->goalGraphReceipt==9);
@@ -1142,7 +1171,10 @@ def main():
               function(selection, "ActorMapDeathPlayback"),
               function(selection, "ActorMapGunnerDeath"),
               function(selection, "ActorMapDeathSource"),
+              function(ready, "ActorMapCustomDeathPose"),
               function(ready, "ActorMapDeathReady").replace("ActorMapDeathReady(", "DeathReady("),
+              function(ready, "ActorMapPendingTagLease"),function(ready, "ActorMapFallingLease"),
+              function(ready, "ActorMapDeathSightLease"),
               function(step, "ActorMapMovementState"),
               function(step, "ActorMapPathTouch"),
               function(death, "ActorDeathTerrain"),

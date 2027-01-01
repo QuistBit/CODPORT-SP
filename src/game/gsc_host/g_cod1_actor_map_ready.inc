@@ -175,6 +175,19 @@ static int ActorMapInitDeath(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
      a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
      a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&ActorMapFaceBound(i)&&ActorMapDeathPosition(l,a,&graph);
 }
+/* Damage can unwind state 10 before an earlier Actor samples this
+ * target. Bind the outgoing selection to the same INIT tree for both
+ * that sight read and SET 6. The sight reader checks its own clock. */
+static int ActorMapCustomDeathPose(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const unsigned i=l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return m->currentSource==GSC_MAP_CUSTOM&&a->turretMount.currentStack[0]==4&&
+    a==cod1Actors+i&&m->actorSerial==l->serial&&ActorMapGoalDeath(a)&&
+    a->mapPath.directTree==cod1FaceFrames[i].identity&&
+    !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->stationaryGoal&&
+    !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
+    ActorMapDirectInitOwner(a,l,a->custom244.program)&&ActorMapRouteGoal(l,a)&&ActorMapFaceBound(i);
+}
 static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
  const cod1ActorLease_t*l=&row->lease;
  const unsigned i=l->actorIndex;
@@ -183,6 +196,8 @@ static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
  const int base=a->turretMount.currentStack[0];
  if((base==1||base==2||base==4)&&m->currentSource==4)return ActorMapScriptedDeathReady(l,a,frame);
  if(base==4&&!m->currentSource&&!m->selectionSerial)return frame&&ActorMapInitDeath(l,a);
+ if(base==4&&m->currentSource==GSC_MAP_CUSTOM)
+  return frame&&m->lastSelectionFrame==frame-1&&ActorMapCustomDeathPose(l,a);
  return ActorDeathLifetime(a)&&a->goalGraphReceipt&&
     (base==6?ActorMapDeathSource(a):base==3?ActorMapGunnerDeath(a):
      base==4?ActorMapGoalDeath(a):
@@ -190,11 +205,7 @@ static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
     a->mapPath.frame&&a->mapPath.frame==m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
     m->selectionSerial&&m->actorSerial==l->serial&&m->entered&&m->initTask&&!m->invalid&&
     !m->force250&&!m->resumed4&&m->nativeClass268==a->mapPath.kind&&m->currentSource==a->mapPath.source&&
-    (base==3||GscMapOrdinarySource(m->currentSource)||
-     (base==4&&m->currentSource==GSC_MAP_CUSTOM&&m->lastSelectionFrame==frame-1&&
-      a->mapPath.directTree==cod1FaceFrames[i].identity&&
-      ActorMapDirectInitOwner(a,l,a->custom244.program)))&&
-    ((base==6)==(m->currentSource==GSC_MAP_DEATH))&&
+    (base==3||GscMapOrdinarySource(m->currentSource))&&((base==6)==(m->currentSource==GSC_MAP_DEATH))&&
     !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->pathPlanning&&!a->stationaryGoal&&
     !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
@@ -224,10 +235,10 @@ static int ActorMapFallingLease(const GscEntityRef*ref,cod1ActorLease_t*l,int ph
  a=cod1Actors+l->actorIndex;
  team=cod1Sentients[l->sentientIndex].defaults.team;
  if(a->alive||!a->spatial.linked||(team!=1&&team!=2&&!(physical&&team==3)))return 0;
- /* The sight pass may run after EXIT 9 and before the target handles
-  * SET 6. Only a sight read may borrow that released pose. */
+ /* The sight pass may run after EXIT 9 or 10 and before the target
+  * handles SET 6. Only a sight read may borrow that released pose. */
  if(a->turretMount.currentStack[0]!=6)
-  return !physical&&(ActorMapPendingCommand(a,NULL)||ActorMapInitDeath(l,a)||
+  return !physical&&(ActorMapPendingCommand(a,NULL)||ActorMapInitDeath(l,a)||ActorMapCustomDeathPose(l,a)||
        (a->scriptedController.currentSource==4&&ActorMapScriptedDeathPose(l,a))||
        (a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
  return ActorMapDeathSource(a)&&a->scriptedController.timer28==400&&

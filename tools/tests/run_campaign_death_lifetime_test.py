@@ -731,8 +731,9 @@ def main():
     pending = placed[placed.index("static int ActorMapPendingCommand(const cod1ActorRecord_t*a,"):]
     pending = pending[:pending.index("\n}") + 2]
     ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
-    start = ready.index("static int ActorMapDeathReady(")
-    code = code.replace("@DEATH_READY@", ready[start:ready.index("\n}", start)+2])
+    start = ready.index("static int ActorMapCustomDeathPose(")
+    end = ready.index("static int ActorMapDeathReady(", start)
+    code = code.replace("@DEATH_READY@", ready[start:ready.index("\n}", end)+2])
     p = ready.index("static int ActorMapResumedPoseWrite(")
     death = ready[ready.index("static int ActorMapDeathClockLease("):ready.index("extern int G_Cod1GscMapPoseStore(")]
     controller = selection[selection.index("static int ActorLocomotionSourceCurrent("):

@@ -1966,7 +1966,8 @@ def main():
     code = code.replace("@RETRY@", function(endpoint, "ActorSameEndpoint") + "\n" + "\n".join(function(step, name) for name in (
         "ActorMapReplanCheck", "ActorMapReplanCurrent", "ActorMapReplanPinned")))
     vm = (ROOT / "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_locomotion_main.inc").read_text(encoding="utf-8")
-    initial = [function(selection, "ActorMapDirectInitOwner"), function(ready, "ActorMapInitDeath"), function(ready, "ActorMapDeathReady"),
+    initial = [function(selection, "ActorMapDirectInitOwner"), function(ready, "ActorMapInitDeath"),
+               function(ready, "ActorMapCustomDeathPose"), function(ready, "ActorMapDeathReady"),
                function(selection, "ActorMapTurretStack"), function(selection, "ActorMapControllerStack"),
                function(selection, "ActorMapPlacedFollow"), function(selection, "ActorMapNewController"),
                function(ready, "ActorMapFirstVisit"), function(ready, "ActorMapFirstDispatch"),
