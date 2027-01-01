@@ -133,19 +133,25 @@ static int ActorRefreshFollowGoal(cod1ActorRecord_t *a,cod1SentientRecord_t *s,
     static const unsigned oppositeTeam[5]={0,2,1,0,0};
     cod1SentientRecord_t *target=ActorFollowTarget(s);
     C1FollowGoalPlan plan={0};
+    const int ungroup=!s->followDirect&&a->defaults.allocation.followmin>a->defaults.allocation.followmax;
     if(!target||a->goal.assigned||!a->goal.assignment||a->goalGraphReceipt!=s->chainGraph||
        s->defaults.team>=4||(!s->followDirect&&oppositeTeam[s->defaults.team]==target->defaults.team)||
-       (!s->followDirect&&a->defaults.allocation.followmin>a->defaults.allocation.followmax)||
+       (ungroup&&(s->defaults.team!=target->defaults.team||
+         (s->rawGoal.node0040&&!ActorFollowClaimCurrent(a,s,target))))||
        !ActorRefEqual(&a->owner,&s->owner)||!G_Cod1EntitySameAllocation(&s->owner)||
        memcmp(a->goal.position,s->rawGoal.position,12)){
         EntityError(error,capacity,"follow route lost its entity, range or graph");return 0;
     }
-    if(s->followDirect){
+    if(s->followDirect||ungroup){
         /* Direct orders use the live position without acquiring an
          * anchor or reserving a formation point. */
         const gentity_t *body=g_entities+target->owner.slot;
         const float *point=body->client?body->client->ps.origin:body->r.currentOrigin;
         if(!isfinite(point[0])||!isfinite(point[1])||!isfinite(point[2]))return 0;
+        /* Disabling the follow range also works after setgoalentity.
+         * Release just the formation point. The current path, cover
+         * reservation and script radius still belong to this order. */
+        if(ungroup)ActorCommitDirectGoal(s,target->serial,s->chainGraph,level.time);
         memcpy(s->rawGoal.position,point,12);memcpy(a->goal.position,point,12);
         s->followTime=level.time;
         return 1;

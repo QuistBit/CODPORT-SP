@@ -981,6 +981,43 @@ static void mappedOrders(void){
   g_entities[0].client=NULL;
  }
  puts("PASS 8 opposing player orders with and without a chain or formation range");
+ /* Powcamp turns off formation spacing on the existing player order.
+  * Keep the order and movement receipt. Do not edit the leader or a
+  * separately held cover reservation. */
+ for(int pending=0;pending<2;pending++)for(int claim=0;claim<2;claim++)
+ for(int bad=0;bad<6;bad++){
+  client_t client={0};
+  char why[96]={0};
+  setupOrder(1,pending?0:5,claim,2,4930,0,350);
+  g_entities[0].client=&client;client.ps.origin[0]=375;
+  a->defaults.allocation.followmin=1;a->defaults.allocation.followmax=-1;
+  s->defaults.goalradius=256;s->defaults.goalradiusSquared=65536;
+  switch(bad){
+  case 1:cod1Sentients->serial++;break;
+  case 2:cod1Sentients->chainGraph++;break;
+  case 3:client.ps.origin[0]=NAN;break;
+  case 4:cod1Sentients->defaults.team=1;break;
+  case 5:a->goal.position[0]++;break;
+  }
+  cod1SentientRecord_t old=*s,leader=*cod1Sentients;
+  cod1ActorRecord_t before=*a;
+  assert(ActorRefreshFollowGoal(a,s,why,sizeof(why),frame,NULL)==!bad);
+  assert(!memcmp(&leader,cod1Sentients,sizeof(leader)));
+  if(bad){
+   assert(!memcmp(&old,s,sizeof(old))&&!memcmp(&before,a,sizeof(before)));
+  }else{
+   assert(s->followDirect&&s->followPending&&!s->rawGoal.node004c&&s->followTime==level.time);
+   assert(ActorFollowTarget(s)==cod1Sentients&&s->rawGoal.position[0]==375&&a->goal.position[0]==375);
+   assert(a->goal.assignment==8&&a->pathGraphReceipt==before.pathGraphReceipt);
+   assert(s->rawGoal.node0040==old.rawGoal.node0040&&s->claimGraph==old.claimGraph);
+   assert(s->defaults.goalradius==256&&s->defaults.goalradiusSquared==65536);
+   assert(!memcmp(a->defaults.pathWords,before.defaults.pathWords,sizeof(a->defaults.pathWords)));
+   client.ps.origin[0]=390;level.time+=50;
+   assert(ActorRefreshFollowGoal(a,s,why,sizeof(why),frame,NULL)&&a->goal.position[0]==390);
+  }
+  g_entities[0].client=NULL;
+ }
+ puts("PASS live conversion from formation to direct player follow, 4 orders and 20 stale inputs");
  /* Direct leader without any formation node, including movement
   * after dispatch, a recycled slot and a foreign graph. */
  {
