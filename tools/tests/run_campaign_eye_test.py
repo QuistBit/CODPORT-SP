@@ -417,7 +417,11 @@ int main(void){
   NO_HEAD(attached,0);NO_HEAD(live,1);NO_HEAD(t.current,SessionShot);
   NO_HEAD(t.context,NULL);NO_HEAD(t.borrowed,&copy);NO_HEAD(t.copiedName[0],'T');
   NO_HEAD(t.now,249);NO_HEAD(c.lease.serial,40);NO_HEAD(c.mapCommand,&command);
-  NO_HEAD(shot.method,GSC_ACTOR_LOOK_MELEE);NO_HEAD(shot.tag[0],'A');NO_HEAD(shot.now_ms,249);
+  NO_HEAD(shot.method,GSC_ACTOR_LOOK_CAN_SHOOT);NO_HEAD(shot.tag[0],'A');NO_HEAD(shot.now_ms,249);
+  shot.method=GSC_ACTOR_LOOK_MELEE;
+  assert(ActorMapDeathHeadLease(&t)&&ActorMapEyeTagOwned(&t,NULL));
+  NO_HEAD(attached,0);NO_HEAD(c.mapEye,4);NO_HEAD(shot.tag[0],'T');NO_HEAD(c.lease.serial,40);
+  shot.method=GSC_ACTOR_LOOK_SHOOT;
   NO_HEAD(c.current,SessionShot);NO_HEAD(c.mapEye,4);NO_HEAD(c.bytes,1);
   NO_HEAD(f->poisoned,1);NO_HEAD(f->identity,11);NO_HEAD(cod1ActorXAnim[1].tree.revision,47);
   {
@@ -441,7 +445,11 @@ int main(void){
    NO_HEAD(m->selectionSerial,31);NO_HEAD(m->revision,69);NO_HEAD(m->lastSelectionFrame,7);
    NO_HEAD(m->currentSource,2);NO_HEAD(m->invalid,1);NO_HEAD(m->force250,1);NO_HEAD(m->resumed4,1);
    NO_HEAD(a->selected,0);NO_HEAD(a->serial,20);NO_HEAD(attached,0);
-   NO_HEAD(c.current,SessionShot);NO_HEAD(shot.method,GSC_ACTOR_LOOK_MELEE);NO_HEAD(shot.tag[0],'T');
+   NO_HEAD(c.current,SessionShot);NO_HEAD(shot.method,GSC_ACTOR_LOOK_CAN_SHOOT);NO_HEAD(shot.tag[0],'T');
+   shot.method=GSC_ACTOR_LOOK_MELEE;
+   assert(ActorMapDeathHeadLease(&t)&&ActorMapEyeTagOwned(&t,NULL));
+   NO_HEAD(m->revision,69);NO_HEAD(attached,0);NO_HEAD(c.current,SessionShot);NO_HEAD(shot.tag[0],'T');
+   shot.method=GSC_ACTOR_LOOK_SHOOT;
    NO_HEAD(c.eye.shotSelection,0);NO_HEAD(c.eye.shotRevision,69);NO_HEAD(cod1ActorXAnim[1].tree.revision,47);
    /* After Shoot returns, the same burst may ask the Session for
     * the opponent's eyes while the death tree is still suppressed. */
@@ -479,6 +487,9 @@ int main(void){
   assert(!ActorMapDeathHeadLease(&t));
   f->tick=200;f->gameFrame=4;assert(ActorMapEyeRead(&c.lease,250,&c.eye,0));
   assert(ActorMapDeathHeadLease(&t));NO_HEAD(receipt.pendingMuzzle,1);NO_HEAD(t.poseRead,NULL);
+  shot.method=GSC_ACTOR_LOOK_MELEE;
+  assert(ActorMapDeathHeadLease(&t));NO_HEAD(receipt.pendingMuzzle,1);NO_HEAD(t.poseRead,NULL);
+  shot.method=GSC_ACTOR_LOOK_SHOOT;
   c.poseRead=t.poseRead=NULL;assert(!ActorMapDeathHeadLease(&t));
   f->tick=250;f->gameFrame=5;c.eye=saved;
   c.mapEye=5;c.current=ActorMapLookFrameCurrent;c.bytes=sizeof(c.entity);c.source=c.copy=&c.entity;

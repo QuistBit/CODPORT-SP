@@ -187,6 +187,7 @@ static int ActorLookTagMatrix(C1ALCall*c,const char*tag,float*out){
   if(refreshFault==27)g_entities[target.entity.slot].r.currentOrigin[0]++;
   if(refreshFault==28)target.entity.generation++;
   if(refreshFault==29)target.serial++;
+   if(refreshFault==30)falling=2; /* Sentient detached during the matrix callback. */
  }
  ++refreshReads;memset(out,0,64);out[0]=1;out[12]=-2169.85f;out[13]=6649.8f;out[14]=58.66f;
  if(refreshFault==5)return 0;
@@ -331,7 +332,7 @@ static void shootBeforeTarget(void){
  for(int melee=0;melee<2;melee++)
  for(int dead=0;dead<2;dead++)for(int age=0;age<=150;age+=50)
  for(int slot=1;slot<4;slot++)for(int initial=0;initial<2;initial++)
- for(int fault=0;fault<=29;fault++){
+ for(int fault=0;fault<=30;fault++){
   int occupied=0;
   C1ActorFire f={0};
   C1ActorEyeCache*eye=cod1ActorEyes+slot,old;
@@ -371,12 +372,12 @@ static void shootBeforeTarget(void){
   }
   old=*eye;before=c;
   if(melee&&fault==22)continue; /* The melee helper acquires its own frame. */
-  if(fault||(melee&&dead)){
+  if(fault){
    if(melee){
     C1ActorEyeCache untouched={0};
     assert(!ActorMeleePeerEye(&c,&f.target,&untouched)&&!untouched.valid);
    }else assert(!ActorFirePeerEye(&c,&f));
-   if(fault==11&&!(melee&&dead))old.tick++;
+   if(fault==11)old.tick++;
    assert(!memcmp(&old,eye,sizeof(old)));++count;
   }else{
    if(melee){
@@ -387,6 +388,10 @@ static void shootBeforeTarget(void){
    assert(ActorFirePeerEye(&c,&f)&&refreshReads==1);
    falling=2;
    assert(!ActorFirePeerCurrent(&f)&&!ActorFirePeerEye(&c,&f));
+   if(melee){
+    C1ActorEyeCache unchanged={0};
+    assert(!ActorMeleePeerEye(&c,&f.target,&unchanged)&&!unchanged.valid);
+   }
    ++accepted;
   }
   assert(cod1ActorLookOperation.busy&&!cod1ActorLookOperation.bytes);
@@ -395,7 +400,7 @@ static void shootBeforeTarget(void){
   assert(!memcmp(&c,&before,sizeof(c))&&muzzle.tick==-123);
  }
  cod1ActorLookOperation.busy=0;priorAge=refreshFault=falling=0;
-  assert(accepted==72);
+  assert(accepted==96);
  puts("PASS active and attached death targets, old and new clocks, cache invalid after detach");
  printf("PASS %d shot and melee head refreshes before or during target turn, cache hits, %d rejected changes\n",accepted,count);
 }

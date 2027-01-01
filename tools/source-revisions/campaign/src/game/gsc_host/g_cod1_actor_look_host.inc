@@ -235,7 +235,7 @@ static int ActorMapShotTargetCurrent(C1ALCall*c){
  const GscActorLookRequest*q;
  return !c->mapCommand&&!c->poseRead&&c->mapEye==2&&c->current==ActorFireEyeCurrent&&
     c->bytes==sizeof(*q)&&(q=c->copy)!=NULL&&q->now_ms==c->now&&
-    q->method==GSC_ACTOR_LOOK_SHOOT&&!q->tag[0]&&
+    (q->method==GSC_ACTOR_LOOK_SHOOT||q->method==GSC_ACTOR_LOOK_MELEE)&&!q->tag[0]&&
     ActorMapShotTargetRead(&c->lease,c->now,&c->eye,1);
 }
 static int ActorMapOpponentPrior(C1ALCall*c,C1ActorPoseRead*read){
@@ -357,7 +357,8 @@ static int ActorMapDeathHeadLease(C1FActorTagCall*c){
  }else{
   if(v->mapEye==2){
    if(v->current!=ActorFireEyeCurrent||v->bytes!=sizeof(*q)||!(q=v->copy)||
-      q->method!=GSC_ACTOR_LOOK_SHOOT||q->tag[0]||q->now_ms!=v->now)return 0;
+      (q->method!=GSC_ACTOR_LOOK_SHOOT&&q->method!=GSC_ACTOR_LOOK_MELEE)||
+      q->tag[0]||q->now_ms!=v->now)return 0;
   }else if(v->mapEye!=5||v->current!=ActorMapLookFrameCurrent||v->bytes!=sizeof(v->entity))return 0;
   if(!ActorMapDeathSightLease(c->borrowed,&c->lease))return 0;
  }

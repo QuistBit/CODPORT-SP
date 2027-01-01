@@ -10,6 +10,8 @@ typedef struct {
     float forward[3];
     GscEntityRef enemy;
     cod1ActorLease_t target;
+    int falling;
+    C1MapEyeRead targetFrame;
     C1ActorEyeCache focus;
     C1ActorEyeCache eye;
     C1AMuzzle flash;
@@ -60,7 +62,13 @@ static int ActorActionCurrent(C1ALCall *c,const C1ActorAction *s,unsigned cell){
                 !memcmp(&lease,&s->target,sizeof(lease))&&ActorPlayerEye(&s->enemy,eye)&&
                 !memcmp(eye,s->focus.origin,sizeof(eye));
         }
-        if(!ActorGoalLease(&s->enemy,&lease)||memcmp(&lease,&s->target,sizeof(lease))||
+        if(s->falling){
+            C1MapEyeRead frame=s->targetFrame;
+            if(c->mapEye!=2||c->mapCommand||!ActorMapDeathSightLease(&s->enemy,&lease)||
+               memcmp(&lease,&s->target,sizeof(lease))||
+               !ActorMapShotTargetRead(&lease,c->now,&frame,1))return 0;
+        }else if(!ActorGoalLease(&s->enemy,&lease))return 0;
+        if(memcmp(&lease,&s->target,sizeof(lease))||
            memcmp(&s->focus,cod1ActorEyes+lease.actorIndex,sizeof(s->focus)))return 0;
     }
     return 1;
@@ -391,19 +399,20 @@ static int ActorActionWorld(C1ALCall *c,const C1ActorAction *s,GscActorLookReply
 }
 
 /* The victim may still own the preceding pose when CatchMeleeNote
- * runs. Sample that live actor's head under the same animation clock
- * checks as a shot. The strike itself still uses the attacker's eye. */
+ * runs. Another attacker can also kill the target during the swing.
+ * Until Sentient detach the same head read as a shot is valid. Only
+ * the actual contact trace can choose a damage recipient. */
 static int ActorMeleePeerEye(C1ALCall*c,const cod1ActorLease_t*target,C1ActorEyeCache*out){
     C1ActorFire peer={0};
     cod1ActorLease_t live;
     if(c->mapEye!=2||c->mapCommand||target->kind!=COD1_ACTOR_LEASE_ACTOR||
        target->sentientIndex==c->lease.sentientIndex||
-       !ActorGoalLease(&target->entity,&live)||memcmp(&live,target,sizeof(live))||
-       !ActorMapEyeRead(target,c->now,&peer.frame,0))return 0;
+       !ActorMapOpponentLease(&target->entity,&live)||memcmp(&live,target,sizeof(live))||
+       !ActorMapShotTargetRead(target,c->now,&peer.frame,0))return 0;
     peer.target=*target;peer.stamp=c->now;
     memcpy(peer.origin,g_entities[target->entity.slot].r.currentOrigin,12);
     if(!ActorFirePeerEye(c,&peer)||!ActorFirePeerCurrent(&peer)||
-       !ActorGoalLease(&target->entity,&live)||memcmp(&live,target,sizeof(live)))return 0;
+       !ActorMapOpponentLease(&target->entity,&live)||memcmp(&live,target,sizeof(live)))return 0;
     *out=peer.peer;return 1;
 }
 static int ActorMelee(C1ALCall *c,C1ActorPoseRead *read,GscActorLookReply *out){
@@ -421,9 +430,13 @@ static int ActorMelee(C1ALCall *c,C1ActorPoseRead *read,GscActorLookReply *out){
                s.target.kind!=COD1_ACTOR_LEASE_PLAYER||!s.target.serial||
                !ActorPlayerEye(&s.enemy,s.focus.origin))return 0;
         }else{
-            if(!ActorGoalLease(&s.enemy,&s.target))return 0;
+            if(!ActorGoalLease(&s.enemy,&s.target)){
+                if(c->mapEye!=2||c->mapCommand||!ActorMapDeathSightLease(&s.enemy,&s.target)||
+                   !ActorMapShotTargetRead(&s.target,c->now,&s.targetFrame,0))return 0;
+                s.falling=1;
+            }
             s.focus=cod1ActorEyes[s.target.actorIndex];
-            if((!s.focus.valid||s.focus.tick!=c->now)&&
+            if((s.falling||!s.focus.valid||s.focus.tick!=c->now)&&
                !ActorMeleePeerEye(c,&s.target,&s.focus))return 0;
             if(!s.focus.valid||s.focus.tick!=c->now||
                memcmp(&s.focus.lease,&s.target,sizeof(s.target)))return 0;

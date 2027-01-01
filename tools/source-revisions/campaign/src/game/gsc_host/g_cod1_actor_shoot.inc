@@ -67,10 +67,8 @@ static int ActorFireEyeCurrent(void*ctx){
     q->tag[0]||q->now_ms!=c->now||!ActorRefEqual(&q->entity,&c->entity)||
     !ActorLookFence(c)||!ActorFirePeerBound(f)||
     c->lease.sentientIndex==f->target.sentientIndex)return 0;
- if(q->method==GSC_ACTOR_LOOK_MELEE){
-  cod1ActorLease_t live;
-  if(!ActorGoalLease(&f->target.entity,&live)||memcmp(&live,&f->target,sizeof(live)))return 0;
- }
+ /* ActorFirePeerBound checked the current opponent's allocation and
+  * head clock, including the last attached pose before team detach. */
  s=cod1Sentients+c->lease.sentientIndex;
  return s->enemyKnown&&ActorRefEqual(&s->enemy,&f->target.entity)&&
     !memcmp(&r->before,cod1ActorEyes+f->target.actorIndex,sizeof(r->before));
