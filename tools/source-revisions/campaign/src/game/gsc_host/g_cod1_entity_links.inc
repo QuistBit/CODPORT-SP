@@ -635,6 +635,25 @@ uint64_t G_Cod1VehicleSeatBinding(const GscEntityRef *driver,const GscEntityRef 
     return cod1PlayerBinding[driver->slot];
 }
 
+/* A passenger using a personal weapon has no driver controller. Pin the
+ * actual playerlinkto edge, including the parent allocation and vehicle
+ * model, without assuming the local orientation is the driver's. */
+uint64_t G_Cod1PlayerVehicleLink(const GscEntityRef *player,GscEntityRef *vehicle){
+    const C1EntityLink *edge;
+    const C1LinkTag *tag;
+    if(!player||player->slot||!vehicle||cod1EntityLinkBusy||!cod1PlayerBinding[0]||
+       !G_Cod1EntityLinkPlayerBound(player)||!EntityLinkCapable(player)||
+       !G_Cod1EntitySameAllocation(player))return 0;
+    edge=cod1EntityLinks;tag=cod1LinkTags;
+    if(!edge->named||!tag->vehicle||tag->index<0||strcmp(tag->name,"tag_player")||
+       edge->parent.slot<MAX_CLIENTS||edge->parent.slot>=ENTITYNUM_MAX_NORMAL||
+       edge->parent.epoch!=player->epoch||!G_Cod1EntitySameAllocation(&edge->parent)||
+       !EntityLinkSame(&edge->parent,cod1EntityLinkParents+edge->parent.slot)||
+       !EntityLinkModelCurrent(&edge->parent,tag))return 0;
+    *vehicle=edge->parent;
+    return cod1PlayerBinding[0];
+}
+
 /* Same edge as a structural child. A player uses the physical tail,
  * never the ordinary entity transform writer. Keep the edge busy until
  * publication returns. A deleted child cannot receive the PS copy. */

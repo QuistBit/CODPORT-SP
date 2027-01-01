@@ -15,7 +15,30 @@ NAV = r"""
 #include "bg_cod1_inventory.h"
 #define G_Cod1MapEntities() 1
 void G_ExplodeMissile(gentity_t *ent);
+static uint64_t passenger;
+static GscEntityRef carrier;
+static int hullProbes,hullContact;
+static uint64_t passengerLink(const GscEntityRef*r,GscEntityRef*out){
+ if(!passenger||!valid(r,0)||!valid(&carrier,LAUNCHER))return 0;
+ *out=carrier;return passenger;
+}
+static void passengerTrace(trace_t*t,const vec3_t start,const vec3_t mins,const vec3_t maxs,
+                           const vec3_t end,int skip,int mask){
+ assert(!skip&&mask==g_entities[SHOT].clipmask);
+ memset(t,0,sizeof(*t));++hullProbes;
+ if(VectorCompare(start,end)){
+  assert(g_entities[LAUNCHER].r.contents==CONTENTS_SOLID);
+  t->entityNum=hullContact;t->startsolid=t->allsolid=qtrue;
+ }else{
+  assert(!g_entities[LAUNCHER].r.contents);
+  t->entityNum=ENTITYNUM_WORLD;t->fraction=0.5f;
+ }
+}
+#define G_Cod1PlayerVehicleLink passengerLink
+#define trap_Trace passengerTrace
 @ROCKETNAV@
+#undef trap_Trace
+#undef G_Cod1PlayerVehicleLink
 #include "cod1_exact_bytes_r242.h"
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
 typedef struct {int completion;} cod1PlayerLifetime_t;
@@ -100,6 +123,11 @@ static void player(void){
  links=blasts=terminals=problem=0;level.time=1000;level.num_entities=900;
  g_gametype.integer=GT_SINGLE_PLAYER;
  ent=allocate(0);ent->client=level.clients=g_clients;
+ if(passenger){
+  gentity_t*h=allocate(LAUNCHER);
+  assert(G_Cod1EntityCapture(h,&carrier));
+  h->r.linked=qtrue;h->r.contents=CONTENTS_SOLID;
+ }
  g_clients->pers.connected=CON_CONNECTED;
  if(mounted[0])profile=mounted;
  CW_ResetRegistry();assert(CW_Parse(cwDefs,"panzerfaust",profile,(int)strlen(profile))>=0);
@@ -247,6 +275,25 @@ int main(int argc,char **argv){
  g_entities[SHOT].think(g_entities+SHOT);check("player timeout",@PLAYER@);
  player();playerImpact(1);check("player marked",@PLAYER@);
  player();playerImpact(0);check("player nomarks",@PLAYER@);
+ {
+  gentity_t *e=g_entities+SHOT;
+  trace_t hit={0};
+  vec3_t end={296,0,20};
+  hit.startsolid=qtrue;hit.fraction=1;hit.entityNum=ENTITYNUM_NONE;
+  player();PlayerRocketRetrace(e,end,&hit);
+  assert(!hullProbes&&hit.startsolid);
+  passenger=19;player();hullContact=LAUNCHER;
+  ++passenger;PlayerRocketRetrace(e,end,&hit);--passenger;
+  ++generation[LAUNCHER];PlayerRocketRetrace(e,end,&hit);--generation[LAUNCHER];
+  e->r.currentOrigin[0]+=1;PlayerRocketRetrace(e,end,&hit);e->r.currentOrigin[0]-=1;
+  assert(!hullProbes&&hit.startsolid);
+  hullContact=VICTIM;PlayerRocketRetrace(e,end,&hit);
+  assert(hullProbes==1&&hit.startsolid&&hit.entityNum==ENTITYNUM_NONE);
+  hullContact=LAUNCHER;PlayerRocketRetrace(e,end,&hit);
+  assert(hullProbes==3&&!hit.startsolid&&hit.entityNum==ENTITYNUM_WORLD&&hit.fraction==0.5f);
+  assert(g_entities[LAUNCHER].r.contents==CONTENTS_SOLID);
+  passenger=0;
+ }
  {
   GscEntityRef shooter,rocket={0};
   gentity_t *e=g_entities+SHOT;

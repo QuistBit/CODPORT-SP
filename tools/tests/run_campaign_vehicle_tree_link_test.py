@@ -39,6 +39,7 @@ def source():
         "CHECK": part(links, "static int EntityLinkScripted(", "static int EntityLinkScriptedFrame("),
         "RELINK": (part(links, "/* GAME 450C0", "void G_Cod1EntityLinkPlayerBorn(")
                    + part(links, "int G_Cod1EntityLinkPlayerBound(", "/* Free can unlink")
+                   + part(links, "uint64_t G_Cod1PlayerVehicleLink(", "\n}\n") + "\n}\n"
                    + part(links, "uint64_t G_Cod1VehicleSeatBinding(", "\n}\n") + "\n}\n"),
         "SELECT": (part(game, "static int GscVehicleTreeCurrent(", "static int GscTreeCommit(")
                    + part(game, "static int GscTreeModelSelect(", '#include "g_cod1_record_replace.inc"')),
@@ -173,6 +174,14 @@ static void check(void){
  assert(G_Cod1VehicleScriptTree(&car,&model)&&model.revision==serverRevision);
  assert(!cod1EntityLinkBusy&&!cod1EntityLinkCancelled);
  assert(G_Cod1VehicleSeatBinding(&cod1EntityLinks[0].owner,&car,&model,2)==19);
+ {
+  GscEntityRef parent={0};
+  assert(G_Cod1PlayerVehicleLink(&cod1EntityLinks[0].owner,&parent)==19&&EntityLinkSame(&car,&parent));
+  ++cod1EntityLinkParents[CAR].generation;
+  assert(!G_Cod1PlayerVehicleLink(&cod1EntityLinks[0].owner,&parent));
+  --cod1EntityLinkParents[CAR].generation;
+  assert(EntityLinkSame(&parent,&car));
+ }
  assert(EntityLinkScripted(actors)&&EntityLinkScripted(actors+1));
  assert(!cod1EntityLinks[SLOT_ORIGIN].named&&!cod1LinkTags[SLOT_ORIGIN].vehicle);
  assert(EntityLinkParentFrame(&actors[1].owner,&car,cod1LinkTags+SLOT_RIGHT,0,frame));

@@ -640,6 +640,7 @@ static void GrenadeRetrace(gentity_t *ent,const vec3_t start,const vec3_t end,tr
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 static int VehicleProjectileFrame(gentity_t *entity);
 static int ActorRocketRetired(gentity_t *entity);
+static void PlayerRocketRetrace(gentity_t *,const vec3_t,trace_t *);
 #endif
 void G_RunMissile( gentity_t *ent ) {
 	vec3_t origin, dir;         // 'dir' is 'deltaMove'
@@ -692,6 +693,8 @@ void G_RunMissile( gentity_t *ent ) {
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
         GrenadeRetrace(ent,ent->r.currentOrigin,origin,&tr);
+        if(tr.startsolid&&ent->s.weapon==WP_PANZERFAUST&&!ent->r.ownerNum)
+            PlayerRocketRetrace(ent,origin,&tr);
 #endif
 	VectorCopy( tr.endpos, ent->r.currentOrigin );
 
