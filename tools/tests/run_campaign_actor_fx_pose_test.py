@@ -65,13 +65,15 @@ typedef struct {
     cod1ActorLease_t lease;
 } C1FaceFrame;
 typedef struct {
-    int initialized,entered,invalid,currentSource,entered_ms;
+    int initialized,entered,invalid,currentSource,entered_ms,timer28;
     uint64_t actorSerial,initTask,revision,selectionSerial,runtime,catalog,lastSelectionFrame;
 } cod1ActorScriptedController_t;
 #define COD1_ACTOR_CAPACITY 1u
 typedef struct {
     int alive,initialized,nativeDataInitialized,dataInitialized;
     struct {int busy;} motion;
+    struct {int linked;} spatial;
+    struct {uint64_t frame;} mapPath;
     struct {int mounted;GscEntityRef occupiedGun;} turretMount;
     struct {int busy;cod1DObjSummary_t summary;} dobj;
     struct {unsigned descriptorCount;} modelComposition;
@@ -92,7 +94,10 @@ static int gscOrdinaryBspSelected,gscVehicleFramesSelected;
 static int ActorMapOutsideClock(void){return mode!=50;}
 static int ActorMapFaceBound(unsigned i){return !i&&!cod1Actors->dobj.busy;}
 static int ActorGenericMapMatches(const MapOwner *b){return b->program&&b->epoch==5;}
-static int G_Cod1GscMapPathPartial(const cod1ActorLease_t *l,uint64_t id,uint64_t frame){return mode==4;}
+static int G_Cod1GscMapPathPartial(const cod1ActorLease_t *l,uint64_t id,uint64_t frame){
+    return mode==4 || (mode>=71 && mode!=72 && (mode!=77 || !actors) &&
+         !memcmp(l,&cod1GenericActors->lease,sizeof(*l)) && id==54 && frame==9);
+}
 static int ActorGoalLease(const GscEntityRef *q,cod1ActorLease_t *lease){
     if(!G_Cod1EntitySameAllocation(q)||!cod1Actors->alive)return 0;
     *lease=cod1GenericActors->lease;return 1;
@@ -160,6 +165,7 @@ static int G_Cod1ActorQueryDObj(const cod1ActorLease_t *l,uint64_t serial,uint32
     if(mode==62&&actors==1)cod1Actors->scriptedController.revision++;
     if(mode==63&&actors==2)cod1Actors->scriptedController.selectionSerial++;
     if(mode==64&&actors==3)cod1Actors->alive=1;
+    if(mode==76&&actors==1)cod1FaceFrames->open=0;
     return 1;
 }
 static int ActorMapPendingTagLease(const GscEntityRef*q,cod1ActorLease_t*l){
@@ -199,11 +205,17 @@ static int ActorGenericReadOwnerCurrent(const C1GARecord*r,const C1GARecord*s,ui
 static int ActorMapFallingLease(const GscEntityRef*r,cod1ActorLease_t*l,int p){return 0;}
 static int ActorMapDeathSightLease(const GscEntityRef*r,cod1ActorLease_t*l){return 0;}
 static int ActorMapDeathSelfLease(const GscEntityRef*r,cod1ActorLease_t*l){return 0;}
-static int ActorMapDeathBlendLease(const GscEntityRef*r,cod1ActorLease_t*l){
-    if(mode<68||!G_Cod1EntitySameAllocation(r)||cod1Actors->alive||
-       cod1Actors->scriptedController.lastSelectionFrame!=cod1FaceFrames->frame)return 0;
+#include "src/game/cod1_gsc/gsc_map_ordinary_source.h"
+static int cod1EntityReady=1;
+static uint64_t cod1ActorEngineSceneBusyEpoch;
+static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*l){
+    if(!G_Cod1EntitySameAllocation(r))return 0;
     *l=cod1GenericActors->lease;return 1;
 }
+static int ActorMapDeathSource(const cod1ActorRecord_t*a){
+    return mode>=68 && !a->alive && a->scriptedController.currentSource==GSC_MAP_DEATH;
+}
+@BLEND@
 #include "src/game/gsc_host/g_cod1_actor_pose_read.inc"
 #undef C1_ACTOR_MAP_MUZZLE
 typedef struct {uint64_t epoch,lease;int tick;} C1ActorLookClock;
@@ -319,6 +331,17 @@ static void prepare(int which){
         cod1Actors->alive=0;m->revision=15;m->selectionSerial=6;
         m->lastSelectionFrame=which==66?7:which==67?10:(which==59||which==68||which==69)?9:8;
         m->actorSerial=r->lease.serial;
+        if(which>=68){
+            cod1Actors->spatial.linked=1;
+            cod1Actors->mapPath.frame=m->lastSelectionFrame;
+            m->currentSource=GSC_MAP_DEATH;m->timer28=400;m->entered=1;
+            if(which>=71){
+                f->open=1;f->done=0;
+                if(which==73)f->frame++;
+                if(which==74)f->tick--;
+                if(which==75)f->gameFrame++;
+            }
+        }
     }
     tag=which==2?"Bip01 Neck":which==3?"bip01 pelvis":which==29?"missing":"Bip01 Pelvis";
     if(which==30)cod1Actors->dobj.summary.skippedCount=1;
@@ -359,7 +382,7 @@ static void checkCase(int which){
 int main(void){
     static const int reject[]={12,14,16,18,19,20,23,24,25,29,30,31,32,33,34,35,36,37,38,
                                 39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,
-                                60,61,62,63,64,65,66,67,70};
+                                60,61,62,63,64,65,66,67,70,72,73,74,75,76,77};
 #ifndef REFERENCE
     unsigned i;
 #endif
@@ -381,14 +404,14 @@ int main(void){
     assert(emit()&&sends==1&&actors==3&&!poses);
     split(message);assert(argc==10&&!strcmp(args[1],"1"));
     checkCase(0);checkCase(1);selectPose(0.75f);checkCase(2);checkCase(3);checkCase(4);checkCase(5);
-    checkCase(58);checkCase(59);checkCase(68);checkCase(69);
+    checkCase(58);checkCase(59);checkCase(68);checkCase(69);checkCase(71);
     for(i=0;i<sizeof(reject)/sizeof(*reject);i++){
         prepare(reject[i]);
         if(emit()||sends||gscTestTagFx.sequence||gscTestTagFx.tokens[1][0]||cod1FaceTagBusy){
             printf("accepted invalid %d\n",mode);return 1;
         }
     }
-    printf("world=%s cases=10 plays=%d legacy=1 rejects=%u\n",clip?"xanim":"synthetic",plays,i);
+    printf("world=%s cases=11 plays=%d legacy=1 rejects=%u\n",clip?"xanim":"synthetic",plays,i);
 #endif
     if(clip){C1AB14_Free(clip);C1AD14_Free(model);}
     return 0;
@@ -410,13 +433,16 @@ def source(read):
                  eye.index("typedef struct {GscEntityRef entity;cod1ActorLease_t lease;")]
     reader += eye[eye.index("static int ActorMapEyeRead("):eye.index("static int ActorLookCommandRead(")]
     actor = actor.replace('@EYE@', reader)
+    ready = read(G + 'actor_map_ready.inc')
+    start = ready.index("static int ActorMapDeathBlendLease(")
+    actor = actor.replace('@BLEND@', ready[start:ready.index("\n}", start)+2])
     face = read(FACE)
     actor = actor.replace('@OWNER@', face[face.index(" if(current==ActorTagFxReadCurrent){"):
                                           face.index(" if(current==ActorMapDropCurrent){")].split("#endif")[0])
     actor = actor.replace('@MATRIX@', face[face.index("static int ActorFaceTagBuffers("):
                                            face.index("int G_Cod1ActorFaceTagMatrix(")])
     s = vehicle.FIXTURE.split("int main(void)")[0]
-    s = s.replace("int time,framenum;", "int time,framenum,previousTime;")
+    s = s.replace("int time,framenum;", "int time,framenum,previousTime,spawning,restarted;")
     s = s.replace("typedef struct {uint64_t topologySerial;} cod1ActorDObjLease_t;", "")
     s = s.replace("typedef struct {unsigned runtime;} cod1PlaySpace_t;", '#include "src/game/cod1_dobj.h"')
     s = s.replace("typedef struct {uint64_t frame;int index,hasMatrix;float matrix[4][3];} cod1ScriptTagResult_t;", "")
@@ -467,5 +493,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = probe(payload(archive_paths(args)), args.asan)
     print(result.stdout.decode("ascii", "replace"), end="")
-    if result.returncode or b"plays=10 " not in result.stdout:
+    if result.returncode or b"plays=11 " not in result.stdout:
         raise SystemExit(result.returncode or 1)

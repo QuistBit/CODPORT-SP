@@ -99,6 +99,10 @@ static int releasedPose;
 static int ActorMapScriptedDeathPose(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return releasedPose&&ActorLeaseValid(l)&&a==cod1Actors&&a->scriptedController.currentSource==4;
 }
+static int blendPartial;
+static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t id,uint64_t frame){
+ return blendPartial&&ActorLeaseValid(l)&&id==43&&frame==10;
+}
 @FLOAT@
 static void check_sight(const GscEntityRef*r,const cod1ActorLease_t*l){
  C1ActorPoseRead prior={C1_POSE_DEATH_SIGHT};
@@ -177,7 +181,7 @@ static int ScriptSentientProtected(const void*p,size_t n){return 0;}
 static int ActorOverlap(const void*p,size_t n,const void*q,size_t z){return p==q;}
 static void EntityError(char*e,size_t n,const char*m){assert(!e&&!n&&m);}
 static int ActorMapSuppressedDeath(const cod1ActorRecord_t*a,const C1FaceFrame*f){assert(0);return 0;}
-static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t id,uint64_t frame){assert(0);return 0;}
+
 int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t id,const GscEntityRef*r,
  const GscStringCastValue*v,uint64_t runtime,uint64_t catalog,uint64_t selection,
  uint64_t frame,int source,uint64_t selected,int partial){
@@ -509,6 +513,22 @@ int main(void){
    NO_BLEND(f->suppressed,1);NO_BLEND(f->count,1);NO_BLEND(f->nextNote,1);
    NO_BLEND(unbound,1);NO_BLEND(level.spawning,1);NO_BLEND(level.restarted,1);
    NO_BLEND(cod1ActorEngineSceneBusyEpoch,ref.epoch);
+   /* The next STEP already owns its open pose. The retained MAIN
+    * still points at the previous frame until the Actor pass. */
+   {
+    C1FaceFrame closed=*f;
+    f->frame=10;f->identity=43;f->done=0;f->open=1;
+    f->tick=level.time;f->gameFrame=level.framenum;
+    assert(!BLEND);blendPartial=1;
+    assert(BLEND&&!ActorMapPendingTagLease(&ref,&k));
+    NO_BLEND(f->identity,42);NO_BLEND(f->frame,11);NO_BLEND(f->frame,9);
+    NO_BLEND(f->tick,level.time-1);NO_BLEND(f->gameFrame,level.framenum+1);
+    NO_BLEND(f->done,1);NO_BLEND(f->open,0);NO_BLEND(f->suppressed,1);
+    NO_BLEND(f->count,1);NO_BLEND(f->nextNote,1);NO_BLEND(m->lastSelectionFrame,8);
+    NO_BLEND(a->mapPath.frame,8);NO_BLEND(m->timer28,401);
+    NO_BLEND(a->spatial.linked,0);NO_BLEND(m->actorSerial,124);
+    *f=closed;blendPartial=0;assert(BLEND);
+   }
 #undef NO_BLEND
 #undef BLEND
    for(unsigned team=0;team<=5;team++){

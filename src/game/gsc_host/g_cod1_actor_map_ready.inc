@@ -236,8 +236,8 @@ static int ActorMapDeathSightLease(const GscEntityRef*ref,cod1ActorLease_t*l){
 }
 /* The death MAIN starts a blend on self whose child clears it after
  * wait 0.05. SET 6 has already replaced the outgoing combat owner.
- * Borrow only its last completed frame, before detach. The pose reader
- * checks the exact frame transition. MapSessionPathCommand binds
+ * A tag effect can run on the last completed pose or during the very
+ * next STEP, before the next selection. MapSessionPathCommand binds
  * body commands to the MAIN. The independent face reader validates
  * its own trigger, leaf, command and registration on both sides. */
 static int ActorMapDeathBlendLease(const GscEntityRef*ref,cod1ActorLease_t*l){
@@ -249,9 +249,12 @@ static int ActorMapDeathBlendLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  a=cod1Actors+l->actorIndex;m=&a->scriptedController;f=cod1FaceFrames+l->actorIndex;
  return ActorMapDeathSource(a)&&a->spatial.linked&&!a->turretMount.mounted&&
     m->timer28==400&&m->currentSource==GSC_MAP_DEATH&&m->actorSerial==l->serial&&
-    m->lastSelectionFrame==a->mapPath.frame&&m->lastSelectionFrame==f->frame&&
-    m->selectionSerial&&m->entered&&!m->invalid&&
-    f->done==1&&!f->open&&!f->suppressed&&!f->count&&!f->nextNote;
+    m->lastSelectionFrame==a->mapPath.frame&&m->selectionSerial&&m->entered&&!m->invalid&&
+    !f->suppressed&&!f->count&&!f->nextNote&&
+    ((m->lastSelectionFrame==f->frame&&f->done==1&&!f->open)||
+     (m->lastSelectionFrame&&f->frame>m->lastSelectionFrame&&f->frame-m->lastSelectionFrame==1&&
+      f->open==1&&!f->done&&f->tick==level.time&&f->gameFrame==level.framenum&&
+      f->identity&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
 }
 
 /* Action 401 removes the sentient from target selection. The death
