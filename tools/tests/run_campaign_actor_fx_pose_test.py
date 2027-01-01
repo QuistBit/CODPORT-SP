@@ -95,8 +95,12 @@ static int ActorMapOutsideClock(void){return mode!=50;}
 static int ActorMapFaceBound(unsigned i){return !i&&!cod1Actors->dobj.busy;}
 static int ActorGenericMapMatches(const MapOwner *b){return b->program&&b->epoch==5;}
 static int G_Cod1GscMapPathPartial(const cod1ActorLease_t *l,uint64_t id,uint64_t frame){
-    return mode==4 || (mode>=71 && mode!=72 && (mode!=77 || !actors) &&
+    return mode==4 || (mode>=71 && mode<=77 && mode!=72 && (mode!=77 || !actors) &&
          !memcmp(l,&cod1GenericActors->lease,sizeof(*l)) && id==54 && frame==9);
+}
+static int G_Cod1GscMapPathStepped(const cod1ActorLease_t *l,uint64_t id,uint64_t frame){
+    return mode>=78 && (mode!=79 || !actors) &&
+         !memcmp(l,&cod1GenericActors->lease,sizeof(*l)) && id==54 && frame==9;
 }
 static int ActorGoalLease(const GscEntityRef *q,cod1ActorLease_t *lease){
     if(!G_Cod1EntitySameAllocation(q)||!cod1Actors->alive)return 0;
@@ -166,6 +170,7 @@ static int G_Cod1ActorQueryDObj(const cod1ActorLease_t *l,uint64_t serial,uint32
     if(mode==63&&actors==2)cod1Actors->scriptedController.selectionSerial++;
     if(mode==64&&actors==3)cod1Actors->alive=1;
     if(mode==76&&actors==1)cod1FaceFrames->open=0;
+    if(mode==83&&actors==1)cod1Actors->scriptedController.timer28=401;
     return 1;
 }
 static int ActorMapPendingTagLease(const GscEntityRef*q,cod1ActorLease_t*l){
@@ -335,7 +340,11 @@ static void prepare(int which){
             cod1Actors->spatial.linked=1;
             cod1Actors->mapPath.frame=m->lastSelectionFrame;
             m->currentSource=GSC_MAP_DEATH;m->timer28=400;m->entered=1;
-            if(which>=71){
+            if(which>=78){
+                if(which==80)f->open=1;
+                if(which==81)f->frame++;
+                if(which==82)f->tick--;
+            }else if(which>=71){
                 f->open=1;f->done=0;
                 if(which==73)f->frame++;
                 if(which==74)f->tick--;
@@ -382,7 +391,7 @@ static void checkCase(int which){
 int main(void){
     static const int reject[]={12,14,16,18,19,20,23,24,25,29,30,31,32,33,34,35,36,37,38,
                                 39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,
-                                60,61,62,63,64,65,66,67,70,72,73,74,75,76,77};
+                                60,61,62,63,64,65,66,67,70,72,73,74,75,76,77,79,80,81,82,83};
 #ifndef REFERENCE
     unsigned i;
 #endif
@@ -404,14 +413,14 @@ int main(void){
     assert(emit()&&sends==1&&actors==3&&!poses);
     split(message);assert(argc==10&&!strcmp(args[1],"1"));
     checkCase(0);checkCase(1);selectPose(0.75f);checkCase(2);checkCase(3);checkCase(4);checkCase(5);
-    checkCase(58);checkCase(59);checkCase(68);checkCase(69);checkCase(71);
+    checkCase(58);checkCase(59);checkCase(68);checkCase(69);checkCase(71);checkCase(78);
     for(i=0;i<sizeof(reject)/sizeof(*reject);i++){
         prepare(reject[i]);
         if(emit()||sends||gscTestTagFx.sequence||gscTestTagFx.tokens[1][0]||cod1FaceTagBusy){
             printf("accepted invalid %d\n",mode);return 1;
         }
     }
-    printf("world=%s cases=11 plays=%d legacy=1 rejects=%u\n",clip?"xanim":"synthetic",plays,i);
+    printf("world=%s cases=12 plays=%d legacy=1 rejects=%u\n",clip?"xanim":"synthetic",plays,i);
 #endif
     if(clip){C1AB14_Free(clip);C1AD14_Free(model);}
     return 0;
@@ -493,5 +502,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = probe(payload(archive_paths(args)), args.asan)
     print(result.stdout.decode("ascii", "replace"), end="")
-    if result.returncode or b"plays=11 " not in result.stdout:
+    if result.returncode or b"plays=12 " not in result.stdout:
         raise SystemExit(result.returncode or 1)

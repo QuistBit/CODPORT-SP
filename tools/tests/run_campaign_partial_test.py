@@ -86,6 +86,7 @@ static int pain(unsigned identity,int source,int partial){
  GscStringCastValue v={1};
  return G_Cod1GscMapPoseStore(&owner.lease,identity,&owner.lease.entity,&v,21,31,3,10,source,9,partial);
 }
+static int tagged(void){return G_Cod1GscMapPathStepped(&owner.lease,80,10);}
 static int match(void){return G_Cod1GscMapPathPartial(&owner.lease,owner.identity,10);}
 #define REJECT(x,val) do { \
  unsigned char keep[sizeof(x)];memcpy(keep,&(x),sizeof(x));(x)=(val);++checks; \
@@ -119,14 +120,17 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
   const C1MCCursor saved=*w;
   w->owners[1].lease.entity.slot=42;w->owners[2].lease.entity.slot=43;
   q->expected=w->owners[1];q->slot=42;
+  assert(tagged()&&!G_Cod1GscMapPathStepped(&w->owners[1].lease,81,10));
+  assert(!G_Cod1GscMapPathStepped(&w->owners[2].lease,88,10));
+  assert(!G_Cod1GscMapPathStepped(NULL,80,10));
   assert(drained()&&!pain(80,GSC_MAP_DEATH,1)&&!pain(81,GSC_MAP_DEATH,0));
 #define DENY_PRIOR(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
-   (x)=(y);assert(!drained());memcpy(&(x),orig,sizeof(x));assert(drained());}while(0)
+   (x)=(y);assert(!drained()&&!tagged());memcpy(&(x),orig,sizeof(x));assert(drained()&&tagged());}while(0)
   DENY_PRIOR(w->owners[2].lease.entity.slot,41);DENY_PRIOR(w->owners[0].identity,99);
   DENY_PRIOR(w->owners[0].body,1);DENY_PRIOR(w->owners[0].lease.serial,102);
   DENY_PRIOR(w->owners[0].lease.entity.generation,2);DENY_PRIOR(w->next,0);DENY_PRIOR(w->next,3);
   DENY_PRIOR(q->slot,41);DENY_PRIOR(q->expected.identity,1234);DENY_PRIOR(q->stage,0);
-  DENY_PRIOR(gscMapClockBucket,NULL);DENY_PRIOR(gscMapClockCall,1);DENY_PRIOR(timing.busy,0);
+  DENY_PRIOR(gscMapClockBucket,NULL);DENY_PRIOR(gscMapClockCall,1);timing.busy=0;assert(!drained());timing.busy=1;
 #undef DENY_PRIOR
   *w=saved;
  }
@@ -230,14 +234,20 @@ int main(void){
  q->now=550;q->previous=500;q->gameFrame=11;
  q->binding=gscMapClockBinding;live=gscMapClockBinding.resources;
  for(result=0;result<2;result++){
-  assert(!match()&&GscMapRunCurrentBucket(&call,w,NULL,0)==result&&!match());
+  assert(!tagged()&&!match()&&GscMapRunCurrentBucket(&call,w,NULL,0)==result&&!match());
   assert(!gscMapClockBucket&&visits==result+1&&!stepped());
  }
  puts("PASS pending pose on the completed prefix only during a live STEP callback");
  assert(!drained());
  w->owners[1].lease.entity.slot=42;w->owners[2].lease.entity.slot=43;
  w->next=w->count;q->expected=w->owners[2];q->slot=(int)q->expected.lease.entity.slot;
- assert(!drained());q->stage=0;
+ assert(!drained()&&!tagged());q->stage=0;
+ assert(tagged()&&!G_Cod1GscMapPathStepped(&w->owners[1].lease,88,10));
+ assert(!G_Cod1GscMapPathStepped(&owner.lease,80,9));
+ {const C1MCPrepared row=w->owners[1];
+  w->owners[1]=w->owners[0];assert(!tagged());
+  w->owners[1]=row;assert(tagged());
+ }
  assert(drained()&&stepped()&&rootRequired==1&&!match()&&!pain(80,GSC_MAP_PAIN,1));
  for(int i=1;i<=3;i++)
   assert(pain(80,i,0)&&rootRequired==1&&!pain(81,i,0)&&!pain(80,i,1)&&!pain(80,i,2));

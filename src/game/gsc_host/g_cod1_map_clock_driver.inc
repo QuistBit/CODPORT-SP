@@ -138,6 +138,12 @@ static int GscMapUpcomingPoseRow(const cod1ActorLease_t*l,uint64_t identity,uint
  }
  return found;
 }
+/* A task resumed by a later note or by the final native drain may
+ * read a closed pose before the next controller pass. Require exactly
+ * one completed row and no second owner for this slot. */
+int G_Cod1GscMapPathStepped(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
+ return GscMapSteppedActor(l,identity,frame,gscMapClockBucket==NULL,1);
+}
 int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
  const C1MCCursor*w=GscMapStepBucket(l,identity,frame,0);
  unsigned i;

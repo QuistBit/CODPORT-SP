@@ -253,8 +253,9 @@ static int ActorMapDeathBlendLease(const GscEntityRef*ref,cod1ActorLease_t*l){
     !f->suppressed&&!f->count&&!f->nextNote&&
     ((m->lastSelectionFrame==f->frame&&f->done==1&&!f->open)||
      (m->lastSelectionFrame&&f->frame>m->lastSelectionFrame&&f->frame-m->lastSelectionFrame==1&&
-      f->open==1&&!f->done&&f->tick==level.time&&f->gameFrame==level.framenum&&
-      f->identity&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
+      f->tick==level.time&&f->gameFrame==level.framenum&&f->identity&&
+      ((f->open==1&&!f->done&&G_Cod1GscMapPathPartial(l,f->identity,f->frame))||
+       (!f->open&&f->done==1&&G_Cod1GscMapPathStepped(l,f->identity,f->frame)))));
 }
 
 /* Action 401 removes the sentient from target selection. The death

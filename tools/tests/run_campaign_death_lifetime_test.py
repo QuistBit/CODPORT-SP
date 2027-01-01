@@ -99,7 +99,10 @@ static int releasedPose;
 static int ActorMapScriptedDeathPose(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return releasedPose&&ActorLeaseValid(l)&&a==cod1Actors&&a->scriptedController.currentSource==4;
 }
-static int blendPartial;
+static int blendPartial,blendStepped;
+static int G_Cod1GscMapPathStepped(const cod1ActorLease_t*l,uint64_t id,uint64_t frame){
+ return blendStepped&&ActorLeaseValid(l)&&id==43&&frame==10;
+}
 static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t id,uint64_t frame){
  return blendPartial&&ActorLeaseValid(l)&&id==43&&frame==10;
 }
@@ -527,7 +530,16 @@ int main(void){
     NO_BLEND(f->count,1);NO_BLEND(f->nextNote,1);NO_BLEND(m->lastSelectionFrame,8);
     NO_BLEND(a->mapPath.frame,8);NO_BLEND(m->timer28,401);
     NO_BLEND(a->spatial.linked,0);NO_BLEND(m->actorSerial,124);
-    *f=closed;blendPartial=0;assert(BLEND);
+    /* A note from a later actor can resume the same script after our
+     * row closed. Require a unique stepped row before the next MAIN. */
+    f->done=1;f->open=0;assert(!BLEND);blendPartial=0;assert(!BLEND);
+    blendStepped=1;assert(BLEND);
+    NO_BLEND(f->identity,42);NO_BLEND(f->frame,11);NO_BLEND(f->frame,8);
+    NO_BLEND(f->tick,level.time-1);NO_BLEND(f->gameFrame,level.framenum+1);
+    NO_BLEND(f->open,1);NO_BLEND(f->done,0);NO_BLEND(f->count,1);
+    NO_BLEND(m->lastSelectionFrame,8);NO_BLEND(a->mapPath.frame,8);
+    NO_BLEND(m->timer28,401);NO_BLEND(m->actorSerial,124);
+    *f=closed;blendStepped=0;assert(BLEND);
    }
 #undef NO_BLEND
 #undef BLEND
