@@ -109,9 +109,15 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
  if(cod1EntityLinkHeads[ref->slot])return "route child links";
  if(!a->alive)return NULL;
  if(initial){
+    /* A second forced spawn can run at the start of the next script
+     * bucket, before the actor receives its first MAIN. Only the unused
+     * clock from the immediately preceding game frame can bridge it. */
+    const int previous=frame->tick==level.previousTime&&frame->tick<level.time&&
+       !frame->done&&frame->selected&&frame->gameFrame>=0&&frame->gameFrame<INT_MAX&&
+       frame->gameFrame+1==level.framenum;
     if(!a->scriptedController.initTask||!ActorMapFirstVisit(l,a)||
        frame->open||frame->suppressed||frame->count||frame->nextNote||
-       frame->tick!=level.time||cod1ActorGoalBusy)return "initial actor";
+       (frame->tick!=level.time&&!previous)||cod1ActorGoalBusy)return "initial actor";
     return s->rawGoal.node0040||s->claimGraph||a->turretMount.claimedNode40?
         "initial node owner":NULL;
  }

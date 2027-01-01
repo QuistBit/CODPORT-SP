@@ -565,6 +565,24 @@ int main(void){
 #undef STALE_INIT
    a->scriptedController.initTask=0;assert(!h->current(&initial));a->scriptedController.initTask=1;
    cod1FaceFrames[1].tick=level.previousTime;
+    {
+     C1FaceFrame*prior=&cod1FaceFrames[1];
+     C1FaceFrame saved=*prior;
+     cod1ActorDeleteReceipt_t nextBucket;
+     assert(!h->current(&initial));
+     prior->gameFrame=level.framenum-1;prior->selected=1;prior->done=0;
+     assert(h->admit(&child,&l,&nextBucket)&&h->notified(&nextBucket)&&h->current(&nextBucket));
+     assert(FactoryRetireQuiesce(&child,&l,current,&nextBucket));
+#define BAD_PRIOR(field) do{++(field);assert(!h->current(&nextBucket));--(field);assert(h->current(&nextBucket));}while(0)
+     BAD_PRIOR(prior->gameFrame);BAD_PRIOR(prior->tick);BAD_PRIOR(prior->open);
+     BAD_PRIOR(prior->count);BAD_PRIOR(prior->nextNote);BAD_PRIOR(prior->suppressed);
+     BAD_PRIOR(level.framenum);BAD_PRIOR(level.previousTime);
+     BAD_PRIOR(a->scriptedController.selectionSerial);BAD_PRIOR(a->mapPath.frame);
+     BAD_PRIOR(cod1MapTrees.projection[1].queued.selection);
+#undef BAD_PRIOR
+     prior->selected=0;assert(!h->current(&nextBucket));prior->selected=1;
+     prior->done=1;assert(!h->current(&nextBucket));*prior=saved;
+    }
   }
   a->scriptedController.lastSelectionFrame=a->mapPath.frame=5;
   a->mapPath.goal=a->goal.assignment=2;
