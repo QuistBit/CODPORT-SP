@@ -1,6 +1,20 @@
 /* Damage handlers accept WORLD, a live player or a physical Actor hit.
  * No scheduler entry, notification, resource acquisition or clock advance. */
 static int ActorMapDetachDyingPassenger(const cod1ActorLease_t*,uint64_t,int);
+/* REPLACE 7 followed immediately by PUSH 8 enters pain and suspends
+ * it before the pain MAIN is selected. EXIT 7 still owes its one
+ * report when a lethal hit unwinds 8 and 7 together. Only the actual
+ * installed pair can borrow the preceding combat or cover selection. */
+static int ActorDamagePainExitReady(const cod1ActorRecord_t*a){
+    const cod1ActorScriptedController_t*m=&a->scriptedController;
+    if(!a->alive||!m->selectionSerial||a->grenadePreparation.busy||
+       a->turretMount.currentStack[1]!=7)return 0;
+    if(a->turretMount.currentTop==1)return m->currentSource==GSC_MAP_PAIN;
+    return a->turretMount.currentTop==2&&ActorMapPainCritical(a)&&
+       a->serial&&m->actorSerial==a->serial&&m->entered&&!m->invalid&&
+       m->painEnteredMs>=0&&m->painEnteredMs==m->criticalEnteredMs&&m->painEnteredMs<=level.time&&
+       m->lastSelectionFrame&&m->lastSelectionFrame==a->mapPath.frame;
+}
 static int ActorDamageExitNineReady(const cod1ActorLease_t *lease,uint64_t runtime){
     unsigned i=lease->actorIndex;
     const C1NormalRecord *record=cod1NormalRecords[i];
@@ -149,8 +163,7 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
             switch(m->currentStack[i]){
             case 6:case 8:case 10:case 11:break; /* 5C6F0 */
             case 7:
-                if(i!=1||!a->alive||a->scriptedController.currentSource!=GSC_MAP_PAIN||
-                   !a->scriptedController.selectionSerial||a->grenadePreparation.busy)return SD_INVALID;
+                if(i!=1||!ActorDamagePainExitReady(a))return SD_INVALID;
                 break;
             case 9:
                 if(seenNine++||!ActorDamageExitNineReady(&lease,runtime))return SD_INVALID;

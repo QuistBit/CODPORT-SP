@@ -42,6 +42,7 @@ typedef struct {
  }mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
  int pathPlanning,alive,pair,nativeMode264;unsigned sentientIndex;
+ struct {int busy;}grenadePreparation;
  uint64_t serial;
  struct {cod1NegotiationPair_t edge;uint64_t serial,goal,frame,ending;int replacedCritical;}mapTraverse;
  struct {struct {float origin[3];unsigned nativeEntityFlags;} entity;
@@ -575,10 +576,12 @@ static void nestedCritical(void){
    m->currentSource=a->mapPath.source=1;m->timer28=100;
    a->mapPath.category=7;a->mapPath.kind=0;a->defaults.allocation.cell0120=4;
   }
+  a->serial=m->actorSerial=43;m->entered=1;m->lastSelectionFrame=a->mapPath.frame;
   a->turretMount.currentTop=a->critical.top=1;
   a->turretMount.currentStack[1]=a->critical.stack[1]=8;
   assert(Cod1ActorPlanPush(&a->critical,7)==1);
   assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+  assert(!ActorDamagePainExitReady(a));
   assert(ActorMapPainCritical(a)&&ActorMapControllerStack(a));
 #define BAD_OVERLAP(op) do{bad=*a;op;assert(!ActorMapOrdinaryStack(&bad));}while(0)
   BAD_OVERLAP(bad.critical.commands[0].operation=2);BAD_OVERLAP(bad.critical.commands[0].state=8);
@@ -595,6 +598,20 @@ static void nestedCritical(void){
   assert(step(17000)==0&&m->criticalEnteredMs==17000&&!m->force250&&!pain&&!query);
   assert(a->turretMount.currentTop==2&&a->turretMount.currentStack[1]==7&&a->turretMount.currentStack[2]==8);
   assert(m->currentSource==source&&m->selectionSerial==41&&ActorMapPainCritical(a));
+  bad=*a;
+  assert(ActorDamagePainExitReady(a)&&!memcmp(a,&bad,sizeof(bad))&&!notice);
+#define BAD_EXIT(op) do{bad=*a;op;assert(!ActorDamagePainExitReady(&bad));}while(0)
+  BAD_EXIT(bad.turretMount.currentTop=1);BAD_EXIT(bad.turretMount.currentStack[2]=9);
+  BAD_EXIT(bad.turretMount.currentStack[1]=8);BAD_EXIT(bad.critical.stack[1]=8);
+  BAD_EXIT(bad.critical.stack[2]=9);BAD_EXIT(bad.critical.command_count=1);
+  BAD_EXIT(bad.scriptedController.currentSource=GSC_MAP_PAIN);
+  BAD_EXIT(bad.scriptedController.invalid=1);BAD_EXIT(bad.scriptedController.force250=1);
+  BAD_EXIT(++bad.scriptedController.actorSerial);BAD_EXIT(bad.scriptedController.selectionSerial=0);
+  BAD_EXIT(++bad.scriptedController.lastSelectionFrame);BAD_EXIT(bad.scriptedController.entered=0);
+  BAD_EXIT(--bad.scriptedController.criticalEnteredMs);BAD_EXIT(--bad.scriptedController.painEnteredMs);
+  BAD_EXIT(bad.grenadePreparation.busy=1);BAD_EXIT(bad.alive=0);
+  BAD_EXIT(++bad.combat.receipt);BAD_EXIT(++bad.mapPath.goal);
+#undef BAD_EXIT
   assert(!claim&&!attempt&&m->painHeldNode==held&&t->rawGoal.node0040==held);
   BAD_OVERLAP(++bad.scriptedController.painHeldNode);
   if(held){
@@ -618,6 +635,7 @@ static void nestedCritical(void){
   assert(!claim&&!attempt&&m->painHeldNode==held&&t->rawGoal.node0040==held);
   assert(step(now)==1&&a->turretMount.currentTop==1&&ActorMapPainCurrent(a));
   assert(pain==1&&!query&&notice==again&&m->painEnteredMs==now&&m->currentSource==GSC_MAP_PAIN);
+  assert(ActorDamagePainExitReady(a));
   assert(!claim&&!attempt&&m->painHeldNode==held&&t->rawGoal.node0040==held);
   live=GSC_MAP_PAIN_ENDED;
   assert(step(now+50)==0&&query==1&&notice==1&&!a->turretMount.currentTop&&m->base_entered_ms==420);
@@ -722,7 +740,8 @@ def main():
                        function(combat, "ActorMapCombatTimer"), function(combat, "ActorMapOpenCombat"),
                        function(death, "ActorPainRelay"),
                        selector[selector.index("static int ActorMapCriticalStopOwner("):selector.index("static int ActorMapSelectedPath(const cod1ActorRecord_t*a){")],
-                       pain))
+                       function((HOST / "g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8"),
+                                "ActorDamagePainExitReady"), pain))
     code = CHECK.replace("@CODE@", actual).replace("@ENGAGEMENT@", combat[combat.index("typedef struct {"):combat.index("} C1MapEngagement;")+len("} C1MapEngagement;")])
     visit = (HOST / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     begin = visit.index("/* State 11. Selection and completion")
