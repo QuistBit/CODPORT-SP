@@ -999,13 +999,13 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
         !a->mapPath.push.frame||a->mapPath.push.frame!=a->scriptedController.lastSelectionFrame):
        (a->mapPath.push.frame||a->mapPath.push.tree||a->mapPath.push.registration)))return 0;
  }else if(a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->mapPath.push.selection){
-  /* A spawned actor can restart at its INIT position over the normal
-   * base, or at a later script position over a suspended combat base.
-   * The prefix and SELECT also check the live clip's registration. */
-  const int initial=base==4&&a->initialGoalAssignment==a->goal.assignment;
+  /* INIT may issue several positions before the first MAIN. A spawned
+   * actor can retain the final one over either base. Only combat may
+   * instead retain a later script position after INIT was superseded. */
+  const int initial=a->initialGoalAssignment==a->goal.assignment;
   const int combat=base==2&&a->combat.active&&a->dynamicTargetApplied==1&&
-      !a->initialGoalAssignment&&a->goal.assignment>1;
-  if((!initial&&!combat)||!spawned||a->goal.assigned||a->positionAssignment!=a->goal.assignment||
+      (initial||(!a->initialGoalAssignment&&a->goal.assignment>1));
+  if(!(base==4?initial:combat)||!spawned||a->goal.assigned||a->positionAssignment!=a->goal.assignment||
      !EntityLinkScripted(a)||a->mapPath.push.lower||a->mapPath.push.heldNode||
      !ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0))return 0;
  }else if(a->scriptedAux.link!=FRESH_LINK_UNATTACHED||

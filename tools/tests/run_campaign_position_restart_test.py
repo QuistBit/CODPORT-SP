@@ -165,7 +165,10 @@ static int ActorControllerScope(const C1ControllerOperation*o){
 #define DENY(expr,x) do{++(x);assert(!(expr));--(x);++negative;}while(0)
 int main(int argc,char**argv){
  const int spawned=argc==2&&!strcmp(argv[1],"spawn-node");
- const int vector=argc==2&&!strcmp(argv[1],"combat-position");
+ const U initial=argc==2&&!strcmp(argv[1],"combat-initial")?1:
+     argc==2&&!strcmp(argv[1],"combat-initial-revised")?2:0;
+ const int vector=initial||(argc==2&&!strcmp(argv[1],"combat-position"));
+ const U position=initial?initial:vector?2:0;
  const int moving=vector||(argc==2&&!strcmp(argv[1],"combat-node"));
  cod1ActorRecord_t initialSpawn={0};
  assert(argc==1||spawned||moving);
@@ -399,7 +402,8 @@ int main(int argc,char**argv){
   if(vector){
    a->dynamicTargetApplied=1;a->placedTargetApplied=0;
    a->spawnCompletion.operation=95;a->spawnCompletion.serial=lease.serial;
-   a->positionAssignment=a->goal.assignment=2;
+   a->initialGoalAssignment=initial;
+   a->positionAssignment=a->goal.assignment=position;
   }else{
    a->goal.assigned=expectNode=1;a->goal.assignment=30;
    a->goal.node.epoch=1;a->goal.node.index=7;a->goal.node.generation=1;
@@ -412,8 +416,18 @@ int main(int argc,char**argv){
   BAD_POS(a->goal.node.generation);BAD_POS(a->goalGraphReceipt);BAD_POS(a->goal.position[1]);
   if(vector){
    a->spawnCompletion.operation=0;assert(!ActorMapRestartPosition(&lease,a));a->spawnCompletion.operation=95;
-   a->positionAssignment=a->goal.assignment=1;assert(!ActorMapRestartPosition(&lease,a));
-   a->positionAssignment=a->goal.assignment=2;
+   /* Reusing the previous INIT revision loses the exact assignment.
+    * A first position with no INIT revision also lacks an issuer. */
+   a->positionAssignment=a->goal.assignment=position==1?2:1;
+   assert(!ActorMapRestartPosition(&lease,a));
+   a->positionAssignment=a->goal.assignment=position;
+   if(initial){
+    --a->initialGoalAssignment;assert(!ActorMapRestartPosition(&lease,a));++a->initialGoalAssignment;
+    BAD_POS(s->followPending);BAD_POS(s->claimGraph);BAD_POS(s->rawGoal.node0040);
+    BAD_POS(a->pathGraphReceipt);BAD_POS(a->pathPlanning);BAD_POS(a->turretMount.claimedNode40);
+    BAD_POS(a->mapPath.contact.serial);BAD_POS(a->mapPath.goal);BAD_POS(a->mapPath.source);
+    BAD_POS(a->defaults.pathWords[(0x6f4-0x374)/4]);
+   }
    BAD_POS(a->goal.assigned);BAD_POS(a->goal.assignment);
   }else BAD_POS(a->spawnCompletion.operation);
   BAD_POS(a->spawnCompletion.serial);
@@ -549,8 +563,8 @@ int main(int argc,char**argv){
  ++m->selectionSerial;m->lastSelectionFrame=f->frame;
  assert(!ActorControllerRecordDomain(&o,a)&&ActorMapStartPredecessor(&seal,&lease,a,r,f));
  if(moving){
-  assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==(vector?2:30)&&!a->initialGoalAssignment);
-  assert(a->positionAssignment==(vector?2:0)&&a->goal.assigned==!vector);
+  assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==(vector?position:30));
+  assert(a->initialGoalAssignment==initial&&a->positionAssignment==position&&a->goal.assigned==!vector);
   assert(ActorMapScriptedPush(a,1,19)&&!ActorMapScriptedPush(a,1,18));
  }else assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==1&&a->initialGoalAssignment==1);
  DENY(ActorMapStartPredecessor(&seal,&lease,a,r,f),seal.queued.selection);
@@ -559,7 +573,8 @@ int main(int argc,char**argv){
  cod1MapTrees.projection[0].queued=(C1MapQueued){0};
  assert(!ActorMapStartPredecessor(&seal,&lease,a,r,f)&&releases==1);
  printf("PASS retained %s, queued 9 -> EXIT9 -> ENTER9 -> next MAIN, %d rejected mutations\n",
-         vector?"spawn combat position":moving?"placed combat node":spawned?"spawn node":"INIT position",negative);
+         initial==2?"spawn combat revised INIT":initial?"spawn combat INIT":vector?"spawn combat position":
+         moving?"placed combat node":spawned?"spawn node":"INIT position",negative);
  return 0;
 }
 """
@@ -604,7 +619,7 @@ def main():
                         "/I" + str(ROOT / "src/game"), *flags, "work.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "work.exe"], cwd=path, check=True)
-        for mode in ("spawn-node", "combat-node", "combat-position"):
+        for mode in ("spawn-node", "combat-node", "combat-position", "combat-initial", "combat-initial-revised"):
             subprocess.run([path / "work.exe", mode], cwd=path, check=True)
 
 if __name__ == "__main__":
