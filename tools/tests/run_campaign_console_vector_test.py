@@ -16,8 +16,8 @@ FIXTURE = r"""
 #include "gsc_session.h"
 #include <stdarg.h>
 #include "gsc_string_cast.inc"
-enum { V_UNDEFINED,V_NUMBER=1,V_VECTOR,V_STRING,V_LOCALIZED_STRING,V_ENTITY,V_LEVEL,TASK_DEAD=7 };
-typedef struct { int kind,integer; float number;char str[128];float vector[3];GscEntityRef entity; } Value;
+enum { V_UNDEFINED,V_NUMBER=1,V_VECTOR,V_STRING,V_LOCALIZED_STRING,V_ENTITY,V_LEVEL,TASK_DEAD=7,V_VEHICLE_NODE };
+typedef struct { int kind,integer; float number;char str[128];float vector[3];GscEntityRef entity;GscVehicleNodeRef vehicle_node; } Value;
 struct GscProgram { int carbine_items_selected,r232_source_float_selected; };
 typedef struct { int status; } Task;
 struct GscRuntime {
@@ -31,6 +31,15 @@ static int rfail(GscRuntime*r,int line,const char*reason,...){
  assert(line==95);r->error[0]=1;return 0;
 }
 static int refresh_state_context(GscRuntime*r,Task*t){return r->executing_task==t;}
+static int nodeQueries;
+static int vehicle_node_value_live(GscRuntime*r,const Value*v,int line,int*alive){
+ assert(!r->entity_prepare_busy&&v->kind==V_VEHICLE_NODE);
+ ++nodeQueries;
+ if(!v->vehicle_node.epoch||v->vehicle_node.index>=GSC_VEHICLE_NODE_CAPACITY)
+    return rfail(r,line,"bad node");
+ *alive=v->vehicle_node.generation==7;
+ return 1;
+}
 static int scalar_get_integer(GscRuntime*r,const Value*v,int line,int32_t*out){
  *out=(int32_t)v->number;return 1;
 }
@@ -108,6 +117,26 @@ static void missing(void){
  assert(!memcmp(copy,a,sizeof(a)));
  assert(GscStringCast(&cast,&result,error,sizeof(error))==-1&&strstr(error,"undefined"));
  a[1].kind=99;assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);
+ r.state_enabled=0;
+}
+static void vehicleNode(void){
+ Value a[2]={{0}},copy[2];
+ a[0].kind=V_STRING;strcpy(a[0].str,"nNode is ");
+ a[1].kind=V_VEHICLE_NODE;a[1].vehicle_node.epoch=42;
+ a[1].vehicle_node.generation=7;a[1].vehicle_node.index=127;
+ memcpy(copy,a,sizeof(a));
+ assert(!issue(GSC_CONSOLE_PRINTLN,a,2)&&sinks==1&&!nodeQueries);
+ r.state_enabled=1;
+ block=1;assert(issue(GSC_CONSOLE_PRINTLN,a,2)&&!sinks&&!nodeQueries);block=0;
+ admitted=0;assert(issue(GSC_CONSOLE_PRINT,a,2)&&!sinks&&!nodeQueries);admitted=1;
+ assert(issue(GSC_CONSOLE_PRINTLN,a,2)&&sinks==3&&nodeQueries==1&&
+        events[1].phase==GSC_CONSOLE_ARGUMENT&&events[1].argument_index==1&&
+        !events[1].entity.epoch&&!strcmp(events[1].text,"vehicle node 127")&&
+        events[2].phase==GSC_CONSOLE_NEWLINE&&!memcmp(copy,a,sizeof(a)));
+ a[1].vehicle_node.generation++;
+ assert(!issue(GSC_CONSOLE_PRINTLN,a,2)&&sinks==1&&nodeQueries==2);
+ a[1].vehicle_node.epoch=0;
+ assert(!issue(GSC_CONSOLE_PRINT,a+1,1)&&!sinks&&nodeQueries==3);
  r.state_enabled=0;
 }
 static void levelReceiver(void){
@@ -230,7 +259,7 @@ int main(void){
  p.carbine_items_selected=0;p.r232_source_float_selected=1;
  { unsigned bits=0x7f800000u;memcpy(&a[1].number,&bits,4); }
  assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);
- missing();levelReceiver();refs();
+ missing();vehicleNode();levelReceiver();refs();
  puts("PASS console vector, float, localized display, ordering, gates, rounding, rejections and newline");
  return 0;
 }

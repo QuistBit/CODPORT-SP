@@ -103,6 +103,16 @@ static int console_statement(GscRuntime *r,int kind,const Value *args,int argc,i
                 return rfail(r,line,"invalid console entity reference");
             event.phase=GSC_CONSOLE_ENTITY;
             event.entity=args[n].entity;
+        } else if(r->console_int32_enabled&&r->state_enabled&&args[n].kind==V_VEHICLE_NODE) {
+            /* A vehicle route node is a class 3 object. Its index is
+             * independent of GAME slots. Resolve it only after both gates. */
+            int alive;
+            if(!vehicle_node_value_live(r,&args[n],line,&alive))return 0;
+            if(!alive)return rfail(r,line,"stale console vehicle node");
+            context=console_context(r);if(context<0)return 0;if(!context)return 1;
+            memcpy(event.text,"vehicle node ",sizeof("vehicle node ")-1);
+            Cod1ModelIntText((int32_t)args[n].vehicle_node.index,event.text+sizeof("vehicle node ")-1);
+            event.length=strlen(event.text);
         } else if(r->console_int32_enabled&&r->state_enabled&&
                   r->program->r232_source_float_selected&&args[n].kind==V_LEVEL) {
             /* A wait helper may print its receiver before subscribing.
