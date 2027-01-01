@@ -56,7 +56,7 @@ static cod1ActorRecord_t cod1Actors[1];
 static struct {struct {int team;}defaults;} cod1Sentients[2];
 static int calls,mode,rifle,valid,fence;
 static uint32_t pathSeed;
-static int factoryRay,droneTest,paneTest;
+static int factoryRay,droneTest,paneTest,detailBrush;
 #define EMITTER (factoryRay?69:72)
 static int G_Cod1TurretFactoryFiring(const GscEntityRef*r,unsigned team){
  return factoryRay==1&&r->slot==69&&r->generation==11&&r->epoch==5&&team==1;
@@ -174,7 +174,8 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   assert(overlap.startsolid&&!overlap.allsolid&&overlap.fraction==1);
   t->entityNum=70;t->fraction=.0587347f;t->startsolid|=overlap.startsolid;
   if(mode>=130){
-   t->entityNum=166;t->contents=CONTENTS_SOLID;t->fraction=.2049754f;
+   t->entityNum=166;t->contents=CONTENTS_SOLID|detailBrush;t->fraction=.2049754f;
+   if(mode==149)t->contents|=0x10;
    t->plane.normal[0]=-1;t->endpos[0]=100.f*t->fraction;
    switch(mode){
    case 131:t->startsolid=(qboolean)2;break;
@@ -993,7 +994,11 @@ int main(void){
  }
  puts("PASS 2 forward vehicle hits with a losing overlap, 46 invalid or stale contacts");
  level.num_entities=167;
- for(mode=130;mode<=148;mode++)for(rifle=0;rifle<=1;rifle++){
+ /* A solid script mover in Powcamp reports SOLID | DETAIL on its
+  * winning face even though the linked entity only publishes SOLID. */
+ for(int detail=0;detail<=1;detail++)
+ for(mode=130;mode<=149;mode++)for(rifle=0;rifle<=1;rifle++){
+  detailBrush=detail?CONTENTS_DETAIL:0;
   C1ALCall c={0};C1ActorBulletContact v={0};
   cod1LocationTraceRequest_t q;trace_t trace={0};int stage=0;
   float start[3]={0},end[3]={100,0,0},dir[3]={1,0,0};
@@ -1017,10 +1022,20 @@ int main(void){
   if(!ok){assert(!segments&&!v.brush.owner.epoch);continue;}
   assert(stage==10&&v.brush.owner.slot==166&&!v.brush.drone&&segments==1&&incident[0]==125);
   assert(trace.entityNum==166&&trace.startsolid&&ActorBulletContactCurrent(&v));
+  assert(trace.contents==(CONTENTS_SOLID|detailBrush));
+  {
+   int damage=96;float segment[3]={0};
+   rayOwner=0;calls=playerSegments=0;
+   assert(G_Cod1PlayerLocationShot(g_entities,start,end,rifle,&damage,segment,&trace)==1);
+   assert(calls==1&&playerSegments==1&&damage==96&&segment[0]==0&&trace.entityNum==166);
+   assert(trace.startsolid&&trace.contents==(CONTENTS_SOLID|detailBrush));
+   rayOwner=72;
+  }
   b->r.currentOrigin[1]++;assert(!ActorBulletContactCurrent(&v));
  }
  level.num_entities=73;
- puts("PASS solid inline brush after muzzle overlap, 36 invalid or stale traces");
+ detailBrush=0;
+ puts("PASS solid and detail inline brush after muzzle overlap, actor and player, 76 invalid traces");
  /* A physical wreck remains after the controller and its definition
   * have left the vehicle bank. It cannot inherit a reused row's damage. */
  for(rifle=0;rifle<=1;rifle++)for(int use=0;use<=1;use++){
