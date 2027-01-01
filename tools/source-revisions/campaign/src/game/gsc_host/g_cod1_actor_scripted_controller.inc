@@ -1031,21 +1031,23 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
  a->mapPath.releasedAux=0;
  return ActorControllerUnrouted(a);
 }
-/* An ordinary stop can reach a later script node before boarding.
- * The linked passenger retains that node across vehicle idle clips.
+/* An ordinary stop can reach a script node or position before boarding.
+ * The linked passenger retains that goal across vehicle idle clips.
  * This is distinct from an INIT goal with no suspended MAIN. */
-static int ActorMapStoppedPassengerNode(const cod1ActorRecord_t*a){
+static int ActorMapStoppedPassengerGoal(const cod1ActorRecord_t*a){
  return a->turretMount.currentStack[0]==4&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
     a->spawnCompletion.operation&&a->spawnCompletion.serial==a->serial&&
     a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
-    a->goal.assigned==1&&a->goal.assignment>1&&!a->positionAssignment&&!a->initialGoalAssignment&&
+    a->goal.assignment>1&&!a->initialGoalAssignment&&
+    ((a->goal.assigned==1&&!a->positionAssignment)||
+     (!a->goal.assigned&&a->positionAssignment==a->goal.assignment))&&
     !a->turretMount.claimedNode40&&!a->mapPath.push.heldNode&&!a->mapPath.push.lower&&
     a->mapPath.push.selection&&a->mapPath.push.registration;
 }
 /* REPLACE 9 keeps a suspended base. The live queue certified the old
  * clip and tree before EXIT. Chain its registration to the next MAIN. */
 static void ActorMapRenewPush(cod1ActorRecord_t*a,int base,uint64_t selection,uint64_t frame,uint64_t registration){
- if(base==2||base==1||ActorMapStoppedPassengerNode(a)||
+ if(base==2||base==1||ActorMapStoppedPassengerGoal(a)||
     (base==4&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
      a->spawnCompletion.operation&&a->initialGoalAssignment==a->goal.assignment)){
   a->mapPath.push.selection=selection;
@@ -1074,12 +1076,15 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
   * the same node, suspended combat base and selection on the live tree. */
  const int placed=a->placedTargetApplied==1&&!a->dynamicTargetApplied&&
      !a->spawnCompletion.operation&&!a->spawnCompletion.serial;
- const int combatNode=base==2&&a->combat.active&&a->goal.assigned==1&&
+ const int combatGoal=base==2&&a->combat.active&&
      (placed||(spawned&&a->dynamicTargetApplied==1&&a->scriptedAux.link==FRESH_LINK_ATTACHED))&&
-     !a->positionAssignment&&!a->initialGoalAssignment&&a->goal.assignment>1&&
+     ((a->goal.assigned==1&&!a->positionAssignment)||
+      (!a->goal.assigned&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
+       a->positionAssignment==a->goal.assignment))&&
+     !a->initialGoalAssignment&&a->goal.assignment>1&&
      ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0);
  if(a->scriptedAux.link==FRESH_LINK_ATTACHED||
-    (a->scriptedAux.link==FRESH_LINK_UNATTACHED&&combatNode)){
+    (a->scriptedAux.link==FRESH_LINK_UNATTACHED&&combatGoal)){
   /* A linked idle may receive its first vector after INIT while a
    * replacement is queued. A live-record write has no INIT serial.
    * Combat may instead have populated the position without a script. */
@@ -1089,9 +1094,9 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
        !a->mapPath.push.selection&&!a->mapPath.push.heldNode&&!a->turretMount.claimedNode40)||
       (base==2&&a->combat.active&&a->goal.assignment==1&&
        !a->initialGoalAssignment&&!a->positionAssignment));
-  const int stoppedNode=ActorMapStoppedPassengerNode(a)&&
+  const int stoppedGoal=ActorMapStoppedPassengerGoal(a)&&
      ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0);
-  if((!combatNode&&!stoppedNode&&!(spawned&&(initialNode||initialPosition)))||
+  if((!combatGoal&&!stoppedGoal&&!(spawned&&(initialNode||initialPosition)))||
      !EntityLinkScripted(a)||a->mapPath.push.lower||
      (a->mapPath.push.selection?
        (!a->mapPath.push.tree||a->scriptedController.selectionSerial<=1||
