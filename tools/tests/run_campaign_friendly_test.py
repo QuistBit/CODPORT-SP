@@ -24,7 +24,10 @@ gentity_t g_entities[MAX_GENTITIES];
 vmCvar_t g_friendlyfireDist,g_friendlyfireUseDist,g_friendlyfireUseTime,g_debugMove;
 static gclient_t client;
 static pmove_t movement,*pm=&movement;
-void QDECL G_Printf(const char*fmt,...){(void)fmt;}
+static int brushFault;
+void QDECL G_Printf(const char*fmt,...){
+ if(brushFault==9&&strstr(fmt,"[CoD1 R90 USE]"))g_entities[6].r.currentAngles[1]++;
+}
 #include "g_cod1_node_visibility.h"
 #include "bg_cod1_path_navigation.h"
 typedef struct {unsigned count;unsigned char*records;C1NTree*tree;C1NVisibility*visibility;} C1DPGraphCandidate;
@@ -205,6 +208,19 @@ void trap_Trace(trace_t*out,const vec3_t start,const vec3_t mins,const vec3_t ma
   if(replaceBody)ally.entity.generation++;
  }else{
   memset(out,0,sizeof(*out));out->entityNum=ENTITYNUM_NONE;out->fraction=1;
+  if(brushFault){
+   gentity_t*t=g_entities+6;
+   assert(mask==(CONTENTS_SOLID|CONTENTS_BODY|CONTENTS_CORPSE));
+   assert(fabsf(end[0]-42)<1e-4f&&fabsf(end[1])<1e-4f);
+   if(brushFault==1){out->entityNum=ENTITYNUM_WORLD;out->fraction=.3f;}
+   if(brushFault==2){out->entityNum=7;out->fraction=.5f;}
+   if(brushFault==3)t->r.currentAngles[1]++;
+   if(brushFault==4)t->r.currentOrigin[1]++;
+   if(brushFault==5)t->r.mins[1]++;
+   if(brushFault==6)t->r.maxs[2]++;
+   if(brushFault==7)t->s.modelindex++;
+   if(brushFault==8)t->r.bmodel=qfalse;
+  }
   if(end[0]==50){
    if(vehicleTrace==1){out->entityNum=ENTITYNUM_WORLD;out->fraction=.3f;}
    if(vehicleTrace==2){out->entityNum=7;out->fraction=.2f;}
@@ -353,6 +369,55 @@ static void position(void){
  traceMode=1;assert(G_Cod1FriendlyFrame(g_entities)&&p->rawGoal.node004c);
  assert(G_Cod1FriendlyFrame(g_entities)&&!p->rawGoal.node004c&&p->rawGoal.node0040);
 }
+static void rotatedBrush(gentity_t*p,gentity_t*brush){
+ gentity_t saved=*brush,posed;
+ trace_t previous=firstUse;
+ int before=brushCalls,oldPickups=pickupCalls,i;
+ firstUse=(trace_t){.entityNum=ENTITYNUM_NONE,.fraction=1};
+ brush->r.bmodel=qtrue;brush->s.modelindex=2;
+ VectorSet(brush->r.mins,16,-12,-28);VectorSet(brush->r.maxs,61,12,19);
+ VectorSet(brush->r.currentAngles,0,90,0);
+ VectorSet(brush->r.currentOrigin,42,-38.5f,64.5f);
+ for(i=0;i<3;i++){
+  brush->r.absmin[i]=brush->r.currentOrigin[i]-70;
+  brush->r.absmax[i]=brush->r.currentOrigin[i]+70;
+ }
+ posed=*brush;
+ /* The broad-phase pivot is outside the cone. The brush center is in front. */
+ assert(G_Cod1UseSelect(p,qtrue)&&client.ps.serverCursorHint==HINT_ACTIVATE);
+ assert(client.ps.serverCursorHintTrace.entityNum==6&&brushCalls==before);
+ Cmd_Activate_f(p);assert(brushCalls==before+1&&pickupCalls==oldPickups);
+ for(brushFault=1;brushFault<=9;brushFault++){
+  *brush=posed;Cmd_Activate_f(p);assert(brushCalls==before+1);
+ }
+ brushFault=0;
+ for(i=0;i<8;i++){
+  *brush=posed;
+  if(i==0)brush->r.currentAngles[1]=NAN;
+  if(i==1)brush->r.currentOrigin[2]=NAN;
+  if(i==2)brush->r.mins[2]=NAN;
+  if(i==3)brush->r.mins[0]=62;
+  if(i==4)brush->r.currentAngles[1]=-90;
+  if(i==5)brush->r.absmax[1]=-5;
+  if(i==6)brush->r.maxs[2]=NAN;
+  if(i==7)brush->s.modelindex=0;
+  Cmd_Activate_f(p);assert(brushCalls==before+1);
+ }
+ *brush=posed;
+ for(i=72;i<=73;i++){
+  brush->r.currentOrigin[0]=i;brush->r.absmin[0]=i-70;brush->r.absmax[0]=i+70;
+  Cmd_Activate_f(p);assert(brushCalls==before+2);
+ }
+ /* Pitch and roll move the local midpoint (38.5,7,-4.5) to (7,4.5,-38.5). */
+ *brush=posed;brush->r.mins[1]=-5;brush->r.maxs[1]=19;
+ VectorSet(brush->r.currentAngles,90,0,90);VectorSet(brush->r.currentOrigin,35,-4.5f,98.5f);
+ for(i=0;i<3;i++){
+  brush->r.absmin[i]=brush->r.currentOrigin[i]-73;
+  brush->r.absmax[i]=brush->r.currentOrigin[i]+73;
+ }
+ brushFault=10;Cmd_Activate_f(p);brushFault=0;assert(brushCalls==before+3);
+ *brush=saved;firstUse=previous;pickupCalls=oldPickups;
+}
 static void activate(void){
  gentity_t*p=g_entities,*t=g_entities+7,*item=g_entities+5,*brush=g_entities+6;
  cod1ActorRecord_t*a=cod1Actors;
@@ -371,6 +436,7 @@ static void activate(void){
  a->nativeData.actor.useable=1;
  item->inuse=qtrue;Cmd_Activate_f(p);assert(pickupCalls==1&&events==base);
  brush->inuse=qtrue;Cmd_Activate_f(p);assert(brushCalls==1&&pickupCalls==1&&events==base);
+ rotatedBrush(p,brush);assert(events==base);
  item->inuse=brush->inuse=qfalse;
  firstUse.entityNum=ENTITYNUM_WORLD;Cmd_Activate_f(p);
  firstUse.entityNum=7;firstUse.fraction=1;Cmd_Activate_f(p);

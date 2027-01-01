@@ -5,6 +5,13 @@
  * the original -144 bonus. Center visibility does not require a crosshair
  * brush hit. Allocation guards and legacy actor/door priority remain local
  * port policies; this does not implement retail hold timing. */
+#include "bg_cod1_entity_link_math.h"
+
+typedef struct {
+    int model;
+    vec3_t origin, angles, mins, maxs;
+} Cod1UseBrushPose;
+
 typedef struct {
     GscEntityRef player;
     GscEntityRef refs[MAX_GENTITIES];
@@ -14,6 +21,7 @@ typedef struct {
     int geometryReady;
     int watchedSlot;
     vec3_t eye, viewangles, watchedMin, watchedMax;
+    Cod1UseBrushPose brush;
 } Cod1UseSelection;
 
 static Cod1UseSelection *cod1UseSelection;
@@ -31,6 +39,43 @@ static int G_Cod1UseFiniteVector(const vec3_t vector) {
     for (i = 0; i < 3; ++i)
         if (!(vector[i] >= -3.402823466e38f && vector[i] <= 3.402823466e38f)) return 0;
     return 1;
+}
+
+/* A rotated inline model is linked with a conservative sphere about its
+ * pivot. The pivot can lie outside an offset USE volume, even behind a
+ * solid door. Aim at the local box midpoint in the linked world frame. */
+static int G_Cod1UseBrushCenter(const gentity_t *target, Cod1UseBrushPose *pose, vec3_t center) {
+    float frame[12];
+    vec3_t local;
+    int i;
+    if (!target->r.bmodel) return 1;
+    if (target->s.modelindex <= 0) return 0;
+    pose->model = target->s.modelindex;
+    VectorCopy(target->r.currentOrigin, pose->origin);
+    VectorCopy(target->r.currentAngles, pose->angles);
+    VectorCopy(target->r.mins, pose->mins);
+    VectorCopy(target->r.maxs, pose->maxs);
+    if (!pose->angles[0] && !pose->angles[1] && !pose->angles[2]) return 1;
+    if (!C1EL_Frame(pose->origin, pose->angles, frame) ||
+        !G_Cod1UseFiniteVector(pose->mins) || !G_Cod1UseFiniteVector(pose->maxs)) return 0;
+    for (i = 0; i < 3; ++i) {
+        if (pose->mins[i] > pose->maxs[i]) return 0;
+        local[i] = 0.5f * pose->mins[i] + 0.5f * pose->maxs[i];
+    }
+    for (i = 0; i < 3; ++i) {
+        center[i] = frame[9+i] + local[0]*frame[i] + local[1]*frame[3+i] + local[2]*frame[6+i];
+        if (!(center[i] >= target->r.absmin[i] && center[i] <= target->r.absmax[i])) return 0;
+    }
+    return 1;
+}
+
+/* A rotation about the same pivot leaves the broad-phase bounds unchanged. */
+static int G_Cod1UseBrushCurrent(const gentity_t *target, const Cod1UseBrushPose *pose) {
+    return !pose->model || (target->r.bmodel && target->s.modelindex == pose->model &&
+        !memcmp(target->r.currentOrigin, pose->origin, sizeof(pose->origin)) &&
+        !memcmp(target->r.currentAngles, pose->angles, sizeof(pose->angles)) &&
+        !memcmp(target->r.mins, pose->mins, sizeof(pose->mins)) &&
+        !memcmp(target->r.maxs, pose->maxs, sizeof(pose->maxs)));
 }
 
 static int G_Cod1UsePlayerCurrent(const Cod1UseSelection *selection, const gentity_t *player) {
@@ -65,7 +110,7 @@ static int G_Cod1UseSelectionStableRun(gentity_t *player) {
     }
     if (cod1UseSelection->watchedSlot >= 0) {
         const gentity_t *target = &g_entities[cod1UseSelection->watchedSlot];
-        if (!target->r.linked) return 0;
+        if (!target->r.linked || !G_Cod1UseBrushCurrent(target, &cod1UseSelection->brush)) return 0;
         for (i = 0; i < 3; ++i)
             if (target->r.absmin[i] != cod1UseSelection->watchedMin[i] ||
                 target->r.absmax[i] != cod1UseSelection->watchedMax[i]) return 0;
@@ -286,6 +331,7 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         vec3_t center, direction, boundsMin, boundsMax, gunBase, gunPoint;
         float distance, cosine, score;
         Cod1MountKey mount = NULL;
+        Cod1UseBrushPose brush;
         if (!selection.refs[i].epoch) continue;
         if (!G_Cod1TriggerUseEligible(target)) {
             /* A placed gun has a native use mask even when it has no
@@ -307,6 +353,7 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
                 goto done;
             }
         }
+        memset(&brush, 0, sizeof(brush));
         VectorCopy(target->r.absmin, boundsMin);
         VectorCopy(target->r.absmax, boundsMax);
         for (axis = 0; axis < 3; ++axis)
@@ -320,6 +367,9 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
             VectorCopy(target->r.currentOrigin, center);
             center[2] = eye[2] < boundsMin[2] ? boundsMin[2] :
                         eye[2] > boundsMax[2] ? boundsMax[2] : eye[2];
+        } else if (!G_Cod1UseBrushCenter(target, &brush, center)) {
+            reason = "refused: malformed USE brush pose";
+            goto done;
         }
         VectorSubtract(center, eye, direction);
         if (!G_Cod1UseFiniteVector(center) || !G_Cod1UseFiniteVector(direction)) {
@@ -341,6 +391,7 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         if (!G_Cod1UseSelectionCurrent(player)) goto done;
         if (!(mount ? mount(&selection.player, &selection.refs[i], 0) :
               G_Cod1TriggerUseEligible(target)) || !G_Cod1UseTraceValid(&targetTrace) ||
+            !G_Cod1UseBrushCurrent(target, &brush) ||
             (mount == G_Cod1VehicleUseKey &&
              (target->r.currentOrigin[0] != center[0] || target->r.currentOrigin[1] != center[1])) ||
             (mount == G_Cod1TurretUseKey &&
@@ -363,6 +414,7 @@ static int G_Cod1UseSelectRun(gentity_t *player, qboolean hint) {
         bestIsItem = 0;
         bestMount = mount;
         G_Cod1UseWatchBounds(&selection, target);
+        selection.brush = brush;
         bestTrace = targetTrace;
         /* A clear center LOS has ENTITYNUM_NONE; retain the selected entity
          * explicitly for the existing hint trace/diagnostic consumer. */
