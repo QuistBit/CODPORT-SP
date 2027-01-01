@@ -56,12 +56,14 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
     !SentientLeaseForEntity(&s->enemy,&v.target)||!v.target.serial||
     v.target.sentientIndex==l->sentientIndex||!ActorLeaseValid(&v.target)||
     (v.target.kind!=COD1_ACTOR_LEASE_ACTOR&&v.target.kind!=COD1_ACTOR_LEASE_PLAYER)||
-    (v.team!=1&&v.target.kind!=COD1_ACTOR_LEASE_ACTOR))return 0;
+    (v.team==2&&v.target.kind!=COD1_ACTOR_LEASE_ACTOR))return 0;
  if(v.team==3){
   /* The former enemy still occupies the observation slot after a
    * script team change. There need not be a sight sample. Preserve
    * the binding for the movement checks and follow the route. */
   if(!ActorLeaseValid(l)||!a->goal.assignment||!a->goalGraphReceipt||
+     v.target.sentientIndex>=COD1_SENTIENT_CAPACITY||
+     (v.target.kind==COD1_ACTOR_LEASE_PLAYER&&v.target.entity.slot)||
      !ActorRefEqual(&s->enemy,&v.target.entity)||
      a->observationTargets[v.target.sentientIndex].serial!=v.target.serial||
      !ActorRefEqual(&a->observationTargets[v.target.sentientIndex].owner,&v.target.entity))return 0;

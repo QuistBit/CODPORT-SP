@@ -539,9 +539,14 @@ static void goalCombat(void){
   if(j==9)change=2;
   assert(!ActorMapGoalCombat(&c,&enter)&&enter==-1&&queries==(j>=8));
  }
- for(int j=0;j<11;j++){
-  C1MapEngagement c=reset(2,1,249650);int enter=-1;C1MapNotice notice;
+ for(int player=0;player<=1;player++)for(int j=0;j<11;j++){
+  C1MapEngagement c=reset(player?1:2,1,249650);int enter=-1;C1MapNotice notice;
   cod1Sentients[0].defaults.team=3;
+  if(player){
+   target.kind=COD1_ACTOR_LEASE_PLAYER;target.entity.slot=0;
+   cod1Sentients[0].enemy=target.entity;
+   c.actor->observationTargets[1].owner=target.entity;
+  }
   c.actor->alive=1;c.actor->goal.assignment=1;c.actor->goalGraphReceipt=9;
   c.actor->defaults.allocation.cell0120=4;c.actor->mapPath.category=1;
   c.actor->mapPath.source=2;c.actor->scriptedController.timer28=500;
@@ -551,7 +556,7 @@ static void goalCombat(void){
   if(j==3)c.actor->goalGraphReceipt=0;
   if(j==4)cod1Sentients[0].enemy.generation++;
   if(j==5)target.sentientIndex=owner.sentientIndex;
-  if(j==6)target.kind=COD1_ACTOR_LEASE_PLAYER;
+  if(j==6)target.kind=player?0:COD1_ACTOR_LEASE_PLAYER;
   if(j==7)alive=0;
   if(j==8)c.actor->combat.active=1;
   if(j==9)c.actor->observationTargets[1].serial++;

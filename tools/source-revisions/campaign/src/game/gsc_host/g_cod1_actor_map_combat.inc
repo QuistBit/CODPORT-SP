@@ -128,12 +128,14 @@ static int ActorMapGoalCombat(C1MapEngagement*c,int*enter){
  /* A script may neutralize a newly spawned actor after the goal
   * selected an enemy. The team write preserves the sentient reference
   * and 6BA60 exits before ranking. Keep the assigned destination and
-  * the actual target allocation, without starting a new fight. */
+  * the actual target allocation, without starting a new fight. The
+  * retained target may be the SP player for a former Axis actor. */
  if(t->defaults.team==3){
   if(!a->alive||!a->goal.assignment||!a->goalGraphReceipt||
      !ActorLeaseValid(c->owner)||t!=cod1Sentients+c->owner->sentientIndex||
      !SentientLeaseForEntity(&t->enemy,&target)||target.sentientIndex==c->owner->sentientIndex||
-     !target.serial||!ActorLeaseValid(&target)||target.kind!=COD1_ACTOR_LEASE_ACTOR||
+     !target.serial||!ActorLeaseValid(&target)||target.sentientIndex>=COD1_SENTIENT_CAPACITY||
+     (target.kind!=COD1_ACTOR_LEASE_ACTOR&&(target.kind!=COD1_ACTOR_LEASE_PLAYER||target.entity.slot))||
      !ActorRefEqual(&target.entity,&t->enemy)||
      a->observationTargets[target.sentientIndex].serial!=target.serial||
      !ActorRefEqual(&a->observationTargets[target.sentientIndex].owner,&target.entity))return 0;
