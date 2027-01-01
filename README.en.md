@@ -36,7 +36,10 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Burnville → Dawnville | With invulnerability enabled, the player destroyed all three flak guns, completed both objectives and entered Dawnville with player and script state carried over |
 | Dawnville | With invulnerability enabled, the player destroyed two tanks and defended the church. Allies destroyed the western tank. The game completed objective six and activated the mortar objective |
 | CarRide → Brecourt | A separate run without invulnerability completed all four objectives. Brecourt started after the victory screen |
-| Brecourt | With invulnerability enabled, the player collected the bunker documents, covered Moody during the rescue, received explosives and blew up three flak guns. The player reached the second floor of the manor after the seventh autosave |
+| Brecourt → Chateau | With invulnerability enabled, the player completed all five objectives, including covering the evacuation, destroying three flak guns and recovering the documents. Chateau started after the victory screen |
+| Chateau | With invulnerability enabled, the player opened the secret passage and destroyed the radios. The game marked the first five objectives complete |
+| POW Camp → uk_6ab | With invulnerability enabled, the player completed all three objectives and entered the British campaign briefing |
+| Pegasus Night | With invulnerability enabled, the squad took the bunker and reached the bridge. The game completed objectives 2 and 3 and activated objective 4 |
 | Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
 | Remaining campaign | Unresolved blockers; not yet fully investigated or playable |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
