@@ -116,14 +116,15 @@ static int ActorMapStageDisarm(c1XAnimTxn_t*tx,c1XAnimTree_t*t,unsigned n,uint64
  }
  return !tx->failed&&tx->count&&t->live<=t->capacity&&t->capacity<=t->count&&t->revision!=UINT64_MAX;
 }
-/* The actual EXIT9 and RESUME4 callbacks are predicted without
- * releasing a record. Publish the release only after the tree edit
- * and the retained VM waiter have both been checked. */
+/* Predict EXIT9 and RESUME of the suspended base without releasing
+ * a record. Keep the base between callbacks, then mark the pair done.
+ * Only the checked tree edit and retained VM waiter can publish it. */
 static int ActorMapSequenceExit(void*context,int phase,int state,int related,int*out){
  int*step=context;
  if(!out||!step)return 0;
- if(!*step&&phase==COD1_ACTOR_STATE_EXIT&&state==9&&related==4)*step=1;
- else if(*step==1&&phase==COD1_ACTOR_STATE_RESUME&&state==4&&related==9)*step=2;
+ if(!*step&&phase==COD1_ACTOR_STATE_EXIT&&state==9&&
+    (related==4||related==2||related==1))*step=related;
+ else if(*step>0&&phase==COD1_ACTOR_STATE_RESUME&&state==*step&&related==9)*step=-1;
  else return 0;
  *out=0;return 1;
 }
@@ -138,13 +139,16 @@ static int ActorMapSequencePop(C1ControllerOperation*o,cod1ActorActualState_t*ac
  C1GARecord*r=cod1GenericActors+i;
  c1XAnimTree_t*t=&cod1ActorXAnim[i].tree;
  c1XAnimTxn_t tx={0};
+ const int base=a->turretMount.currentStack[0];
  int step=0,ok=0;
  if(o->kind!=C1CTRL_UPDATE||!o->map.bank.program||o->map.queued.selection||
     !o->q.step.ended_selection||o->q.step.ended_selection!=m->selectionSerial||
     !m->lastSelectionFrame||m->lastSelectionFrame>=o->q.step.frame_generation||
-    actual->top!=1||actual->stack[0]!=4||actual->stack[1]!=9||
-    queue.top!=1||queue.stack[0]!=4||queue.stack[1]!=9||queue.command_count||
-    !a->alive||a->combat.active||a->mapPath.push.selection||a->mapPath.releasedFrame||
+    actual->top!=1||actual->stack[0]!=base||actual->stack[1]!=9||
+    queue.top!=1||queue.stack[0]!=base||queue.stack[1]!=9||queue.command_count||
+    !a->alive||a->mapPath.releasedFrame||memcmp(&p->lease,&o->lease,sizeof(o->lease))||
+    (base==4?(a->mapPath.push.selection||!ActorMapScriptedBase(&o->lease,a)):
+             !ActorMapScriptedClockOwner(&o->lease,a,p))||
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED||a->scriptedAux.record!=FRESH_AUX_OWNED||
     !a->scriptedAux.revision||a->scriptedAux.revision==UINT64_MAX||
     !o->recordPointerBefore||!p->value.firstUpdate||p->updated!=level.previousTime||
@@ -152,7 +156,7 @@ static int ActorMapSequencePop(C1ControllerOperation*o,cod1ActorActualState_t*ac
     !ActorMapLiveRecord(r,t,p)||r->revision==UINT64_MAX||!ActorControllerCurrent(o))return 0;
  cb.context=&step;cb.invoke=ActorMapSequenceExit;
  if(Cod1ActorScriptedQueuePop(&queue)!=1||!Cod1ActorStateConsume(actual,&queue,o->now,&cb)||
-    step!=2||actual->top||actual->stack[0]!=4||queue.top||queue.stack[0]!=4||queue.command_count||
+    step!=-1||actual->top||actual->stack[0]!=base||queue.top||queue.stack[0]!=base||queue.command_count||
     !C1XAnimStart(&tx,t)||!ActorMapStageDisarm(&tx,t,n,p->mapSlot,p->mapRegistration)||
     !ActorControllerCurrent(o)||!ActorMapLiveRecord(r,t,p)||!C1XAnimApply(&tx))goto done;
  ActorXAnimFrameMirror(r,&tx,0);

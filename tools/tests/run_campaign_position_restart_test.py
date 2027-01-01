@@ -36,7 +36,7 @@ typedef struct {
  struct {int busy,model,active;} motion;
  struct {int present;} dobj;struct {U operation,serial;} spawnCompletion;
  struct {struct {unsigned nativeEntityFlags;float origin[3];} entity;} nativeData;
- struct {int currentTop,currentStack[4],claimedNode40;} turretMount;
+ struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],claimedNode40;} turretMount;
  struct {int active;U receipt;GscEntityRef enemy;} combat;
  struct {unsigned pathWords[246],cell0774;} defaults;
  struct {U frame,goal,source,directInit,directTree;struct {U serial;} contact;
@@ -247,23 +247,34 @@ int main(int argc,char**argv){
  nodes[n].currentWeight=nodes[n].goalWeight=nodes[n].rate=nodes[n].phase=1;
  x->tree.live=x->tree.capacity=x->tree.count=C1GA_COUNT;x->tree.revision=1;
  row->ordinal=n;row->generation=6;row->registrationGeneration=1;row->server=nodes[n];row->flag=notes.flags[n];
- /* A cancelled waiter resumes base 4 with the partially played pose
-  * intact. An invalid release must leave the tree and record untouched. */
+ /* A cancelled waiter resumes its own base with the partially played
+  * pose intact. An invalid release must leave the tree and record untouched. */
  {
   const cod1ActorRecord_t saved=*a;
   const c1XAnimTree_t tree=x->tree;
   const Notify notify=notes;
   const C1GARecord generic=*r;
-  for(int bad=0;bad<=20;++bad){
+  const C1NormalRecord initial=rec;
+  const cod1SentientRecord_t observer=*s;
+  cod1GenericMapOwner.program=1;cod1GenericMapOwner.epoch=lease.entity.epoch;
+  for(int mode=0;mode<3;mode++)for(int bad=0;bad<=(mode?29:22);++bad){
+   const int base=mode==0?4:mode==1?2:1;
    cod1ActorActualState_t state=actual;
    C1ControllerOperation stop={0};
    a->alive=1;m->revision=31;
+   if(mode){
+    a->critical.stack[0]=a->turretMount.currentStack[0]=state.stack[0]=base;
+    a->combat.active=1;a->combat.receipt=a->goalGraphReceipt;
+    s->enemyKnown=1;s->enemy=a->combat.enemy=lease.entity;
+    a->mapPath.push.selection=m->selectionSerial;a->mapPath.push.frame=m->lastSelectionFrame;
+    a->mapPath.push.tree=rec.mapIdentity;rec.mapSelection=++m->selectionSerial;
+   }
    nodes[n].phase=row->server.phase=.375f;
    stage=before=*a;stop.stage=&stage;stop.before=&before;
    stop.kind=C1CTRL_UPDATE;stop.lease=lease;stop.now=level.time;
    stop.recordPointerBefore=&rec;stop.recordBefore=rec;
    stop.map.bank.program=1;stop.treeOwnerIdentity=1;
-   stop.q.step.frame_generation=113;stop.q.step.ended_selection=1;
+   stop.q.step.frame_generation=113;stop.q.step.ended_selection=m->selectionSerial;
    sequenceCalls=sequenceRefusal=0;
    switch(bad){
     case 1:stop.q.step.ended_selection++;break;
@@ -272,20 +283,29 @@ int main(int argc,char**argv){
     case 4:stop.recordBefore.mapIdentity++;break;
     case 5:stop.recordBefore.mapRegistration++;break;
     case 6:stage.scriptedAux.link=FRESH_LINK_ATTACHED;break;
-    case 7:stage.combat.active=1;break;
-    case 8:stage.mapPath.push.selection=1;break;
+    case 7:stage.combat.active^=1;break;
+    case 8:stage.mapPath.push.selection++;break;
     case 9:stage.mapPath.releasedFrame=1;break;
     case 10:stage.scriptedAux.revision=UINT64_MAX;break;
     case 11:row->generation++;break;
     case 12:notes.pending[n]=1;break;
     case 13:sequenceRefusal=1;break;
     case 14:sequenceRefusal=2;break;
-    case 15:state.stack[0]=2;break;
+    case 15:state.stack[0]=base==4?2:4;break;
     case 16:state.top=0;break;
     case 17:stage.critical.command_count=1;break;
     case 18:stage.alive=0;break;
     case 19:stop.kind=C1CTRL_SELECT;break;
     case 20:stage.scriptedController.lastSelectionFrame=113;break;
+    case 21:stage.critical.stack[0]++;break;
+    case 22:stop.lease.serial++;break;
+    case 23:stage.mapPath.push.registration=rec.mapRegistration;break;
+    case 24:stage.mapPath.push.frame++;break;
+    case 25:stage.mapPath.push.tree++;break;
+    case 26:stage.combat.enemy.generation++;break;
+    case 27:stage.combat.receipt++;break;
+    case 28:stage.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;break;
+    case 29:stage.mapPath.push.heldNode=3;break;
    }
    assert(ActorMapSequencePop(&stop,&state)==!bad);
    if(bad){
@@ -293,15 +313,19 @@ int main(int argc,char**argv){
       x->tree.revision==tree.revision&&r->revision==generic.revision&&!m->resumed4);
    }else{
     assert(sequenceCalls==2&&releases==1&&!cod1NormalRecords[0]&&m->resumed4&&m->revision==32);
-    assert(!state.top&&!a->critical.top&&!a->turretMount.currentTop&&a->turretMount.currentStack[0]==4);
+    assert(!state.top&&!a->critical.top&&!a->turretMount.currentTop&&a->turretMount.currentStack[0]==base);
+    assert(a->critical.stack[0]==base&&state.stack[0]==base&&a->combat.active==(mode!=0));
+    if(mode)assert(ActorMapScriptedPush(a,a->mapPath.releasedTree,a->mapPath.releasedSerial));
     assert(a->mapPath.releasedLeaf==n&&a->mapPath.releasedFrame==113&&a->mapPath.releasedSlot==6&&
-      a->mapPath.releasedSerial==1&&a->mapPath.releasedSelection==1&&a->mapPath.releasedTree==1);
+      a->mapPath.releasedSerial==1&&a->mapPath.releasedSelection==rec.mapSelection&&a->mapPath.releasedTree==1);
     assert(ActorMapDisarmedLeaf(r,&x->tree,n,6,1)&&row->server.phase==.375f&&!rec.endFrame);
    }
    *a=saved;x->tree=tree;notes=notify;*r=generic;nodes[n]=row->server;strcpy(names[n],"done");
+   rec=initial;*s=observer;
    cod1NormalRecords[0]=&rec;releases=0;memset(&cod1MapTrees,0,sizeof(cod1MapTrees));
   }
-  puts("PASS cancelled state 9, early EXIT with preserved phase and 20 refused releases");
+  cod1GenericMapOwner.program=cod1GenericMapOwner.epoch=0;
+  puts("PASS cancelled state 9, RESUME 4/2/1 with preserved phase and 80 refused releases");
  }
  assert(!ActorControllerFreshDomain(a)&&ActorMapRestartPosition(&lease,a));
 #define BAD_POS(x) DENY(ActorMapRestartPosition(&lease,a),x)
@@ -916,7 +940,7 @@ def source():
         ("map_previous", "ActorMapPrefixFrame"),
         ("map_queued", "ActorMapDisarmedLeaf ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
         ("map_record", "ActorMapQueuedRebind ActorMapDetachedNode ActorMapQueuedPosition ActorMapLinkedNode"),
-        ("scripted_controller", "ActorMapScriptedStack ActorMapScriptedGoalPath ActorMapCaptureGoalOwner"),
+        ("scripted_controller", "ActorMapScriptedStack ActorMapScriptedClockOwner ActorMapScriptedGoalPath ActorMapCaptureGoalOwner"),
         ("map_previous", "ActorMapPreviousOwner ActorMapStageDisarm ActorMapPreviousCommit"),
         ("scripted_controller", "ActorControllerActualCommit"),
         ("map_previous", "ActorMapSequenceExit ActorMapSequencePop"),
