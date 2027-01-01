@@ -1925,6 +1925,45 @@ static void validateStop(void){
      bad=open;bad.combat.coverRoot=6;assert(!ActorMapChangedCombatTravelGoal(&bad));
      bad=open;bad.turretMount.claimedNode40=1;assert(!ActorMapChangedCombatTravelGoal(&bad));
      bad=open;bad.scriptedController.timer28=210;assert(!ActorMapChangedCombatTravelGoal(&bad));
+     {
+      cod1ActorRecord_t pending=open;
+      const cod1SentientRecord_t saved=cod1Sentients[pending.sentientIndex];
+      cod1Sentients[pending.sentientIndex].rawGoal.node0040=0;
+      assert(Cod1ActorCriticalEnd(&pending.critical,0)==COD1_CRITICAL_LEFT);
+      assert(ActorMapConsumeState(&pending,650,0)&&!pending.turretMount.currentTop);
+      pending.mapPath.replacement=pending.goal.assignment;
+      C1PFSetShort(pending.defaults.pathWords,0x38a,2047);
+      pending.scriptedController.lastCategory258=1;
+      pending.critical.native_cell02a4=1;
+      assert(Cod1ActorCriticalBegin(&pending.critical,0)==COD1_CRITICAL_READ_LABEL);
+      assert(ActorMapPendingCombatPush(&pending)&&ActorMapOrdinaryStack(&pending));
+      assert(!ActorMapRetainedCombatShape(&pending)&&!ActorMapHeldTravelGoal(&pending));
+      assert(!ActorMapSelectedPath(&pending)&&!ActorMapCombatMoving(&pending)&&!ActorMapCombatRoot(&pending));
+#define NO_COMBAT_PUSH(change) do{bad=pending;change;assert(!ActorMapPendingCombatPush(&bad));}while(0)
+      NO_COMBAT_PUSH(bad.mapPath.replacement--);NO_COMBAT_PUSH(bad.goal.changed=0);
+      NO_COMBAT_PUSH(bad.goal.assigned=0;bad.positionAssignment=bad.goal.assignment);
+      NO_COMBAT_PUSH(bad.pathGraphReceipt=bad.goalGraphReceipt);
+      NO_COMBAT_PUSH(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+      NO_COMBAT_PUSH(C1PFSetShort(bad.defaults.pathWords,0x38a,141));
+      NO_COMBAT_PUSH(bad.turretMount.claimedNode40=1);NO_COMBAT_PUSH(bad.combat.coverRoot=6);
+      NO_COMBAT_PUSH(bad.combat.receipt++);NO_COMBAT_PUSH(bad.scriptedController.timer28=210);
+      NO_COMBAT_PUSH(bad.scriptedController.lastSelectionFrame++);NO_COMBAT_PUSH(bad.scriptedController.actorSerial++);
+      NO_COMBAT_PUSH(bad.scriptedController.requestedCategory260=1);NO_COMBAT_PUSH(bad.scriptedController.lastCategory258=7);
+      NO_COMBAT_PUSH(bad.mapPath.timeout=1);NO_COMBAT_PUSH(bad.defaults.cell0774=1);
+      NO_COMBAT_PUSH(bad.mapPath.contact.serial=1);NO_COMBAT_PUSH(bad.pair=1);
+      NO_COMBAT_PUSH(bad.critical.command_count=2);NO_COMBAT_PUSH(bad.critical.commands[0].operation=1);
+      NO_COMBAT_PUSH(bad.critical.commands[0].state=9);NO_COMBAT_PUSH(bad.critical.stack[1]=7);
+#undef NO_COMBAT_PUSH
+      cod1Sentients[pending.sentientIndex].rawGoal.node0040=1;
+      assert(!ActorMapPendingCombatPush(&pending));
+      cod1Sentients[pending.sentientIndex].rawGoal.node0040=0;
+      assert(ActorMapConsumeState(&pending,700,0)&&pending.turretMount.currentTop==1);
+      assert(!ActorMapPendingCombatPush(&pending)&&ActorMapChangedCombatTravelGoal(&pending));
+      ActorMapStageCritical(&pending,pending.mapPath.frame+1);
+      assert(ActorMapHeldTravelGoal(&pending)&&ActorMapOrdinaryStack(&pending));
+      assert(pending.mapPath.goal==open.mapPath.goal&&!pending.pathGraphReceipt&&!ActorMapSelectedPath(&pending));
+      cod1Sentients[pending.sentientIndex]=saved;
+     }
      if(travel==211){
       cod1ActorRecord_t ended=open;
       const int oldTime=level.time;

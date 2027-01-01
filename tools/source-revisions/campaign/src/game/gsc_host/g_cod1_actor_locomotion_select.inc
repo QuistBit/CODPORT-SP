@@ -581,6 +581,24 @@ static int ActorMapTravelPop(const cod1ActorRecord_t*a){
    !a->goal.assigned&&a->goal.changed==1&&a->combat.receipt==a->goalGraphReceipt&&
    ActorMapGoalReplaced(a);
 }
+/* A new node can retire the open combat path before a transition in
+ * the outgoing travel MAIN queues PUSH 8. Only the dispatch stack may
+ * observe this order. The physical overlay still belongs to 4DC40. */
+static int ActorMapPendingCombatPush(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return !a->turretMount.currentTop&&a->turretMount.currentStack[0]==2&&
+    a->critical.stack[0]==2&&a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+    a->critical.command_count==1&&a->critical.commands[0].operation==2&&
+    a->critical.commands[0].state==COD1_CRITICAL_STATE&&
+    !a->turretMount.claimedNode40&&!a->combat.coverRoot&&
+    a->sentientIndex<COD1_SENTIENT_CAPACITY&&!cod1Sentients[a->sentientIndex].rawGoal.node0040&&
+    a->combat.receipt==a->goalGraphReceipt&&ActorMapCombatTravel(a)&&
+    a->goal.assigned==1&&!a->positionAssignment&&a->mapPath.replacement==a->goal.assignment&&
+    a->defaults.allocation.cell0120==4&&a->mapPath.category==1&&
+    m->lastCategory258==1&&!m->requestedCategory260&&
+    !a->mapPath.timeout&&!a->defaults.cell0774&&!ActorMapYieldState(a)&&
+    C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)==2047&&ActorMapChangedTravelOwner(a);
+}
 /* A completed travel selection can receive Leave and Enter before
  * the next Think. The reducer replaces POP + PUSH with REPLACE(8).
  * Only the stack check can accept this pending command. 4DC40 must
@@ -661,7 +679,7 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
   return ActorMapPainStack(a);
  if(!current&&!planned&&!a->critical.command_count)return 1;
  if(!(ActorMapPendingTravelReplace(a)||(a->combat.active?
-       (ActorMapRetainedCombatShape(a)||ActorMapTravelPop(a)):
+       (ActorMapRetainedCombatShape(a)||ActorMapTravelPop(a)||ActorMapPendingCombatPush(a)):
        (ActorMapCriticalRoute(a)||ActorMapPendingPositionPop(a))))||
     (unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
