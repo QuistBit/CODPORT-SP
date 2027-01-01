@@ -12,6 +12,7 @@ CHECK = r"""
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "gsc_fixture.h"
 #include "gsc_actor_hit14.h"
@@ -184,6 +185,9 @@ static int GscCampaignProgramCurrent(uint64_t receipt){return receipt==7;}
 typedef struct {GscSession*session;uint64_t id,epoch,generation;int now;} GscVehicleSessionFrame;
 typedef struct {uint64_t session_id;int busy,has_runtime,state,active_threads;char error[2];int origin_host_ms,last_host_ms,logical_ms;} GscSessionSnapshot;
 enum {NATIVE_BEGIN,NATIVE_TRIGGERS,NATIVE_EXCLUSIVE=12,GSC_FRAME_NATIVE=2};
+/* These calls are inside the VM bucket, outside vehicle aiming. */
+#define gscVehicleAimTrace NULL
+#define GscVehicleAimReadPhase(...) (abort(),0)
 static struct {
  int stage,nativeStage;
  uint64_t sessionId,generation;

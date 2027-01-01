@@ -3,6 +3,10 @@
  * starting at the player's eye. Neither trace applies bullet damage. */
 #include "../bg_cod1_bullet_priority14.h"
 
+/* The vehicle pass precedes the map Actor clock. Lend its live driver
+ * only to the synchronous eye trace, never to the muzzle or a notify. */
+static GscVehicleDriveLease *gscVehicleAimTrace;
+
 static int GscVehicleGunTrace(const trace_t *tr,int pass){
     return isfinite(tr->fraction)&&tr->fraction>=0&&tr->fraction<=1&&
         (unsigned)tr->entityNum<MAX_GENTITIES&&(unsigned)tr->allsolid<2&&
@@ -63,9 +67,14 @@ static int GscVehicleDriverWeapon(GscVehicleDriveLease *drive,GscVehicleNotify n
        !GscVehicleDriveCurrent(drive)||!GscVehicleGunTrace(&tr,muzzle.passEntity[0]))return 0;
     if(tr.fraction!=1)v->aimCorrection=1;
     else{
+        int status;
+        if(gscVehicleAimTrace)return 0;
         C1B14TraceRequest(&ray,(int)r->driver.slot,0,eye,end);
         ray.mask=UINT32_C(0x0280e091);sent=ray;
-        if(trap_Cod1LocationTrace(&sent,&hit)!=COD1_SPATIAL_OK||memcmp(&ray,&sent,sizeof(sent))||
+        gscVehicleAimTrace=drive;
+        status=trap_Cod1LocationTrace(&sent,&hit);
+        gscVehicleAimTrace=NULL;
+        if(status!=COD1_SPATIAL_OK||memcmp(&ray,&sent,sizeof(sent))||
            !GscVehicleDriveCurrent(drive)||hit.version!=COD1_LOCATION_TRACE_VERSION||
            hit.bytes!=sizeof(hit)||!GscVehicleGunTrace(&hit.trace,ray.owner))return 0;
         if(hit.trace.fraction<1)memcpy(v->values190,hit.trace.endpos,12);

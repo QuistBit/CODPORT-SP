@@ -11,11 +11,13 @@ HOST = r"""
 #include "g_cod1_damage_source.h"
 #include "g_cod1_world_shot.h"
 #include "cod1_native_start_origin.h"
+#include "g_cod1_actor_read_phase.h"
 
 static GscSession *gscTestSession;
 static uint64_t gscTestId;
 static int gscVehicleFramesSelected=1,gscTestBusy,gscTestStopRequested,gscTestCompleted;
 static int launches,flashes,shortRays,longRays;
+static void checkAimTrace(int active);
 static int GscTestModuleReadCurrent(void){return gscTestBusy;}
 static int GscMapTriggerSelected(void){return 1;}
 static int G_Cod1DamageTableCurrent(uint64_t e){return e==51;}
@@ -28,6 +30,7 @@ int G_Cod1DamageSourceCurrent(const cod1DamageSource_t*s){
  return s->kind==COD1_DAMAGE_SOURCE_ENTITY&&GscVehicleRef(&s->entity,&car)&&G_Cod1EntitySameAllocation(&s->entity);
 }
 int trap_Cod1SpatialPointTrace(const cod1SpatialTraceQuery_t*q,trace_t*r){
+ checkAimTrace(0);
  assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
  assert(q->passEntity[0]==CAR&&q->passEntity[1]==ENTITYNUM_NONE&&q->contentsMask==0x810211);
  assert(fabs(q->start[1]-16)<.001f&&fabs(q->end[1]-140)<.001f&&q->start[2]==40&&q->end[2]==40);
@@ -35,6 +38,7 @@ int trap_Cod1SpatialPointTrace(const cod1SpatialTraceQuery_t*q,trace_t*r){
  return COD1_SPATIAL_OK;
 }
 int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*r){
+ checkAimTrace(1);
  assert(q->version==COD1_LOCATION_TRACE_VERSION&&q->bytes==sizeof(*q));
  assert(q->mask==0x280e091&&!q->owner&&q->suppressedEntity==ENTITYNUM_NONE);
  assert(shortRays==longRays+1&&q->end[0]<-7000&&q->end[1]>7000);
@@ -46,6 +50,49 @@ int trap_Cod1SpatialPointSight(const cod1SpatialTraceQuery_t*q,int previous,int*
 @TAG_POINT@
 @GUN@
 @NOTIFY@
+static uint64_t gscTestMapEpoch=51;
+static void *gscMapTriggerBucket,*gscMapClockBucket;
+enum {GSC_FRAME_NATIVE=1,GSC_FRAME_ACTORS=3,NATIVE_BEGIN=0,NATIVE_EXCLUSIVE=10};
+static struct {
+ int stage,nativeStage;
+ uint64_t sessionId,generation;
+ struct {struct {int stage;}q;} mapClock;
+} gscFrameCursor;
+@AIM_PHASE@
+static void checkAimTrace(int active){
+ cod1ActorReadPhase_t out={0},original;
+ GscVehicleDriveLease*d=gscVehicleAimTrace;
+ assert(!!d==active);
+ if(!active){assert(!GscVehicleAimReadPhase(&out));return;}
+ GscVehicleSessionFrame*c=d->frame->context;
+ assert(!GscVehicleAimReadPhase(NULL)&&GscVehicleAimReadPhase(&out));
+ assert(out.instance==gscTestSession&&out.session==gscTestId&&out.epoch==51&&
+        out.now==level.time&&out.previousTime==level.time-50&&out.gameFrame==level.framenum&&
+        out.generation==c->generation&&out.origin==level.time-out.logical&&
+        out.nativeStage>NATIVE_EXCLUSIVE+GSC_FRAME_ACTORS);
+ original=out;
+ #define REFUSE(expr,restore) do{expr;assert(!GscVehicleAimReadPhase(&out));restore;assert(!memcmp(&out,&original,sizeof(out)));}while(0)
+ REFUSE(++c->generation,--c->generation);
+ REFUSE(++c->id,--c->id);
+ REFUSE(++c->epoch,--c->epoch);
+ REFUSE(++gscFrameCursor.sessionId,--gscFrameCursor.sessionId);
+ REFUSE(++gscFrameCursor.stage,--gscFrameCursor.stage);
+ REFUSE(++gscFrameCursor.nativeStage,--gscFrameCursor.nativeStage);
+ REFUSE(++gscFrameCursor.generation,--gscFrameCursor.generation);
+ REFUSE(++gscFrameCursor.mapClock.q.stage,--gscFrameCursor.mapClock.q.stage);
+ REFUSE(gscMapClockBucket=c,gscMapClockBucket=NULL);
+ REFUSE(gscMapTriggerBucket=c,gscMapTriggerBucket=NULL);
+ REFUSE(++gscTestStopRequested,--gscTestStopRequested);
+ REFUSE(++gscTestCompleted,--gscTestCompleted);
+ REFUSE(++gscVehicleCancelled,--gscVehicleCancelled);
+ REFUSE(++gscVehicles->driverBinding,--gscVehicles->driverBinding);
+ REFUSE(++cod1PlayerBinding[0],--cod1PlayerBinding[0]);
+ REFUSE(++cod1PlayerLife->receipt.completion,--cod1PlayerLife->receipt.completion);
+ REFUSE(++g_clients[0].pers.cmd.serverTime,--g_clients[0].pers.cmd.serverTime);
+ REFUSE(seatScript=0,seatScript=1);
+ #undef REFUSE
+ assert(GscVehicleAimReadPhase(&out)&&!memcmp(&out,&original,sizeof(out)));
+}
 #include "gsc_host/g_cod1_vehicle_fire.inc"
 
 int G_Cod1WorldShotFire(const cod1WorldShot_t*s,char*b,size_t n){abort();return 0;}
@@ -72,8 +119,10 @@ static int shoot(uint64_t generation){
  clock.session=gscTestSession;clock.id=gscTestId;clock.epoch=51;clock.now=level.time;clock.generation=generation;
  l.row=gscVehicles;l.expected=*gscVehicles;l.time=level.time;l.health=400;l.current=GscVehicleSessionCurrent;
  l.input=&request;l.q=request;l.context=&clock;l.epoch=51;drive.frame=&l;
+ gscFrameCursor.stage=GSC_FRAME_NATIVE;gscFrameCursor.sessionId=gscTestId;
  gscVehicleBusy=1;
  ok=GscVehicleDriverWeapon(&drive,GscVehicleSessionNote,&clock)&&GscVehicleAimFrame(&drive,GscVehicleSessionNote,&clock);
+ checkAimTrace(0);
  gscVehicleBusy=0;
  return ok;
 }
@@ -119,7 +168,7 @@ END = r"""
  if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
  MUST(gsc_session_start(s,id,level.time,error,sizeof(error)));
  for(int i=1;i<=10;i++){
-  level.time+=50;level.framenum++;
+  level.previousTime=level.time;level.time+=50;level.framenum++;
   MUST(gsc_session_r237_frame_begin(s,id,level.time,&generation,error,sizeof(error)));
   if(i>=3&&i<=7){
    g_clients[0].pers.cmd.buttons=BUTTON_ATTACK;
@@ -181,12 +230,14 @@ def source():
     gun = gun.replace('"g_cod1_vehicle_driver_weapon.inc"', '"gsc_host/g_cod1_vehicle_driver_weapon.inc"')
     notes = span(read("native_thread_frame"), "typedef struct {GscSession*session;uint64_t id,epoch,generation;int now;}",
                  '#include "g_cod1_map_clock_driver.inc"')
+    aim = span(read("native_thread_frame"), "static int GscVehicleAimReadPhase(",
+               "int G_Cod1GscActorReadPhase(")
     dispatch = (ROOT / "src/game/gsc_host/g_cod1_damage_command.inc").read_text(encoding="utf-8")
     a = dispatch.rindex("typedef struct {", 0, dispatch.index("} C1ShotCommand;"))
     return "\n".join((
         common,
         HOST.replace("@TAG_POINT@", span(frames, "static int GscVehicleTagPoint(", "/* 3F590"))
-            .replace("@GUN@", gun).replace("@NOTIFY@", notes)
+            .replace("@GUN@", gun).replace("@NOTIFY@", notes).replace("@AIM_PHASE@", aim)
             .replace("@DISPATCH@", dispatch[a:dispatch.index("static int GscTestSelectScriptDamage(", a)]),
         span(original, "static void trial(int stack){", ' MUST(gsc_session_load(s,"maps/trip.gsc"'),
         END,

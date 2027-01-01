@@ -258,10 +258,39 @@ int G_Cod1GscReservePhase(uint64_t runtime,uint64_t generation,cod1ActorReadPhas
     *out=p;
     return 1;
 }
+/* Unlike a VM invocation, the linked driver's locational trace runs
+ * between the trigger bucket and the first map STEP. Its Session must
+ * be idle in this open frame. This is a read of the last closed tree
+ * and cannot authorize a trigger, animation command or clock step. */
+static int GscVehicleAimReadPhase(cod1ActorReadPhase_t*out){
+ GscVehicleDriveLease*d=gscVehicleAimTrace;
+ GscVehicleMethodLease*l;
+ GscVehicleSessionFrame*c;
+ GscSessionTiming s;
+ cod1ActorReadPhase_t p={0};
+ if(!out||!d||!(l=d->frame)||l->current!=GscVehicleSessionCurrent||
+    !(c=l->context)||!c->generation||!c->epoch||c->epoch!=gscTestMapEpoch||
+    c->epoch!=gscVehicleBankEpoch||l->epoch!=c->epoch||l->time!=c->now||
+    !l->expected.driver.epoch||l->expected.mode!=2||l->expected.driverBlocked||
+    !l->expected.weaponItem||l->expected.firstThink||!l->expected.record.targetActive||
+    d->sample.health<=0||gscMapTriggerBucket||gscMapClockBucket||
+    gscFrameCursor.stage!=GSC_FRAME_NATIVE||gscFrameCursor.sessionId!=c->id||
+    gscFrameCursor.nativeStage!=NATIVE_BEGIN||gscFrameCursor.mapClock.q.stage||
+    gscFrameCursor.generation||!G_Cod1ScriptFrameEntered()||
+    !GscVehicleDriveCurrent(d)||!gsc_session_timing(c->session,&s)||
+    s.busy||s.session_id!=c->id||s.last_host_ms!=level.time)return 0;
+ p.instance=c->session;p.epoch=c->epoch;p.session=c->id;p.generation=c->generation;
+ p.origin=s.origin_host_ms;p.now=c->now;p.previousTime=level.previousTime;
+ p.gameFrame=level.framenum;p.logical=s.logical_ms;
+ p.nativeStage=NATIVE_EXCLUSIVE+GSC_FRAME_ACTORS+1;
+ *out=p;
+ return 1;
+}
 int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
  GscSessionTiming s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;
  uint64_t generation=gscFrameCursor.generation;
  int stage=gscFrameCursor.nativeStage;
+ if(gscVehicleAimTrace)return GscVehicleAimReadPhase(out);
  /* The map runs stage 1 before the Actor cursor is initialized. Its
   * current VM may sample the preceding completed pose without advancing
   * it. Keep the reservation cursor and the active clock untouched. */
