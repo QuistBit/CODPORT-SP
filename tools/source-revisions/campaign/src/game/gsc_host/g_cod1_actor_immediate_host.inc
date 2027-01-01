@@ -15,7 +15,7 @@ static int ActorImmediatePrivate(const void*p,size_t n){return ActorOrientationP
 static void ActorImmediateReset(void){ActorOrientationReset();ActorAnimationMotionReset();if(cod1ActorImmediateOperation.busy)cod1ActorImmediateOperation.cancelled=1;if(cod1ActorImmediateOperation.serial!=UINT64_MAX)cod1ActorImmediateOperation.serial++;memset(cod1ActorImmediate,0,sizeof(cod1ActorImmediate));}
 typedef struct {GscActorAnimationRequest q;cod1ActorLease_t lease;uint64_t serial,epoch;cod1ActorRecord_t actor;gentity_t body;C1AIRecord previous;C1GARecord aimTree;C1ActorMapCommand*map;const GscActorAnimationRequest*source;int(*current)(void*);void*ctx;} C1AICall;
 /* A late script thread can restore default facing while SET 6 is
- * queued. Its original map request and the still selected Actor clock
+ * queued or store an angle during death. Its request and Actor clock
  * must both survive each fence. No other immediate action inherits it. */
 static int ActorImmediateLease(const GscActorAnimationRequest*q,C1ActorMapCommand*map,
  int(*current)(void*),void*ctx,cod1ActorLease_t*l){
@@ -23,7 +23,8 @@ static int ActorImmediateLease(const GscActorAnimationRequest*q,C1ActorMapComman
   * peer. Recheck that exact borrow at entry and around every callback. */
  if(ActorGoalLease(&q->entity,l))return !map||ActorMapCommandCurrent(map,q,l,current,ctx);
  return map&&map->q==q&&q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
-  ActorClockLease(&q->entity,l)&&ActorMapPendingCommand(cod1Actors+l->actorIndex,q)&&
+  ActorClockLease(&q->entity,l)&&
+  (ActorMapPendingCommand(cod1Actors+l->actorIndex,q)||ActorMapDeathFacing(cod1Actors+l->actorIndex,q))&&
   ActorMapCommandCurrent(map,q,l,current,ctx);
 }
 static int ActorImmediateScope(C1AICall*c){cod1ActorLease_t after;
@@ -189,6 +190,9 @@ static int ActorImmediateInvokeCore(void*unused,const GscActorAnimationRequest*i
    if(!strcmp(q.notify,"face enemy"))staged[0]=3;
    else if(!strcmp(q.notify,"face motion"))staged[0]=2; /* 68E97 */
   }
+  /* The selected death MAIN owns its heading. Keep the written angle
+   * for this receiver without re-enabling a locomotion override. */
+  if(c->actor.scriptedController.currentSource==GSC_MAP_DEATH)staged[0]=0;
   ActorStoreFacing(&lease,&q,staged);
  }
  /* Fresh ExitProne is an actual native early return, with every byte retained.
