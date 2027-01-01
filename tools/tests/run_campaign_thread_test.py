@@ -241,7 +241,7 @@ int main(void){
  }
  /* The arrival callback can queue custom movement on a direct INIT
   * route. Preserve both the live tree and the retired path index. */
- for(int gait=2;gait<=3;gait++)for(int lower=0;lower<=1;lower++){
+ for(int combat=0;combat<=1;combat++)for(int gait=2;gait<=3;gait++)for(int lower=0;lower<=1;lower++){
   cod1ActorRecord_t x=a,invalid;
   cod1ActorScriptedController_t*c=&x.scriptedController;
   cod1ActorActualState_t actual;
@@ -262,6 +262,13 @@ int main(void){
   x.pathGraphReceipt=x.goalGraphReceipt=280;
   x.goal.assigned=x.rawGoalCell078f=1;x.initialGoalAssignment=x.goal.assignment;
   c->currentSource=gait;c->lastSelectionFrame=31;c->nativeClass268=0;
+  c->timer28=combat?215:500;
+  if(combat){
+   x.turretMount.currentStack[0]=x.critical.stack[0]=2;
+   x.combat.active=1;x.combat.receipt=x.goalGraphReceipt;
+   x.combat.enemy=(GscEntityRef){x.owner.epoch,4,1};
+   x.defaults.allocation.cell0120=4;
+  }
   C1PFSetShort(path,0x380,4);C1PFSetShort(path,0x382,4);C1PFSetShort(path,0x386,lower);
   C1PFSetFloat(path,2*28,2);C1PFSetFloat(path,2*28+16,1);C1PFSetFloat(path,2*28+20,6);
   C1PFSetFloat(path,0x3c4,1);C1PFSetFloat(path,0x3b0,3);
@@ -277,7 +284,14 @@ int main(void){
   BAD_ARRIVE(invalid.mapPath.releasedAux++);BAD_ARRIVE(invalid.mapPath.releasedQueueFrame++);
   BAD_ARRIVE(invalid.mapPath.timeout++);BAD_ARRIVE(invalid.mapPath.singleWait++);
   BAD_ARRIVE(invalid.mapPath.contact.serial++);BAD_ARRIVE(invalid.mapPath.replacement++);
-  BAD_ARRIVE(invalid.turretMount.claimedNode40++);BAD_ARRIVE(invalid.combat.active=1);
+  BAD_ARRIVE(invalid.turretMount.claimedNode40++);BAD_ARRIVE(invalid.combat.active=!combat);
+  if(combat){
+   BAD_ARRIVE(invalid.combat.receipt++);BAD_ARRIVE(invalid.combat.coverRoot=1);
+   BAD_ARRIVE(invalid.combat.enemy.epoch++);BAD_ARRIVE(invalid.combat.enemy.generation=0);
+   BAD_ARRIVE(invalid.combat.enemy.slot=invalid.owner.slot);
+   BAD_ARRIVE(invalid.scriptedController.timer28=500);BAD_ARRIVE(invalid.scriptedController.timer28=211);
+   BAD_ARRIVE(invalid.defaults.allocation.cell0120=2);
+  }
   BAD_ARRIVE(invalid.scriptedAux.link=FRESH_LINK_ATTACHED);
   BAD_ARRIVE(invalid.scriptedController.lastSelectionFrame--);
   BAD_ARRIVE(invalid.critical.commands[0].state=9);
@@ -302,9 +316,13 @@ int main(void){
   c->currentSource=GSC_MAP_CUSTOM;c->nativeClass268=1;c->lastSelectionFrame=32;
   c->selectionSerial++;c->force250=0;
   assert(ActorCustomCurrent(&x)&&!ActorCustomLinked(&x));
+  if(combat){
+   assert(!ActorCustomGroundFacing(&x));x.defaults.allocation.cell0120=4;
+   assert(ActorCustomGroundFacing(&x));x.defaults.allocation.cell0120=2;
+  }
   for(unsigned mode=0;mode<5;mode++){
    x.defaults.allocation.cell0134=mode;
-   assert(ActorCustomGroundFacing(&x)==(mode==1));
+   assert(ActorCustomGroundFacing(&x)==(!combat&&mode==1));
   }
   x.defaults.allocation.cell0134=1;
 #define BAD_FACE(edit) do{invalid=x;edit;assert(!ActorCustomGroundFacing(&invalid));}while(0)
@@ -315,9 +333,10 @@ int main(void){
   BAD_FACE(invalid.critical.stack[1]=9);BAD_FACE(invalid.mapPath.releasedSerial=1);
 #undef BAD_FACE
   x.pathGraphReceipt=280;assert(!ActorCustomCurrent(&x)&&!ActorCustomGroundFacing(&x));x.pathGraphReceipt=0;
-  assert(ActorCustomPop(&x,1650)&&resumes==count+1);resumes=count;
+  if(combat)x.defaults.allocation.cell0120=4;
+  assert(ActorCustomPop(&x,1650)&&resumes==count+!combat);resumes=count;
   assert(!x.mapPath.push.selection&&!x.mapPath.push.lower&&!x.mapPath.push.tree);
-  assert(!ActorCustomGroundFacing(&x));
+  if(!combat)assert(!ActorCustomGroundFacing(&x));
   assert(!x.customReturn.gunTree&&x.customReturn.arrivalTree==op.treeOwnerIdentity);
   assert(x.customReturn.arrivalGoal==x.goal.assignment&&ActorCustomReturned(&x,32));
   q->locomotion_source=1;
@@ -330,11 +349,22 @@ int main(void){
   BAD_RETURN(invalid.mapPath.releasedSerial++);BAD_RETURN(invalid.mapPath.push.selection++);
   BAD_RETURN(invalid.scriptedAux.revision++);BAD_RETURN(invalid.mapPath.frame++);
   BAD_RETURN(invalid.goal.assignment++);BAD_RETURN(invalid.scriptedController.initTask++);
+  if(combat){
+   BAD_RETURN(invalid.combat.active=0);BAD_RETURN(invalid.combat.receipt++);
+   BAD_RETURN(invalid.combat.enemy.epoch++);BAD_RETURN(invalid.combat.enemy.generation=0);
+   BAD_RETURN(invalid.combat.coverRoot++);BAD_RETURN(invalid.turretMount.claimedNode40++);
+  }
 #undef BAD_RETURN
   ++op.treeOwnerIdentity;assert(!ActorCustomResumeSelection(&op,&x));--op.treeOwnerIdentity;
   x.mapPath.source=c->currentSource=1;x.mapPath.kind=c->nativeClass268=0;
   c->selectionSerial++;c->resumed4=0;
   assert(ActorCustomResumeOwner(&x)&&!ActorCustomLinked(&x));
+  if(combat){
+   assert(!ActorCustomArrivalMotion(&x));
+   ++c->lastSelectionFrame;++x.mapPath.frame;assert(!ActorCustomResumeOwner(&x));
+   cod1EntityLinks[1].parent=parent;
+   continue;
+  }
   /* The outgoing custom MAIN leaves +264 at mode 3. Selection reads
    * it before clearing it. The next ordinary visit uses category 1. */
   x.mapPath.source=c->currentSource=gait;
@@ -365,7 +395,7 @@ int main(void){
   assert(!ActorCustomResumeOwner(&x));
   cod1EntityLinks[1].parent=parent;
  }
- puts("PASS initial walk/run arrival PUSH10 path retirement, fixed angle, tree identity, POP10 mode 3 and stale markers");
+ puts("PASS ordinary and combat walk/run arrival PUSH10 path retirement, fixed angle, tree identity, POP10 mode 3 and stale markers");
  /* StopUseTurret followed by animcustom in the same VM wave. There
   * has never been a scripted clip. The actual base stays 3 to POP. */
  {

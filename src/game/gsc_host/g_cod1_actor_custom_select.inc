@@ -138,7 +138,16 @@ static int ActorCustomBase(const cod1ActorRecord_t*a){
  * path only in ENTER10, on the private state being selected. */
 static int ActorCustomArrival(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- return a->turretMount.currentStack[0]==4&&a->rawGoalCell078f==1&&
+ /* Acquiring an enemy on the initial route changes the base to 2.
+  * The same node, path and INIT tree must still own the arrival.
+  * The controller compares this opponent with the live Sentient. */
+ if(a->turretMount.currentStack[0]==2){
+  if(a->combat.active!=1||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
+     a->turretMount.claimedNode40||a->combat.coverRoot||!a->combat.enemy.epoch||
+     a->combat.enemy.epoch!=a->owner.epoch||!a->combat.enemy.generation||
+     a->combat.enemy.slot==a->owner.slot)return 0;
+ }else if(a->turretMount.currentStack[0]!=4)return 0;
+ return a->rawGoalCell078f==1&&
    a->goal.assigned==1&&a->goal.assignment&&a->initialGoalAssignment==a->goal.assignment&&
    !a->positionAssignment&&!a->mapPath.replacement&&!a->mapPath.singleWait&&
    !a->mapPath.timeout&&m->initTask&&a->mapPath.directInit==m->initTask&&
@@ -184,7 +193,7 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
     a->mapPath.goal!=a->goal.assignment||a->mapPath.frame<a->mapPath.push.frame||
     a->critical.stack[0]!=base||
     (base==1?(a->combat.active!=1||a->combat.receipt!=a->goalGraphReceipt):
-      (base!=4||a->combat.active||a->combat.receipt||a->combat.enemy.epoch)))return 0;
+      base==2?!arrival:(base!=4||a->combat.active||a->combat.receipt||a->combat.enemy.epoch)))return 0;
  if(m->currentSource==GSC_MAP_CUSTOM){
   if(m->selectionSerial<=a->mapPath.push.selection||m->lastSelectionFrame<a->mapPath.push.frame)return 0;
  }else{
@@ -378,7 +387,8 @@ static int ActorCustomReturned(const cod1ActorRecord_t*a,uint64_t frame){
     (a->customReturn.gunTree?ActorCustomGunnerBase(a):
      a->scriptedAux.link==FRESH_LINK_ATTACHED?ActorCustomBase(a):
     (!a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->goalGraphReceipt&&
-     (cover?(a->combat.active==1&&a->combat.receipt==a->goalGraphReceipt):
+     ((cover||(a->customReturn.arrivalTree&&a->turretMount.currentStack[0]==2))?
+       (a->combat.active==1&&a->combat.receipt==a->goalGraphReceipt):
       (a->turretMount.currentStack[0]==4&&!a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch))))&&
    a->mapPath.goal&&a->mapPath.goal==a->goal.assignment;
 }
@@ -418,7 +428,8 @@ static int ActorCustomDomain(const C1ControllerOperation*o,const cod1ActorRecord
   return !n&&!o->map.exited9&&a->mapPath.push.tree==o->treeOwnerIdentity&&r->notify&&
      r->notify->ownerIdentity==o->treeOwnerIdentity&&r->notify->serial>=a->mapPath.push.registration&&
      (!entering||r->notify->serial==a->mapPath.push.registration)&&
-     (ActorCustomCoverPush(a)?ActorMapScriptedBase(l,a):(!s->rawGoal.node0040&&!s->claimGraph));
+     ((ActorCustomCoverPush(a)||a->turretMount.currentStack[0]==2)?
+       ActorMapScriptedBase(l,a):(!s->rawGoal.node0040&&!s->claimGraph));
  }
  if(a->turretMount.currentStack[1]==9)
   return !o->map.exited9&&m->currentSource==4&&!m->force250&&
@@ -462,7 +473,7 @@ static int ActorCustomGroundTransition(void*ctx,int phase,int state,int related,
  *out=0;
  if(phase==COD1_ACTOR_STATE_SUSPEND)return state==a->turretMount.currentStack[0]&&related==10;
  if(phase!=COD1_ACTOR_STATE_ENTER||state!=10||related!=a->turretMount.currentStack[1])return 0;
- if(a->turretMount.currentStack[0]==4&&a->mapPath.directInit){
+ if((a->turretMount.currentStack[0]==4||a->turretMount.currentStack[0]==2)&&a->mapPath.directInit){
   if(!ActorCustomArrivalPath(a)||
      !ActorMapClearPath(a,g_entities[a->owner.slot].r.currentOrigin))return 0;
   memset(&a->customReturn,0,sizeof(a->customReturn));
@@ -481,7 +492,7 @@ static int ActorCustomGroundFacing(const cod1ActorRecord_t*a){
     (base==1||((base==3||base==4)&&(mode==1||mode==3))||
      /* On direct arrival ENTER10 retires the path but keeps its mode 2.
       * Only a selected custom MAIN with a fixed script angle bypasses it. */
-     (base==2&&mode==1&&ActorCustomArrival(a)&&ActorCustomCurrent(a)));
+     (base==2&&mode==1&&a->turretMount.currentStack[0]==4&&ActorCustomArrival(a)&&ActorCustomCurrent(a)));
 }
 static int ActorCustomTransition(void*ctx,int phase,int state,int related,int*out){
  C1ControllerOperation*o=ctx;

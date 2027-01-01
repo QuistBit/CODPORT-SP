@@ -115,7 +115,8 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
    if(!ActorCustomArrival(a)||!a->pathGraphReceipt||a->pathGraphReceipt!=a->goalGraphReceipt||
       a->mapPath.push.frame||a->mapPath.push.tree||a->mapPath.push.registration||
       a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
-      a->mapPath.category!=1||a->mapPath.kind||m->timer28!=500||
+      a->mapPath.category!=1||a->mapPath.kind||
+       m->timer28!=(a->turretMount.currentStack[0]==2?215:500)||
       (m->currentSource!=2&&m->currentSource!=3)||
       (a->defaults.pathWords[(0x6f8-0x374)/4]>>16)>32)goto done;
   }else if(!ActorControllerUnrouted(a)||a->pathGraphReceipt||a->goal.assigned||

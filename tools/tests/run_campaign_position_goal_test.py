@@ -502,6 +502,31 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   C1PFSetFloat(path,0x3c4,1);C1PFSetFloat(path,0x3b0,3);
   assert(C1PFData(path,g_entities[l->entity.slot].r.currentOrigin));
  }
+ /* A live enemy may be acquired during the initial run. On arrival
+  * PUSH 10 borrows that same moving MAIN without a preceding state 9. */
+ if(base==2&&direct&&pathMove){
+  const cod1ActorRecord_t moving=a;
+  a.rawGoalCell078f=1;a.goal.changed=1;
+  a.scriptedAux.prefix=FRESH_PREFIX_UNUSED;a.scriptedAux.admitted=0;
+  a.critical.stack[1]=a.critical.commands[0].state=10;
+  a.custom244.program=op.map.bank.program;a.custom244.runtime=m->runtime;
+  memcpy(a.customLabel248,"<custom>",sizeof(a.customLabel248));
+#define COMBAT_CUSTOM() ActorMapRouteScriptOwner(l,&a,NULL,f.frame,op.treeOwnerIdentity,op.map.bank.program,0)
+  assert(ActorCustomGroundPush(&a)&&COMBAT_CUSTOM());
+#define REFUSE_ARRIVAL(field) do{++(field);assert(!COMBAT_CUSTOM());--(field);}while(0)
+  REFUSE_ARRIVAL(a.combat.receipt);REFUSE_ARRIVAL(a.combat.enemy.generation);
+  REFUSE_ARRIVAL(a.combat.coverRoot);REFUSE_ARRIVAL(s->enemy.slot);
+  REFUSE_ARRIVAL(a.rawGoalCell078f);REFUSE_ARRIVAL(a.positionAssignment);
+  REFUSE_ARRIVAL(a.initialGoalAssignment);REFUSE_ARRIVAL(a.pathGraphReceipt);
+  REFUSE_ARRIVAL(a.mapPath.directTree);REFUSE_ARRIVAL(a.mapPath.directInit);
+  REFUSE_ARRIVAL(a.critical.commands[0].state);REFUSE_ARRIVAL(a.critical.commands[0].operation);
+  REFUSE_ARRIVAL(a.scriptedAux.link);REFUSE_ARRIVAL(a.mapPath.contact.serial);
+  REFUSE_ARRIVAL(a.defaults.allocation.cell0120);REFUSE_ARRIVAL(a.turretMount.claimedNode40);
+  REFUSE_ARRIVAL(m->timer28);REFUSE_ARRIVAL(a.custom244.runtime);REFUSE_ARRIVAL(f.frame);
+  assert(COMBAT_CUSTOM());a=moving;
+#undef REFUSE_ARRIVAL
+#undef COMBAT_CUSTOM
+ }
  if(base==1){
   const int replace=source==3;
   s->rawGoal.node0040=155;s->claimGraph=a.goalGraphReceipt;
