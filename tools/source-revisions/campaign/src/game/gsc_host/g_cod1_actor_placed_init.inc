@@ -1008,6 +1008,38 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
       q->scalar_bits[0]&&q->scalar_bits[0]<=0x3f800000u&&
       q->scalar_bits[1]<0x7f800000u&&q->scalar_bits[2]==0x3f800000u&&
       (!row||!row->flag.token);
+ /* A volley can resume after damage, before the state transition.
+  * Both restart forms must still own the exact registration. The
+  * normal path checks the task and commits the new generation. */
+ if(q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&row&&row->flag.token){
+  const C1GARecord*r=cod1GenericActors+index;
+  const int base=a->turretMount.currentStack[0],source=a->mapPath.source;
+  const unsigned sync=cod1GenericDefinitions[n].flags&3u;
+  const char*previous;
+  if(!((base==1&&source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST)||
+       (base==2&&source==GSC_MAP_COMBAT))||
+     q->animation[1].ordinal||q->scalar_bits[0]!=0x3f800000u||
+     !q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))||
+     !cod1GenericDefinitions[n].children||row->flag.token!=n+1||
+     !r->notify||r->notify->flags[n].token!=row->flag.token||
+     !row->registrationGeneration||r->notify->generation[n]!=row->registrationGeneration||
+     row->registrationGeneration>r->notify->serial||r->notify->serial==UINT64_MAX||
+     r->notify->pending[n]||r->notify->pendingTick[n])return 0;
+  previous=ActorGenericName(r,n);
+  if(sync==2u)
+   return !q->scalar_bits[1]&&q->scalar_bits[2]==0x3f800000u&&
+          row->server.goalWeight>0&&row->server.goalWeight<=1&&
+          row->server.currentWeight>0&&row->server.currentWeight<=1&&
+          !strncmp(previous,q->notify,sizeof(q->notify));
+  /* Automatic fire first fades a named loopsync group in at zero
+   * rate. Only that settled pause can change to the firing note and
+   * weapon rate. A running loop cannot surrender its next event. */
+  return sync==1u&&row->server.rate==0&&row->server.goalWeight==1&&
+         row->server.currentWeight==1&&previous[0]&&memchr(previous,0,sizeof(q->notify))&&
+         strncmp(previous,q->notify,sizeof(q->notify))&&
+         q->scalar_bits[1]>=0x00800000u&&q->scalar_bits[1]<=0x3f800000u&&
+         q->scalar_bits[2]>=0x00800000u&&q->scalar_bits[2]<=0x42c80000u;
+ }
  /* The regular blend parent is selected at unit rate before the
   * paused shot pose. It owns neither a sync phase nor a restart. */
  if(cod1GenericDefinitions[n].children&&(cod1GenericDefinitions[n].flags&3u)!=2u){
@@ -1019,26 +1051,7 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
      q->scalar_bits[1]<0x7f800000u&&(!row||!row->flag.token);
  if(!q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))||q->scalar_bits[1])return 0;
  if(!row||!(row->server.goalWeight>0&&row->server.currentWeight>0))return 0;
- if(!row->flag.token)return 1;
- /* A volley can resume after damage, before the state transition.
-  * Only renew the same registration on a weighted nonloopsync group.
-  * The normal path reviews the tree twice, then publishes a fresh
-  * generation. Never discard an undelivered note to make this work. */
- {
-  const C1GARecord*r=cod1GenericActors+index;
-  const int base=a->turretMount.currentStack[0],source=a->mapPath.source;
-  if(!((base==1&&source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST)||
-       (base==2&&source==GSC_MAP_COMBAT))||
-     q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART||q->animation[1].ordinal||
-     q->scalar_bits[0]!=0x3f800000u||q->scalar_bits[2]!=0x3f800000u||
-     !cod1GenericDefinitions[n].children||(cod1GenericDefinitions[n].flags&3u)!=2u||
-     row->server.goalWeight>1||row->server.currentWeight>1||row->flag.token!=n+1)return 0;
-  return r->notify&&r->notify->flags[n].token==row->flag.token&&
-         row->registrationGeneration&&r->notify->generation[n]==row->registrationGeneration&&
-         row->registrationGeneration<=r->notify->serial&&r->notify->serial!=UINT64_MAX&&
-         !r->notify->pending[n]&&!r->notify->pendingTick[n]&&
-         !strncmp(ActorGenericName(r,n),q->notify,sizeof(q->notify));
- }
+ return !row->flag.token;
 }
 /* Damage can queue SET 6 between the last controller frame and MAIN.
  * Waiters still own their blend-out and interrupt until killanimscript.

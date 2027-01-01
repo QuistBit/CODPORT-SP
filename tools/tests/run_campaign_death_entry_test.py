@@ -32,7 +32,7 @@ enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6
        GSC_ACTOR_ANIMATION_KNOB_ALL=7,GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11,GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,GSC_ACTOR_ANIMATION_KNOB_RESTART=19 };
 typedef struct { int children;unsigned flags,parent; } c1agt14Definition_t;
 static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT];
-typedef struct { struct { float goalWeight,currentWeight; } server;struct {unsigned token;} flag;
+typedef struct { struct { float goalWeight,currentWeight,rate; } server;struct {unsigned token;} flag;
  uint64_t registrationGeneration; } c1XAnimRow_t;
 typedef struct { unsigned ordinal;char text[64]; } C1GANameEntry;
 typedef struct { unsigned nameCount;uint64_t serial,generation[C1GA_COUNT],pending[C1GA_COUNT];
@@ -245,6 +245,74 @@ static void repeatRegistration(cod1ActorRecord_t*a){
   }
   assert(weighted.registrationGeneration==(k==24?0:8));
   restartChecks++;
+ }
+ *a=saved;memset(r,0,sizeof(*r));
+}
+/* Damage can land during the wait between the paused automatic group
+ * and its firing restart. Neither checking the command nor rejecting
+ * stale registrations may clear the old note or consume SET 6. */
+static unsigned automaticChecks;
+static void automaticRegistration(cod1ActorRecord_t*a){
+ Registration note;
+ C1GANameEntry names[C1GA_COUNT];
+ C1GARecord*r=cod1GenericActors;
+ const cod1ActorRecord_t saved=*a;
+ for(int k=0;k<38;k++){
+  GscActorAnimationRequest q={0};
+  memset(&note,0,sizeof(note));memset(names,0,sizeof(names));
+  *a=saved;r->notify=&note;r->names=names;
+  q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;q.animation[0].ordinal=14;
+  q.scalar_bits[0]=0x3f800000u;q.scalar_bits[1]=0x3d4ccccdu;q.scalar_bits[2]=0x3f4ccccdu;
+  strcpy(q.notify,"shootdone");assert(ActorGenericNameSet(r,14,"animdone",8));
+  weighted=(c1XAnimRow_t){{1,1,0},{15},8};
+  cod1GenericDefinitions[14]=(c1agt14Definition_t){6,1,13};
+  note.flags[14].token=15;note.serial=9;note.generation[14]=8;
+  switch(k){
+  case 1:note.serial=8;q.scalar_bits[2]=0x3f800000u;break;
+  case 2:weighted.flag.token=0;break;
+  case 3:weighted.server.currentWeight=.75f;break;
+  case 4:weighted.server.goalWeight=.75f;break;
+  case 5:weighted.server.rate=.8f;break;
+  case 6:weighted.server.rate=NAN;break;
+  case 7:q.animation[1].ordinal=13;break;
+  case 8:q.scalar_bits[0]=0;break;
+  case 9:q.scalar_bits[1]=0;break;
+  case 10:q.scalar_bits[2]=0;break;
+  case 11:q.notify[0]=0;break;
+  case 12:strcpy(q.notify,"animdone");break;
+  case 13:memset(names[0].text,'q',sizeof(names[0].text));break;
+  case 14:cod1GenericDefinitions[14].children=0;break;
+  case 15:cod1GenericDefinitions[14].flags=2;break;
+  case 16:note.pending[14]=8;break;
+  case 17:note.pendingTick[14]=1;break;
+  case 18:note.generation[14]=7;break;
+  case 19:note.serial=UINT64_MAX;break;
+  case 20:note.serial=7;break;
+  case 21:note.flags[14].token=0;break;
+  case 22:r->notify=NULL;break;
+  case 23:r->names=NULL;break;
+  case 24:weighted.registrationGeneration=note.generation[14]=0;break;
+  case 25:a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_REACQUIRE;break;
+  case 26:a->mapPath.frame++;break;
+  case 27:note.nameCount=C1GA_COUNT+1;break;
+  case 28:q.scalar_bits[1]=0x7f800000u;break;
+  case 29:q.scalar_bits[2]=0x42c80001u;break;
+  case 30:q.scalar_bits[2]=1;break;
+  case 31:q.scalar_bits[1]=0xbd4ccccdu;break;
+  case 32:weighted.flag.token=note.flags[14].token=14;break;
+  case 33:q.method=GSC_ACTOR_ANIMATION_FLAGGED_KNOB;break;
+  case 34:memset(q.notify,'q',sizeof(q.notify));break;
+  case 35:cod1GenericDefinitions[14].flags=0;break;
+  case 36:a->alive=1;break;
+  case 37:a->scriptedController.invalid=1;break;
+  }
+  if(ActorMapPendingCommand(a,&q)!=(k<2)){
+   fprintf(stderr,"unexpected paused restart eligibility base=%d case=%d\n",a->turretMount.currentStack[0],k);
+   exit(1);
+  }
+  assert(weighted.registrationGeneration==(k==24?0:8)&&note.pending[14]==(k==16?8:0));
+  assert(a->critical.command_count==1&&a->critical.commands[0].state==6&&a->critical.stack[0]==6);
+  automaticChecks++;
  }
  *a=saved;memset(r,0,sizeof(*r));
 }
@@ -494,7 +562,7 @@ int main(void){
     }
     m->currentSource=a->mapPath.source=previous;
    }
-   if(!claim&&!i&&!j&&!k&&category==1)repeatRegistration(a);
+   if(!claim&&!i&&!j&&!k&&category==1){repeatRegistration(a);automaticRegistration(a);}
    for(int change=0;change<=16;change++){
     GscActorAnimationRequest shot={0};
     shot.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
@@ -932,6 +1000,8 @@ int main(void){
   w[7]=3200;assert(!ActorImpactRefresh(w,3200));w[7]=3201;assert(ActorImpactRefresh(w,3200));
   w[7]=0;w[6]=1200;assert(ActorImpactRefresh(w,3200));
  }
+ assert(automaticChecks==76);
+ printf("PASS %u paused automatic volley restart controls in combat and cover\n",automaticChecks);
  assert(restartChecks==56);
  printf("PASS %u repeated named sync-group restart controls in combat and cover\n",restartChecks);
  assert(gaitChecks==2093);
