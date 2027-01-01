@@ -266,15 +266,23 @@ int main(int argc,char**argv){
   const C1NormalRecord initial=rec;
   const cod1SentientRecord_t observer=*s;
   cod1GenericMapOwner.program=1;cod1GenericMapOwner.epoch=lease.entity.epoch;
-  for(int mode=0;mode<3;mode++)for(int bad=0;bad<=(mode?29:22);++bad){
-   const int base=mode==0?4:mode==1?2:1;
+  for(int mode=0;mode<4;mode++)for(int bad=0;bad<=(mode==3?43:mode?29:22);++bad){
+   const int base=mode==1?2:mode==2?1:4;
    cod1ActorActualState_t state=actual;
    C1ControllerOperation stop={0};
    a->alive=1;m->revision=31;
    if(mode){
     a->critical.stack[0]=a->turretMount.currentStack[0]=state.stack[0]=base;
-    a->combat.active=1;a->combat.receipt=a->goalGraphReceipt;
-    s->enemyKnown=1;s->enemy=a->combat.enemy=lease.entity;
+    if(mode==3){
+     /* The last note of a stopped action cancels the waiter and
+      * changes the destination to a different authored node. */
+     expectNode=1;a->goal.assigned=1;a->positionAssignment=0;
+     a->initialGoalAssignment=0;a->goal.assignment=4;
+     a->goal.node.epoch=1;a->goal.node.index=7;a->goal.node.generation=1;
+    }else{
+     a->combat.active=1;a->combat.receipt=a->goalGraphReceipt;
+     s->enemyKnown=1;s->enemy=a->combat.enemy=lease.entity;
+    }
     a->mapPath.push.selection=m->selectionSerial;a->mapPath.push.frame=m->lastSelectionFrame;
     a->mapPath.push.tree=rec.mapIdentity;rec.mapSelection=++m->selectionSerial;
    }
@@ -315,26 +323,43 @@ int main(int argc,char**argv){
     case 27:stage.combat.receipt++;break;
     case 28:stage.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;break;
     case 29:stage.mapPath.push.heldNode=3;break;
+    case 30:stage.goal.node.generation++;break;
+    case 31:stage.goalGraphReceipt++;break;
+    case 32:stage.positionAssignment=stage.goal.assignment;break;
+    case 33:stage.initialGoalAssignment=stage.goal.assignment;break;
+    case 34:stage.goal.assignment=1;break;
+    case 35:stage.goal.position[2]++;break;
+    case 36:stage.turretMount.claimedNode40=1;break;
+    case 37:s->rawGoal.node0040=1;break;
+    case 38:s->claimGraph=1;break;
+    case 39:stage.mapPath.contact.serial=9;break;
+    case 40:stage.mapPath.frame=88;break;
+    case 41:stage.pathGraphReceipt=1;break;
+    case 42:stage.mapPath.push.lower=1;break;
+    case 43:stage.scriptedController.currentSource=2;break;
    }
-   assert(ActorMapSequencePop(&stop,&state)==!bad);
+   if(ActorMapSequencePop(&stop,&state)!=!bad){
+    fprintf(stderr,"unexpected sequence release mode %d case %d\n",mode,bad);abort();
+   }
    if(bad){
     assert(!releases&&cod1NormalRecords[0]==&rec&&notes.nameCount==1&&
       x->tree.revision==tree.revision&&r->revision==generic.revision&&!m->resumed4);
    }else{
     assert(sequenceCalls==2&&releases==1&&!cod1NormalRecords[0]&&m->resumed4&&m->revision==32);
     assert(!state.top&&!a->critical.top&&!a->turretMount.currentTop&&a->turretMount.currentStack[0]==base);
-    assert(a->critical.stack[0]==base&&state.stack[0]==base&&a->combat.active==(mode!=0));
+    assert(a->critical.stack[0]==base&&state.stack[0]==base&&a->combat.active==(mode==1||mode==2));
+    if(mode==3)assert(ActorMapStoredGoal(&lease,a)&&a->goal.assignment==4&&!a->initialGoalAssignment);
     if(mode)assert(ActorMapScriptedPush(a,a->mapPath.releasedTree,a->mapPath.releasedSerial));
     assert(a->mapPath.releasedLeaf==n&&a->mapPath.releasedFrame==113&&a->mapPath.releasedSlot==6&&
       a->mapPath.releasedSerial==1&&a->mapPath.releasedSelection==rec.mapSelection&&a->mapPath.releasedTree==1);
     assert(ActorMapDisarmedLeaf(r,&x->tree,n,6,1)&&row->server.phase==.375f&&!rec.endFrame);
    }
-   *a=saved;x->tree=tree;notes=notify;*r=generic;nodes[n]=row->server;strcpy(names[n],"done");
+   expectNode=0;*a=saved;x->tree=tree;notes=notify;*r=generic;nodes[n]=row->server;strcpy(names[n],"done");
    rec=initial;*s=observer;
    cod1NormalRecords[0]=&rec;releases=0;memset(&cod1MapTrees,0,sizeof(cod1MapTrees));
   }
   cod1GenericMapOwner.program=cod1GenericMapOwner.epoch=0;
-  puts("PASS cancelled state 9, RESUME 4/2/1 with preserved phase and 80 refused releases");
+  puts("PASS cancelled state 9, RESUME 4/2/1, changed node, preserved phase and 123 refused releases");
  }
  assert(!ActorControllerFreshDomain(a)&&ActorMapRestartPosition(&lease,a));
 #define BAD_POS(x) DENY(ActorMapRestartPosition(&lease,a),x)
@@ -987,7 +1012,7 @@ def source():
         ("scripted_controller", "ActorMapScriptedStack ActorMapScriptedClockOwner ActorMapScriptedGoalPath ActorMapCaptureGoalOwner"),
         ("map_previous", "ActorMapPreviousOwner ActorMapStageDisarm ActorMapPreviousCommit"),
         ("scripted_controller", "ActorControllerActualCommit"),
-        ("map_previous", "ActorMapSequenceExit ActorMapSequencePop"),
+        ("map_previous", "ActorMapSequenceExit ActorMapSequenceOwner ActorMapSequencePop"),
         ("scripted_controller", "ActorControllerRouteEmptyEnter ActorControllerExitNine ActorControllerStateCallback"),
         ("map_record", "ActorMapStartPredecessor"),
     ):

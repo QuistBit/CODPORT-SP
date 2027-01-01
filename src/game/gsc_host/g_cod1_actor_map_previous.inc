@@ -128,6 +128,26 @@ static int ActorMapSequenceExit(void*context,int phase,int state,int related,int
  else return 0;
  *out=0;return 1;
 }
+/* A final note can cancel the current wait and issue a new node order
+ * before the next controller visit. A stopped MAIN has a suspended
+ * selection too. Check it against the live clip and the new node while
+ * the record still owns the tree. Never reuse a displaced cover claim. */
+static int ActorMapSequenceOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,const C1NormalRecord*p){
+ const cod1SentientRecord_t*s;
+ if(a->turretMount.currentStack[0]!=4)return ActorMapScriptedClockOwner(l,a,p);
+ if(!a->mapPath.push.selection)return ActorMapScriptedBase(l,a);
+ if(!cod1GenericMapOwner.program||cod1GenericMapOwner.epoch!=l->entity.epoch||
+    a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||!p->present||!p->revision||!p->mapSlot||
+    !p->mapRegistration||p->mapIdentity!=cod1FaceFrames[l->actorIndex].identity||
+    !ActorMapScriptedPush(a,p->mapIdentity,p->mapRegistration)||
+    a->mapPath.push.heldNode||a->mapPath.push.lower||a->turretMount.claimedNode40||
+    a->combat.enemy.slot||a->combat.enemy.generation||a->goal.assigned!=1||
+    a->goal.assignment<=1||a->initialGoalAssignment||a->positionAssignment||
+    !ActorLeaseValid(l)||!ActorMapScriptedGoal(l,a,0))return 0;
+ s=cod1Sentients+l->sentientIndex;
+ return !s->rawGoal.node0040&&!s->claimGraph&&!s->rawGoal.node004c&&
+        !s->rawGoal.entityGoal.epoch&&!s->followPending;
+}
 static int ActorMapSequencePop(C1ControllerOperation*o,cod1ActorActualState_t*actual){
  const unsigned i=o->lease.actorIndex;
  const C1NormalRecord*p=&o->recordBefore;
@@ -147,8 +167,7 @@ static int ActorMapSequencePop(C1ControllerOperation*o,cod1ActorActualState_t*ac
     actual->top!=1||actual->stack[0]!=base||actual->stack[1]!=9||
     queue.top!=1||queue.stack[0]!=base||queue.stack[1]!=9||queue.command_count||
     !a->alive||a->mapPath.releasedFrame||memcmp(&p->lease,&o->lease,sizeof(o->lease))||
-    (base==4?(a->mapPath.push.selection||!ActorMapScriptedBase(&o->lease,a)):
-             !ActorMapScriptedClockOwner(&o->lease,a,p))||
+    !ActorMapSequenceOwner(&o->lease,a,p)||
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED||a->scriptedAux.record!=FRESH_AUX_OWNED||
     !a->scriptedAux.revision||a->scriptedAux.revision==UINT64_MAX||
     !o->recordPointerBefore||!p->value.firstUpdate||p->updated!=level.previousTime||
