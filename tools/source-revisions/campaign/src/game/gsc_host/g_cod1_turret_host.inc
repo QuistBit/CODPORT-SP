@@ -882,6 +882,17 @@ static int ActorTransferClockAtMount(const cod1ActorLease_t *l,int now){
 
 /* AI row4 Think has no qualified provider yet. Only the already selected
  * presentation clock can run independently while this exact row stays put. */
+static int FoleyReturned4Pain(const cod1ActorRecord_t*a){
+ /* A hit between gestures can leave PUSH 7 pending on the held row.
+  * It has not taken the body. Verify that the next real gesture can
+  * replace it using the shared reducer, without consuming either here. */
+ cod1ActorCriticalState_t q=ActorStateQueueKernel(a);
+ if(cod1GenericMapOwner.program||!a->alive||a->damageStateUnavailable||a->damageTaken21c<=0||
+    !q.native_cell02a4||q.top!=1||q.stack[0]!=4||q.stack[1]!=7||q.command_count!=1||
+    q.commands[0].operation!=2||q.commands[0].state!=7)return 0;
+ return Cod1ActorScriptedQueuePush(&q)==1&&q.top==1&&q.stack[0]==4&&q.stack[1]==9&&
+        q.command_count==1&&q.commands[0].operation==2&&q.commands[0].state==9;
+}
 static int FoleyReturned4Selection(const GscEntityRef *ref,uint64_t serial,uint64_t selection,int queued,cod1ActorLease_t *selected){
  cod1ActorLease_t lease;
  const cod1ActorRecord_t *actor;
@@ -894,7 +905,7 @@ static int FoleyReturned4Selection(const GscEntityRef *ref,uint64_t serial,uint6
     !actor->turretMount.currentTop&&actor->turretMount.currentStack[0]==4&&!actor->turretMount.mounted&&
     (queued ? (actor->critical.command_count==1&&actor->critical.top==1&&actor->critical.stack[0]==4&&
       actor->critical.stack[1]==9&&actor->critical.commands[0].operation==2&&actor->critical.commands[0].state==9) :
-      !actor->critical.command_count)&&!cod1NormalRecords[lease.actorIndex]&&
+      (!actor->critical.command_count||FoleyReturned4Pain(actor)))&&!cod1NormalRecords[lease.actorIndex]&&
     actor->scriptedAux.record==FRESH_AUX_EMPTY&&actor->scriptedAux.link==FRESH_LINK_UNATTACHED&&
     actor->scriptedAux.prefix==(queued?FRESH_PREFIX_QUEUE_COMMITTED:FRESH_PREFIX_UNUSED)&&!cod1ControllerOperation.busy;
 }
@@ -902,7 +913,8 @@ static int FoleyReturned4Selection(const GscEntityRef *ref,uint64_t serial,uint6
 int FoleyReturnedBodyReleased(const GscEntityRef *ref,uint64_t serial,uint64_t selection){
  cod1ActorLease_t lease;
  if(!FoleyReturned4Selection(ref,serial,selection,0,&lease))return 0;
- return cod1Actors[lease.actorIndex].critical.top==0 && cod1Actors[lease.actorIndex].critical.stack[0]==4;
+ const cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;
+ return (a->critical.top==0&&a->critical.stack[0]==4)||FoleyReturned4Pain(a);
 }
 
 static int FoleyReturned4Owner(const GscEntityRef *ref,uint64_t serial,uint64_t selection,int now,uint64_t frame,int queued){
