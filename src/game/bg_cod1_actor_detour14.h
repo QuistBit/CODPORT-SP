@@ -164,7 +164,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     int upper=C1PFShort(p,0x388),lower=C1PFShort(p,0x386);
     int i,partial,side,changed;
     float look=C1PFFloat(p,0x3ac),origin[3],dir[2],first[3],second[3],shift[2];
-    const int player=C1AF14AlliedClient(v,s);
+    const int player=C1AF14ClientObstacle(v,s);
     /* The scan validated the prior pose. Categories 2, 3 and 4 can
   * enter from cover before the new movement pose has been selected. */
  if(s->classified!=-1||!C1MMP14_Vec(other))return 0;

@@ -107,7 +107,7 @@ static int ActorMapDetour(C1MapPathOperation*operation,const cod1ActorLease_t*l,
  const C1AF14Member*m;
  cod1ActorLease_t peer;
  C1MapDetour w={0};
- const int player=C1AF14AlliedClient(v,step)||C1AF14OpposingTail(v,step);
+ const int player=C1AF14ClientObstacle(v,step)||C1AF14OpposingTail(v,step);
  int row=step->nearIndex;
  if(!operation||!ActorLeaseValid(l)||!ActorSameSenseOwner(l,&operation->frame.clock.owner.lease)||
     step->classified!=-1||!ActorMapPathOwner(operation))

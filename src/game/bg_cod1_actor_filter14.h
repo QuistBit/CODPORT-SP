@@ -395,6 +395,19 @@ static int C1AF14AlliedClient(const C1AF14Frame*v,const C1AF14Stage*s){
     return r->kind==C1AF14_OTHER&&!r->slot&&r->player==1&&!r->enemy&&
         r->team==v->members[v->owner].team&&(r->team==1||r->team==2);
 }
+/* A close client can cross the corridor while the Actor is pursuing
+ * someone else. The selected enemy uses 53F4A above, and a distant
+ * opponent only updates the tail. Neither is a physical bend here. */
+static int C1AF14ClientObstacle(const C1AF14Frame*v,const C1AF14Stage*s){
+    const C1AF14Member *r;
+    if(C1AF14AlliedClient(v,s))return 1;
+    if((unsigned)v->owner>=C1AF14_ROWS||s->nearKind!=C1AF14_OTHER||
+       (unsigned)s->nearIndex>=C1AF14_ROWS||s->nearIndex==v->owner||
+       !(s->nearSquared>=0&&s->nearSquared<1406.25f)||!(v->mask&UINT32_C(0x02000000)))return 0;
+    r=v->members+s->nearIndex;
+    return r->kind==C1AF14_OTHER&&!r->slot&&r->player==1&&!r->enemy&&
+        (r->team==1||r->team==2)&&r->team==3-v->members[v->owner].team;
+}
 /* 53500 can return 1 without calling 52A30. The current +770 delay
  * short-circuits the scan, opposing travel sets a fresh pause, or
  * 54877 drops the last peer outside
@@ -403,7 +416,7 @@ static int C1AF14AlliedClient(const C1AF14Frame*v,const C1AF14Stage*s){
 static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
     if(s->classified!=1 || s->retire || s->pairedStop || v->nonzero11d0)return 0;
     if(s->nearKind==C1AF14_OTHER){
-        return C1AF14AlliedClient(v,s)&&!s->tail&&v->category!=1&&
+        return C1AF14ClientObstacle(v,s)&&!s->tail&&v->category!=1&&
             !s->store770&&!s->opposing&&!s->peerDelay&&s->clearPairs==2&&
             s->timeout==v->timeout&&v->now>=v->timeout&&s->store774==1&&
             v->now<=INT32_MAX-1000&&s->deadline==v->now+1000;

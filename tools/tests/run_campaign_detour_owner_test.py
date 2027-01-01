@@ -124,6 +124,7 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*pe
  if(fail==30)cod1Actors[1].alive=1;
  if(fail==31)cod1Actors[1].scriptedController.currentSource=0;
  if(fail==32)cod1Actors[1].spatial.linked=0;
+ if(fail==33){cod1Sentients[0].enemyKnown=1;cod1Sentients[0].enemy=player.entity;}
  stopped++;return fail!=17;
 }
 #define ActorMapPathOwner(c) (current)
@@ -845,7 +846,34 @@ static void peerProgress(void){
  assert(!fclose(rows)&&timesHeld==90);
  printf("PASS %d retained reverse waits, 180 expiry and travel resumptions\n",timesHeld);
 }
+static void crossingPlayer(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ unsigned char*p=a->defaults.pathWords;
+ for(int blocked=0;blocked<2;blocked++)for(int i=0;i<=16;i++){
+  setup(2,35.215f);
+  cod1Sentients[0].defaults.team=1;
+  cod1Sentients[0].enemyKnown=1;cod1Sentients[0].enemy=ally.entity;
+  a->turretMount.currentStack[0]=2;
+  a->combat.active=1;a->combat.receipt=9;
+  a->scriptedController.timer28=211;
+  policy=blocked?0:-1;fail=i==15?17:i==16?33:i;
+  cod1ActorRecord_t before=*a;
+  if(i){
+   assert(!choose()&&legs&&!memcmp(&before,a,sizeof(before)));
+   assert(stopped==(i>=15));
+   continue;
+  }
+  assert(choose()&&legs&&stopped==1&&C1PFShort(p,0x38a)==0);
+  assert(a->mapPath.category==7&&a->pathGraphReceipt==9);
+  assert(ActorRefEqual(&cod1Sentients[0].enemy,&ally.entity));
+  if(blocked)assert(ActorMapYieldState(a)==1&&a->avoidance77c.serial==player.serial&&
+       a->mapPath.timeout==38000);
+  else assert(!ActorMapYieldState(a)&&a->defaults.cell0774==38500);
+ }
+ puts("PASS opposing player crossing a search path to a different target, bend, wait and 32 interruptions");
+}
 int main(void){
+ crossingPlayer();
  physicalTeams();
  peerProgress();
  corpseTail();

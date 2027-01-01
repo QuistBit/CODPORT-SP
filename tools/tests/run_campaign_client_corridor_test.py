@@ -258,7 +258,18 @@ static void retainedPlayer(void){
   assert(ok==(abs(k)>=38)&&!memcmp(&v,&before,sizeof(v)));
   if(ok)assert(!step.classified&&!step.tail&&step.store6fe&&step.store774&&!step.deadline);
  }
- r->enemy=1;r->trBase[0]=37.49999f;
+ r->trBase[0]=37.49999f;
+ assert(C1AF14Scan(p,&v,&step)&&step.classified==-1&&step.nearIndex==1);
+ assert(!C1AF14AlliedClient(&v,&step)&&C1AF14ClientObstacle(&v,&step));
+ C1AF14Stage close=step;
+ step.nearSquared=1406.25f;assert(!C1AF14ClientObstacle(&v,&step));
+ step.nearSquared=-1;assert(!C1AF14ClientObstacle(&v,&step));
+ step=close;
+ v.mask=0;assert(!C1AF14ClientObstacle(&v,&step));v.mask=0x2000000;
+ r->player=0;assert(!C1AF14ClientObstacle(&v,&step));r->player=1;
+ r->slot=9;assert(!C1AF14ClientObstacle(&v,&step));r->slot=0;
+ r->team=4;assert(!C1AF14ClientObstacle(&v,&step));r->team=2;
+ r->enemy=1;assert(!C1AF14ClientObstacle(&v,&step));
  assert(C1AF14Resolve(p,&v,&step)&&step.retire&&step.classified==1&&step.store6fe&&!step.tail&&
    step.store770&&step.timeout==38000&&step.store774&&!step.deadline);
  assert(!step.opposing&&!step.peerDelay&&!v.nonzero11d0&&C1AF14SingleWait(&v,&step));

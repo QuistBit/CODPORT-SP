@@ -298,6 +298,9 @@ static int ActorMapYieldCurrent(const cod1ActorLease_t*rows,const C1AF14Frame*v,
      p->team!=cod1Sentients[i].defaults.team)return 0;
   if(p->player){
    if(!ActorMapPlayerObstacle(&now))return 0;
+   if(s->nearKind==C1AF14_OTHER&&s->nearIndex==i&&
+      cod1Sentients[v->owner].enemyKnown&&
+      ActorRefEqual(&cod1Sentients[v->owner].enemy,&now.entity))return 0;
    continue;
   }
   if(now.kind!=COD1_ACTOR_LEASE_ACTOR||now.actorIndex>=COD1_ACTOR_CAPACITY)return 0;
@@ -437,7 +440,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
       (unsigned)step.nearIndex>=C1AF14_ROWS||step.nearIndex==v.owner||
       !ActorPerceptionMemberLease(cod1Sentients+step.nearIndex,&other)||
       other.entity.slot!=(unsigned)step.tail||
-      (C1AF14AlliedClient(&v,&step)?!ActorMapPlayerObstacle(&other):other.kind!=COD1_ACTOR_LEASE_ACTOR)||
+      (C1AF14ClientObstacle(&v,&step)?!ActorMapPlayerObstacle(&other):other.kind!=COD1_ACTOR_LEASE_ACTOR)||
       (!contact.serial&&!ActorMapStopScan(l,now,&contact)))return 0;
    if(!ActorSameSenseOwner(&other,rows+step.nearIndex)||!step.links[v.owner].driver)return 0;
    in.stationaryComplete=1;
