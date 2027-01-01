@@ -1,13 +1,14 @@
 /* R194 explicit mode40 sound diagnostic. Native event/flag values stay in
  * semantic sidecars. The paired command calls the existing alias mixer. */
 #include "../g_cod1_script_sound_core.h"
+#include "../g_cod1_vehicle.h"
 #include "../bg_cod1_sound_notify_packet.h"
 #include "../bg_cod1_voice_packet.h"
 typedef struct {
  GscTestQuakeScene scene;GscEntityRef owner,recipient;char alias[128],map[128];int argc,unregisteredVoice;GscSoundNotifyRequest request;
  Cod1SSPlan plan;Cod1SSDiagnostic diag;
 } GscSoundCall;
-typedef struct {GscEntityRef owner;Cod1ScriptSoundState state;C1NPending pending;uint64_t session;C1NPacket voicePacket;int voiceActive,voiced,loadedCaption,voiceFailed,voiceHasNotify,pendingSeparate,pendingAuto;} GscSoundOwner;
+typedef struct {GscEntityRef owner;Cod1ScriptSoundState state;C1NPending pending;uint64_t session,pendingVehicleLease;C1NPacket voicePacket;int voiceActive,voiced,loadedCaption,voiceFailed,voiceHasNotify,pendingSeparate,pendingAuto;} GscSoundOwner;
 static GscSoundOwner gscSoundOwners[MAX_GENTITIES];
 static C1VAutoStreams gscSoundAuto;
 static char gscSoundIndices[256][128];
@@ -58,6 +59,16 @@ static int GscSoundVoicePlan(const Cod1SSPlan*plan,int allowLoaded){
   if(!Cod1SS_Equal(v->channel,"voice")||
      (!v->streamed&&(!allowLoaded||v->subtitle[0]||
                      gscSoundStreamedSelected!=COD1_SS_CAMPAIGN_VOICE_PROFILE)))return 0;
+ }
+ return 1;
+}
+static int GscSoundLoadedAutoPlan(const Cod1SSPlan*plan){
+ unsigned i;
+ if(!plan->count||plan->count>COD1_SS_VARIANTS)return 0;
+ for(i=0;i<plan->count;i++){
+  const Cod1SSVariant *v=plan->variants+i;
+  if(v->streamed||!Cod1SS_Equal(v->channel,"auto")||v->subtitle[0]||
+     v->mix_mode||v->slave_cap!=0)return 0;
  }
  return 1;
 }
@@ -153,29 +164,51 @@ static float GscSoundUnit(void) {
  gscSoundRandom=gscSoundRandom*1664525u+1013904223u;
  return (gscSoundRandom>>8)*(1.0f/16777216.0f);
 }
-typedef struct {C1NIdentity identity;char notify[128];GscEntityRef owner;} GscSoundEvent;
+/* A vehicle can still follow its path and issue repeated effects after
+ * lethal damage. Only a committed script hull owns those completions.
+ * The entity allocation and model lease survive pose changes, whereas a
+ * retained collision body has no script snapshot. */
+static uint64_t GscSoundVehicleLease(const GscEntityRef *owner){
+ GscTreeModel model={0};
+ if(!G_Cod1VehicleScriptSnapshot(owner,&model,NULL)||!model.topology||
+    model.key.epoch!=owner->epoch||model.key.slot!=owner->slot||
+    model.key.generation!=owner->generation)return 0;
+ return model.key.lease;
+}
+typedef struct {C1NIdentity identity;char notify[128];GscEntityRef owner;uint64_t vehicleLease;} GscSoundEvent;
 static GscSoundEvent gscSoundEvents[128];static unsigned gscSoundEventCount;static int gscSoundNativeCall,gscSoundNotifySelected;
 static int GscVehicleSoundCurrent(const GscEntityRef*);
 static int GscSoundNotifyCurrent(void *user,const C1NIdentity *id){
- GscSoundOwner *side;(void)user;
+ GscSoundOwner *side;uint64_t lease=0;
  if(!id||id->entity>=MAX_GENTITIES||!gscTestSession||gscTestStopRequested||gscTestCompleted||
     !gscTestId||gscTestId!=id->session||!GscTestQuakeCurrent(&gscTestQuake)||gscTestQuake.epoch!=id->epoch)return 0;
  side=&gscSoundOwners[id->entity];
- return side->session==id->session&&side->owner.generation==id->generation&&
-    G_Cod1EntitySameAllocation(&side->owner)&&
-    (!g_entities[id->entity].takedamage||g_entities[id->entity].health>0||
-     (g_entities[id->entity].health==0&&GscVehicleSoundCurrent(&side->owner)));
+ if(side->session!=id->session||side->owner.slot!=id->entity||
+    side->owner.generation!=id->generation||!G_Cod1EntitySameAllocation(&side->owner))return 0;
+ /* Begin checks its candidate before publishing it. A replaced waiter,
+  * duration reply or queued event must use its own published lease. */
+ if(user)lease=*(const uint64_t*)user;
+ else if(id->sequence==side->pending.identity.sequence&&C1N_SameOwner(id,&side->pending.identity))
+  lease=side->pendingVehicleLease;
+ if(lease)return GscSoundVehicleLease(&side->owner)==lease;
+ return !g_entities[id->entity].takedamage||g_entities[id->entity].health>0||
+    (g_entities[id->entity].health==0&&GscVehicleSoundCurrent(&side->owner));
 }
 static int GscSoundNotifyQueue(void *user,const C1NIdentity *id,const char *name){
  GscSoundEvent *event;int awakened;char error[384];(void)user;
  if(!GscSoundNotifyCurrent(NULL,id)||!C1N_Text(name)||gscSoundEventCount>=128)return 0;
+ const GscSoundOwner *side=&gscSoundOwners[id->entity];
+ if(id->sequence!=side->pending.identity.sequence||!C1N_SameOwner(id,&side->pending.identity))return 0;
  /* Replacement notifies only registrations present now, before the new
   * script wait can register. The selected native event marks tasks but does
   * not reenter the scheduler. Completion from frame uses the normal queue. */
  if(gscSoundNativeCall){awakened=0;return gsc_session_sound_notify_native(gscTestSession,id->session,
     &gscSoundOwners[id->entity].owner,name,&awakened,error,sizeof(error));}
  event=&gscSoundEvents[gscSoundEventCount++];memset(event,0,sizeof(*event));event->identity=*id;
- event->owner=gscSoundOwners[id->entity].owner;strcpy(event->notify,name);return 1;
+ /* A different completion can start a new sound before this delivery.
+  * Retain the old sample's vehicle even after the waiter changes. */
+ event->owner=side->owner;event->vehicleLease=side->pendingVehicleLease;
+ strcpy(event->notify,name);return 1;
 }
 static C1NOps GscSoundNotifyOps(void){C1NOps ops;memset(&ops,0,sizeof(ops));ops.current=GscSoundNotifyCurrent;ops.notify=GscSoundNotifyQueue;return ops;}
 /* 1EF10 can deliver a named event while the device is still draining.
@@ -244,10 +277,10 @@ static int GscSoundNotifyFlush(int now,char *error,size_t cap){
  count=gscSoundEventCount;
  for(i=0;i<count;i++){
   event=gscSoundEvents[i];
-  if(!GscSoundNotifyCurrent(NULL,&event.identity)||!G_Cod1EntitySameAllocation(&event.owner))continue;
+  if(!GscSoundNotifyCurrent(&event.vehicleLease,&event.identity)||!G_Cod1EntitySameAllocation(&event.owner))continue;
   int voice=GscSoundDeliveryVoice(&event);
   awakened=0;if(!gsc_session_notify_entity(gscTestSession,event.identity.session,&event.owner,event.notify,&awakened,error,cap))return 0;
-  if(voice&&GscSoundNotifyCurrent(NULL,&event.identity)&&GscSoundDeliveryVoice(&event))
+  if(voice&&GscSoundNotifyCurrent(&event.vehicleLease,&event.identity)&&GscSoundDeliveryVoice(&event))
    gscSoundOwners[event.identity.entity].voiceHasNotify=0;
   G_Printf("[sound completion] owner=%u tick=%d seq=%llu event=%s woken=%d\n",event.owner.slot,now,(unsigned long long)event.identity.sequence,event.notify,awakened);
  }
@@ -314,6 +347,8 @@ static int GscSoundPending(void *user,unsigned index,uint32_t notify,int32_t mod
  if(!GscSoundCurrent(c)||!gscTestId||gscTestQuake.sequence==UINT64_MAX)return 0;
  memset(&id,0,sizeof(id));id.epoch=c->scene.epoch;id.session=gscTestId;id.entity=c->owner.slot;id.generation=c->owner.generation;id.sequence=gscTestQuake.sequence+1;
  {GscSoundOwner *side=&gscSoundOwners[c->owner.slot];int conflict=0;
+ uint64_t lease=mode==1&&GscSoundLoadedAutoPlan(&c->plan)?GscSoundVehicleLease(&side->owner):0;
+ ops.user=&lease;
  int ok=C1N_BeginResult(&side->pending,&id,c->request.notify,mode,level.time,&ops,&conflict);
  if(conflict&&side->voiced&&(GscSoundVoicePlan(&c->plan,0)||GscSoundAutoPlan(&c->plan))){
   /* GAME 466A0 signalled the former waiter and declined the new name.
@@ -328,6 +363,7 @@ static int GscSoundPending(void *user,unsigned index,uint32_t notify,int32_t mod
   return 1;
  }
  if(ok){side->voiced=c->plan.count&&c->plan.variants[0].streamed;
+  side->pendingVehicleLease=lease;
   side->pendingAuto=0;
  side->loadedCaption=c->plan.count&&!side->voiced&&c->plan.variants[0].subtitle[0];side->voiceFailed=0;side->pendingSeparate=0;}return ok;}
 }

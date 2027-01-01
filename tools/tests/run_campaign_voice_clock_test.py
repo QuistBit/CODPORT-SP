@@ -44,6 +44,7 @@ static int deliver(int session,uint64_t id,const GscEntityRef*r,const char*event
 #define gsc_session_notify_entity deliver
 @OWNER@
 static int GscVehicleSoundCurrent(const GscEntityRef*r){(void)r;return 0;}
+static uint64_t GscSoundVehicleLease(const GscEntityRef*r){(void)r;return 0;}
 @CLOCK@
 typedef struct {
  struct {uint64_t epoch;}scene;

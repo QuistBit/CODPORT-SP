@@ -72,7 +72,11 @@ static void trap_Cvar_VariableStringBuffer(const char*name,char*b,int n){
 static int trap_FS_GetFileList(const char*dir,const char*ext,char*b,int n){
  assert(!strcmp(dir,"soundaliases")&&!strcmp(ext,".csv")&&n>12);strcpy(b,"test.csv");return 1;
 }
-static const char table[]="name,file,channel,type,masterslave,vol_min,vol_max,dist_min,dist_max,pitch_min,pitch_max\n"
+#define SKID(n) "dirt_skid,fx/skid0" #n ".wav,auto,,,1.07,1.2,2500,,.9,1.1," #n "\n"
+static const char table[]="name,file,channel,type,masterslave,vol_min,vol_max,dist_min,dist_max,pitch_min,pitch_max,sequence\n"
+ SKID(1) SKID(2) SKID(3) SKID(4) SKID(5)
+ "pair,fx/one.wav,auto,,,,,,,,,1\n"
+ "pair,fx/two.wav,item,,,,,,,,,2\n"
  "implicit,fx/one.wav,,streamed\n"
  "effect,fx/two.wav,auto,streamed\n"
  "spoken,fx/three.wav,voice,streamed\n"
@@ -95,9 +99,13 @@ static void trap_FS_FCloseFile(int f){assert(f==1||f==2);}
 static void GscTestError(char*b,size_t n,const char*e){assert(n>strlen(e));strcpy(b,e);}
 #define G_Printf(...) ((void)0)
 #define G_DPrintf(...) ((void)0)
+static uint64_t vehicleSerial;
+static int changeOnDelivery;
+static const char *eventName;
 static int deliver(int session,uint64_t id,const GscEntityRef*r,const char*event,int*awakened,char*b,size_t n){
- assert(session==1&&id==31&&G_Cod1EntitySameAllocation(r)&&!strcmp(event,"finished"));
+ assert(session==1&&id==31&&G_Cod1EntitySameAllocation(r)&&!strcmp(event,eventName));
  assert(awakened&&!*awakened&&b&&n);
+ if(changeOnDelivery)vehicleSerial++;
  *awakened=1;count++;return 1;
 }
 #define gsc_session_sound_notify_native(...) (++native,deliver(__VA_ARGS__))
@@ -105,6 +113,14 @@ static int deliver(int session,uint64_t id,const GscEntityRef*r,const char*event
 static int hull;
 static int GscVehicleSoundCurrent(const GscEntityRef*r){
  return hull&&r->slot==2&&r->generation==25&&r->epoch==17;
+}
+#define G_COD1_VEHICLE_H
+typedef struct {struct {uint64_t epoch,lease;unsigned slot,generation;}key;uint64_t topology;}GscTreeModel;
+static int G_Cod1VehicleScriptSnapshot(const GscEntityRef*r,GscTreeModel*out,float*speed){
+ assert(!speed&&out&&G_Cod1EntitySameAllocation(r));
+ if(!vehicleSerial)return 0;
+ out->key.epoch=r->epoch;out->key.slot=r->slot;out->key.generation=25;
+ out->key.lease=vehicleSerial;out->topology=3;return 1;
 }
 #include "gsc_host/g_cod1_script_sound_notify_host.inc"
 static GscSoundOwner*s=gscSoundOwners+2;
@@ -127,6 +143,7 @@ static void reset(void){
  assert(!gscSoundAuto.used&&!s->voiceActive&&!s->pending.pending);
  gscSoundStreamedSelected=COD1_SS_CAMPAIGN_VOICE_PROFILE;
  generation=owner.generation=25;level.time=1000;
+ hull=changeOnDelivery=0;vehicleSerial=0;eventName="finished";
  g_entities[0].client=&client;g_entities[2].takedamage=1;g_entities[2].health=80;
  stops=sent=native=count=loadedCount=0;
 }
@@ -143,7 +160,80 @@ static C1NIdentity play(const char*alias,int mode){
  assert(id.sequence==gscTestQuake.sequence&&id.generation==generation&&id.epoch==17);
  return id;
 }
+static void vehicle_effect(void){
+ reset();vehicleSerial=93;eventName="skidsound";g_entities[2].health=-400;
+ GscSoundNotifyRequest r={owner,"Dirt_skid",eventName,3,1,1,1};
+ unsigned mask=0;
+ for(unsigned i=0;i<64;i++){
+  int now=level.time;
+  g_entities[2].r.currentOrigin[1]=(float)i;
+  assert(GscSoundNotifyInvoke(NULL,&r,error,sizeof(error))&&loadedCount==i+1);
+  C1NIdentity id=C1N_PacketIdentity(&notified);
+  assert(id.sequence==gscTestQuake.sequence&&id.entity==owner.slot&&id.generation==generation);
+  assert(!notified.sound.channel&&notified.sound.origin[1]==(float)i);
+  assert(notified.sound.gain>=1.07f*C1S_ALIAS_GAIN&&notified.sound.gain<=1.2f*C1S_ALIAS_GAIN);
+  assert(notified.sound.pitch>=.9f&&notified.sound.pitch<=1.1f);
+  assert(notified.sound.dist_min==2500&&!notified.sound.dist_max);
+  unsigned j;
+  for(j=0;j<5;j++){
+   char path[40];snprintf(path,sizeof(path),"sound/fx/skid0%u.wav",j+1);
+   if(!strcmp(notified.sound.path,path))break;
+  }
+  assert(j<5);mask|=1u<<j;
+  report(id,0,350);assert(frame(now+349)&&count==i&&s->pending.pending);
+  assert(frame(now+350)&&count==i+1&&!s->pending.pending);
+  assert(frame(now+400)&&count==i+1&&!native&&!sent);
+ }
+ assert(mask==31);
+ for(int i=0;i<5;i++){
+  reset();eventName=r.notify;vehicleSerial=93;
+  if(i!=0)g_entities[2].health=-1;
+  assert(GscSoundNotifyInvoke(NULL,&r,error,sizeof(error)));
+  C1NIdentity id=C1N_PacketIdentity(&notified);
+  if(i==0)g_entities[2].health=-1; /* destroyed while the effect plays */
+  if(i==1)vehicleSerial=0;
+  if(i==2)vehicleSerial++;
+  if(i==3)generation++;
+  if(i==4){vehicleSerial++;g_entities[2].health=80;}
+  report(id,0,300);
+  assert(frame(1300)&&!s->pending.pending&&count==(i==0));
+ }
+ for(int change=0;change<=1;change++){
+  reset();eventName=r.notify;vehicleSerial=93;g_entities[2].health=-2;
+  assert(GscSoundNotifyInvoke(NULL,&r,error,sizeof(error)));
+  changeOnDelivery=change;
+  assert(GscSoundNotifyInvoke(NULL,&r,error,sizeof(error))==!change);
+  assert(native==1&&count==1&&s->pending.pending==!change&&loadedCount==2-change);
+ }
+ /* The frame collects all completions before delivering them. An
+  * earlier callback may start another sound for this same entity. */
+ for(int replace=0;replace<=1;replace++){
+  C1NOps ops=GscSoundNotifyOps();
+  reset();eventName=r.notify;vehicleSerial=93;g_entities[2].health=-2;
+  assert(GscSoundNotifyInvoke(NULL,&r,error,sizeof(error)));
+  C1NIdentity first=C1N_PacketIdentity(&notified);
+  report(first,0,300);level.time=1300;
+  assert(C1N_Frame(&s->pending,level.time,&ops)&&gscSoundEventCount==1&&!s->pending.pending);
+  if(replace){vehicleSerial++;g_entities[2].health=80;}
+  assert(GscSoundNotifyInvoke(NULL,&r,error,sizeof(error)));
+  C1NIdentity second=C1N_PacketIdentity(&notified);
+  assert(second.sequence>first.sequence&&C1N_SameOwner(&first,&second));
+  report(second,0,350);
+  assert(frame(1300)&&count==!replace&&s->pending.pending&&!native);
+  assert(frame(1650)&&count==2-replace&&!s->pending.pending);
+  assert(frame(1700)&&count==2-replace&&!gscSoundEventCount);
+ }
+ const char *refused[]={"Dirt_skid","Dirt_skid","spoken","effect","weapon","heavy","pair"};
+ for(int i=0;i<7;i++){
+  reset();g_entities[2].health=-1;vehicleSerial=i?93:0;
+  r.alias=refused[i];r.mode=i!=1;
+  assert(!GscSoundNotifyInvoke(NULL,&r,error,sizeof(error))&&strstr(error,"core=9"));
+  assert(!loadedCount&&!sent&&!count&&!s->pending.pending);
+ }
+ puts("PASS all five loaded skid variants, moving hull death, queued replacement, retirement and channel guards");
+}
 int main(void){
+ vehicle_effect();
  reset();
  g_debugMove.integer=1;
  g_entities[2].r.currentOrigin[1]=80;
