@@ -66,7 +66,11 @@ typedef struct {
 typedef struct {struct{unsigned node0040;}rawGoal;int claimGraph,enemyKnown;GscEntityRef enemy;}cod1SentientRecord_t;
 static cod1SentientRecord_t cod1Sentients[1];
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
-static int EntityLinkScripted(const cod1ActorRecord_t*a){return a->scriptedAux.link==FRESH_LINK_UNATTACHED;}
+static uint64_t linkedSerial;
+static int EntityLinkScripted(const cod1ActorRecord_t*a){
+ return linkedSerial?(a->scriptedAux.link==FRESH_LINK_ATTACHED&&a->scriptedAux.actorSerial==linkedSerial):
+     a->scriptedAux.link==FRESH_LINK_UNATTACHED;
+}
 static struct {int busy;}cod1ControllerOperation,cod1NormalOperation,cod1NormalUpdate,actorStop;
 static struct {uint64_t revision;}cod1ScriptedResources={41};
 static struct {unsigned order[C1GA_COUNT];}cod1GenericSourceOrder;
@@ -277,6 +281,7 @@ static int current(void*ctx){
   case 79:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,BODY)->client.rate=2;break;
   case 80:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,BODY)->registrationGeneration=body.mapRegistration;break;
   case 81:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,BODY)->flag.cursor=0;break;
+  case 82:++linkedSerial;break;
  default:abort();
  }
  return 1;
@@ -295,7 +300,7 @@ static void setup(void){
  C1XAnimDestroy(t);
  memset(r,0,sizeof(*r));memset(f,0,sizeof(*f));memset(a,0,sizeof(*a));
  memset(&notes,0,sizeof(notes));memset(nodes,0,sizeof(nodes));
- partial=sideSerial=0;invalid=callCount=fault=inside=cod1ActorLookOperation.busy=0;settled=1;
+ partial=sideSerial=linkedSerial=0;invalid=callCount=fault=inside=cod1ActorLookOperation.busy=0;settled=1;
  cod1LocoResources.revision=11;level.previousTime=700;level.time=750;
  memset(names,0,sizeof(names));memset(&body,0,sizeof(body));cod1NormalRecords[0]=NULL;
  cod1ControllerOperation.busy=cod1NormalOperation.busy=cod1NormalUpdate.busy=actorStop.busy=0;
@@ -425,6 +430,18 @@ static void replacing(unsigned leaf,int speech){
  assert(ActorMapFaceBound(0)&&!ActorMapLiveRecord(r,t,&body));
  assert(ActorMapQueuedRebind(&lease,a,r,&body)&&ActorMapUnroutedLook(&command));
 }
+/* A note on a linked actor queues the next body and wakes a side task
+ * while the face frame is still open. No trigger scope is active. */
+static void replacingStep(unsigned leaf,int speech){
+ replacing(leaf,speech);
+ gscMapTriggerBucket=NULL;
+ linkedSerial=lease.serial;cod1Actors->scriptedAux.link=FRESH_LINK_ATTACHED;
+ sideSerial=132;
+ cod1FaceFrames->frame=11;cod1FaceFrames->gameFrame=level.framenum;
+ cod1FaceFrames->tick=cod1GenericActors->tick=level.time;
+ cod1FaceFrames->done=0;cod1FaceFrames->open=partial=1;
+ assert(ActorMapQueuedRebind(&lease,cod1Actors,cod1GenericActors,&body));
+}
 /* Same committed body and speech slots with a movement owner. */
 static void moving(unsigned leaf,int speech,int source){
  cod1ActorRecord_t*a=cod1Actors;
@@ -507,7 +524,8 @@ static void check(int facial,int success,int reached){
    assert(eye.source==&body&&!cod1Actors->mapPath.frame);
    assert(!memcmp(&eye.record,&body,sizeof(body)));
    if(cod1MapTrees.projection[0].queued.selection){
-    assert(!now&&!memcmp(&eye.replacement,&cod1MapTrees.projection[0].queued,sizeof(eye.replacement)));
+    if(now)assert(partial&&eye.eye.partial&&eye.scriptedTask==sideSerial&&eye.replacement.frame==eye.eye.frame);
+    assert(!memcmp(&eye.replacement,&cod1MapTrees.projection[0].queued,sizeof(eye.replacement)));
     assert(ActorMapQueuedRebind(&lease,cod1Actors,cod1GenericActors,&body));
     assert(!ActorMapLiveRecord(cod1GenericActors,t,&body));
    }else assert(ActorMapLiveRecord(cod1GenericActors,t,&body));
@@ -532,8 +550,9 @@ static void replacement_cases(void){
  cod1ActorRecord_t*a=cod1Actors;
  C1MapQueued*q=&cod1MapTrees.projection[0].queued;
  const int faults[]={1,4,32,33,34,41,42,47,48,50,51,53,71,77,78,79,80,81};
- for(int speech=0;speech<2;++speech){
-  replacing(BODY,speech);
+ for(int step=0;step<2;++step)for(int speech=0;speech<2;++speech){
+  if(step)replacingStep(BODY,speech);
+  else replacing(BODY,speech);
   C1MapQueued pending=*q;
   cod1ActorQueuedState_t queue=a->critical;
   c1XAnimRow_t before=*C1XAnimGet(&cod1ActorXAnim->tree,BODY);
@@ -557,13 +576,22 @@ static void replacement_cases(void){
  }
  replacing(BODY,1);fault=52;check(0,0,1);
  replacing(6,0);check(0,0,0); /* Body overlaps the requested knob group. */
- /* Even an otherwise valid replacement at the current STEP is outside
-  * the previous trigger pose. Give the side task a valid identity. */
+ /* A closed current STEP owns neither the trigger pose nor the open row. */
  replacing(BODY,0);sideSerial=132;
  cod1FaceFrames->frame=q->frame;cod1FaceFrames->gameFrame=level.framenum;
  cod1FaceFrames->tick=cod1GenericActors->tick=level.time;
  assert(ActorMapQueuedRebind(&lease,a,cod1GenericActors,&body));
  check(0,0,0);
+ const int stepFaults[]={1,8,32,33,34,41,42,51,52,53,61,69,70,71,77,78,79,80,81,82};
+ for(unsigned i=0;i<sizeof(stepFaults)/sizeof(*stepFaults);++i){
+  replacingStep(BODY,1);fault=stepFaults[i];check(0,0,1);
+ }
+ replacingStep(BODY,0);partial=0;check(0,0,0);
+ replacingStep(BODY,0);sideSerial=0;check(0,0,0);
+ replacingStep(BODY,0);q->frame--;check(0,0,0);
+ replacingStep(BODY,0);q->detached=1;check(0,0,0);
+ replacingStep(BODY,0);cod1FaceFrames->done=1;cod1FaceFrames->open=partial=0;check(0,0,0);
+ replacingStep(6,0);check(0,0,0);
 #define BAD_REPLACE(expr) do{replacing(BODY,1);expr;check(0,0,0);}while(0)
  BAD_REPLACE(q->selection=0);BAD_REPLACE(q->selection++);BAD_REPLACE(q->detached=1);
  BAD_REPLACE(q->lease++);BAD_REPLACE(q->identity++);BAD_REPLACE(q->frame--);
@@ -577,6 +605,7 @@ static void replacement_cases(void){
  BAD_REPLACE(notes.pending[BODY]=1);BAD_REPLACE(notes.generation[BODY]=body.mapRegistration);
 #undef BAD_REPLACE
  puts("PASS trigger gaze before REPLACE 9, preserved disarmed body and dialogue, rollback");
+ puts("PASS open STEP gaze before REPLACE 9, retained body, link, side task and queue");
 }
 static void initial_face_request(void){
  setup();
