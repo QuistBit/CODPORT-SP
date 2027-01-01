@@ -856,6 +856,24 @@ int main(void){
    checkBytes(mask,&a);
    check(4,0);check(0x200000,0);
    r->present=1;check(mask,0);r->present=0;
+   /* A turret can reuse a freed script_model slot. The old BSP
+    * registration stays pinned to its original generation. */
+   {
+    C1PathEntityRecord saved=*r;
+    r->present=1;r->birth=3;r->kind=7;r->entity=ref;
+    check(mask,0);
+    ++r->entity.generation;check(mask,0);
+    r->entity.generation=0;check(mask,0);
+    r->entity.generation=1;
+    ++r->entity.epoch;check(mask,0);--r->entity.epoch;
+    ++r->entity.slot;check(mask,0);--r->entity.slot;
+    assert(Cod1NavigationWorldRow(1,mask,&a)&&a.kind==C1NW_FACTORY_TURRET);
+    assert(a.turretSerial==factorySerial&&a.ref.generation==2&&r->entity.generation==1);
+    assert(G_Cod1NavigationWorldBegin(mask,&receipt)&&G_Cod1NavigationWorldCurrent(receipt));
+    r->entity.generation=2;
+    assert(!G_Cod1NavigationWorldCurrent(receipt));
+    *r=saved;
+   }
    e->freeAfterEvent=1;check(mask,0);e->freeAfterEvent=0;
    assert(G_Cod1NavigationWorldBegin(mask,&receipt)&&G_Cod1NavigationWorldCurrent(receipt));
    factorySerial=19;

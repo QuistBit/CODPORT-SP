@@ -616,9 +616,12 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
   if((contents|(unsigned)e->r.contents)&mask)return 0;v.kind=12;v.nativeContents=contents;
  }
  else if(e->s.eType==ET_GENERAL&&e->r.contents&&e->classname&&!strcmp(e->classname,"misc_turret")){
-  /* A script-spawned gun retains its native contents. A trace using
-   * either of those channels still requires a physical collision reader. */
-  if(((unsigned)e->r.contents&mask)||r->present||e->freeAfterEvent||
+  /* The BSP record can outlive a freed model. Only an older allocation
+   * in this slot and map can be ignored. The live gun still needs its
+   * own factory serial and neither collision channel may be requested. */
+  if(((unsigned)e->r.contents&mask)||e->freeAfterEvent||
+     (r->present&&(r->entity.epoch!=v.ref.epoch||r->entity.slot!=slot||
+                   !r->entity.generation||r->entity.generation>=v.ref.generation))||
      !(v.turretSerial=G_Cod1TurretFactoryNavigation(&v.ref)))return 0;
   v.kind=C1NW_FACTORY_TURRET;v.nativeContents=(unsigned)e->r.contents;
  }
