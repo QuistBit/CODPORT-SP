@@ -122,7 +122,8 @@ static int ActorMapScriptedDeathPose(const cod1ActorLease_t*l,const cod1ActorRec
  const unsigned i=l->actorIndex;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  uint64_t graph;
- return ActorDeathLifetime(a)&&a->turretMount.currentStack[0]==4&&
+ const int base=a->turretMount.currentStack[0];
+ return ActorDeathLifetime(a)&&(base==4||((base==1||base==2)&&a->combat.active))&&
     ActorMapBaseDeath(a)&&m->currentSource==4&&!m->resumed4&&!m->force250&&
     m->entered&&m->initialized&&m->initTask&&!m->invalid&&m->actorSerial==l->serial&&
     m->selectionSerial&&m->lastSelectionFrame&&
@@ -176,7 +177,7 @@ static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
- if(base==4&&m->currentSource==4)return ActorMapScriptedDeathReady(l,a,frame);
+ if((base==1||base==2||base==4)&&m->currentSource==4)return ActorMapScriptedDeathReady(l,a,frame);
  if(base==4&&!m->currentSource&&!m->selectionSerial)return frame&&ActorMapInitDeath(l,a);
  return ActorDeathLifetime(a)&&a->goalGraphReceipt&&
     (base==6?ActorMapDeathSource(a):base==3?ActorMapGunnerDeath(a):

@@ -786,7 +786,14 @@ static int ActorMapGoalDeath(const cod1ActorRecord_t*a){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const int count=C1PFShort(p,0x380),total=C1PFShort(p,0x382);
  const int base=a->turretMount.currentStack[0],source=m->currentSource;
- if(!ActorDeathLifetime(a)||a->combat.active||a->combat.receipt||a->combat.enemy.epoch||
+ /* A scripted PUSH 9 may have interrupted combat. After the fatal hit
+  * pops it, the same goal still belongs to the underlying combat graph.
+  * Match that graph again while SET 6 replaces the released selection. */
+ const int interrupted=a->combat.active&&source==4&&
+    (base==1||base==2||(base==6&&a->mapPath.deathFrom==4));
+ if(!ActorDeathLifetime(a)||
+    (interrupted?a->combat.receipt!=a->goalGraphReceipt:
+     (a->combat.active||a->combat.receipt||a->combat.enemy.epoch))||
     a->turretMount.mounted||a->turretMount.claimedNode40||a->turretMount.occupiedGun.epoch||
     a->turretMount.requestedGun.epoch||a->pathPlanning||!a->goal.assignment||!a->goalGraphReceipt||
     !m->selectionSerial||!m->lastSelectionFrame||!m->entered||m->invalid||
@@ -802,7 +809,7 @@ static int ActorMapGoalDeath(const cod1ActorRecord_t*a){
     (source==GSC_MAP_DEATH?m->selectionSerial==prior+1:
      source==a->mapPath.deathFrom&&m->selectionSerial==prior);
  }
- if(base!=4||a->mapPath.deathSelection||a->mapPath.deathGoal||a->mapPath.deathFrom||
+ if((base!=4&&!interrupted)||a->mapPath.deathSelection||a->mapPath.deathGoal||a->mapPath.deathFrom||
     m->selectionSerial==UINT64_MAX)return 0;
  if(source==4)return !count&&!a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source;
  /* Lethal damage pops state 7 before SET 6 replaces the selected MAIN.

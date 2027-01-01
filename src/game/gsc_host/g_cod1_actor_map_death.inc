@@ -258,7 +258,7 @@ static int ActorMapDeathStep(C1MapPoseCall*c){
      !ActorMapPublishCurrent(c)||!ActorMapDeathReady(c->borrowed,c->request.generation)||
      d.claimed!=cod1Sentients[l->sentientIndex].rawGoal.node0040||
      (d.claimed&&!ActorClaimChange(l,now,NULL)))return 0;
-  if(d.prior==4&&a->goal.assignment){
+  if((d.prior==4||((d.prior==1||d.prior==2)&&m->currentSource==4))&&a->goal.assignment){
    if(!ActorMapGoalDeath(a))return 0;
    a->mapPath.deathSelection=m->selectionSerial;
    a->mapPath.deathFrom=m->currentSource;

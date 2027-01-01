@@ -1356,6 +1356,21 @@ int main(void){
    assert(ActorMapDeathReady(&row,frame));
    ++d->goal.node.generation;assert(!ActorMapDeathReady(&row,frame));--d->goal.node.generation;
    ++d->mapPath.releasedTree;assert(!ActorMapDeathReady(&row,frame));--d->mapPath.releasedTree;
+   /* A rocket interrupts PUSH 9 over active combat. Subsequent rays need
+    * the released pose immediately, but the next MAIN still waits. */
+   for(int base=1;base<=2;base++){
+    d->turretMount.currentStack[0]=base;
+    assert(!ActorMapScriptedDeathPose(&lease,d));
+    d->combat.active=1;d->combat.receipt=d->goalGraphReceipt;
+    d->combat.enemy.epoch=lease.entity.epoch;
+    assert(ActorMapScriptedDeathPose(&lease,d));
+    assert(!ActorMapDeathReady(&row,d->mapPath.releasedFrame)&&ActorMapDeathReady(&row,frame));
+    ++d->combat.receipt;assert(!ActorMapScriptedDeathPose(&lease,d));--d->combat.receipt;
+    ++d->mapPath.releasedTree;assert(!ActorMapDeathReady(&row,frame));--d->mapPath.releasedTree;
+    ++d->mapPath.releasedSelection;assert(!ActorMapDeathReady(&row,frame));--d->mapPath.releasedSelection;
+    d->turretMount.currentStack[0]=4;assert(!ActorMapScriptedDeathPose(&lease,d));
+    d->combat.active=0;d->combat.receipt=0;d->combat.enemy.epoch=0;
+   }
    d->mapPath.frame=frame-1;d->mapPath.goal=d->goal.assignment;
    d->mapPath.source=d->scriptedController.currentSource=2;
    d->mapPath.category=1;d->pathGraphReceipt=d->goalGraphReceipt;

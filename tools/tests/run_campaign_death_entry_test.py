@@ -337,6 +337,19 @@ int main(void){
    C1PFSetShort(p,0x382,33);assert(!ActorMapDeathStep(&c));C1PFSetShort(p,0x382,7);
   }
 #undef BAD_DEATH
+  if(i==4)for(int base=1;base<=2;++base){
+   cod1ActorRecord_t scripted=*a;
+   a->turretMount.currentStack[0]=base;
+   a->combat.active=1;a->combat.receipt=a->goalGraphReceipt;
+   a->combat.enemy.epoch=a->owner.epoch;
+   assert(ActorMapGoalDeath(a));
+   ++a->combat.receipt;assert(!ActorMapGoalDeath(a));--a->combat.receipt;
+   assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&ActorMapBaseDeath(a));
+   assert(a->mapPath.goal==a->goal.assignment&&a->mapPath.deathSelection==105&&a->mapPath.deathFrom==4);
+   assert(a->combat.active&&!memcmp(&a->goal,&scripted.goal,sizeof(a->goal)));
+   ++a->combat.receipt;assert(!ActorMapDeathSource(a)&&!ActorMapBaseDeath(a));--a->combat.receipt;
+   *a=scripted;
+  }
   saved=*a;assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&!released);
   assert(!memcmp(&saved.goal,&a->goal,sizeof(a->goal))&&a->goalGraphReceipt==9);
   assert(!memcmp(saved.defaults.pathWords,p,sizeof(saved.defaults.pathWords)));
