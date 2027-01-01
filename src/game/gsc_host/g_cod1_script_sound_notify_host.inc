@@ -129,10 +129,18 @@ static int GscSoundSeparateEffect(const GscSoundCall *c){
   if(!Cod1SS_Equal(v->channel,"auto")&&!Cod1SS_Equal(v->channel,"weapon")&&
      !Cod1SS_Equal(v->channel,"item"))return 0;
   if(gscSoundStreamedSelected!=COD1_SS_CAMPAIGN_VOICE_PROFILE||!side->pending.pending||
-     !side->voiced||side->loadedCaption||side->voiceFailed||side->pendingSeparate||
+     !side->voiced||side->loadedCaption||side->voiceFailed||
      side->pending.identity.epoch!=c->scene.epoch||side->pending.identity.session!=gscTestId||
      side->pending.identity.entity!=c->owner.slot||side->pending.identity.generation!=c->owner.generation||
-     side->voicePacket.sound.channel!=3||side->voicePacket.sound.sequence!=side->pending.identity.sequence)return 0;
+     side->voicePacket.sound.channel!=3)return 0;
+  if(side->pendingSeparate){
+   /* A later one-shot line can own the audible voice channel while the
+    * first line still owns its notification. The weapon channel touches
+    * neither. Pin both identities and require strictly ordered packets. */
+   C1NIdentity voice=C1N_PacketIdentity(&side->voicePacket);
+   if(side->pendingSeparate!=1||side->voiceHasNotify||side->pendingAuto||
+      !C1N_SameOwner(&voice,&side->pending.identity)||voice.sequence<=side->pending.identity.sequence)return 0;
+  }else if(side->voicePacket.sound.sequence!=side->pending.identity.sequence)return 0;
  }
  return 1;
 }

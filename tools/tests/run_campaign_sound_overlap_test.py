@@ -21,7 +21,7 @@ typedef struct {
 typedef struct {
  C1NPending pending;
  C1NPacket voicePacket;
- int voiced,loadedCaption,voiceFailed,pendingSeparate;
+ int voiced,loadedCaption,voiceFailed,pendingSeparate,voiceHasNotify,pendingAuto;
 } GscSoundOwner;
 static GscSoundOwner gscSoundOwners[2];
 static int gscSoundStreamedSelected=COD1_SS_CAMPAIGN_VOICE_PROFILE;
@@ -47,6 +47,8 @@ int main(void){
  assert(C1N_Begin(&side->pending,&id,"animscript facesound",1,500,&ops));
  assert(C1N_Report(&side->pending,&id,1250,600,&ops));
  side->voiced=1;side->voicePacket.sound.channel=3;side->voicePacket.sound.sequence=302;
+ side->voicePacket.sound.epoch=id.epoch;side->voicePacket.sound.entity=id.entity;
+ side->voicePacket.session=id.session;side->voicePacket.generation=id.generation;
  initial=*side;
  for(int i=0;i<7;i++)for(int j=0;j<7;j++){
   strcpy(c.plan.variants[0].channel,channels[i]);strcpy(c.plan.variants[1].channel,channels[j]);
@@ -76,10 +78,33 @@ int main(void){
   assert(!GscSoundSeparateEffect(&v));
  }
  *side=initial;
+ /* A second voice plays without a waiter while the first completion
+  * is still due. The reload effect owns a separate channel. */
+ side->pendingSeparate=1;side->voicePacket.sound.sequence=306;
+ strcpy(c.plan.variants[0].channel,"weapon");
+ for(int k=0;k<11;k++){
+  GscSoundOwner next=*side;
+  switch(k){
+   case 1:next.voicePacket.sound.epoch++;break;
+   case 2:next.voicePacket.session++;break;
+   case 3:next.voicePacket.sound.entity--;break;
+   case 4:next.voicePacket.generation++;break;
+   case 5:next.voicePacket.sound.sequence=301;break;
+   case 6:next.voicePacket.sound.channel=2;break;
+   case 7:next.voiceHasNotify=1;break;
+   case 8:next.pendingAuto=1;break;
+   case 9:next.pendingSeparate=2;break;
+   case 10:next.voicePacket.sound.sequence=302;break;
+  }
+  GscSoundOwner keep=*side;*side=next;
+  assert(GscSoundSeparateEffect(&c)==!k);
+  assert(!memcmp(&next,side,sizeof(next)));
+  *side=keep;
+ }
  assert(C1N_Frame(&side->pending,1749,&ops)&&!delivered&&GscSoundSeparateEffect(&c));
  assert(C1N_Frame(&side->pending,1750,&ops)&&delivered==1);
  assert(C1N_Frame(&side->pending,1800,&ops)&&delivered==1);
- puts("PASS 49 effect pairs, 15 rejected plans, original voice completion once");
+ puts("PASS 49 effect pairs, overlapping reload, 25 rejected plans, original voice completion once");
  return 0;
 }
 """
