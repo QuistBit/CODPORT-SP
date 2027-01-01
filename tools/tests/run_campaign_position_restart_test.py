@@ -35,7 +35,7 @@ typedef struct {
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,pathPlanning,scriptStateBusy,alive;
  struct {int busy,model,active;} motion;
  struct {int present;} dobj;struct {U operation,serial;} spawnCompletion;
- struct {struct {unsigned nativeEntityFlags;} entity;} nativeData;
+ struct {struct {unsigned nativeEntityFlags;float origin[3];} entity;} nativeData;
  struct {int currentTop,currentStack[4],claimedNode40;} turretMount;
  struct {int active;U receipt;GscEntityRef enemy;} combat;
  struct {unsigned pathWords[246],cell0774;} defaults;
@@ -156,6 +156,23 @@ static int ActorControllerScope(const C1ControllerOperation*);
 static void ActorNormalReleaseOwned(unsigned i,cod1ActorScriptedAux_t*aux){
  assert(i==0&&cod1NormalRecords[i]&&aux->record==FRESH_AUX_OWNED);
  ++releases;cod1NormalRecords[i]=NULL;aux->record=FRESH_AUX_EMPTY;++aux->revision;
+}
+typedef struct {const C1NormalRecord*record;U tree,revision;} C1MapGoalOwner;
+typedef struct {int now;} PoseTick;
+typedef struct {struct {struct {cod1ActorLease_t lease;} owner;PoseTick*q;} clock;} C1MapPoseCall;
+static struct {struct {float currentOrigin[3];} r;} g_entities[631];
+static int failedPublish,captureState=1,delivered,retire;
+static int ActorMapPublishCurrent(C1MapPoseCall*c){return !failedPublish;}
+static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
+ const C1NormalRecord*n=cod1NormalRecords[l->actorIndex];
+ memset(out,0,sizeof(*out));out->record=n;out->tree=n->mapIdentity;out->revision=n->revision;
+ return captureState;
+}
+static int ActorMapDeliverGoal(C1MapPoseCall*c){
+ ++delivered;
+ if(retire==1)++cod1NormalRecords[0]->revision;
+ if(retire==2)++cod1Actors[0].critical.command_count;
+ return retire!=3;
 }
 @BODY@
 static int ActorControllerScope(const C1ControllerOperation*o){
@@ -328,6 +345,43 @@ int main(int argc,char**argv){
   a->spawnCompletion.operation=4;a->spawnCompletion.serial=lease.serial;
   a->initialGoalAssignment=0;a->goal.assignment=a->positionAssignment=2;
   assert(ActorMapRestartPosition(&lease,a));
+  {
+   const cod1ActorRecord_t saved=*a;
+   PoseTick tick={rec.updated};
+   C1MapPoseCall pose={0};
+   C1MapGoalOwner owner;
+   pose.clock.owner.lease=lease;pose.clock.q=&tick;a->alive=1;
+#define OWNED ActorMapScriptedPositionOwner(&lease,tick.now,&owner)
+   assert(OWNED==1&&owner.record==&rec&&owner.tree==f->identity);
+   assert(ActorMapScriptedPositionFrame(&pose)&&delivered==1);
+   assert(ActorMapScriptedPositionFrame(&pose)&&delivered==2);
+#define BYPASS(x) do{++(x);assert(OWNED==0&&ActorMapScriptedPositionFrame(&pose)&&delivered==2);--(x);}while(0)
+   BYPASS(a->critical.command_count);BYPASS(a->initialGoalAssignment);BYPASS(a->goal.assigned);
+   BYPASS(a->combat.active);BYPASS(a->combat.receipt);BYPASS(a->mapPath.push.selection);
+   BYPASS(a->mapPath.frame);BYPASS(a->scriptedAux.link);BYPASS(rec.parent.epoch);
+   BYPASS(rec.endOrdinal);BYPASS(cod1MapTrees.projection[0].queued.selection);
+   BYPASS(m->currentSource);BYPASS(a->turretMount.currentStack[0]);
+   rec.value.clip=0;assert(OWNED==0);rec.value.clip=n;
+   rec.value.firstUpdate=0;assert(OWNED==0);rec.value.firstUpdate=1;
+   a->alive=0;assert(OWNED==0);a->alive=1;
+#define INVALID(x) do{++(x);assert(OWNED==-1&&!ActorMapScriptedPositionFrame(&pose)&&delivered==2);--(x);}while(0)
+   INVALID(rec.updated);INVALID(a->spawnCompletion.serial);INVALID(a->positionAssignment);
+   INVALID(a->goalGraphReceipt);INVALID(a->mapPath.push.heldNode);INVALID(s->rawGoal.node004c);
+   INVALID(s->rawGoal.node0040);INVALID(s->claimGraph);INVALID(s->followPending);
+   INVALID(f->identity);INVALID(captureState);INVALID(rec.clipNative);INVALID(rec.mapRegistration);
+   DENY(ActorMapScriptedPositionFrame(&pose),invalidLease);
+   DENY(ActorMapScriptedPositionFrame(&pose),failedPublish);
+   DENY(ActorMapScriptedPositionFrame(&pose),g_entities[630].r.currentOrigin[1]);
+   assert(delivered==2);
+   retire=1;assert(!ActorMapScriptedPositionFrame(&pose)&&delivered==3);--rec.revision;
+   retire=2;assert(!ActorMapScriptedPositionFrame(&pose)&&delivered==4);--a->critical.command_count;
+   retire=3;assert(!ActorMapScriptedPositionFrame(&pose)&&delivered==5);retire=0;
+   assert(OWNED==1);*a=saved;
+#undef INVALID
+#undef BYPASS
+#undef OWNED
+   puts("PASS post-INIT position on a live scripted leaf, repeat and owner retirement");
+  }
   BAD_POS(a->spawnCompletion.serial);BAD_POS(a->goal.assignment);
   BAD_POS(a->initialGoalAssignment);BAD_POS(a->mapPath.frame);
   BAD_POS(a->goalGraphReceipt);BAD_POS(s->followPending);
@@ -621,6 +675,7 @@ def source():
         ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapRestartPosition ActorMapRestartSelection ActorMapScriptedPredecessor ActorControllerRecordDomain"),
         ("map_route", "ActorMapPositionFields ActorMapPositionOnGraph ActorMapPositionBound ActorMapStoredGoal"),
         ("map_update", "ActorMapRecordTracks ActorMapRegisteredLeaf ActorMapLiveRecord"),
+        ("path_step", "ActorMapScriptedPositionOwner ActorMapScriptedPositionFrame"),
         ("map_previous", "ActorMapPrefixFrame"),
         ("map_queued", "ActorMapDisarmedLeaf ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
         ("map_record", "ActorMapQueuedRebind ActorMapDetachedNode ActorMapQueuedPosition"),

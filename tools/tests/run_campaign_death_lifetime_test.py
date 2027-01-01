@@ -80,7 +80,7 @@ typedef struct {uint64_t frame;int done,open,suppressed,count,nextNote;int tick,
 static C1FaceFrame cod1FaceFrames[1];
 @PATH_WORDS@
 static int cod1EntityReady=1;
-static struct { int spawning,restarted,time,framenum; } level;
+static struct { int spawning,restarted,time,framenum,previousTime; } level;
 static uint64_t cod1ActorEngineSceneBusyEpoch;
 static struct {struct {unsigned team;} defaults;} cod1Sentients[8];
 enum { C1_POSE_DEATH_SIGHT=2 };
@@ -183,7 +183,8 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t id,const GscEntityRe
  uint64_t frame,int source,uint64_t selected,int partial){
  return poseOwned&&ActorLeaseValid(l)&&id==92&&G_Cod1EntitySameAllocation(r)&&v&&runtime==11&&
      catalog==23&&selection==93&&frame==10&&selected==9&&
-     ((poseOwned==1&&!partial&&source==2)||(poseOwned==6&&partial&&source>=1&&source<=3)||(poseOwned==(partial?5:2)&&source==GSC_MAP_DEATH)||
+     ((poseOwned==1&&!partial&&source==2)||(poseOwned==6&&partial==1&&source>=1&&source<=3)||
+      (poseOwned==8&&partial==2&&source==2)||(poseOwned==(partial?5:2)&&source==GSC_MAP_DEATH)||
       (poseOwned==(partial?4:3)&&source==GSC_MAP_PAIN)||
       (poseOwned==7&&partial==1&&source==GSC_MAP_COMBAT));
 }
@@ -288,6 +289,23 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
     DENY_POSE(a->critical.command_count,0);DENY_POSE(a->critical.commands[0].state,7);
     DENY_POSE(m->lastSelectionFrame,8);DENY_POSE(f->done,1);
     DENY_POSE(f->frame,11);DENY_POSE(f->count,1);DENY_POSE(poseOwned,3);
+   }
+   if(base==2){
+    const C1FaceFrame savedFrame=*f;
+    m->currentSource=a->mapPath.source=2;a->mapPath.category=1;m->timer28=215;
+    f->done=1;f->open=0;f->tick=level.previousTime=level.time-50;
+    f->gameFrame=level.framenum-1;f->frame=m->lastSelectionFrame;
+    poseOwned=8;assert(WRITE_POSE);
+    DENY_POSE(level.previousTime,f->tick-50);DENY_POSE(f->tick,level.time);
+    DENY_POSE(f->open,1);DENY_POSE(f->done,0);DENY_POSE(f->count,1);DENY_POSE(f->nextNote,1);
+    DENY_POSE(f->gameFrame,level.framenum);DENY_POSE(f->gameFrame,level.framenum-2);
+    DENY_POSE(f->frame,8);DENY_POSE(f->frame,10);DENY_POSE(m->lastSelectionFrame,8);
+    DENY_POSE(a->mapPath.category,7);DENY_POSE(a->mapPath.kind,1);DENY_POSE(a->mapPath.frame,8);
+    DENY_POSE(a->critical.command_count,0);DENY_POSE(a->critical.commands[0].state,7);
+    DENY_POSE(m->timer28,200);DENY_POSE(a->turretMount.currentStack[0],1);
+    DENY_POSE(m->selectionSerial,94);DENY_POSE(poseOwned,6);
+    m->timer28=211;assert(WRITE_POSE);
+    *f=savedFrame;
    }
   }
   *a=combat;a->turretMount.currentStack[0]=2;

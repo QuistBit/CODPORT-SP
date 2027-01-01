@@ -1895,6 +1895,44 @@ static void validateStop(void){
      bad=open;bad.combat.coverRoot=6;assert(!ActorMapChangedCombatTravelGoal(&bad));
      bad=open;bad.turretMount.claimedNode40=1;assert(!ActorMapChangedCombatTravelGoal(&bad));
      bad=open;bad.scriptedController.timer28=210;assert(!ActorMapChangedCombatTravelGoal(&bad));
+     if(travel==211){
+      cod1ActorRecord_t ended=open;
+      const int oldTime=level.time;
+      const cod1SentientRecord_t saved=cod1Sentients[ended.sentientIndex];
+      cod1Sentients[ended.sentientIndex].rawGoal.node0040=0;
+      level.time=173450;
+      C1PFSetShort(ended.defaults.pathWords,0x38a,2047);
+      ended.defaults.cell0774=0;ended.mapPath.timeout=173250;
+      assert(ActorMapOrdinaryStack(&ended)&&ActorMapChangedCombatTravelGoal(&ended));
+      assert(!ActorMapSelectedPath(&ended)&&!ActorMapCombatMoving(&ended)&&!ActorMapCombatRoot(&ended));
+#define NO_EXPIRED_OPEN(change) do{bad=ended;change;assert(!ActorMapChangedCombatTravelGoal(&bad));}while(0)
+      NO_EXPIRED_OPEN(bad.mapPath.timeout=level.time);
+      NO_EXPIRED_OPEN(bad.mapPath.timeout=level.time+1);
+      NO_EXPIRED_OPEN(bad.mapPath.timeout=-1);
+      NO_EXPIRED_OPEN(bad.defaults.cell0774=1);
+      NO_EXPIRED_OPEN(C1PFSetShort(bad.defaults.pathWords,0x38a,195));
+      NO_EXPIRED_OPEN(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
+      NO_EXPIRED_OPEN(bad.mapPath.contact.serial=1);
+      NO_EXPIRED_OPEN(bad.mapPath.singleWait=1);NO_EXPIRED_OPEN(bad.pair=1);NO_EXPIRED_OPEN(bad.pair=-1);
+      NO_EXPIRED_OPEN(bad.turretMount.claimedNode40=1);NO_EXPIRED_OPEN(bad.combat.coverRoot=6);
+      NO_EXPIRED_OPEN(bad.turretMount.currentTop=0);NO_EXPIRED_OPEN(bad.scriptedController.timer28=215);
+      NO_EXPIRED_OPEN(bad.combat.receipt++);NO_EXPIRED_OPEN(bad.pathGraphReceipt=bad.goalGraphReceipt);
+      NO_EXPIRED_OPEN(bad.goal.assigned=0;bad.positionAssignment=bad.goal.assignment);
+#undef NO_EXPIRED_OPEN
+      ActorMapStageCritical(&ended,ended.mapPath.frame+1);
+      assert(ActorMapHeldTravelGoal(&ended)&&ActorMapOrdinaryStack(&ended));
+      ActorMapSelectCategory(&ended,1);ActorFinishCategory(&ended);
+      ended.scriptedController.lastSelectionFrame=ended.mapPath.frame;
+      assert(Cod1ActorCriticalEnd(&ended.critical,0)==COD1_CRITICAL_LEFT);
+      assert(ActorMapHeldTravelGoal(&ended)&&ActorMapOrdinaryStack(&ended));
+      assert(!ActorMapSelectedPath(&ended)&&!ended.pathGraphReceipt);
+      assert(ActorMapConsumeState(&ended,level.time,0)&&!ended.turretMount.currentTop);
+      assert(ActorMapOrdinaryStack(&ended)&&ActorMapGoalReplaced(&ended));
+      assert(!ActorMapHeldTravelGoal(&ended)&&!ActorMapSelectedPath(&ended)&&!ActorMapCombatMoving(&ended));
+      assert(!ActorMapCombatWait(&ended,level.time)&&!ended.pathGraphReceipt);
+      cod1Sentients[ended.sentientIndex]=saved;
+      level.time=oldTime;
+     }
      {
       cod1ActorRecord_t position=open;
       position.goal.assigned=0;position.positionAssignment=position.goal.assignment;
@@ -2170,6 +2208,8 @@ def stop_guard():
     start = select.index("static int ActorMapTraverseActive(")
     arrival += select[start:select.index("\n}", start) + 2] + "\n"
     start = step.index("static int ActorMapStepObstacles(")
+    arrival += step[start:step.index("\n}", start) + 2] + "\n"
+    start = step.index("static int ActorMapDeliverGoal(")
     arrival += step[start:step.index("\n}", start) + 2] + "\n"
     start = step.index("static int ActorMapGoalFrame(")
     arrival += step[start:step.index("\n}", start) + 2]

@@ -1594,7 +1594,7 @@ fail:
  * the actor is still turning. The notification is level-triggered, so
  * a waiter can join after arrival. There is no objective write here. */
 extern int G_Cod1GscMapActorGoal(const C1MCRequest*,const C1MCPrepared*);
-static int ActorMapGoalFrame(C1MapPoseCall*p){
+static int ActorMapDeliverGoal(C1MapPoseCall*p){
  const C1MCRequest*q=p->clock.q;
  const cod1ActorLease_t*l=&p->clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
@@ -1603,18 +1603,6 @@ static int ActorMapGoalFrame(C1MapPoseCall*p){
  const unsigned char*path=(const unsigned char*)a->defaults.pathWords;
  const uint64_t assignment=a->goal.assignment;
  int before=a->rawGoalCell078f,inRange,notify;
- if(!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||a->mapPath.frame!=q->generation||
-    !assignment||(a->mapPath.goal!=assignment&&!ActorMapHeldTravelGoal(a))||
-    /* The existing contact follows the selected root through the
-     * post-move range check. It cannot grant a new goal or movement. */
-    (a->mapPath.contact.serial&&
-     ((!a->alive||ActorMapPainCurrent(a)||ActorMapTraverseActive(a))?!ActorMapStepObstacles(l,a,q->now,0,0,0):
-      (!ActorMapContactHeld(l,a)||
-       (!ActorMapStopped(a)&&!(a->combat.active?(ActorMapRetainedStop(a)||ActorMapCombatRoot(a)):
-                                                 ActorMapTravelStop(a,q->now))))))||
-    !ActorMapRouteGoal(l,a)||(s->rawGoal.node0040&&!ActorCoverBinding(a))||
-    ((s->rawGoal.node004c||s->followPending)&&!ActorFollowTarget(s))||
-    memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12))return 0;
  inRange=ActorMapGoalRange(path,e->r.currentOrigin,s->rawGoal.position,s->defaults.goalradius);
  if(inRange<0)return 0;
  notify=inRange;
@@ -1628,4 +1616,58 @@ static int ActorMapGoalFrame(C1MapPoseCall*p){
     e->r.currentAngles[YAW],s->defaults.cell0020,notify);
  return !notify||(G_Cod1GscMapActorGoal(q,p->borrowed)&&ActorMapPublishCurrent(p)&&
    ActorLeaseValid(l)&&a->goal.assignment==assignment&&a->rawGoalCell078f==inRange);
+}
+static int ActorMapGoalFrame(C1MapPoseCall*p){
+ const C1MCRequest*q=p->clock.q;
+ const cod1ActorLease_t*l=&p->clock.owner.lease;
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ const gentity_t*e=g_entities+l->entity.slot;
+ const uint64_t assignment=a->goal.assignment;
+ if(!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||a->mapPath.frame!=q->generation||
+    !assignment||(a->mapPath.goal!=assignment&&!ActorMapHeldTravelGoal(a))||
+    /* The existing contact follows the selected root through the
+     * post-move range check. It cannot grant a new goal or movement. */
+    (a->mapPath.contact.serial&&
+     ((!a->alive||ActorMapPainCurrent(a)||ActorMapTraverseActive(a))?!ActorMapStepObstacles(l,a,q->now,0,0,0):
+      (!ActorMapContactHeld(l,a)||
+       (!ActorMapStopped(a)&&!(a->combat.active?(ActorMapRetainedStop(a)||ActorMapCombatRoot(a)):
+                                                 ActorMapTravelStop(a,q->now))))))||
+    !ActorMapRouteGoal(l,a)||(s->rawGoal.node0040&&!ActorCoverBinding(a))||
+    ((s->rawGoal.node004c||s->followPending)&&!ActorFollowTarget(s))||
+    memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12))return 0;
+ return ActorMapDeliverGoal(p);
+}
+
+/* A spawned Actor can be given a vector while already playing SCRIPTED
+ * over its idle base. It can already be at the goal without ever having
+ * selected a path. Admit only the live, unattached post-INIT position. */
+static int ActorMapScriptedPositionOwner(const cod1ActorLease_t*l,int now,C1MapGoalOwner*out){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const C1NormalRecord*n=cod1NormalRecords[i];
+ if(!a->alive||!a->spawnCompletion.operation||a->initialGoalAssignment||
+    !a->positionAssignment||a->goal.assigned||a->mapPath.frame||a->mapPath.push.selection||
+    a->combat.active||a->combat.receipt||a->turretMount.currentTop!=1||
+    a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
+    a->scriptedController.currentSource!=4||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+    a->critical.command_count||cod1MapTrees.projection[i].queued.selection||
+    !n||n->parent.epoch||!n->value.clip||!n->value.firstUpdate||n->endOrdinal)return 0;
+ if(n->updated!=now||a->positionAssignment!=a->goal.assignment||
+    a->mapPath.push.heldNode||cod1Sentients[l->sentientIndex].rawGoal.node004c||
+    !ActorMapRestartPosition(l,a)||ActorMapGoalCapture(l,out)!=1||
+    out->record!=n||out->tree!=cod1FaceFrames[i].identity||
+    !ActorMapLiveRecord(cod1GenericActors+i,&cod1ActorXAnim[i].tree,n))return -1;
+ return 1;
+}
+static int ActorMapScriptedPositionFrame(C1MapPoseCall*p){
+ const cod1ActorLease_t*l=&p->clock.owner.lease;
+ const int now=p->clock.q->now;
+ C1MapGoalOwner before,after;
+ const int owned=ActorMapScriptedPositionOwner(l,now,&before);
+ if(!owned)return 1;
+ if(owned<0||!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||
+    memcmp(g_entities[l->entity.slot].r.currentOrigin,cod1Actors[l->actorIndex].nativeData.entity.origin,12)||
+    !ActorMapDeliverGoal(p))return 0;
+ return ActorMapScriptedPositionOwner(l,now,&after)==1&&!memcmp(&before,&after,sizeof(before));
 }

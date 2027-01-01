@@ -314,13 +314,16 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
  if(a->mapPath.timeout){
   const int tail=C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a);
   /* Clearing the path counts can leave a stale slot at +6FE on an
-   * ordinary position order. A cover node requires the no-blocker
-   * sentinel and no retry. Its owner still verifies the claim and graph. */
+   * ordinary position order. On a combat node an expired wait can
+   * survive a return to open travel (211) or cover travel (100).
+   * Both require the no-blocker sentinel and no retry. */
   const int position=!a->combat.active&&!a->goal.assigned;
-  const int cover=a->combat.active&&a->goal.assigned==1&&tail==2047&&
-     a->turretMount.currentStack[0]==1&&a->turretMount.currentTop==1&&
-     m->timer28==100&&!a->defaults.cell0774;
-  if((!position&&!cover)||a->mapPath.timeout<0||a->mapPath.timeout>=level.time||
+  const int base=a->turretMount.currentStack[0];
+  const int node=a->combat.active&&a->goal.assigned==1&&!a->positionAssignment&&
+     tail==2047&&a->turretMount.currentTop==1&&!a->defaults.cell0774&&
+     ((base==1&&m->timer28==100)||
+      (base==2&&m->timer28==211&&!a->turretMount.claimedNode40&&!a->combat.coverRoot));
+  if((!position&&!node)||a->mapPath.timeout<0||a->mapPath.timeout>=level.time||
      ActorMapYieldState(a)||(unsigned)tail>2047u||tail==2046||
      /* A pending Leave on the original gait has no active hold. */
      (tail!=2047&&a->mapPath.category==1&&a->critical.command_count))return 0;

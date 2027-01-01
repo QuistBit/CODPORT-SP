@@ -296,8 +296,18 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
                          a->nativeData.entity.nativeContents==CONTENTS_CORPSE))||
      !m->selectionSerial||m->lastSelectionFrame!=a->mapPath.frame)return 0;
  }else if(!ActorMapPendingCommand(a,NULL))return 0;
- if(f->open){
-  if(f->open!=1||f->done)return 0;
+ /* A fatal hit from an earlier actor can precede the victim's clock.
+  * A sleeping RUN can publish its final stance in this same VM wave.
+  * Keep the previous pose clock closed and prove the upcoming row and
+  * retained MAIN in the host, without advancing either clock here. */
+ const int upcoming=!f->open&&f->done==1&&f->tick==level.previousTime&&
+    level.previousTime<level.time&&level.framenum>0&&f->gameFrame==level.framenum-1&&
+    f->frame&&f->frame<UINT64_MAX&&f->frame==m->lastSelectionFrame&&
+    m->lastSelectionFrame==a->mapPath.frame&&m->currentSource>=1&&m->currentSource<=3&&
+    a->mapPath.category==1&&a->turretMount.currentStack[0]==2&&
+    (m->timer28==211||m->timer28==215);
+ if(f->open||upcoming){
+  if(!upcoming&&(f->open!=1||f->done))return 0;
   if(m->currentSource==GSC_MAP_DEATH){
    if(!ActorMapDeathSource(a))return 0;
   }else if(m->currentSource>=1&&m->currentSource<=3){
@@ -325,10 +335,10 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
     a->motion.busy||a->motion.active||a->motion.model||
     !m->initialized||!m->initTask||m->actorSerial!=l->serial||m->runtime!=f->runtime||m->catalog!=f->catalog||
     !ActorMapFaceBound(l->actorIndex)||f->suppressed||f->count||f->nextNote||
-    f->tick!=level.time||f->gameFrame!=level.framenum||
-    f->frame<=m->lastSelectionFrame||f->frame-m->lastSelectionFrame!=1)return 0;
+    (!upcoming&&(f->tick!=level.time||f->gameFrame!=level.framenum||
+      f->frame<=m->lastSelectionFrame||f->frame-m->lastSelectionFrame!=1)))return 0;
  return G_Cod1GscMapPoseStore(l,f->identity,ref,value,m->runtime,m->catalog,
-     m->selectionSerial,f->frame,m->currentSource,m->lastSelectionFrame,f->open);
+     m->selectionSerial,f->frame+upcoming,m->currentSource,m->lastSelectionFrame,upcoming?2:f->open);
 }
 /* Only a selected death MAIN can predict movement of a dead Actor.
  * A corpse, a reused slot or a queued transition is not that controller. */
@@ -735,7 +745,8 @@ int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row,char*error,
   int changed;
   if(!(cod1Actors[i].alive?ActorMapProneFrame(&call):ActorMapDeathGroundFrame(&call))||
      !ActorMapLookFrame(&call,&changed)||
-     (!mounted&&cod1Actors[i].mapPath.frame&&!ActorMapGoalFrame(&call)))return 0;
+     (!mounted&&!(cod1Actors[i].mapPath.frame?ActorMapGoalFrame(&call):
+                                               ActorMapScriptedPositionFrame(&call))))return 0;
   if((changed||before!=tree->revision)&&!C1XAnimCollectPose(tree,&packet,&decoded))return 0;
  }
  if(!ActorPronePosePacket(cod1Actors+i,q->now,packet.controller)||

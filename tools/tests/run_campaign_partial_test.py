@@ -54,12 +54,20 @@ static uint64_t gscTestMapEpoch=7;
 static struct { int integer; } g_gametype={GT_SINGLE_PLAYER};
 static int G_Cod1ScriptFrameEntered(void){return entered;}
 static uint64_t GscActorMethodFrame(void){return gscFrameCursor.mapClock.q.generation;}
+typedef struct {const void*instance;uint64_t epoch,session,generation;
+ int now,previousTime,gameFrame;} cod1ActorReadPhase_t;
+static cod1ActorReadPhase_t trigger={&timing,7,12,10,550,500,11};
+static int readOK,triggerOK;
+static int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*p){*p=trigger;return readOK;}
+int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*p){return triggerOK;}
 static int gsc_session_timing(void*session,GscSessionTiming*out){
  if(session!=&timing)return 0;*out=timing;return 1;
 }
+static int rootRequired;
 static int MapSessionPoseWrite(const void*s,uint64_t id,int logical,const GscEntityRef*e,
  const GscStringCastValue*v,uint64_t runtime,uint64_t catalog,uint64_t serial,
  uint64_t selection,uint64_t frame,int source,uint64_t selected,int rootOnly){
+ rootRequired=rootOnly;
  return s==&timing&&id==12&&logical==450&&e->slot==41&&v->type==1&&runtime==21&&catalog==31&&
     serial==101&&selection==3&&frame==10&&selected==9&&
     ((source==2&&!rootOnly)||(source>=1&&source<=3&&rootOnly==1)||(source==GSC_MAP_DEATH&&rootOnly)||
@@ -88,6 +96,25 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
  ++visits;
  assert(s==5&&id==12&&gen==10&&!exclusive&&!p&&!err&&!cap&&phase==GSC53_CURRENT);
  assert(!drained()&&stepped()&&!GscMapSteppedActor(&owner.lease,81,10,0,0)&&!GscMapSteppedActor(&owner.lease,88,10,0,0));
+ {
+  const C1MCCursor saved=*w;
+  w->owners[0].lease.entity.slot=40;w->owners[1].lease.entity.slot=42;
+  q->expected=w->owners[1];q->slot=42;
+#define LATER pain(88,2,2)
+  assert(LATER&&rootRequired==1&&!pain(88,2,1)&&!pain(88,2,0)&&!pain(80,2,2));
+  assert(!pain(88,GSC_MAP_DEATH,2)&&!pain(88,GSC_MAP_COMBAT,2)&&!pain(88,GSC_MAP_PAIN,2));
+#define DENY_LATER(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
+     (x)=(y);assert(!LATER);memcpy(&(x),orig,sizeof(x));assert(LATER);}while(0)
+  DENY_LATER(w->owners[0].lease.entity.slot,41);DENY_LATER(w->owners[2].body,1);
+  DENY_LATER(w->owners[2].identity,99);DENY_LATER(w->owners[2].lease.serial,102);
+  DENY_LATER(w->owners[2].lease.entity.generation,2);DENY_LATER(w->owners[2].lease.entity.epoch,8);
+  DENY_LATER(w->next,2);DENY_LATER(w->next,3);DENY_LATER(q->stage,0);DENY_LATER(q->slot,41);
+  DENY_LATER(q->expected.identity,1234);DENY_LATER(q->generation,11);DENY_LATER(gscMapClockBucket,NULL);
+  DENY_LATER(timing.busy,0);DENY_LATER(timing.logical_ms,500);
+#undef DENY_LATER
+  *w=saved;assert(!LATER);
+#undef LATER
+ }
  {
   const C1MCCursor saved=*w;
   w->owners[1].lease.entity.slot=42;w->owners[2].lease.entity.slot=43;
@@ -181,6 +208,22 @@ int main(void){
 #undef DENY_START
   assert(G_Cod1GscMapInitialTick());timing=old;
  }
+ live=gscMapClockBinding.resources;
+ readOK=triggerOK=1;
+ for(int m=1;m<=3;++m)assert(pain(88,m,2)&&rootRequired&&!pain(88,m,1)&&!pain(88,m,0));
+ assert(!pain(0,2,2)&&!pain(88,GSC_MAP_DEATH,2)&&!pain(88,GSC_MAP_PAIN,2)&&!pain(88,GSC_MAP_COMBAT,2));
+#define BAD_TRIGGER(f,x) do {unsigned char orig[sizeof(f)];memcpy(orig,&(f),sizeof(f)); \
+  (f)=(x);assert(!pain(88,2,2));memcpy(&(f),orig,sizeof(f));assert(pain(88,2,2));}while(0)
+ BAD_TRIGGER(trigger.generation,9);BAD_TRIGGER(trigger.now,501);BAD_TRIGGER(trigger.previousTime,499);
+ BAD_TRIGGER(trigger.gameFrame,12);BAD_TRIGGER(trigger.instance,NULL);BAD_TRIGGER(trigger.epoch,8);
+ BAD_TRIGGER(trigger.session,13);BAD_TRIGGER(triggerOK,0);BAD_TRIGGER(readOK,0);BAD_TRIGGER(current,0);
+ BAD_TRIGGER(q->stage,C1MC_PREPARE);BAD_TRIGGER(q->generation,10);BAD_TRIGGER(w->next,1);
+ BAD_TRIGGER(w->count,1);BAD_TRIGGER(w->controller,1);BAD_TRIGGER(gscMapClockCall,1);
+ BAD_TRIGGER(live.loco,12);BAD_TRIGGER(gscVehicleBankEpoch,8);BAD_TRIGGER(gscMapClockBucket,w);
+ BAD_TRIGGER(timing.busy,0);BAD_TRIGGER(timing.has_error,1);BAD_TRIGGER(gscFrameCursor.nativeStage,1);
+#undef BAD_TRIGGER
+ readOK=triggerOK=0;
+ puts("PASS interrupted gait in the unique pre-PREPARE trigger wave");
  w->owners[0]=w->owners[1]=w->owners[2]=owner;
  w->owners[0].identity=80;w->owners[1].identity=81;w->next=1;w->count=3;
  q->stage=C1MC_STEP;q->expected=w->owners[1];q->generation=10;
@@ -195,12 +238,14 @@ int main(void){
  w->owners[1].lease.entity.slot=42;w->owners[2].lease.entity.slot=43;
  w->next=w->count;q->expected=w->owners[2];q->slot=(int)q->expected.lease.entity.slot;
  assert(!drained());q->stage=0;
- assert(drained()&&!stepped()&&!match()&&!pain(80,GSC_MAP_PAIN,1));
+ assert(drained()&&stepped()&&rootRequired==1&&!match()&&!pain(80,GSC_MAP_PAIN,1));
+ for(int i=1;i<=3;i++)
+  assert(pain(80,i,0)&&rootRequired==1&&!pain(81,i,0)&&!pain(80,i,1)&&!pain(80,i,2));
   assert(pain(80,GSC_MAP_PAIN,0)&&!pain(81,GSC_MAP_PAIN,0)&&!pain(80,6,0));
   assert(pain(80,GSC_MAP_COMBAT,0)&&!pain(81,GSC_MAP_COMBAT,0)&&!pain(80,GSC_MAP_COMBAT,1));
 #define STALE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
- (x)=(y);assert(!drained()&&!pain(80,GSC_MAP_PAIN,0)&&!pain(80,GSC_MAP_COMBAT,0));memcpy(&(x),orig,sizeof(x)); \
- assert(drained()&&pain(80,GSC_MAP_PAIN,0)&&pain(80,GSC_MAP_COMBAT,0));}while(0)
+ (x)=(y);assert(!drained()&&!stepped()&&!pain(80,GSC_MAP_PAIN,0)&&!pain(80,GSC_MAP_COMBAT,0));memcpy(&(x),orig,sizeof(x)); \
+ assert(drained()&&stepped()&&pain(80,GSC_MAP_PAIN,0)&&pain(80,GSC_MAP_COMBAT,0));}while(0)
  STALE(gscMapClockBucket,w);STALE(gscMapClockCall,1);STALE(gscFrameCursor.stage,2);
  STALE(w->next,2);STALE(w->count,2);STALE(w->count,0);STALE(q->slot,1);STALE(q->stage,C1MC_STEP);
  STALE(w->owners[0].body,1);STALE(w->owners[0].identity,99);STALE(w->owners[0].lease.serial,102);

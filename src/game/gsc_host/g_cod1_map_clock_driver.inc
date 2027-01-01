@@ -122,6 +122,22 @@ static int GscMapCurrentPoseRow(const cod1ActorLease_t*l,uint64_t identity,uint6
   if(i!=w->next&&w->owners[i].lease.entity.slot==l->entity.slot)return 0;
  return 1;
 }
+/* A different actor's note can wake a gait timer after lethal damage
+ * but before this actor's STEP. Its old clock is valid only for one
+ * unique, not-yet-consumed row of this exact dispatch. */
+static int GscMapUpcomingPoseRow(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
+ const C1MCCursor*w=GscMapStepBucket(l,identity,frame,0);
+ unsigned i;int found=0;
+ if(!w||w->q.slot!=(int)w->q.expected.lease.entity.slot)return 0;
+ for(i=0;i<w->count;i++){
+  const C1MCPrepared*row=w->owners+i;
+  if(row->lease.entity.slot!=l->entity.slot)continue;
+  if(i<=w->next||found||row->body||row->identity!=identity||
+     memcmp(l,&row->lease,sizeof(*l)))return 0;
+  found=1;
+ }
+ return found;
+}
 int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
  const C1MCCursor*w=GscMapStepBucket(l,identity,frame,0);
  unsigned i;

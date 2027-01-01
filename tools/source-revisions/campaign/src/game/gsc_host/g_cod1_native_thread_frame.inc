@@ -139,6 +139,25 @@ int G_Cod1GscMapInitialTick(void){
      t.session_id==gscTestId&&t.state==GSC_SESSION_RUNNING&&!t.busy&&!t.has_error&&
      t.origin_host_ms==level.time&&t.last_host_ms==level.time&&!t.logical_ms;
 }
+int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*);
+/* A queued trigger runs the current VM before PREPARE. Only that wave
+ * can finish an interrupted gait on a still-closed previous pose while
+ * no clock row exists yet. The caller has already checked the live
+ * tree and pending death. MapSessionPoseWrite still checks MAIN. */
+static int GscMapTriggerPoseFrame(uint64_t frame){
+ const C1MCCursor*w=&gscFrameCursor.mapClock;
+ const C1MCBinding*b=&gscMapClockBinding;
+ const C1MCResources resources=G_Cod1ActorMapClockResources();
+ const GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
+ cod1ActorReadPhase_t p;
+ return frame&&!gscMapClockCall&&!gscMapClockBucket&&!w->q.stage&&!w->q.generation&&
+     !w->next&&!w->count&&!w->controller&&b->bank.epoch==gscVehicleBankEpoch&&
+     b->bank.program==b->key.program&&!memcmp(&resources,&b->resources,sizeof(resources))&&
+     GscMapReceiverScope(&b->bank,map)&&G_Cod1GscActorReadPhase(&p)&&
+     G_Cod1GscMapTriggerPhase(&p)&&p.generation==frame&&p.epoch==b->bank.epoch&&
+     p.session==gscTestId&&p.instance==gscTestSession&&p.now==level.time&&
+     p.previousTime==level.previousTime&&p.gameFrame==level.framenum;
+}
 int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEntityRef*entity,
  const GscStringCastValue*value,uint64_t runtime,uint64_t catalog,uint64_t selection,
  uint64_t frame,int source,uint64_t selected,int partial){
@@ -146,22 +165,26 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEn
  /* The retained death MAIN can also wake between two other actors'
   * notes. A closed actor row does not imply a drained map clock. */
  const int death=source==GSC_MAP_DEATH;
- /* A final combat stance note can wake in its own STEP or after the
-  * last row has drained. Do not borrow the STEP of a different actor. */
- const int complete=(death||source==GSC_MAP_PAIN||source==GSC_MAP_COMBAT)&&!partial&&!gscMapClockBucket&&
+ /* A final stance note can wake during STEP or after the last row
+  * has drained. In the latter case the completed set must be unique. */
+ const int gait=source>=1&&source<=3;
+ const int complete=(death||gait||source==GSC_MAP_PAIN||source==GSC_MAP_COMBAT)&&!partial&&!gscMapClockBucket&&
      gscFrameCursor.mapClock.next==gscFrameCursor.mapClock.count;
  /* Combat delegates the stance change to a member of its selected
   * MAIN family. Retain the same family check used on a closed prefix. */
- const int rootOnly=death||(complete&&source==GSC_MAP_PAIN)||(partial&&source!=GSC_MAP_COMBAT);
+ const int rootOnly=death||(complete&&(gait||source==GSC_MAP_PAIN))||(partial&&source!=GSC_MAP_COMBAT);
  GscSessionTiming t;
- if(!entity||!value||!runtime||!catalog||!G_Cod1ScriptFrameEntered()||
+ if(!l||!identity||!entity||!value||!runtime||!catalog||!G_Cod1ScriptFrameEntered()||
     !gscVehicleFramesSelected||g_gametype.integer!=GT_SINGLE_PLAYER||
     gscTestMapEpoch!=b->bank.epoch||gscFrameCursor.nativeStage!=NATIVE_BEGIN||
-    frame!=GscActorMethodFrame()||b->key.runtime!=runtime||b->key.catalog!=catalog||
-    (partial?(partial!=1||((source<1||source>3)&&source!=GSC_MAP_PAIN&&
+    b->key.runtime!=runtime||b->key.catalog!=catalog||
+    (partial==2?(!gait||!selected||selected>=frame||frame-selected!=1||
+                 (GscActorMethodFrame()?!GscMapUpcomingPoseRow(l,identity,frame):
+                                          !GscMapTriggerPoseFrame(frame))):
+     frame!=GscActorMethodFrame()||(partial?(partial!=1||((source<1||source>3)&&source!=GSC_MAP_PAIN&&
               source!=GSC_MAP_DEATH&&source!=GSC_MAP_COMBAT)||
               !GscMapCurrentPoseRow(l,identity,frame)):
-              !GscMapSteppedActor(l,identity,frame,complete,death))||memcmp(entity,&l->entity,sizeof(*entity))||
+              !GscMapSteppedActor(l,identity,frame,complete,death)))||memcmp(entity,&l->entity,sizeof(*entity))||
     !gsc_session_timing(gscTestSession,&t)||t.session_id!=gscTestId||!t.busy||t.has_error||
     t.state!=GSC_SESSION_RUNNING||t.last_host_ms!=level.time||t.origin_host_ms<0||
     level.time-t.origin_host_ms!=t.logical_ms)return 0;
