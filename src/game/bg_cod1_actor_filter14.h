@@ -266,11 +266,11 @@ if(fabsf(x)>1000000||fabsf(y)>1000000)return 0;
         projection=(float)(((double)b*y+(double)a*x)-margin);
         if(projection<=0 && (double)b*diry+(double)a*dirx<=0 && look>0.001f)continue;
         if(r->kind==C1AF14_OTHER && !(v->mask&UINT32_C(0x02000000)))continue;
-        /* Both an opponent and the physical ally client must intersect
-         * the travel corridor before becoming a detour candidate. */
+        /* Scripted neutral runners also meet the player in narrow halls.
+         * Select a client only if it intersects the travel corridor. */
         if(r->kind==C1AF14_OTHER &&
            (r->team==excluded[v->members[v->owner].team] ||
-            (r->player && r->team==v->members[v->owner].team)) &&
+            (r->player && (r->team==v->members[v->owner].team || v->members[v->owner].team==3))) &&
            C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared,v->inRange||s.links[v->owner].driver))continue;
         if(r->kind==C1AF14_ACTOR){
             if(!C1AF14Normalize(v,&s,(int)i))return 0;
@@ -383,7 +383,7 @@ static int C1AF14OpposingTail(const C1AF14Frame*v,const C1AF14Stage*s){
     }
     return 0;
 }
-static int C1AF14AlliedClient(const C1AF14Frame*v,const C1AF14Stage*s){
+static const C1AF14Member*C1AF14PathClient(const C1AF14Frame*v,const C1AF14Stage*s){
     int i=s->nearIndex;
     const C1AF14Member *r;
     if((unsigned)v->owner>=C1AF14_ROWS)return 0;
@@ -392,21 +392,27 @@ static int C1AF14AlliedClient(const C1AF14Frame*v,const C1AF14Stage*s){
     }else if(s->nearKind!=C1AF14_OTHER)return 0;
     if((unsigned)i>=C1AF14_ROWS||i==v->owner)return 0;
     r=v->members+i;
-    return r->kind==C1AF14_OTHER&&!r->slot&&r->player==1&&!r->enemy&&
-        r->team==v->members[v->owner].team&&(r->team==1||r->team==2);
+    if(r->kind!=C1AF14_OTHER||r->slot||r->player!=1||r->enemy||(r->team!=1&&r->team!=2))return NULL;
+    return r;
+}
+static int C1AF14AlliedClient(const C1AF14Frame*v,const C1AF14Stage*s){
+    const C1AF14Member*r=C1AF14PathClient(v,s);
+    return r&&r->team==v->members[v->owner].team;
 }
 /* A close client can cross the corridor while the Actor is pursuing
  * someone else. The selected enemy uses 53F4A above, and a distant
  * opponent only updates the tail. Neither is a physical bend here. */
 static int C1AF14ClientObstacle(const C1AF14Frame*v,const C1AF14Stage*s){
-    const C1AF14Member *r;
-    if(C1AF14AlliedClient(v,s))return 1;
-    if((unsigned)v->owner>=C1AF14_ROWS||s->nearKind!=C1AF14_OTHER||
-       (unsigned)s->nearIndex>=C1AF14_ROWS||s->nearIndex==v->owner||
-       !(s->nearSquared>=0&&s->nearSquared<1406.25f)||!(v->mask&UINT32_C(0x02000000)))return 0;
-    r=v->members+s->nearIndex;
-    return r->kind==C1AF14_OTHER&&!r->slot&&r->player==1&&!r->enemy&&
-        (r->team==1||r->team==2)&&r->team==3-v->members[v->owner].team;
+    const C1AF14Member*r=C1AF14PathClient(v,s);
+    if(!r)return 0;
+    if(r->team==v->members[v->owner].team)return 1;
+    /* A neutral actor has no opposing team. A retained client still
+     * owns its distance check after the current scan clears. */
+    if(v->members[v->owner].team==3)
+        return s->nearKind ? (v->mask&UINT32_C(0x02000000))!=0 :
+            s->classified==-1&&s->nearIndex==C1AF14_ROWS;
+    return s->nearKind==C1AF14_OTHER&&(v->mask&UINT32_C(0x02000000))&&
+        s->nearSquared>=0&&s->nearSquared<1406.25f&&r->team==3-v->members[v->owner].team;
 }
 /* 53500 can return 1 without calling 52A30. The current +770 delay
  * short-circuits the scan, opposing travel sets a fresh pause, or

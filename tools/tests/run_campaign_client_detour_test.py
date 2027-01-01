@@ -143,6 +143,13 @@ int main(int argc,char**argv){
    if(step.classified<0){
     C1AF14Stage pending=step;
     picked++;assert(C1AF14AlliedClient(&v,&step)==!actors);
+    if(!actors){
+     C1AF14Stage neutral;
+     v.members[0].team=3;
+     assert(C1AF14Scan(p,&v,&neutral)&&neutral.classified<0&&C1AF14ClientObstacle(&v,&neutral));
+     assert(C1AD14Try(out,p,&v,&neutral,r->trBase,500,query,probe,&h)&&!neutral.retire);
+     v.members[0].team=2;memcpy(out,p,sizeof(p));k=0;
+    }
     assert(C1AD14Try(out,p,&v,&step,r->trBase,500,query,probe,&h));
     assert(!step.retire&&(!step.classified||step.pairedStop||C1AF14KeepsPath(&v,&step)));
     if(k){

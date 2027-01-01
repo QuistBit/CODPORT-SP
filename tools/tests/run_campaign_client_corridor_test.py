@@ -337,7 +337,18 @@ static void alliedPlayer(void){
   r->player=0;C1PFSetFloat(path,0x3b0,400);r->trBase[0]=63;
   assert(C1AF14Scan(path,&v,&step)&&step.classified==-1);r->player=1;
  }
- puts("PASS allied player corridor, first selection, start, retry, and untyped peers");
+ v.members[0].team=3;v.category=7;v.firstSelection=0;v.interval=128;
+ C1PFSetShort(path,0x38a,438);v.now=v.timeout=94000;
+ r->trBase[0]=26.25f;r->trBase[1]=0;
+ assert(C1AF14Scan(path,&v,&step)&&step.classified==-1&&step.nearIndex==1);
+ assert(!C1AF14AlliedClient(&v,&step)&&C1AF14ClientObstacle(&v,&step));
+ v.mask=0;assert(!C1AF14ClientObstacle(&v,&step));v.mask=0x2820011;
+ r->enemy=1;assert(!C1AF14ClientObstacle(&v,&step));r->enemy=0;
+ r->trBase[1]=80;C1PFSetShort(path,0x38a,0);C1PFSetShort(path,0x384,1);
+ assert(C1AF14Scan(path,&v,&step)&&!step.nearKind&&step.classified==-1);
+ assert(C1AF14ClientObstacle(&v,&step)&&!C1AF14OpposingTail(&v,&step));
+ step.tail=438;assert(!C1AF14ClientObstacle(&v,&step));
+ puts("PASS allied and neutral player corridors, first selection, start, retry, and untyped peers");
 }
 int main(void){
  alliedPlayer();detached();movingActor();retainedPlayer();oncoming();opposingRelay();firstPath();
