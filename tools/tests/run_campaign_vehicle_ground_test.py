@@ -1,4 +1,4 @@
-"""Exercise the campaign four-wheel controller with measured contact inputs."""
+"""Exercise vehicle suspension with measured contacts and V59 wheel rays."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -13,6 +13,88 @@ FIXTURE = r"""
 #include "bg_cod1_vehicle14.h"
 #include "bg_cod1_vehicle_ground14.h"
 #include "bg_cod1_vehicle_frame14.h"
+#include "v59/v59_internal.h"
+
+static v59_hit ray(v59_context *ctx, int id, const float *a, const float *b,
+                   unsigned mask, float limit) {
+    const float zero[3]={0};
+    v59_hit hit;
+    assert(!v59_query(ctx,a,b,zero,zero,mask,id,limit));
+    v59_read_hit(ctx,&hit);
+    assert(!hit.startsolid&&!hit.allsolid);
+    return hit;
+}
+
+/* A drivable one-sided patch over a lower, solid brush. The last border
+ * points back through the face, as in the actual patch builder. */
+static void road(void) {
+    material mat[2]={{3u<<20,0x200},{6u<<20,1}};
+    brush_plane sides[6]={0};
+    brush lower={0x200,{-256,-256,-80},{256,256,-64},6,sides};
+    curve_plane planes[5]={{{0,0,1,32}},{{1,0,0,64}},{{1,0,0,-64}},
+                           {{0,1,0,64}},{{0,1,0,-64}}};
+    facet face={0,5,{1,2,3,4,0},{0,1,0,1,1}};
+    surface patch={1,0,1,{-80,-80,-64,80,80,96},{0},{5,1,planes,&face}};
+    float split[1][4]={{1,0,0,0}};
+    node nodes[1]={{{0,-1,-1}}},leaves[1]={{{0,0,0,1,0,1}}};
+    model models[2]={0};
+    uint32_t ref=0;
+    v59_world w={0};
+    v59_context *ctx;
+    C1V14Record vehicle={0};
+    float a[3]={0,0,96},b[3]={0,0,-224},p[4][3];
+    float lo[3]={-1,-1,0},hi[3]={1,1,2};
+    v59_hit hit;
+    int block=0;
+    for (int i=0;i<6;i++) {
+        int k=i/2;
+        sides[i].axis=k;
+        sides[i].n[k]=sides[i].sign=(i&1)?1.0f:-1.0f;
+        sides[i].bound=(i&1)?lower.maxs[k]:lower.mins[k];
+    }
+    w.nm=w.nmodels=2;w.nb=w.ns=w.np=w.nn=w.nl=w.nbr=w.nsr=w.maxdepth=1;
+    models[1].ranges[3]=1;
+    w.materials=mat;w.brushes=&lower;w.surfaces=&patch;w.planes=split;
+    w.nodes=nodes;w.leaves=leaves;w.brushrefs=w.surfacerefs=&ref;w.models=models;
+    ctx=v59_context_create(&w);assert(ctx);
+    for (int i=0;i<4;i++) {
+        a[0]=b[0]=(i&2)?-48.0f:48.0f;
+        a[1]=b[1]=(i&1)?-32.0f:32.0f;
+        assert(v59_point_sight(ctx,a,b,1,0,&block)&&block==2);
+        hit=ray(ctx,0,a,b,0x211,1);
+        assert(hit.end[2]==32.125f&&hit.normal[2]==1&&hit.contents==1);
+        assert(hit.surface_flags==mat[1].flags);
+        vehicle.wheelB[i]=32.125f;
+        assert(C1VW14_Contact(&vehicle,0,i,1,hit.end,hit.fraction,hit.surface_flags,p[i]));
+        assert(vehicle.wheelA[i]==0&&vehicle.wheelSurface[i]==6&&p[i][2]==32.125f);
+    }
+    assert(ray(ctx,1,a,b,1,1).end[2]==32.125f);
+    assert(ray(ctx,0,a,b,0x200,1).end[2]==-63.875f);
+    assert(ray(ctx,0,a,b,0x211,.1f).fraction==.1f);
+    assert(ray(ctx,0,b,a,1,1).fraction==1); /* back face */
+    assert(!v59_query(ctx,a,b,lo,hi,0x211,0,1));v59_read_hit(ctx,&hit);
+    assert(hit.end[2]==32.125f);
+    assert(!v59_query_box(ctx,a,b,lo,hi,0x211,0,1));v59_read_hit(ctx,&hit);
+    assert(hit.end[2]==32.125f);
+    a[0]=b[0]=68; /* inside broad bounds, beyond the real edge */
+    hit=ray(ctx,0,a,b,0x211,1);
+    assert(hit.end[2]==-63.875f&&hit.surface_flags==mat[0].flags);
+    assert(C1VW14_Contact(&vehicle,0,0,1,hit.end,hit.fraction,hit.surface_flags,p[0]));
+    assert(vehicle.wheelA[0]==-40&&p[0][2]==30.125f);
+    a[0]=b[0]=-68;
+    assert(ray(ctx,0,a,b,1,1).fraction==1);
+    b[0]=0;
+    assert(ray(ctx,0,a,b,1,1).end[2]==32.125f); /* crosses inward border first */
+    a[0]=0;a[2]=32.0625f;
+    assert(ray(ctx,0,a,b,1,1).fraction==0);
+    a[2]=31;
+    assert(ray(ctx,0,a,b,0x211,1).end[2]==-63.875f);
+    a[2]=96;
+    planes[0].p[0]=.6f;planes[0].p[2]=.8f;
+    hit=ray(ctx,0,a,b,0x211,1);
+    assert(hit.normal[0]==.6f&&hit.normal[2]==.8f&&fabsf(hit.end[2]-40.15625f)<.0001f);
+    v59_context_free(ctx);
+}
 
 static void contacts(void){
     C1V14Record r={0};
@@ -120,7 +202,8 @@ static void frames(void){
     assert(f.origin[2]==40 && f.oldOrigin[2]==40);
 }
 int main(void){
-    contacts();planes();oblique();middle();frames();
+    road();contacts();planes();oblique();middle();frames();
+    puts("PASS V59 wheel rays, upper patch, lower brush, slope, inline, masks, borders and drop");
     puts("PASS 3969 middle pairs, four and six wheels, contact materials, fall and rise, 1089 planes, oblique reference, travel, first think, C47");
     return 0;
 }
@@ -133,10 +216,16 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
+        (path / "v59").mkdir()
+        for folder in (ROOT / "src/qcommon", GAME.parent / "qcommon"):
+            for pattern in ("cod1*.h", "v59/*.h", "v59/*.inc", "v59/v59_query.c", "v59/v59_narrow.c"):
+                for src in folder.glob(pattern):
+                    (path / src.relative_to(folder)).write_bytes(src.read_bytes())
         (path / "wheels.c").write_text(FIXTURE, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
                         "/I" + str(GAME), "/I" + str(ROOT / "src/game"),
-                        *flags, "wheels.c", "/link", "/incremental:no"], cwd=path, check=True)
+                        *flags, "wheels.c", "v59/v59_query.c", "v59/v59_narrow.c",
+                        "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "wheels.exe"], cwd=path, check=True)
 
 if __name__ == "__main__":

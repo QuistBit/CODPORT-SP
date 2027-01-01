@@ -4,6 +4,7 @@
 #include "v59_internal.h"
 #include "../cod1_world_contact.h"
 #include "v59_box_brush.h"
+#include "v59_point_curve.h"
 static int brush_inside(const brush*b,const trace_work*t){int k,j;float p[3],d;const brush_plane*s;
  for(k=0;k<3;k++)if(t->bmins[k]>b->maxs[k]||t->bmaxs[k]<b->mins[k])return 0;
  for(j=6;j<b->n;j++){int subtract;s=&b->planes[j];d=fa(s->d,t->radius);subtract=dp(s->n,t->offset,1,0,2)>0;for(k=0;k<3;k++)p[k]=subtract?fs(t->start[k],t->offset[k]):fa(t->start[k],t->offset[k]);
@@ -50,7 +51,22 @@ static int facet_clip(const float*p,const trace_work*t,float*enter,float*leave,i
  if(d1>d2){f=fmaxf(0,fd(fs(d1,.125f),fs(d1,d2)));if(f>*enter){*enter=f;*hit=1;}}
  else {*leave=fminf(*leave,fminf(1,fd(fa(d1,.125f),fs(d1,d2))));}return 1;
 }
+static void curve_point_sweep(const curve *c, trace_work *t) {
+    C1PathSight ray = {0};
+    int i;
+    cp(t->start, ray.start);
+    cp(t->end, ray.end);
+    for (i = 0; i < c->nf; ++i) {
+        const facet *f = &c->facets[i];
+        float fraction;
+        if (C1VPFacet(&ray, c, f, t->fraction, &fraction) && fraction < t->fraction) {
+            t->fraction = fraction;
+            cp(c->planes[f->plane].p, t->normal);
+        }
+    }
+}
 static void curve_sweep(const curve*c,trace_work*t){int i,j,k,hit,hitnum,ok;float p[4],best[3],enter,leave;
+ if(t->point){curve_point_sweep(c,t);return;}
  for(i=0;i<c->nf;i++){
   const facet*f=&c->facets[i];enter=-1;leave=1;hitnum=-1;ok=facet_clip(c->planes[f->plane].p,t,&enter,&leave,&hit);if(!ok)continue;if(hit)cp(c->planes[f->plane].p,best);
   for(j=0;j<f->n;j++){for(k=0;k<4;k++)p[k]=f->inward[j]?-c->planes[f->planes[j]].p[k]:c->planes[f->planes[j]].p[k];ok=facet_clip(p,t,&enter,&leave,&hit);if(!ok)break;if(hit){hitnum=j;cp(p,best);}}

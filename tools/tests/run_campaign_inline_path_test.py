@@ -30,7 +30,8 @@ def stage(work):
             "qcommon/cm_cod1_point_sight.h", "qcommon/cm_cod1_path_world_sight.inc",
             "qcommon/v59/v59_collision.h", "qcommon/v59/v59_internal.h",
             "qcommon/v59/v59_path_sight.h", "qcommon/v59/v59_path_mesh.h",
-            "qcommon/v59/v59_path_curve.h", "qcommon/v59/v59_point_sight.h",
+            "qcommon/v59/v59_path_curve.h", "qcommon/v59/v59_point_curve.h",
+            "qcommon/v59/v59_point_sight.h",
             "qcommon/v59/v59_path_query.inc", "server/sv_cod1_path_sight.inc"):
         dest = work / name
         dest.parent.mkdir(parents=True, exist_ok=True)

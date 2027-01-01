@@ -3,6 +3,7 @@
 #ifndef V59_POINT_SIGHT_H
 #define V59_POINT_SIGHT_H
 #include "v59_path_sight.h"
+#include "v59_point_curve.h"
 
 /* Additional separating axes of 41B690 after the three AABB tests.
  * The three center differences have different intermediate stores. */
@@ -28,37 +29,10 @@ static int C1VPBounds(const C1PathSight *t, const float *b) {
     return 1;
 }
 
-static double C1VPDot(const float *v, const float *p, int i, int j, int k) {
-    return ((double)v[i] * p[i] + (double)v[j] * p[j]) + (double)v[k] * p[k] - p[3];
-}
-
-/* 415690. Compute the plane entries needed by each facet directly.
- * A parallel plane and a nonpositive intersection use the same sentinel. */
-static float C1VPPlane(const C1PathSight *t, const float *p, int *front) {
-    float a = C1PS_Store(C1VPDot(t->start, p, 0, 1, 2));
-    double b = C1VPDot(t->end, p, 2, 0, 1), f;
-    *front = a > 0;
-    if (a == b) return 99999.0f;
-    f = a / (a - b);
-    return f > 0 ? C1PS_Store(f) : 99999.0f;
-}
 static int C1VPCurve(const C1PathSight *t, const curve *c) {
-    int i, j, front;
-    for (i = 0; i < c->nf; ++i) {
-        const facet *f = &c->facets[i];
-        const float *p = c->planes[f->plane].p;
-        float face = C1VPPlane(t, p, &front), a;
-        double span;
-        if (!front || face < 0) continue;
-        for (j = 0; j < f->n; ++j) {
-            float edgeFraction = C1VPPlane(t, c->planes[f->planes[j]].p, &front);
-            if ((front ^ f->inward[j]) ? edgeFraction > face : edgeFraction < face) break;
-        }
-        if (j != f->n) continue;
-        a = C1PS_Store(C1VPDot(t->start, p, 1, 2, 0));
-        span = a - C1VPDot(t->end, p, 0, 1, 2);
-        if (span > 0 && (a - 0.125) / span < 1) return 1;
-    }
+    int i;
+    for (i = 0; i < c->nf; ++i)
+        if (C1VPFacet(t, c, &c->facets[i], 1, NULL)) return 1;
     return 0;
 }
 
