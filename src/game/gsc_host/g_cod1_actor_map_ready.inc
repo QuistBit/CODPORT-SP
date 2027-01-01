@@ -344,13 +344,16 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
  /* A fatal hit from an earlier actor can precede the victim's clock.
   * A sleeping RUN can publish its final stance in this same VM wave.
   * Keep the previous pose clock closed and prove the upcoming row and
-  * retained MAIN in the host, without advancing either clock here. */
+  * retained MAIN in the host, without advancing either clock here.
+  * An approaching fighter can still run on base 1 (100) before
+  * switching to the combat base (211 or 215). */
  const int upcoming=!f->open&&f->done==1&&f->tick==level.previousTime&&
     level.previousTime<level.time&&level.framenum>0&&f->gameFrame==level.framenum-1&&
     f->frame&&f->frame<UINT64_MAX&&f->frame==m->lastSelectionFrame&&
     m->lastSelectionFrame==a->mapPath.frame&&m->currentSource>=1&&m->currentSource<=3&&
-    a->mapPath.category==1&&a->turretMount.currentStack[0]==2&&
-    (m->timer28==211||m->timer28==215);
+    a->mapPath.category==1&&
+    ((a->turretMount.currentStack[0]==1&&m->timer28==100)||
+     (a->turretMount.currentStack[0]==2&&(m->timer28==211||m->timer28==215)));
  if(f->open||upcoming){
   if(!upcoming&&(f->open!=1||f->done))return 0;
   if(m->currentSource==GSC_MAP_DEATH){

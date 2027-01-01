@@ -40,10 +40,10 @@ typedef struct {
  } nativeData;
  struct { int linked,busy; } spatial;
  struct { int busy,active,model; } dobj,motion;
- struct { unsigned lifeWords[32],pathWords[256]; struct { int followmin,followmax,cell0120; } allocation; } defaults;
+ struct { unsigned lifeWords[32],pathWords[256]; struct { int followmin,followmax,cell0120,cell025c; } allocation; } defaults;
  struct { int active; uint64_t receipt; GscEntityRef enemy; } combat;
  struct { int assigned,changed,assignment; } goal;
- struct { int frame,goal,source,category,kind,deathFrom;uint64_t deathSelection,deathGoal; } mapPath;
+ struct { int frame,goal,source,category,kind,deathFrom;uint64_t deathSelection,deathGoal,directTree; } mapPath;
  cod1ActorScriptedController_t scriptedController;
  uint64_t goalGraphReceipt,pathGraphReceipt,positionAssignment;
  int pathPlanning,stationaryGoal;
@@ -71,6 +71,8 @@ typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnima
 /* This test has no mounted allocation. The state-3 lifetime has a
  * separate fixture in turret_visit and death_entry. */
 static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){return 0;}
+#define ActorMapDirectInitOwner(a,l,p) 0
+#define ActorCustomDeathPath(a) (assert(0),0)
 static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q){
  assert(0);return 0;
 }
@@ -297,21 +299,33 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
     DENY_POSE(m->lastSelectionFrame,8);DENY_POSE(f->done,1);
     DENY_POSE(f->frame,11);DENY_POSE(f->count,1);DENY_POSE(poseOwned,3);
    }
-   if(base==2){
+   /* A final gait pose can wake before the victim's next clock.
+    * Keep each base tied to its own selected action. */
+   {
     const C1FaceFrame savedFrame=*f;
-    m->currentSource=a->mapPath.source=2;a->mapPath.category=1;m->timer28=215;
+    m->currentSource=a->mapPath.source=2;a->mapPath.category=1;m->timer28=base==1?100:215;
     f->done=1;f->open=0;f->tick=level.previousTime=level.time-50;
     f->gameFrame=level.framenum-1;f->frame=m->lastSelectionFrame;
-    poseOwned=8;assert(WRITE_POSE);
+    strcpy(v.string,"crouch");poseOwned=8;
+    assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"crouch"));
+    assert(!a->alive&&a->critical.stack[0]==6&&f->done&&!f->open&&f->frame==m->lastSelectionFrame);
+    strcpy(v.string,"stand");
     DENY_POSE(level.previousTime,f->tick-50);DENY_POSE(f->tick,level.time);
     DENY_POSE(f->open,1);DENY_POSE(f->done,0);DENY_POSE(f->count,1);DENY_POSE(f->nextNote,1);
     DENY_POSE(f->gameFrame,level.framenum);DENY_POSE(f->gameFrame,level.framenum-2);
     DENY_POSE(f->frame,8);DENY_POSE(f->frame,10);DENY_POSE(m->lastSelectionFrame,8);
     DENY_POSE(a->mapPath.category,7);DENY_POSE(a->mapPath.kind,1);DENY_POSE(a->mapPath.frame,8);
     DENY_POSE(a->critical.command_count,0);DENY_POSE(a->critical.commands[0].state,7);
-    DENY_POSE(m->timer28,200);DENY_POSE(a->turretMount.currentStack[0],1);
+    DENY_POSE(m->timer28,200);DENY_POSE(a->turretMount.currentStack[0],3-base);
+    DENY_POSE(m->timer28,base==1?215:100);DENY_POSE(m->timer28,101);
+    DENY_POSE(a->combat.active,0);DENY_POSE(a->combat.receipt,103);
+    DENY_POSE(a->goalGraphReceipt,0);DENY_POSE(a->goal.assignment,2);
+    DENY_POSE(a->defaults.allocation.cell0120,3);DENY_POSE(m->resumed4,1);
     DENY_POSE(m->selectionSerial,94);DENY_POSE(poseOwned,6);
-    m->timer28=211;assert(WRITE_POSE);
+    assert(!strcmp(a->scriptStrings.pose,"crouch"));
+    if(base==2)m->timer28=211;
+    else DENY_POSE(m->timer28,211);
+    assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
     *f=savedFrame;
    }
   }
