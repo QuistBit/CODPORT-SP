@@ -14,6 +14,31 @@ from run_campaign_vehicle_event_test import ROOT, CAMPAIGN
 GAME = Path("src/game")
 HISTORY = ROOT / "docs/optimization/native-game-runtime/evidence/iteration-0390"
 
+LINK = r"""
+static int published,refused;
+static vec3_t linkedOrigin,linkedAngles;
+static float expectedYaw=90;
+static int probe_actor_link(const cod1SpatialActorLink_t *q){
+ gentity_t*e=g_entities+46;
+ assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
+ assert(q->key.slot==46&&q->key.epoch==77&&q->key.lease==19&&q->key.generation==3);
+ assert(q->hasDObj&&q->nativeContents==COD1_SPATIAL_ACTOR_CONTENTS&&q->nativeServerFlags==COD1_SPATIAL_NATIVE_DOBJ_FLAG);
+ assert(!memcmp(e->r.currentOrigin,(float[]){1.5f,.5f,8},12));
+ assert(!memcmp(e->r.currentAngles,(float[]){-10,expectedYaw,17},12));
+ if(refused==1)return COD1_SPATIAL_STALE;
+ memcpy(linkedOrigin,e->r.currentOrigin,12);memcpy(linkedAngles,e->r.currentAngles,12);
+ ++published;
+ ++e->r.linkcount;
+ for(int k=0;k<3;++k){
+  e->r.absmin[k]=e->r.currentOrigin[k]+e->r.mins[k]-1;
+  e->r.absmax[k]=e->r.currentOrigin[k]+e->r.maxs[k]+1;
+ }
+ return COD1_SPATIAL_OK;
+}
+#define trap_Cod1SpatialActorLink probe_actor_link
+#define trap_LinkEntity(x) assert(0)
+"""
+
 PHASE = r"""
 static cod1ActorRecord_t cod1Actors[COD1_ACTOR_CAPACITY];
 gentity_t g_entities[MAX_GENTITIES];
@@ -21,7 +46,7 @@ level_locals_t level;
 static uint64_t cod1EntityEpoch=77;
 static int cod1EntityReady=1,stale;
 static cod1ActorReadPhase_t supplied;
-/* No gun or physical link is supplied in this clock-only fixture. */
+/* The clock fixture has no mounted gun. Manual playback supplies its own link. */
 static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return 0;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return l->serial==19&&!stale;}
 static int ActorOverlap(const void*p,size_t n,const void*q,size_t m){
@@ -318,7 +343,42 @@ static void playback(void){
  assert(ActorReservePhysical(r,frame,&first,&topo));
  interrupted=1;assert(ActorLerpPosition(r,&q,frame,&supplied,&first,topo));
  assert(e->r.currentOrigin[1]==.25f);interrupted=0;supplied=first;
+ a->spatial.linked=1;
+ a->nativeData.entity.nativeContents=COD1_SPATIAL_ACTOR_CONTENTS;
+ a->nativeData.entity.nativeServerFlags=COD1_SPATIAL_NATIVE_DOBJ_FLAG;
+ e->r.mins[0]=e->r.mins[1]=-15;e->r.maxs[0]=e->r.maxs[1]=15;e->r.maxs[2]=72;
+ e->r.linked=1;e->r.linkcount=7;e->r.svFlags=SVF_NOCLIENT;
+ memcpy(a->nativeData.entity.origin,e->r.currentOrigin,12);
+ memcpy(a->nativeData.entity.angles,e->r.currentAngles,12);
+ memcpy(a->nativeData.entity.mins,e->r.mins,12);
+ memcpy(a->nativeData.entity.maxs,e->r.maxs,12);
+ /* Playback inside the undo journal must restore the pose without a link. */
+ assert(ActorReserveBegin(r,o,&first,topo));
  assert(!ActorLerpPosition(r,&q,frame,&supplied,&first,topo));
+ assert(!published&&e->r.linkcount==7&&!memcmp(pos,e->r.currentOrigin,12));
+ assert(ActorReserveEnd(r,frame));
+ assert(!published&&e->r.currentOrigin[1]==.25f&&e->r.linkcount==7);
+ /* A failed link leaves the old transform and velocity intact. */
+ {
+  C1ActorLerpFields old={0},check={0};
+  gentity_t prior=*e;
+  ActorLerpRead(a,e,&old);
+  refused=1;assert(ActorLerpPosition(r,&q,frame,&supplied,&first,topo));refused=0;
+  ActorLerpRead(a,e,&check);
+  assert(!memcmp(&old,&check,sizeof(old))&&!memcmp(e,&prior,sizeof(prior))&&!published);
+  e->r.linkcount=INT_MAX;
+  assert(ActorLerpPosition(r,&q,frame,&supplied,&first,topo)&&!published);
+  e->r.linkcount=7;
+  e->r.bmodel=1;
+  assert(ActorLerpPosition(r,&q,frame,&supplied,&first,topo)&&!published);
+  e->r.bmodel=0;
+  ++a->nativeData.entity.origin[0];
+  assert(ActorLerpPosition(r,&q,frame,&supplied,&first,topo)&&!published);
+  --a->nativeData.entity.origin[0];
+ }
+ assert(!ActorLerpPosition(r,&q,frame,&supplied,&first,topo));
+ assert(published==1&&e->r.linkcount==8&&e->r.absmin[0]==-14.5f&&e->r.absmax[2]==81);
+ assert(!memcmp(e->r.currentOrigin,linkedOrigin,12)&&!memcmp(e->r.currentAngles,linkedAngles,12));
  memcpy(velocity,a->defaults.lifeWords+3,12);
  assert(velocity[0]==30&&velocity[1]==5&&velocity[2]==160);
  assert(!memcmp(pos,e->r.currentOrigin,12)&&!memcmp(rot,e->r.currentAngles,12));
@@ -331,6 +391,23 @@ static void playback(void){
  assert(!memcmp(physics,a->defaults.lifeWords,sizeof(physics)));
  assert(!memcmp(pos,e->s.pos.trBase,12)&&!memcmp(rot,e->s.apos.trBase,12));
  assert(e->s.pos.trType==TR_INTERPOLATE&&e->s.apos.trType==TR_INTERPOLATE);
+ /* An unchanged step needs no publication. A rotated DObj does. */
+ assert(!ActorLerpPosition(r,&q,frame,&supplied,&first,topo)&&published==1);
+ q.operand.lerp.angles[1]=expectedYaw=110;
+ assert(!ActorLerpPosition(r,&q,frame,&supplied,&first,topo));
+ assert(published==2&&e->r.linkcount==9&&e->r.currentAngles[1]==110&&a->nativeData.entity.angles[1]==110);
+ q.operand.lerp.angles[1]=expectedYaw=90;
+ assert(!ActorLerpPosition(r,&q,frame,&supplied,&first,topo)&&published==3);
+ /* A step entered inside this actor's visit has its normal contact pass. */
+ {
+  cod1ActorReadPhase_t selected;
+  supplied.selectedFrame=frame;
+  assert(ActorReservePhysical(r,frame,&selected,&topo));
+  q.operand.lerp.angles[1]=100;
+  assert(!ActorLerpPosition(r,&q,frame,&supplied,&selected,topo)&&published==3);
+  assert(e->r.currentAngles[1]==100&&e->r.linkcount==10);
+  supplied=first;
+ }
  assert(ActorModeStore(a,ActorModeNumber("none"))&&!ActorMapDeathPlayback(a));
  assert(!ActorMapManualPosition(a,e)&&ActorMapSuppressedDeath(a,f));
  assert(ActorLerpPosition(r,&q,frame,&supplied,&first,topo));
@@ -398,7 +475,7 @@ static void rollback(int map){
 }
 int main(void){
  rollback(0);rollback(1);
- puts("PASS course and map tree rollback, controller relay and frame journal, partial and full clock, 26 clock ordinals, flagged command, orientation, LerpPosition, suppression, pose, notification, stale owners and retirement");
+ puts("PASS course and map tree rollback, controller relay and frame journal, partial and full clock, 26 clock ordinals, flagged command, orientation, LerpPosition, linked death playback, suppression, pose, notification, stale owners and retirement");
  return 0;
 }
 """
@@ -460,6 +537,10 @@ def source():
         actor("registry", "static int ActorQuantizeAngle(", "int G_Cod1ActorInitializeNativeData("),
         actor("locomotion_select", "static int ActorMapDeathPlayback(", "static int ActorMapRouteDomain("),
         actor("path_step", "static int ActorMapManualPosition(", "\n}") + "\n}",
+        LINK,
+        actor("spatial", "static cod1SpatialActorKey_t ActorSpatialKey(", "static int ActorSpatialCancel("),
+        actor("motion", "static int MotionLink(", "/* The Training adapter"),
+        "#undef trap_Cod1SpatialActorLink\n#undef trap_LinkEntity",
         actor("reserve", "/* LerpPosition owns", "static uint64_t ActorPredictionResources("),
         actor("locomotion_select", "static int ActorMapReservedMain(", "static int ActorLocomotionAnimationScope("),
         actor("map_clock", '#include "g_cod1_map_clock.h"', "/* Map clock calls never overlap."),

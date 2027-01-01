@@ -419,6 +419,44 @@ static void ActorLerpRead(const cod1ActorRecord_t *a,const gentity_t *ent,C1Acto
     memcpy(f->delta,a->defaults.lifeWords+11,12);
 }
 
+static int ActorMapDeathPlayback(const cod1ActorRecord_t*);
+/* Between visits, a settled manual death step can precede another actor's
+ * shot. Refresh the linked DObj with the same lease and hull. Mode 8
+ * still owns the later trajectory and contact pass at 531B2. */
+static int ActorLerpLink(const C1GARecord *r,const C1ActorLerpFields *old,
+                         const float *origin,const float *angles) {
+    const cod1ActorLease_t lease=r->lease;
+    const cod1ActorRecord_t *a=cod1Actors+lease.actorIndex;
+    gentity_t *ent=g_entities+lease.entity.slot,expected;
+    int i,links=ent->r.linkcount;
+    if(!a->dobj.present || a->motion.model || !ent->r.linked || ent->r.bmodel ||
+       ent->client || ent->r.contents || ent->s.solid || links<=0 || links==INT_MAX ||
+       memcmp(old->origin,old->mirrorOrigin,12) || memcmp(old->angles,old->mirrorAngles,12) ||
+       memcmp(ent->r.mins,a->nativeData.entity.mins,12) || memcmp(ent->r.maxs,a->nativeData.entity.maxs,12))return 0;
+    memcpy(&expected,ent,sizeof(expected));
+    memcpy(expected.r.currentOrigin,origin,12);
+    memcpy(expected.r.currentAngles,angles,12);
+    ++expected.r.linkcount;
+    for(i=0;i<3;i++) {
+        float low=origin[i]+ent->r.mins[i], high=origin[i]+ent->r.maxs[i];
+        low-=1;high+=1;
+        if(!isfinite(low)||!isfinite(high)||low>high)return 0;
+        expected.r.absmin[i]=low;expected.r.absmax[i]=high;
+    }
+    memcpy(ent->r.currentOrigin,origin,12);
+    memcpy(ent->r.currentAngles,angles,12);
+    if(!MotionLink(&lease)) {
+        if(ActorLeaseValid(&lease) && ent->r.linkcount==links &&
+           !memcmp(ent->r.currentOrigin,origin,12) && !memcmp(ent->r.currentAngles,angles,12)) {
+            memcpy(ent->r.currentOrigin,old->origin,12);
+            memcpy(ent->r.currentAngles,old->angles,12);
+        }
+        return 0;
+    }
+    return ActorLeaseValid(&lease) && !memcmp(&r->lease,&lease,sizeof(lease)) &&
+        !memcmp(ent,&expected,sizeof(expected));
+}
+
 static const char *ActorLerpPosition(C1GARecord *r,const GscActorMethodRequest *q,
                                      uint64_t frame,void *context,
                                      const cod1ActorReadPhase_t *phase,uint64_t topology) {
@@ -452,13 +490,28 @@ static const char *ActorLerpPosition(C1GARecord *r,const GscActorMethodRequest *
        (!settled && !ActorReserveMatches(r,frame,&now,model)))return "LerpPosition owner changed";
     ActorLerpRead(a,ent,&check);
     if(memcmp(&old,&check,sizeof(old)))return "LerpPosition state changed";
-    memcpy(ent->r.currentAngles,angles,12);
+    /* BeginPrediction can restore these fields. A speculative pose must
+     * never move the server link, even when the playback bit is set. */
+    if(settled && !cod1NativeAnimEnabled && cod1GenericMapOwner.program && phase->selectedFrame<frame &&
+       a->spatial.linked && ActorMapDeathPlayback(a) &&
+       a->nativeData.entity.nativeContents==COD1_SPATIAL_ACTOR_CONTENTS &&
+       (memcmp(old.origin,origin,12)||memcmp(old.angles,angles,12))) {
+        if(!ActorLerpLink(r,&old,origin,angles) || cod1GenericOperation.busy ||
+           receipt!=ActorReserveReceipt(q->entity.epoch) || memcmp(&bank,&cod1GenericMapOwner,sizeof(bank)) ||
+           memcmp(r,&before,sizeof(before)) ||
+           r->notify->ownerIdentity!=identity || r->notify->serial!=serial ||
+           !G_Cod1ActorReserveSettled() || !ActorMapDeathPlayback(a) ||
+           !ActorReservePhysical(r,frame,&now,&model) || model!=topology || memcmp(&now,phase,sizeof(now)))
+            return "LerpPosition spatial publication refused";
+    } else {
+        memcpy(ent->r.currentOrigin,origin,12);
+        memcpy(ent->r.currentAngles,angles,12);
+    }
     memcpy(a->nativeData.entity.angles,angles,12);
     a->nativeData.orientation.pitch=pitch;
     a->nativeData.orientation.yaw=a->nativeData.orientation.yawCopy=yaw;
     memcpy(a->defaults.lifeWords+3,velocity,12);
     memset(a->defaults.lifeWords+11,0,12);
-    memcpy(ent->r.currentOrigin,origin,12);
     memcpy(a->nativeData.entity.origin,origin,12);
     memset(&a->contacts.ground,0,sizeof(a->contacts.ground));
     a->defaults.lifeWords[6]=(old.ground&UINT32_C(0xffff0000))|2047u;
