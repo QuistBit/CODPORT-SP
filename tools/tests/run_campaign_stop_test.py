@@ -1868,6 +1868,45 @@ static void validateStop(void){
     NO_COVER_TRAVEL(C1PFSetShort(bad.defaults.pathWords,0x382,1));
     NO_COVER_TRAVEL(bad.mapPath.contact.serial=1);NO_COVER_TRAVEL(bad.mapPath.timeout=50);
     NO_COVER_TRAVEL(bad.mapPath.singleWait=1);NO_COVER_TRAVEL(bad.pair=1);NO_COVER_TRAVEL(bad.pair=-1);
+    {
+     cod1ActorRecord_t ended=x;
+     const int oldTime=level.time;
+     level.time=111850;
+     C1PFSetShort(ended.defaults.pathWords,0x38a,2047);
+     ended.defaults.cell0774=0;ended.mapPath.timeout=110050;
+     assert(ActorMapOrdinaryStack(&ended)&&ActorMapChangedTravelGoal(&ended));
+     assert(!ActorMapSelectedPath(&ended)&&!ActorMapCombatMoving(&ended));
+#define NO_EXPIRED_COVER(change) do{bad=ended;change;assert(!ActorMapChangedCombatTravelGoal(&bad));}while(0)
+     NO_EXPIRED_COVER(bad.mapPath.timeout=level.time);
+     NO_EXPIRED_COVER(bad.mapPath.timeout=level.time+1);
+     NO_EXPIRED_COVER(bad.mapPath.timeout=-1);
+     NO_EXPIRED_COVER(bad.defaults.cell0774=level.time);
+     NO_EXPIRED_COVER(C1PFSetShort(bad.defaults.pathWords,0x38a,83));
+     NO_EXPIRED_COVER(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
+     NO_EXPIRED_COVER(bad.mapPath.contact.serial=1);
+     NO_EXPIRED_COVER(bad.mapPath.singleWait=1);
+     NO_EXPIRED_COVER(bad.pair=1);NO_EXPIRED_COVER(bad.pair=-1);
+     NO_EXPIRED_COVER(bad.turretMount.claimedNode40=0);
+     NO_EXPIRED_COVER(bad.combat.receipt++);
+     NO_EXPIRED_COVER(bad.pathGraphReceipt=bad.goalGraphReceipt);
+     NO_EXPIRED_COVER(bad.turretMount.currentStack[0]=bad.critical.stack[0]=2;
+        bad.turretMount.claimedNode40=bad.combat.coverRoot=0;bad.scriptedController.timer28=215);
+#undef NO_EXPIRED_COVER
+     ActorMapStageCritical(&ended,ended.mapPath.frame+1);
+     assert(ActorMapHeldTravelGoal(&ended)&&ActorMapOrdinaryStack(&ended));
+     ActorMapSelectCategory(&ended,1);ActorFinishCategory(&ended);
+     ended.scriptedController.lastSelectionFrame=ended.mapPath.frame;
+     assert(Cod1ActorCriticalEnd(&ended.critical,0)==COD1_CRITICAL_LEFT);
+     assert(ActorMapHeldTravelGoal(&ended)&&ActorMapOrdinaryStack(&ended));
+     assert(!ActorMapSelectedPath(&ended)&&!ended.pathGraphReceipt);
+     /* The expired wait is inert even while the old MAIN is released.
+      * The resumed cover base must not inherit the previous route. */
+     assert(ActorMapConsumeState(&ended,level.time,0)&&!ended.turretMount.currentTop);
+     assert(ActorMapOrdinaryStack(&ended)&&ActorCoverBinding(&ended)&&ActorMapGoalReplaced(&ended));
+     assert(!ActorMapHeldTravelGoal(&ended)&&!ActorMapSelectedPath(&ended)&&!ActorMapCombatMoving(&ended));
+     assert(!ActorMapCombatWait(&ended,level.time)&&!ended.pathGraphReceipt);
+     level.time=oldTime;
+    }
     for(int frame=0;frame<2;frame++){
      ActorMapStageCritical(&x,x.mapPath.frame+1);
      assert(ActorMapHeldTravelGoal(&x)&&ActorMapOrdinaryStack(&x));
