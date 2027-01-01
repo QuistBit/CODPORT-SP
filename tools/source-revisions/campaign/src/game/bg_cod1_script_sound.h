@@ -288,7 +288,13 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
       !values[VMIN][strspn(values[VMIN]," \t")])return Cod1SS_Fail(diag,COD1_SS_REASON_NUMBER,line);
    v.volume_min=v.volume_max;v.volume_max=high;
   }
-  if(!values[CHANNEL][0])strcpy(v.channel,"auto");else {
+  if(Cod1SS_Equal(values[CHANNEL],"announcer")){
+   /* Loaded one-shots have their own nonspatial playback channel.
+    * Streamed announcements and loops have separate owners. */
+   if(allowVoice!=COD1_SS_CAMPAIGN_VOICE_PROFILE||loopMode||v.streamed||v.mix_mode||v.subtitle[0])
+    return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
+   strcpy(v.channel,"announcer");
+  }else if(!values[CHANNEL][0])strcpy(v.channel,"auto");else {
    static const char *allowed[]={"auto","body","weapon","voice","item","local"};int found=0;for(k=0;k<6;++k)if(Cod1SS_Equal(values[CHANNEL],allowed[k])){strcpy(v.channel,allowed[k]);found=1;break;}
    if(!found)return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
   }

@@ -81,6 +81,7 @@ static const char table[]="name,file,channel,type,masterslave,vol_min,vol_max,di
  "cool,fx/cool.wav,weapon,loaded,master,1.25,1.25,1250,5000,.9,1.1\n"
  "pump,fx/pump.wav,,,slave,1.25,,800,2500\n"
  "invalid,fx/error.wav,auto,,other,1,1,100\n"
+ "fly,fx/fly.wav,announcer,,,1.5,,100000,,.9,1.05\n"
  "bad,fx/missing.wav,item,streamed\n";
 static int trap_FS_FOpenFile(const char*s,int*f,int mode){
  assert(mode==FS_READ);
@@ -167,6 +168,22 @@ int main(void){
  g_debugMove.integer=0;
  g_entities[2].r.currentOrigin[1]=0;
  puts("PASS loaded C1S parameters and one C1N completion at the reported sample deadline");
+ reset();
+ C1NIdentity speech=play("spoken",1);
+ assert(GscSoundInvoke(NULL,&owner,"fly",1,error,sizeof(error)));
+ assert(loadedCount==1&&loaded.entity==owner.slot&&loaded.channel==C1S_ANNOUNCER);
+ assert(!strcmp(loaded.path,"sound/fx/fly.wav")&&loaded.gain==1.5f*C1S_ALIAS_GAIN);
+ assert(loaded.pitch>=.9f&&loaded.pitch<=1.05f&&loaded.dist_min==100000&&!loaded.dist_max);
+ assert(!stops&&s->voiceActive&&s->pending.pending&&s->pending.identity.sequence==speech.sequence);
+ report(speech,0,350);report(speech,1,350);
+ assert(frame(1349)&&!count&&frame(1350)&&count==1);
+ reset();
+ r.alias="fly";
+ assert(GscSoundNotifyInvoke(NULL,&r,error,sizeof(error))&&loadedCount==1&&s->pending.pending);
+ assert(notified.sound.channel==C1S_ANNOUNCER&&notified.sound.entity==owner.slot);
+ report(C1N_PacketIdentity(&notified),0,650);
+ assert(frame(1649)&&!count&&frame(1650)&&count==1);
+ puts("PASS announcer one-shot preserves pending speech and reports its own C1N duration");
  const char*fx[]={"implicit","effect","spoken"};
  for(int a=0;a<3;a++)for(int b=0;b<3;b++){
   reset();

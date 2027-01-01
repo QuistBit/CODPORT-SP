@@ -661,6 +661,12 @@ static void S_Cod1SpatializeOrigin( vec3_t origin, int master_vol, int *left_vol
     S_SpatializeOrigin(origin,master_vol,left_vol,right_vol,range);
 }
 
+/* C1SC_ANNOUNCER is nonspatial. Keep the actual entity key so two
+ * emitters can play the same effect without cutting each other off. */
+static int S_Cod1AnnouncerAlias(int alias, int channel) {
+    return alias && channel == CHAN_ANNOUNCER;
+}
+
 static float S_Cod1SlaveScale(const vec3_t origin,float range,float gain,float cap){vec3_t d;float attenuation;if(cap<0||!S_Cod1AliasMasterActive()||gain<=0||range<=0)return 1;VectorSubtract(origin,listener_origin,d);attenuation=VectorNormalize(d)-range*.064f;if(attenuation<0)attenuation=0;attenuation=1-attenuation/range;if(attenuation<=0||gain*attenuation<=cap)return 1;return cap/(gain*attenuation);}
 static void S_Cod1SpatializeSlave(const vec3_t origin,int master,int *left,int *right,float dmin,float dmax,float cap){float range=S_Cod1AliasRtcwRange(dmin,dmax,SOUND_RANGE_DEFAULT),scale;S_SpatializeOrigin((float *)origin,master,left,right,range);scale=S_Cod1SlaveScale(origin,range,(float)master/127,cap);*left=(int)(*left*scale);*right=(int)(*right*scale);}
 /*
@@ -748,7 +754,7 @@ static int S_ThreadStartSoundExParams( vec3_t origin, int entityNum, int entchan
         if(cod1Pitch<0.25f)cod1Pitch=0.25f;if(cod1Pitch>4.0f)cod1Pitch=4.0f;
         if(!isfinite(cod1DistMin)||cod1DistMin<0)cod1DistMin=120.0f;
         if(!isfinite(cod1DistMax)||cod1DistMax<0)cod1DistMax=0.0f;
-        if(cod1DistMax>0) {
+        if(cod1DistMax>0 && !S_Cod1AnnouncerAlias(cod1Alias,entchannel)) {
             const vec_t *source=origin;
             if(!source && entityNum>=0 && entityNum<MAX_GENTITIES)source=snd.entityPositions[entityNum];
             if(source) {VectorSubtract(source,listener_origin,delta);distance=VectorLength(delta);if(!S_Cod1AliasStartAllowed(distance,cod1DistMax))return 0;}
@@ -898,13 +904,13 @@ static int S_ThreadStartSoundExParams( vec3_t origin, int entityNum, int entchan
 	ch->entnum = entityNum;
 	ch->thesfx = sfx;
 	ch->entchannel = entchannel;
-	ch->leftvol = ch->master_vol;       // these will get calced at next spatialize
-	ch->rightvol = ch->master_vol;      // unless the game isn't running
 	ch->doppler = qfalse;
     ch->cod1SlaveCap=cod1Alias?cod1SlaveCap:-1;ch->cod1Alias=cod1Alias;ch->cod1Pitch=cod1Alias?cod1Pitch:1.0f;
     ch->cod1DistMin=cod1Alias?cod1DistMin:0.0f;ch->cod1DistMax=cod1Alias?cod1DistMax:0.0f;
 
-	if ( ch->fixed_origin ) {
+    if ( S_Cod1AnnouncerAlias(ch->cod1Alias,ch->entchannel) ) {
+        ch->leftvol = ch->rightvol = ch->master_vol;
+    } else if ( ch->fixed_origin ) {
         if(ch->cod1Alias)S_Cod1SpatializeSlave(ch->origin,ch->master_vol,&ch->leftvol,&ch->rightvol,ch->cod1DistMin,ch->cod1DistMax,ch->cod1SlaveCap);
 		else S_SpatializeOrigin( ch->origin, ch->master_vol, &ch->leftvol, &ch->rightvol, SOUND_RANGE_DEFAULT );
 	} else {
@@ -1410,7 +1416,7 @@ void S_ThreadRespatialize() {
 			continue;
 		}
 		// anything coming from the view entity will always be full volume
-		if ( ch->entnum == listener_number ) {
+		if ( ch->entnum == listener_number || S_Cod1AnnouncerAlias(ch->cod1Alias,ch->entchannel) ) {
 			ch->leftvol = ch->master_vol;
 			ch->rightvol = ch->master_vol;
             if(ch->cod1Alias&&ch->cod1SlaveCap>=0&&S_Cod1AliasMasterActive()){int capped=(int)(127*ch->cod1SlaveCap);if(ch->leftvol>capped)ch->leftvol=ch->rightvol=capped;}

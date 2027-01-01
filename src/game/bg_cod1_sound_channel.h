@@ -1,7 +1,7 @@
 #ifndef BG_COD1_SOUND_CHANNEL_H
 #define BG_COD1_SOUND_CHANNEL_H
 /* Original ENGINE42B6E0/56DA1C alias channel ordinal. These values are NOT
- * RTCW CHAN_* or the six-value script-sound wire adapter. No admission or
+ * RTCW CHAN_* or the script-sound wire adapter. No admission or
  * entity/resource authority is inferred from a valid channel. */
 enum { C1SC_AUTO=0,C1SC_MENU=1,C1SC_WEAPON=2,C1SC_VOICE=3,C1SC_ITEM=4,
        C1SC_BODY=5,C1SC_LOCAL=6,C1SC_MUSIC=7,C1SC_ANNOUNCER=8,

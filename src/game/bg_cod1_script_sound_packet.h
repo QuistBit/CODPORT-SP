@@ -7,6 +7,8 @@
 #include "bg_cod1_script_sound.h"
 #define C1S_ARGC 14
 #define C1S_CAPACITY 512
+/* Packet ordinals are independent of native alias and RTCW channel IDs. */
+enum { C1S_ANNOUNCER=6, C1S_CHANNEL_COUNT=7 };
 /* Existing S_ThreadStartSoundExParams accepts alias gains through 2.0.
  * Preserve original CSV gains such as explo_rock volume1.5 -> gain1.2. */
 #define C1S_GAIN_MAX 2.0f
@@ -19,7 +21,8 @@ typedef struct {
 } Cod1SoundPacket;
 static int C1S_ValidPlayback(const Cod1SoundPacket *s,int streamLoop) {
  char path[COD1_SS_PATH_BYTES];int i;
- if(!s||!Cod1SS_Length(s->path,sizeof(s->path),NULL)||!s->epoch||!s->sequence||s->entity>=COD1_ENTITY_SLOTS||s->channel>5||
+ if(!s||!Cod1SS_Length(s->path,sizeof(s->path),NULL)||!s->epoch||!s->sequence||s->entity>=COD1_ENTITY_SLOTS||s->channel>=C1S_CHANNEL_COUNT||
+    (streamLoop&&s->channel==C1S_ANNOUNCER)||
     strncmp(s->path,"sound/",6)||!Cod1SS_PlaybackPath(s->path+6,path,s->channel==5||streamLoop)||strcmp(path,s->path))return 0;
  for(i=0;i<3;++i)if(!CQ_Finite(s->origin[i]))return 0;
  return CQ_Finite(s->gain)&&s->gain>=0&&s->gain<=C1S_GAIN_MAX&&CQ_Finite(s->pitch)&&s->pitch>0&&s->pitch<=4&&

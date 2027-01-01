@@ -93,6 +93,31 @@ static void loadedRoles(void){
     }
     puts("PASS loaded effect roles stay with weighted variants and the campaign profile");
 }
+static void loadedAnnouncer(void){
+    const char csv[]="name,file,channel,type,masterslave,loop,loadspec,subtitle\n"
+        "fly,fx/fly.wav,AnNoUnCeR,loaded,,,alpha\n"
+        "stream,fx/fly.wav,announcer,streamed\n"
+        "mix,fx/fly.wav,announcer,loaded,master\n"
+        "loop,fx/fly.wav,announcer,loaded,,looping\n"
+        "speech,fx/fly.wav,announcer,loaded,,,,SUBTITLE_WORD\n"
+        "other,fx/fly.wav,menu,loaded\n";
+    const char *invalid[]={"stream","mix","loop","speech","other"};
+    const int profile=COD1_SS_CAMPAIGN_VOICE_PROFILE;
+    Cod1SSPlan a={0};Cod1SSDiagnostic d={0};
+    tableMode(csv,sizeof(csv)-1,"fly","alpha",1,profile);
+    tableMode(csv,sizeof(csv)-1,"fly","beta",0,profile);
+    for(int p=0;p<profile;p++){
+        assert(Cod1ScriptSoundParseTableMode(csv,sizeof(csv)-1,"fly","alpha",&a,&d,p,0)
+               ==COD1_SS_RESOURCE_HELD);
+        assert(!a.count&&d.line==2&&d.reason==COD1_SS_REASON_UNSUPPORTED);
+    }
+    for(unsigned i=0;i<sizeof(invalid)/sizeof(*invalid);i++){
+        assert(Cod1ScriptSoundParseTableMode(csv,sizeof(csv)-1,invalid[i],"alpha",&a,&d,profile,i==2)
+               ==COD1_SS_RESOURCE_HELD);
+        assert(!a.count&&d.line==3+i&&d.reason==COD1_SS_REASON_UNSUPPORTED);
+    }
+    puts("PASS campaign loaded announcer, profile, map, loop and stream limits");
+}
 static void weightedGain(void){
     const char csv[]="name,sequence,file,vol_min,vol_max,pitch_min,pitch_max,channel,type,probability,loadspec\n"
         "chime,1,fx/a.wav,1.25,1,.9,1.1,ItEm,loaded,.25,alpha\n"
@@ -138,6 +163,7 @@ int main(int argc,char **argv){
     descending();
     weightedGain();
     loadedRoles();
+    loadedAnnouncer();
     const char map[]="maps\\Alpha.BSP";
     const char csv[]="name,sequence,file,dist_min,dist_max,loadspec\n"
         "fx,1,fx/m.wav,180,1400,all_mp\n"
@@ -179,6 +205,13 @@ int main(int argc,char **argv){
         tableMode(data,bytes,"flakpanzer_cooldown","tankdrivecountry",1,COD1_SS_CAMPAIGN_VOICE_PROFILE);
         tableMode(data,bytes,"rocket_fuel_pump_on","rocket",1,COD1_SS_CAMPAIGN_VOICE_PROFILE);
         puts("PASS installed loaded master/slave aliases, native ranges and map selection");
+        for(int i=1;i<=12;++i){
+            char alias[32];
+            snprintf(alias,sizeof(alias),"airfield_stuka%d",i);
+            tableMode(data,bytes,alias,"airfield",1,COD1_SS_CAMPAIGN_VOICE_PROFILE);
+        }
+        tableMode(data,bytes,"airfield_stuka4","truckride",0,COD1_SS_CAMPAIGN_VOICE_PROFILE);
+        puts("PASS all 12 installed Airfield flybys and excluded map");
     }
     return 0;
 }

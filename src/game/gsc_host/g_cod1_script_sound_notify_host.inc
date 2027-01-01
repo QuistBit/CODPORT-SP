@@ -113,7 +113,8 @@ static int GscSoundSeparateEffect(const GscSoundCall *c){
  for(i=0;i<c->plan.count;i++){
   const Cod1SSVariant*v=&c->plan.variants[i];
   if(v->streamed||v->subtitle[0])return 0;
-  if(Cod1SS_Equal(v->channel,"body")||Cod1SS_Equal(v->channel,"local"))continue;
+  if(Cod1SS_Equal(v->channel,"body")||Cod1SS_Equal(v->channel,"local")||
+     Cod1SS_Equal(v->channel,"announcer"))continue;
   if(!Cod1SS_Equal(v->channel,"auto")&&!Cod1SS_Equal(v->channel,"weapon")&&
      !Cod1SS_Equal(v->channel,"item"))return 0;
   if(gscSoundStreamedSelected!=COD1_SS_CAMPAIGN_VOICE_PROFILE||!side->pending.pending||
@@ -363,7 +364,8 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
  v=&c.plan.variants[pick];memset(&packet,0,sizeof(packet));
  packet.epoch=c.scene.epoch;next=gscTestQuake.sequence;
  if(next==UINT64_MAX)goto refuse;packet.sequence=next+1;packet.entity=owner->slot;
- channel=Cod1SS_Equal(v->channel,"body")?1:Cod1SS_Equal(v->channel,"weapon")?2:Cod1SS_Equal(v->channel,"voice")?3:Cod1SS_Equal(v->channel,"item")?4:Cod1SS_Equal(v->channel,"local")?5:0;
+ channel=Cod1SS_Equal(v->channel,"body")?1:Cod1SS_Equal(v->channel,"weapon")?2:Cod1SS_Equal(v->channel,"voice")?3:Cod1SS_Equal(v->channel,"item")?4:Cod1SS_Equal(v->channel,"local")?5:
+         Cod1SS_Equal(v->channel,"announcer")?C1S_ANNOUNCER:0;
  packet.channel=(uint32_t)channel;strcpy(packet.path,v->path);
  memcpy(packet.origin,g_entities[owner->slot].r.currentOrigin,sizeof(packet.origin));
  packet.gain=C1S_ALIAS_GAIN*(v->volume_min+(v->volume_max-v->volume_min)*GscSoundUnit());

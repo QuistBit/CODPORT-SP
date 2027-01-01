@@ -20,7 +20,9 @@ void S_AL_RenderBlock(portable_samplepair_t *paint,int frames){
  loadedOutput=S_Cod1LoadedALRender(s_paintedtime);
  for(i=0;i<MAX_CHANNELS;i++){channel_t *ch=&s_channels[i];short *pcm=NULL;const float *origin;float gain;int local,wet;
   if(!ch->thesfx||ch->startSample==START_SAMPLE_IMMEDIATE)continue;
-  origin=ch->fixed_origin?ch->origin:snd.entityPositions[ch->entnum];local=ch->entnum==listener_number;wet=ch->entchannel!=CHAN_LOCAL&&ch->entchannel!=CHAN_LOCAL_SOUND&&ch->entchannel!=CHAN_ANNOUNCER;
+  origin=ch->fixed_origin?ch->origin:snd.entityPositions[ch->entnum];
+  local=ch->entnum==listener_number||S_Cod1AnnouncerAlias(ch->cod1Alias,ch->entchannel);
+  wet=ch->entchannel!=CHAN_LOCAL&&ch->entchannel!=CHAN_LOCAL_SOUND&&ch->entchannel!=CHAN_ANNOUNCER;
   gain=local?(float)ch->leftvol/256*1.41421356f:(float)(ch->leftvol+ch->rightvol)/256*.70710678f;gain*=global;
   if(ALab_NeedsVoice(i,ch->thesfx,ch->startSample))pcm=S_AL_PCM(ch->thesfx);
   ALab_Voice(i,ch->thesfx,ch->startSample,pcm,ch->thesfx->soundLength,dma.speed,0,origin,local,wet,gain,ch->cod1Alias?ch->cod1Pitch:1,0);if(pcm)Hunk_FreeTempMemory(pcm);
