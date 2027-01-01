@@ -90,6 +90,7 @@ typedef struct {
  uint32_t offset130,overrideMode;
  int releasedFacing,releasedGait;
  cod1ActorLease_t target;
+ C1MapNotice notice;
  C1PathHeading history;
  unsigned char path[C1PF_BYTES];
  float enemy[3];
@@ -247,6 +248,8 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  bound=c;
  if(!current(&c,a,l))goto fail;
  if(aiming){
+  const int arrivalReturn=0,interest=0;
+  unsigned char life[256]={0};
   C1PredictionFacing f={0};float interestOrigin[3];
   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
   f.base[0]=o->pitch;f.base[1]=o->yaw;f.base[2]=o->yawCopy;
