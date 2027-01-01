@@ -97,6 +97,21 @@ int main(void){
  a.turretMount.currentTop=a.critical.top=1;
  a.turretMount.currentStack[0]=a.critical.stack[0]=4;
  a.turretMount.currentStack[1]=a.critical.stack[1]=10;
+ {
+  cod1ActorRecord_t ride=a;
+  ride.goal.assigned=1;ride.initialGoalAssignment=ride.goal.assignment;
+  ride.goalGraphReceipt=9;ride.spawnCompletion.operation=5;
+  ride.spawnCompletion.serial=ride.serial;ride.dynamicTargetApplied=1;
+  assert(ActorCustomCurrent(&ride));
+#define BAD_NODE(v) do{++(v);assert(!ActorCustomCurrent(&ride));--(v);}while(0)
+  BAD_NODE(ride.initialGoalAssignment);BAD_NODE(ride.positionAssignment);
+  BAD_NODE(ride.spawnCompletion.serial);BAD_NODE(ride.dynamicTargetApplied);
+  BAD_NODE(ride.placedTargetApplied);BAD_NODE(ride.goal.assigned);
+  BAD_NODE(ride.turretMount.claimedNode40);BAD_NODE(ride.combat.coverRoot);
+  BAD_NODE(ride.mapPath.push.heldNode);BAD_NODE(ride.scriptedAux.link);
+#undef BAD_NODE
+  ride.goalGraphReceipt=0;assert(!ActorCustomCurrent(&ride));
+ }
  assert(ActorCustomCurrent(&a)&&!ActorCustomLinked(&a));
  /* A rooted, unlinked custom MAIN has a different predecessor from
   * the passenger branch. Check entry and retention on both bases. */

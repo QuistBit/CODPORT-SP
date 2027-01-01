@@ -103,9 +103,17 @@ static int ActorCustomPassengerNode(const cod1ActorRecord_t*a){
  * the released clip must precede the live selection on this actor. */
 static int ActorCustomBase(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- if(a->turretMount.currentStack[0]==4)
+ if(a->turretMount.currentStack[0]==4){
+  /* A group order can set the initial node during the boarding clip.
+   * Keep that destination when the passenger starts its custom MAIN. */
+  if(a->goal.assigned&&(a->goal.assigned!=1||a->goal.assignment!=1||
+     a->initialGoalAssignment!=1||!a->goalGraphReceipt||!a->spawnCompletion.operation||
+     a->spawnCompletion.serial!=a->serial||a->dynamicTargetApplied!=1||a->placedTargetApplied||
+     a->scriptedAux.link!=FRESH_LINK_ATTACHED||a->turretMount.claimedNode40||
+     a->combat.coverRoot||a->mapPath.push.heldNode))return 0;
   return !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch&&
      !a->mapPath.push.selection&&!a->positionAssignment;
+ }
  if(a->turretMount.currentStack[0]!=2||a->combat.active!=1||
     !a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
     !a->goal.assignment||a->initialGoalAssignment!=a->positionAssignment||
@@ -220,7 +228,7 @@ static int ActorCustomBody(const cod1ActorRecord_t*a){
   !a->mapPath.directInit&&!a->mapPath.directTree&&
   !a->mapPath.contact.serial&&!a->mapTraverse.serial&&!a->mapTurret.source&&
   !a->pathPlanning&&!a->pathGraphReceipt&&!a->motion.busy&&!a->motion.model&&
-  !a->stationaryGoal&&(!a->goal.assigned||a->turretMount.currentStack[0]==2)&&
+  !a->stationaryGoal&&
   a->scriptedAux.actorSerial==a->serial&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
   a->scriptedAux.link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a);
 }
