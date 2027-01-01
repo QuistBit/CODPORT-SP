@@ -292,6 +292,32 @@ int main(int argc,char**argv){
   a->defaults.allocation.cell0120=3;m->timer28=200;
   a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
   a->critical.native_cell02a4=1;
+  {
+   /* A route to the exact point under the actor retires in
+    * ActorMapNodeRoute. SET 1 still precedes this frame's PUSH 8. */
+   cod1ActorRecord_t before=*a,held;
+   float*origin=g_entities[0].r.currentOrigin;
+   memcpy(origin,target,12);
+   assert(C1PFRetire(p,p,origin));C1PFSetWord(p,0x380,0);
+   a->pathGraphReceipt=0;a->defaults.cell0774=0;
+   assert(ActorMapTakeCover(&c,1)&&Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+   assert(ActorMapCoverQueued(a)&&!ActorMapCoverClaimQueued(a));
+   held=*a;
+   a->pathGraphReceipt=42;assert(!ActorMapCoverQueued(a));*a=held;
+   C1PFSetShort(p,0x382,1);assert(!ActorMapCoverQueued(a));*a=held;
+   a->defaults.cell0774=1;assert(!ActorMapCoverQueued(a));*a=held;
+   s->claimGraph++;assert(!ActorMapConsumeCover(&l,c.now));s->claimGraph--;
+   origin[2]=target[2]+3;assert(!ActorMapConsumeCover(&l,c.now));
+   assert(!memcmp(a,&held,sizeof(held)));
+   origin[2]=target[2]+1;
+   assert(ActorMapConsumeCover(&l,c.now)&&ActorMapCoverCritical(a));
+   assert(m->timer28==101&&a->defaults.allocation.cell0120==1&&m->criticalEnteredMs==c.now);
+   assert(!a->critical.command_count&&ActorClaimRead(&l,c.now,&read)&&read.index==1);
+   assert(!a->pathGraphReceipt&&!memcmp(p,held.defaults.pathWords,sizeof(a->defaults.pathWords)));
+   m->timer28=100;a->defaults.allocation.cell0120=3;assert(!ActorMapCoverCritical(a));
+   *a=before;memset(origin,0,12);
+   puts("PASS critical transition at claimed point with retired path and strict arrival radius");
+  }
   assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
   assert(a->critical.command_count==2&&a->critical.commands[1].operation==2&&
          a->critical.commands[1].state==8&&a->critical.stack[0]==1);

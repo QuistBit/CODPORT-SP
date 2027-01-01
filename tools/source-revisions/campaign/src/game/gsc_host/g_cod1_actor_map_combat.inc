@@ -527,11 +527,10 @@ static int ActorMapConsumeCover(const cod1ActorLease_t*l,int now){
  if(push){
   C1AC14Node n;
   const float*origin=g_entities[l->entity.slot].r.currentOrigin;
-  /* The interrupted MAIN may claim the point already under the Actor.
-   * Authenticate the exact endpoint before ENTER 1 chooses the heading
-   * and arrival timers. SUSPEND 1 preserves that decision. */
+  /* Verify the endpoint of every retained route, even at the node.
+   * Without a route the physical claim must already be in reach. */
   if(now!=level.time||!ActorClaimRead(l,now,&n)||!C1AC14Valid(&n)||
-     !ActorMapCoverPath(a,origin,&n))return 0;
+     !(a->pathGraphReceipt?ActorMapCoverPath(a,origin,&n):ActorMapAtCover(origin,&n)))return 0;
   callbacks.invoke=ActorMapCoverCriticalEnter;
  }
  ActorControllerActualRead(a,&actual);
