@@ -554,6 +554,28 @@ static int StrikeTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResul
   if(mode==34)out->trace.endpos[2]=.01f;
   if(mode==35)out->trace.entityNum=71;
  }
+ if(mode>=37&&mode<=57){
+  const float mins[]={-70,-70,-70},maxs[]={70,70,70},zero[3]={0};
+  trace_t*t=&out->trace;
+  assert(C1PC_MovingBoxTrace(t,q->start,q->end,zero,zero,mins,maxs,zero,0x2080));
+  assert(t->allsolid&&t->startsolid&&t->fraction==0);
+  t->entityNum=70;t->contents=0;VectorCopy(q->start,t->endpos);
+  switch(mode){
+  case 38:t->fraction=.1f;break;
+  case 39:t->startsolid=0;break;
+  case 40:t->allsolid=(qboolean)2;break;
+  case 41:t->entityNum=0;break;
+  case 42:t->entityNum=ENTITYNUM_WORLD;break;
+  case 43:t->entityNum=q->owner;break;
+  case 44:out->part.actor.slot=70;break;
+  case 45:t->plane.dist=1;break;
+  case 46:t->plane.normal[0]=1;break;
+  case 47:t->surfaceFlags=0x10;break;
+  case 48:t->contents=CONTENTS_BODY;break;
+  case 49:t->endpos[1]+=.01f;break;
+  case 50:t->allsolid=0;break;
+  }
+ }
  if(mode>=110){
   out->trace.entityNum=71;
   out->part.kind=mode==110?COD1_LOCATION_BOX:COD1_LOCATION_SURFACE;
@@ -593,7 +615,7 @@ vmCvar_t g_debugMove;
 @MELEE@
 static void strikes(void){
  unsigned i;
- for(mode=0;mode<=36;mode++)for(i=0;i<256;i++){
+ for(mode=0;mode<=57;mode++)for(i=0;i<256;i++){
   const int playerHit=mode==0||mode==27,worldHit=mode==2||mode==28;
   C1ALCall c={0};
   C1ActorAction s={0};
@@ -617,8 +639,26 @@ static void strikes(void){
   if(mode==19)t->takedamage=qfalse;
   if(mode==20)client.ps.pm_type=PM_DEAD;
   out.kind=GSC_ACTOR_LOOK_RESULT_VOID;
-  ok=ActorActionWorld(&c,&s,&out);
-  assert(ok==(mode<4||mode==21||playerHit||worldHit)&&calls==1);
+  if(mode>=37){
+   gentity_t*b=g_entities+70,old=*b;
+   memset(b,0,sizeof(*b));b->s.number=70;b->s.eType=ET_GENERAL;
+   b->s.density=COD1_VEHICLE_NET_MARKER;b->health=380;b->r.contents=0x2080;
+   b->inuse=b->r.linked=b->takedamage=qtrue;
+   VectorSet(b->r.mins,-70,-70,-70);VectorSet(b->r.maxs,70,70,70);
+   switch(mode){
+   case 51:b->s.number++;break;
+   case 52:b->r.linked=qfalse;break;
+   case 53:b->s.density=COD1_SCRIPT_MODEL_NET_MARKER;break;
+   case 54:b->r.contents=0;break;
+   case 55:truck.deleteAttempted=1;break;
+   case 56:b->r.maxs[0]=66;break;
+   case 57:b->r.bmodel=qtrue;break;
+   }
+   ok=ActorActionWorld(&c,&s,&out);
+   assert(b->health==380&&!prepared);
+   truck.deleteAttempted=0;*b=old;
+  }else ok=ActorActionWorld(&c,&s,&out);
+  assert(ok==(mode<4||mode==21||mode==37||playerHit||worldHit)&&calls==1);
   if(mode>=21&&!playerHit&&!worldHit)assert(areas==(mode==21)&&!events&&!drops);
   assert(links==(playerHit||worldHit)&&(!links||!drops));
   if(links){
@@ -660,7 +700,7 @@ static void strikes(void){
   assert(probed==1&&notified==1&&!events&&!links);
  }
  puts("PASS 18 brush and area refusals, clipped misses, 10 damage-trigger contacts including stale owners");
- puts("PASS 9472 melee traces, player and world contacts, overlapping hits and misses, stale owners, event and RNG");
+ puts("PASS 14848 melee traces, player and world, blocked vehicle, overlaps, stale owners, event and RNG");
  areaFault=0;
  for(mode=110;mode<=128;mode++)for(i=0;i<32;i++){
   C1ALCall c={0};C1ActorAction s={0};GscActorLookReply out={0};

@@ -297,9 +297,34 @@ static int ActorActionWorld(C1ALCall *c,const C1ActorAction *s,GscActorLookReply
        memcmp(&q,&sent,sizeof(q))||!ActorActionCurrent(c,s,s->asset)||
        result.version!=COD1_LOCATION_TRACE_VERSION||result.bytes!=sizeof(result)||
        !isfinite(tr->fraction)||tr->fraction<0||tr->fraction>1||
-       !isfinite(tr->plane.dist)||tr->allsolid||
+        !isfinite(tr->plane.dist)||
        (!result.part.kind&&memcmp(&none,&result.part,sizeof(none))))return 0;
     for(i=0;i<3;i++)if(!isfinite(tr->endpos[i])||!isfinite(tr->plane.normal[i]))return 0;
+    if(tr->allsolid){
+        /* A passenger can start a swing while both ends are still
+         * inside a vehicle box. CM has no entry plane or travel in
+         * that case. Authenticate the hull without staging a bullet,
+         * an impact event or a damage trigger for a zero-length ray. */
+        GscEntityRef ref;
+        cod1VehicleBullet_t hull;
+        const gentity_t*e;
+        if(tr->allsolid!=qtrue||tr->startsolid!=qtrue||tr->fraction!=0||
+           result.part.kind||tr->entityNum<=0||tr->entityNum>=level.num_entities||
+           tr->entityNum>=ENTITYNUM_WORLD||tr->entityNum==q.owner||
+           tr->contents||tr->surfaceFlags||tr->plane.dist||tr->plane.type||
+           tr->plane.signbits||memcmp(tr->endpos,q.start,sizeof(q.start)))return 0;
+        e=g_entities+tr->entityNum;
+        if(!e->inuse||!e->r.linked||e->r.bmodel||e->s.number!=tr->entityNum||
+           e->s.eType!=ET_GENERAL||e->s.density!=COD1_VEHICLE_NET_MARKER||
+           !(e->r.contents&q.mask)||!G_Cod1EntityCapture(e,&ref)||
+           !G_Cod1VehicleBulletRead(&ref,0,&hull))return 0;
+        for(i=0;i<3;i++){
+            float start=q.start[i]-e->r.currentOrigin[i],end=q.end[i]-e->r.currentOrigin[i];
+            if(tr->plane.normal[i]||!(start>=e->r.mins[i]&&start<=e->r.maxs[i]&&
+                                     end>=e->r.mins[i]&&end<=e->r.maxs[i]))return 0;
+        }
+        return 1;
+    }
     if(result.part.kind){
         if(tr->fraction==1||tr->entityNum<=0||tr->entityNum>=level.num_entities||
            tr->entityNum>=ENTITYNUM_WORLD||tr->entityNum==q.owner||
