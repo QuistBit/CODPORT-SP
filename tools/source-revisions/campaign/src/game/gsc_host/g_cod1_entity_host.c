@@ -1693,6 +1693,16 @@ int G_Cod1EntityReadModelField(const GscEntityRef *input,GscStringCastValue *out
 #include "g_cod1_model_flags.inc"
 static int EntityVisibilityPlaced(const GscEntityRef *ref);
 static int ScriptItemSetVisible(const GscEntityRef *,int);
+/* A pair of live Actors can hide for one frame while a synchronized
+ * animation is prepared. Only change the draw bit. The allocation,
+ * collision body and current Actor remain available to the script. */
+static int EntityVisibilityActor(const GscEntityRef *ref){
+    cod1ActorLease_t lease;
+    const gentity_t *e;
+    if(!ref||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL)return 0;
+    e=g_entities+ref->slot;
+    return e->s.number==(int)ref->slot&&!e->client&&!e->r.bmodel&&ActorGoalLease(ref,&lease);
+}
 static int EntitySetVisible( void *user, const GscEntityRef *ref,
                              int visible, char *error, size_t size ) {
     gentity_t *ent;
@@ -1708,7 +1718,8 @@ static int EntitySetVisible( void *user, const GscEntityRef *ref,
         EntityError( error, size, "visibility requires a current script weapon" );
         return 0;
     }
-    if ( !EntityVisibilityEligible( ent ) && !EntityVisibilityPlaced(ref) ) {
+    if ( !EntityVisibilityEligible( ent ) && !EntityVisibilityPlaced(ref) &&
+         !EntityVisibilityActor(ref) ) {
         /* Hide leaves the vehicle active. The script can still read its
          * pose, use attached effects and replace the image with a wreck.
          * A detached wreck has its own receipt after the row is reused. */

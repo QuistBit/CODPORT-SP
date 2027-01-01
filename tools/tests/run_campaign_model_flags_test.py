@@ -56,6 +56,12 @@ static void bspSpawn(int kind){
 }
 static int G_Cod1ScriptFrameEntered(void){return 1;}
 static int EntityVisibilityPlaced(const GscEntityRef*r){return 0;}
+typedef struct {GscEntityRef entity;} cod1ActorLease_t;
+static GscEntityRef liveActor;
+static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*out){
+ out->entity=*r;
+ return r->epoch==liveActor.epoch&&r->slot==liveActor.slot&&r->generation==liveActor.generation;
+}
 static int liveVehicle,retainedVehicle;
 #define G_Cod1VehicleThreadRead(r,c) (liveVehicle&&(r)->slot==SLOT)
 #define G_Cod1VehicleBodyPublished(r) (retainedVehicle&&(r)->slot==SLOT)
@@ -380,6 +386,31 @@ int main(void){
  precacheGuards();guards();
  solidityGuards();
  vehicleVisibility();
+ {
+  gentity_t*e=G_Spawn(),expected;
+  GscEntityRef q={cod1EntityEpoch,SLOT,cod1EntityGeneration[SLOT]},stale=q;
+  int beforeLinks=linked,beforeUnlinks=unlinked;
+  e->classname="actor_ally_infantry";e->r.contents=CONTENTS_BODY;e->r.linked=qtrue;
+  e->health=1;e->flags=FL_GODMODE;e->s.modelindex=17;
+  expected=*e;
+  assert(!EntitySetVisible(NULL,&q,0,NULL,0));
+  liveActor=q;stale.generation++;
+  e->r.bmodel=qtrue;assert(!EntitySetVisible(NULL,&q,0,NULL,0));e->r.bmodel=qfalse;
+  e->client=(gclient_t*)1;assert(!EntitySetVisible(NULL,&q,0,NULL,0));e->client=NULL;
+  ++e->s.number;assert(!EntitySetVisible(NULL,&q,0,NULL,0));--e->s.number;
+  assert(!EntitySetVisible(NULL,&stale,0,NULL,0)&&!EntitySetVisible(NULL,&q,2,NULL,0));
+  assert(!memcmp(e,&expected,sizeof(*e)));
+  assert(EntitySetVisible(NULL,&q,0,NULL,0)&&EntitySetVisible(NULL,&q,0,NULL,0));
+  expected.flags|=FL_NODRAW;
+  assert(!memcmp(e,&expected,sizeof(*e)));
+  liveActor.generation++;assert(!EntitySetVisible(NULL,&q,1,NULL,0));liveActor=q;
+  assert(!memcmp(e,&expected,sizeof(*e)));
+  assert(EntitySetVisible(NULL,&q,1,NULL,0)&&EntitySetVisible(NULL,&q,1,NULL,0));
+  expected.flags&=~FL_NODRAW;
+  assert(!memcmp(e,&expected,sizeof(*e))&&beforeLinks==linked&&beforeUnlinks==unlinked);
+  memset(&liveActor,0,sizeof(liveActor));G_FreeEntity(e);
+  puts("PASS same live Actor hide and show, unchanged body, state, links and snapshot flags");
+ }
  return 0;
 }
 """
@@ -412,6 +443,7 @@ def source():
         routine(host, "static int EntityGetOrigin("),
         routine(host, "static int EntityGetAngles("),
         routine(host, "static int EntitySetAngles("),
+        routine(host, "static int EntityVisibilityActor("),
         routine(host, "static int EntitySetVisible("),
         routine(model, "static int ScriptTreeOwnerCurrent("),
         routine(model, "int G_Cod1ScriptTreeCurrent("),

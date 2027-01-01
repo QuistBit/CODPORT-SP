@@ -255,6 +255,7 @@ static int floorTrace(void*p,int i,const float*o,const float*mins,const float*ma
 #define EntityValidate(u,r) G_Cod1EntitySameAllocation(r)
 #define EntityVisibilityEligible(e) (abort(),0)
 #define EntityVisibilityPlaced(r) (abort(),0)
+#define EntityVisibilityActor(r) (abort(),0)
 #define GscEntityExecutionCertificate int
 #define G_Cod1VehicleThreadRead(r,c) (abort(),0)
 #define G_Cod1VehicleBodyPublished(r) (abort(),0)
