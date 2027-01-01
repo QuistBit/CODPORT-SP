@@ -373,12 +373,14 @@ static int ActorMapScriptedLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*sa
     (edit&&(edit->tx.tree!=tree||edit->tx.revision!=tree->revision||edit->tx.failed))||
     !ActorMapLookTracks(r,root,edit))return 0;
  if(q->selection){
-  /* A trigger or a note in an open STEP can queue REPLACE 9 before
-   * SELECT. The scoped eye read pins the partial STEP on both reads.
-   * Protect the disarmed body until the selector owns its replacement. */
+  /* A side task can wake before SELECT with REPLACE 9 queued.
+   * Bind an open STEP through the scoped eye read. A later wake
+   * needs the unique completed row on both sides of the edit.
+   * The disarmed body remains owned until SELECT consumes the queue. */
   if(q->detached||a->turretMount.currentStack[0]!=4||
      (p?q->frame!=p->phase.generation:
-        (saved->eye.partial!=C1_EYE_NATIVE||q->frame!=f->frame))||
+        (q->frame!=f->frame||(f->open?saved->eye.partial!=C1_EYE_NATIVE:
+          (saved->eye.partial||!G_Cod1GscMapPathStepped(l,f->identity,f->frame)))))||
      a->mapPath.push.selection||!ActorMapScriptedBase(l,a)||
      n->clipNative!=cod1GenericSourceOrder.order[n->value.clip]||
      !ActorMapQueuedRebind(l,a,r,n)||!ActorMapLookTrack(q->ordinal,root,edit))return 0;

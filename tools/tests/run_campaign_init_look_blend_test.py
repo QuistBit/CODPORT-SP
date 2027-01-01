@@ -172,7 +172,10 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
 #define ActorMapRestartChildren(...) (abort(),0)
 #define ActorMapTreeForLease(l) (ActorLeaseValid(l)?&cod1ActorXAnim->tree:NULL)
 #define ActorReserveProjection(r) 1
-static int partial;
+static int partial,faceStepped;
+static int G_Cod1GscMapPathStepped(const cod1ActorLease_t*l,uint64_t id,uint64_t frame){
+ return faceStepped&&!partial&&ActorLeaseValid(l)&&id==cod1ActorXAnim->identity&&frame==11;
+}
 static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t id,uint64_t frame){
  return partial&&ActorLeaseValid(l)&&id==cod1ActorXAnim->identity&&frame==11;
 }
@@ -282,6 +285,8 @@ static int current(void*ctx){
   case 80:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,BODY)->registrationGeneration=body.mapRegistration;break;
   case 81:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,BODY)->flag.cursor=0;break;
   case 82:++linkedSerial;break;
+  case 83:faceStepped=0;break;
+  case 84:cod1FaceFrames->open=1;cod1FaceFrames->done=0;break;
  default:abort();
  }
  return 1;
@@ -300,7 +305,7 @@ static void setup(void){
  C1XAnimDestroy(t);
  memset(r,0,sizeof(*r));memset(f,0,sizeof(*f));memset(a,0,sizeof(*a));
  memset(&notes,0,sizeof(notes));memset(nodes,0,sizeof(nodes));
- partial=sideSerial=linkedSerial=0;invalid=callCount=fault=inside=cod1ActorLookOperation.busy=0;settled=1;
+ partial=faceStepped=sideSerial=linkedSerial=0;invalid=callCount=fault=inside=cod1ActorLookOperation.busy=0;settled=1;
  cod1LocoResources.revision=11;level.previousTime=700;level.time=750;
  memset(names,0,sizeof(names));memset(&body,0,sizeof(body));cod1NormalRecords[0]=NULL;
  cod1ControllerOperation.busy=cod1NormalOperation.busy=cod1NormalUpdate.busy=actorStop.busy=0;
@@ -442,6 +447,14 @@ static void replacingStep(unsigned leaf,int speech){
  cod1FaceFrames->done=0;cod1FaceFrames->open=partial=1;
  assert(ActorMapQueuedRebind(&lease,cod1Actors,cod1GenericActors,&body));
 }
+/* A side task in a later bucket sees the same disarmed REPLACE 9,
+ * now after its own face pass and before the next UPDATE. */
+static void replacingClosed(unsigned leaf,int speech,int linked){
+ replacingStep(leaf,speech);
+ if(!linked){linkedSerial=0;cod1Actors->scriptedAux.link=FRESH_LINK_UNATTACHED;}
+ cod1FaceFrames->open=partial=0;cod1FaceFrames->done=faceStepped=1;
+ assert(ActorMapQueuedRebind(&lease,cod1Actors,cod1GenericActors,&body));
+}
 /* Same committed body and speech slots with a movement owner. */
 static void moving(unsigned leaf,int speech,int source){
  cod1ActorRecord_t*a=cod1Actors;
@@ -524,7 +537,8 @@ static void check(int facial,int success,int reached){
    assert(eye.source==&body&&!cod1Actors->mapPath.frame);
    assert(!memcmp(&eye.record,&body,sizeof(body)));
    if(cod1MapTrees.projection[0].queued.selection){
-    if(now)assert(partial&&eye.eye.partial&&eye.scriptedTask==sideSerial&&eye.replacement.frame==eye.eye.frame);
+    if(now)assert((partial||faceStepped)&&eye.eye.partial==partial&&
+        eye.scriptedTask==sideSerial&&eye.replacement.frame==eye.eye.frame);
     assert(!memcmp(&eye.replacement,&cod1MapTrees.projection[0].queued,sizeof(eye.replacement)));
     assert(ActorMapQueuedRebind(&lease,cod1Actors,cod1GenericActors,&body));
     assert(!ActorMapLiveRecord(cod1GenericActors,t,&body));
@@ -555,8 +569,9 @@ static void replacement_cases(void){
  cod1ActorRecord_t*a=cod1Actors;
  C1MapQueued*q=&cod1MapTrees.projection[0].queued;
  const int faults[]={1,4,32,33,34,41,42,47,48,50,51,53,71,77,78,79,80,81};
- for(int step=0;step<2;++step)for(int speech=0;speech<2;++speech){
-  if(step)replacingStep(BODY,speech);
+ for(int step=0;step<4;++step)for(int speech=0;speech<2;++speech){
+  if(step>=2)replacingClosed(BODY,speech,step==3);
+  else if(step)replacingStep(BODY,speech);
   else replacing(BODY,speech);
   C1MapQueued pending=*q;
   cod1ActorQueuedState_t queue=a->critical;
@@ -581,7 +596,7 @@ static void replacement_cases(void){
  }
  replacing(BODY,1);fault=52;check(0,0,1);
  replacing(6,0);check(0,0,0); /* Body overlaps the requested knob group. */
- /* A closed current STEP owns neither the trigger pose nor the open row. */
+ /* A closed face alone is insufficient without the completed row. */
  replacing(BODY,0);sideSerial=132;
  cod1FaceFrames->frame=q->frame;cod1FaceFrames->gameFrame=level.framenum;
  cod1FaceFrames->tick=cod1GenericActors->tick=level.time;
@@ -590,6 +605,8 @@ static void replacement_cases(void){
  const int stepFaults[]={1,8,32,33,34,41,42,51,52,53,61,69,70,71,77,78,79,80,81,82};
  for(unsigned i=0;i<sizeof(stepFaults)/sizeof(*stepFaults);++i){
   replacingStep(BODY,1);fault=stepFaults[i];check(0,0,1);
+  replacingClosed(BODY,1,1);
+  fault=stepFaults[i]==69?83:stepFaults[i]==70?84:stepFaults[i];check(0,0,1);
  }
  replacingStep(BODY,0);partial=0;check(0,0,0);
  replacingStep(BODY,0);sideSerial=0;check(0,0,0);
@@ -597,6 +614,12 @@ static void replacement_cases(void){
  replacingStep(BODY,0);q->detached=1;check(0,0,0);
  replacingStep(BODY,0);cod1FaceFrames->done=1;cod1FaceFrames->open=partial=0;check(0,0,0);
  replacingStep(6,0);check(0,0,0);
+ replacingClosed(BODY,0,0);sideSerial=0;check(0,0,0);
+ replacingClosed(BODY,0,0);faceStepped=0;check(0,0,0);
+ replacingClosed(BODY,0,0);q->frame--;check(0,0,0);
+ replacingClosed(BODY,0,0);q->detached=1;check(0,0,0);
+ replacingClosed(BODY,0,0);body.updated=level.time;check(0,0,0);
+ replacingClosed(6,0,0);check(0,0,0);
 #define BAD_REPLACE(expr) do{replacing(BODY,1);expr;check(0,0,0);}while(0)
  BAD_REPLACE(q->selection=0);BAD_REPLACE(q->selection++);BAD_REPLACE(q->detached=1);
  BAD_REPLACE(q->lease++);BAD_REPLACE(q->identity++);BAD_REPLACE(q->frame--);
@@ -610,7 +633,7 @@ static void replacement_cases(void){
  BAD_REPLACE(notes.pending[BODY]=1);BAD_REPLACE(notes.generation[BODY]=body.mapRegistration);
 #undef BAD_REPLACE
  puts("PASS trigger gaze before REPLACE 9, preserved disarmed body and dialogue, rollback");
- puts("PASS open STEP gaze before REPLACE 9, retained body, link, side task and queue");
+ puts("PASS open and completed STEP gaze before REPLACE 9, retained body, link, side task and queue");
 }
 static void initial_face_request(void){
  setup();
