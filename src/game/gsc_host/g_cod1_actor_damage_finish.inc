@@ -1,5 +1,6 @@
 /* Damage handlers accept WORLD, a live player or a physical Actor hit.
  * No scheduler entry, notification, resource acquisition or clock advance. */
+static int ActorMapDetachDyingPassenger(const cod1ActorLease_t*,uint64_t,int);
 static int ActorDamageExitNineReady(const cod1ActorLease_t *lease,uint64_t runtime){
     unsigned i=lease->actorIndex;
     const C1NormalRecord *record=cod1NormalRecords[i];
@@ -157,6 +158,10 @@ static int ActorDamageProjection(cod1ActorRecord_t *a,uint64_t runtime,int kille
             default:return SD_INVALID;
             }
         }
+        /* POP can already have released the animation while keeping
+         * its parent. Validate that independent edge before admission. */
+        if(!seenNine&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
+           !ActorMapDetachDyingPassenger(&lease,runtime,0))return SD_INVALID;
     }else{
         if(ActorDamagePenalizesCover(active,s->defaults.team,s->rawGoal.node0040,source)){
             C1AC14Node n;
@@ -253,6 +258,11 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
         ActorDamageAttacker(a,source,vehicle);
         if(result==SD_PENDING)ActorStateQueueCommit(a,&after);
         return 1;
+    }
+    if(!m->currentTop&&a->scriptedAux.link==FRESH_LINK_ATTACHED){
+        cod1ActorLease_t victim;
+        if(!ActorCriticalCapture(&ref,&victim)||victim.serial!=serial||
+           cod1Actors+victim.actorIndex!=a||!ActorMapDetachDyingPassenger(&victim,runtime,1))return 0;
     }
     while(m->currentTop>0){
         if(m->currentTop==1&&m->currentStack[1]==COD1_CRITICAL_STATE)

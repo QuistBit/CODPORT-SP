@@ -595,6 +595,39 @@ static int ActorMapDetachDyingRecord(const cod1ActorLease_t*l,int commit){
  /* EXIT9 keeps the animation until its leaf has been recorded. */
  return !cod1EntityDeleteBusy&&ActorMapReleaseRecordEdge(l,commit,1);
 }
+/* A passenger can finish a clip and resume its base MAIN while still
+ * attached. On lethal damage preserve the last published world pose
+ * before the living Actor lease expires. No record or POP remains to
+ * consume. The parent list and the returned controller must agree. */
+static int FactoryRetireEdge(const GscEntityRef*,const GscEntityRef*);
+static int ActorLinkedBaseCurrent(const cod1ActorRecord_t*);
+static int ActorMapDetachDyingPassenger(const cod1ActorLease_t*l,uint64_t runtime,int commit){
+ cod1ActorRecord_t*a;
+ const C1EntityLink*edge;
+ const cod1ActorScriptedAux_t*aux;
+ int ok;
+ if(!l||l->actorIndex>=COD1_ACTOR_CAPACITY||l->entity.slot>=MAX_GENTITIES||
+    !runtime||!l->serial||cod1EntityDeleteBusy||cod1EntityLinkBusy||cod1EntityLinkCancelled||
+    !ActorLeaseValid(l))return 0;
+ a=cod1Actors+l->actorIndex;aux=&a->scriptedAux;edge=cod1EntityLinks+l->entity.slot;
+ if(!a->alive||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||
+    a->scriptedController.runtime!=runtime||a->turretMount.currentTop||
+    aux->actorSerial!=l->serial||!aux->revision||aux->revision==UINT64_MAX||
+    aux->link!=FRESH_LINK_ATTACHED||aux->record!=FRESH_AUX_EMPTY||aux->prefix!=FRESH_PREFIX_UNUSED||
+    cod1NormalRecords[l->actorIndex]||cod1MapTrees.projection[l->actorIndex].queued.selection||
+    !EntityLinkSame(&edge->owner,&l->entity)||edge->actorSerial!=l->serial||
+    !edge->actorBinding||edge->actorBinding>aux->revision||!ActorLinkedBaseCurrent(a)||
+    !FactoryRetireEdge(&l->entity,&edge->parent))return 0;
+ if(!commit)return 1;
+ cod1EntityLinkBusy=1;
+ ok=EntityLinkDetach(&l->entity,1);
+ cod1EntityLinkBusy=0;
+ if(ok){
+  a->mapPath.releasedAux=0;
+  memset(&a->mapPath.releasedParent,0,sizeof(a->mapPath.releasedParent));
+ }
+ return ok;
+}
 /* A group cleanup may call stopanimscripted after a spawned actor has
  * already returned to its base state. Accept that empty stop without
  * granting a pop, a clip edit or a record release to a new owner. */

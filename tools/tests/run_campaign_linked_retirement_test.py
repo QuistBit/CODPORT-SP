@@ -84,7 +84,7 @@ typedef struct {
  struct {int present,busy;} dobj;
  struct {int active,busy,model;} motion;
  struct {uint64_t operation,program;} spawnCompletion;
- struct {int mounted,claimedNode40;GscEntityRef requestedGun,occupiedGun;} turretMount;
+ struct {int mounted,claimedNode40;GscEntityRef requestedGun,occupiedGun;int currentTop;} turretMount;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorScriptedAux_t scriptedAux;
 } cod1ActorRecord_t;
@@ -655,7 +655,7 @@ static void firstLinkCase(unsigned index,int cause,int ended){
  }
  cod1NormalRecords[1]=NULL;free(n);
 }
-static void passenger(unsigned index,int named){
+static void passenger(unsigned index,int named,int dying){
  const cod1ActorDeleteOwnerHooks_t*h=&factoryRetireHooks;
  cod1ActorLease_t l;cod1ActorDeleteReceipt_t r;
  cod1ActorRecord_t*a=cod1Actors+1;
@@ -674,6 +674,54 @@ static void passenger(unsigned index,int named){
  a->mapPath.releasedAux=14;a->mapPath.releasedTree=28;a->mapPath.releasedLeaf=4;
  a->mapPath.releasedSlot=71;a->mapPath.releasedSelection=5;a->mapPath.releasedSerial=92;
  a->mapPath.releasedFrame=4;a->mapPath.releasedParent=parent;
+ if(dying){
+  C1EntityLink before[MAX_GENTITIES];
+  C1NormalRecord foreign={0};
+  cod1ActorRecord_t saved;
+  cod1ActorLease_t stale=l;
+  const uint64_t runtime=a->scriptedController.runtime;
+  assert(cod1EntityDeleteBusy&&!cod1EntityLinkBusy&&!explicitUnlink);
+  e->actorBinding=9;
+  assert(!ActorMapDetachDyingPassenger(&l,runtime,1));
+  cod1EntityDeleteBusy=0;
+  memcpy(before,cod1EntityLinks,sizeof(before));
+  memcpy(&saved,a,sizeof(saved));
+  assert(ActorMapDetachDyingPassenger(&l,runtime,0)&&!poses);
+  ++stale.entity.generation;
+  assert(!ActorMapDetachDyingPassenger(&stale,runtime,1));
+  stale=l;++stale.serial;assert(!ActorMapDetachDyingPassenger(&stale,runtime,1));
+  stale=l;stale.actorIndex=0;assert(!ActorMapDetachDyingPassenger(&stale,runtime,1));
+  assert(!ActorMapDetachDyingPassenger(&l,runtime+1,1));
+#define REJECT(field,value) do{unsigned char prev[sizeof(field)];memcpy(prev,&(field),sizeof(field));\
+  (field)=(value);assert(!ActorMapDetachDyingPassenger(&l,runtime,0));\
+  assert(!ActorMapDetachDyingPassenger(&l,runtime,1));memcpy(&(field),prev,sizeof(field));\
+  assert(ActorMapDetachDyingPassenger(&l,runtime,0)&&!poses);}while(0)
+  REJECT(a->alive,0);REJECT(a->turretMount.currentTop,1);REJECT(a->scriptedController.invalid,1);
+  REJECT(a->serial,43);REJECT(a->owner.generation,91);REJECT(a->scriptedAux.actorSerial,43);
+  REJECT(a->scriptedAux.revision,UINT64_MAX);REJECT(a->scriptedAux.revision,15);
+  REJECT(a->scriptedAux.link,FRESH_LINK_UNATTACHED);REJECT(a->scriptedAux.record,FRESH_AUX_OWNED);
+  REJECT(a->scriptedAux.prefix,FRESH_PREFIX_QUEUE_COMMITTED);REJECT(cod1NormalRecords[1],&foreign);
+  REJECT(a->mapPath.releasedParent.generation,42);REJECT(a->mapPath.releasedAux,0);
+  REJECT(cod1MapTrees.projection[1].queued.selection,1);REJECT(cod1EntityLinkBusy,1);
+  REJECT(cod1EntityLinkCancelled,1);REJECT(e->actorBinding,0);REJECT(e->actorBinding,15);
+  REJECT(e->owner.generation,91);REJECT(e->actorSerial,43);REJECT(e->parent.generation,44);
+  REJECT(cod1EntityLinkHeads[index],1);REJECT(cod1EntityLinkHeads[parent.slot],0);
+  REJECT(cod1EntityLinkParents[parent.slot].generation,44);REJECT(cod1EntityLinks[10].next,7);
+  REJECT(cod1EntityLinks[10].parent.generation,44);
+#undef REJECT
+  assert(!memcmp(before,cod1EntityLinks,sizeof(before))&&!memcmp(&saved,a,sizeof(saved)));
+  assert(ActorMapDetachDyingPassenger(&l,runtime,1)&&poses==1);
+  assert(!cod1EntityLinkBusy&&!cod1NormalRecords[1]&&!EntityLinkOwner(&child)&&!cod1LinkTags[index].model);
+  assert(a->alive&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->scriptedAux.revision==15);
+  assert(!a->mapPath.releasedAux&&!a->mapPath.releasedParent.epoch&&a->mapPath.releasedLeaf==4);
+  assert(!ActorMapDetachDyingPassenger(&l,runtime,1)&&poses==1);
+  if(index>6)before[index-1].next=before[index].next;
+  memset(before+index,0,sizeof(before[index]));
+  assert(!memcmp(before,cod1EntityLinks,sizeof(before)));
+  assert(cod1EntityLinkHeads[parent.slot]==(index==6?8:7));
+  cod1EntityDeleteBusy=1;
+  return;
+ }
  assert(h->admit(&child,&l,&r)&&r.row==MAX_GENTITIES+1+parent.slot&&h->notified(&r));
 #define ALTER(field) do{++(field);assert(!h->current(&r));--(field);assert(h->current(&r));}while(0)
  ALTER(a->scriptedAux.revision);ALTER(a->mapPath.releasedAux);ALTER(a->scriptedAux.record);
@@ -700,7 +748,8 @@ int main(void){
  for(unsigned index=6;index<=10;index++)for(int named=0;named<=1;named++){
   cod1ActorLease_t l;cod1ActorDeleteReceipt_t r;
   child.slot=index;
-  passenger(index,named);
+  passenger(index,named,1);
+  passenger(index,named,0);
   start(index,named);
   cod1ActorRecord_t*a=cod1Actors+1;
   C1NormalRecord*n=cod1NormalRecords[1];C1EntityLink*e=cod1EntityLinks+index;
@@ -975,6 +1024,7 @@ int main(void){
  puts("PASS 10 linked Actor retirements, stale records, parent lists and real release before detach");
  puts("PASS 5 unbound MAIN retirements after real unlink, stale bindings and callback changes");
  puts("PASS 10 attached passengers after POP, parent revision and receipt changes, sibling preservation");
+ puts("PASS 10 lethal hits after POP, empty record, exact parent and sibling preservation");
  puts("PASS 5 fatal queued replacements, 35 failed unlinks preserve the pending record");
  puts("PASS 5 explicit queued unlinks, 90 failed unlinks preserve both revisions");
  return 0;
@@ -1009,7 +1059,8 @@ def main():
         routine(mapping, "int ActorMapUnlinkOwner"),
         routine(mapping, "int ActorMapUnlinkRecord"), routine(records, "void ActorNormalReleaseOwned"),
         routine(mapping, "int ActorMapReleaseRecordEdge"), routine(mapping, "int ActorMapRetireLinkedRecord"),
-        routine(mapping, "int ActorMapDetachDyingRecord"), routine(custom, "int ActorLinkedBaseCurrent"), owner]))
+        routine(mapping, "int ActorMapDetachDyingRecord"), routine(custom, "int ActorLinkedBaseCurrent"), owner,
+        routine(mapping, "int ActorMapDetachDyingPassenger")]))
     ready = (host / "g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     code = code.replace("@ROUTE_OWNER@", routine(ready, "const char*ActorMapRunningGoalProblem"))
     header = (host / "g_cod1_map_clock.h").read_text(encoding="utf-8")
