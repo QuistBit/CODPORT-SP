@@ -69,6 +69,7 @@ static int ActorBulletStrikePredict(C1ActorBulletStrike*h,const C1ActorBulletStr
     a=ActorShotOwner(source,v,&h->part,h->runtime,h->now,NULL,gun);
     if(!a||!a->nativeDataInitialized||a->nativeData.entity.health!=g_entities[v->entity.slot].health)return 0;
     h->health=a->nativeData.entity.health;
+    h->sourcePending=source&&!cod1Actors[source->actorIndex].alive;
     /* Team assignment does not replace a Sentient. A different pair could
      * still admit damage after the VM has reserved this particular hit. */
     if(source)h->sourceTeam=cod1Sentients[source->sentientIndex].defaults.team;
@@ -79,7 +80,8 @@ static int ActorBulletStrikePredict(C1ActorBulletStrike*h,const C1ActorBulletStr
         if(!prior->segment||prior->segment>13||h->segment>13||prior->segment+1>=h->segment||
            prior->now!=h->now||prior->runtime!=h->runtime||prior->incident/2<h->incident||
            memcmp(&prior->victim,v,sizeof(*v))||memcmp(&prior->source,&h->source,sizeof(h->source))||
-           !ActorRefEqual(&prior->turret,&h->turret)||prior->sourceTeam!=h->sourceTeam||
+           !ActorRefEqual(&prior->turret,&h->turret)||prior->sourcePending!=h->sourcePending||
+           prior->sourceTeam!=h->sourceTeam||
            prior->victimTeam!=h->victimTeam||prior->part.topology!=h->part.topology)return 0;
         /* Preflight stays read-only. Commit will repeat this calculation
          * against the real health and queue published by the preceding hit. */
@@ -121,7 +123,7 @@ static int ActorBulletStrikeMatches(const C1ActorBulletStrike*h,const C1ActorBul
     return ActorBulletStrikePredict(&current,prior)&&current.now==h->now&&current.runtime==h->runtime&&
         (!staged||(current.dismounted==h->dismounted&&
          !memcmp(&current.pending,&h->pending,sizeof(h->pending))))&&
-        current.health==h->health&&current.location==h->location&&
+        current.health==h->health&&current.location==h->location&&current.sourcePending==h->sourcePending&&
         current.sourceTeam==h->sourceTeam&&current.victimTeam==h->victimTeam&&
         current.plan.take==h->plan.take&&current.plan.after==h->plan.after&&
         current.plan.prevented==h->plan.prevented&&current.gunPain.stop==h->gunPain.stop&&

@@ -251,7 +251,7 @@ static int ActorFireAsset(C1ALCall*,uint32_t,uint8_t*);
 typedef struct {
  cod1ActorLease_t source,victim;
  cod1LocationPart_t part;
- int now,incident,health,afterPlayer;
+ int now,incident,health,afterPlayer,sourcePending;
  uint64_t runtime;
  unsigned location,sourceTeam,victimTeam;
  float point[3],direction[3];

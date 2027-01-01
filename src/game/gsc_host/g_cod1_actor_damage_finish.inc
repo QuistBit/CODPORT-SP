@@ -19,6 +19,7 @@ static int ActorDamageExitNineReady(const cod1ActorLease_t *lease,uint64_t runti
 /* 4E0F0 exits above base before rebuilding the prospective queue. Check
  * all exits before any release. The other callbacks need their own owners. */
 static int ActorPainRelay(const cod1ActorLease_t*,int);
+static int ActorMapPendingCommand(const cod1ActorRecord_t*,const GscActorAnimationRequest*);
 /* A physical shot may come from another Actor. Keep the actual
  * shooter's live allocation, not the selected or redirected target. */
 static int ActorDamageFoe(const cod1ActorLease_t*source,const cod1ActorRecord_t*victim){
@@ -26,8 +27,22 @@ static int ActorDamageFoe(const cod1ActorLease_t*source,const cod1ActorRecord_t*
     if(!source||source->kind!=COD1_ACTOR_LEASE_ACTOR||
        source->entity.epoch!=victim->owner.epoch||source->entity.slot==victim->owner.slot||
        source->sentientIndex>=C1PER14_SLOTS||victim->sentientIndex>=C1PER14_SLOTS||
-       !ActorLeaseValid(source)||!cod1Actors[source->actorIndex].alive||
+       !ActorLeaseValid(source)||
        !cod1Actors[source->actorIndex].nativeDataInitialized)return 0;
+    if(!cod1Actors[source->actorIndex].alive){
+        /* A volley note already owned by the outgoing MAIN can fire
+         * after SET 6, before the death selection ends its thread.
+         * Require the same borrowed pose as the muzzle reader. */
+        const cod1ActorRecord_t*fromActor=cod1Actors+source->actorIndex;
+        cod1ActorLease_t pending;
+        if(fromActor->nativeData.entity.health>0||
+           fromActor->nativeData.entity.health!=g_entities[source->entity.slot].health||
+           !ActorMapPendingCommand(fromActor,NULL)||
+           !ActorMapPendingTagLease(&source->entity,&pending)||
+           !ActorRefEqual(&pending.entity,&source->entity)||pending.serial!=source->serial||
+           pending.actorIndex!=source->actorIndex||pending.sentientIndex!=source->sentientIndex||
+           pending.kind!=source->kind)return 0;
+    }
     from=cod1Sentients[source->sentientIndex].defaults.team;
     to=cod1Sentients[victim->sentientIndex].defaults.team;
     /* 4913F..49145 retraces on equality. A different live team, including

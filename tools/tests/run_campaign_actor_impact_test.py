@@ -86,7 +86,14 @@ static cod1SpatialActorKey_t ActorSpatialKey(const cod1ActorLease_t*l){
 static int ActorPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){
  *l=victim;return cod1Actors->alive&&ActorRefEqual(&l->entity,r);
 }
+static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const void*q){
+ return !q&&a==cod1Actors+1&&a->turretMount.currentStack[0]==2&&ActorDeathLifetime(a);
+}
 static int ActorMapPendingTagLease(const GscEntityRef*r,cod1ActorLease_t*l){
+ if(r->slot==5){
+  *l=(cod1ActorLease_t){{9,5,3},1,2,2,11};
+  return ActorRefEqual(r,&l->entity)&&ActorDeathLifetime(cod1Actors+1);
+ }
  *l=victim;if(fault==1)l->serial++;
  return ActorDeathLifetime(cod1Actors)&&cod1Actors->turretMount.currentStack[0]==1&&
         ActorRefEqual(&l->entity,r)&&fault!=2;
@@ -184,7 +191,7 @@ static int ActorEyeInvoke(void*u,const GscSpatialNativeRequest*q,GscSpatialNativ
 /* player eye */
 static int eye_owner(void*ctx){calls++;return ctx==&samples&&(fault!=25||calls<3);}
 static void reset(void){
- cod1ActorRecord_t*a=cod1Actors;memset(a,0,sizeof(*a));fault=events=finishes=0;
+ cod1ActorRecord_t*a=cod1Actors;memset(cod1Actors,0,sizeof(cod1Actors));fault=events=finishes=0;
  *cod1GenericActors=(C1GARecord){1,66,victim};a->owner=victim.entity;a->serial=10;
  a->nativeData.entity.health=g_entities[4].health=1;a->allowDeathCC=1;
  a->nativeData.entity.takedamage=a->nativeData.entity.cell01bc=a->nativeData.entity.cell01c0=1;
@@ -192,6 +199,21 @@ static void reset(void){
  a->critical.stack[0]=a->turretMount.currentStack[0]=1;
  a->turretMount.initialized=1;a->turretMount.serial=victim.serial;
  a->dobj.present=1;a->dobj.summary.topologySerial=37;a->dobj.summary.modelCount=3;a->dobj.summary.boneCount=9;
+ a=cod1Actors+1;
+ a->owner=(GscEntityRef){9,5,3};a->serial=11;a->sentientIndex=2;
+ a->alive=a->nativeDataInitialized=a->dataInitialized=1;
+ a->nativeData.entity.health=g_entities[5].health=100;
+ a->critical.stack[0]=a->turretMount.currentStack[0]=2;
+}
+static void queueShooterDeath(void){
+ cod1ActorRecord_t*a=cod1Actors+1;
+ cod1ActorCriticalState_t next;
+ assert(a->alive&&SDQueuePlan(&a->critical,1,a->turretMount.currentStack[0],0,&next)==SD_PENDING);
+ a->critical=next;a->alive=0;
+ a->nativeData.entity.health=g_entities[5].health=-36;
+ a->damageTaken21c=136;a->damageLocation230=1;
+ ActorDamageAttacker(a,&source,NULL);
+ assert(ActorDeathLifetime(a));
 }
 static void eye_query(void){
  cod1ActorBlastTarget_t t;
@@ -215,6 +237,7 @@ static void eye_query(void){
 static void physical(void){
  int n=0;
  static const unsigned pair[][2]={{1,2},{2,1},{1,3},{2,3},{3,1},{3,2}};
+ for(int pending=0;pending<=1;pending++)
  for(unsigned i=0;i<sizeof(pair)/sizeof(pair[0]);i++)for(int amount=1;amount<=201;amount+=4)
  for(int group=0;group<=2;group++)for(int helmet=0;helmet<=1;helmet++){
   C1ActorBulletStrike h={0},bad;
@@ -225,19 +248,18 @@ static void physical(void){
   reset();
   a->sentientIndex=1;a->nativeData.entity.health=g_entities[4].health=100;
   a->nativeData.entity.cell0010=helmet?0x2000:0;
-  cod1Actors[1].alive=cod1Actors[1].nativeDataInitialized=1;
   cod1Sentients[1].defaults.team=side;
   cod1Sentients[2].defaults.team=from;
   h.source=(cod1ActorLease_t){{9,5,3},1,2,2,11};h.victim=victim;
   h.part=(cod1LocationPart_t){1,2,0,37,group};h.part.actor=ActorSpatialKey(&victim);
   h.direction[0]=3;h.direction[1]=4;h.incident=amount;
-  assert(ActorBulletStrikePlan(&h)&&ActorBulletStrikeCurrent(&h));
+  assert(ActorBulletStrikePlan(&h)&&!h.sourcePending&&ActorBulletStrikeCurrent(&h));
   assert(h.location==location&&h.plan.take==take&&h.health==100&&!finishes&&!events);
   if(from==1){
    C1ActorBulletStrike tank=h;tank.turret=vehicle;
    assert(!ActorBulletStrikePlan(&tank));
    memset(&tank.source,0,sizeof(tank.source));
-   assert(ActorBulletStrikePlan(&tank)&&ActorBulletStrikeCurrent(&tank));
+   assert(ActorBulletStrikePlan(&tank)&&!tank.sourcePending&&ActorBulletStrikeCurrent(&tank));
    assert(tank.plan.take==take&&tank.location==location);
    bad=tank;bad.turret.generation++;assert(!ActorBulletStrikeCurrent(&bad));
    bad=tank;bad.sourceTeam=2;assert(!ActorBulletStrikeCurrent(&bad));
@@ -263,22 +285,36 @@ static void physical(void){
   cod1Sentients[1].defaults.team=other;
   assert(!ActorBulletStrikeCurrent(&h)&&!ActorBulletStrikeCommit(&h));
   cod1Sentients[1].defaults.team=side;
-  cod1Actors[1].alive=0;assert(!ActorBulletStrikeCurrent(&h));cod1Actors[1].alive=1;
+  cod1ActorRecord_t live=cod1Actors[1];
+  cod1Actors[1].alive=0;assert(!ActorBulletStrikeCurrent(&h));cod1Actors[1]=live;
+  queueShooterDeath();
+  assert(!ActorBulletStrikeCurrent(&h)&&!ActorBulletStrikeCommit(&h));
+  bad=h;assert(ActorBulletStrikePlan(&bad)&&bad.sourcePending&&ActorBulletStrikeCurrent(&bad));
+  cod1ActorRecord_t dying=cod1Actors[1];
+  cod1Actors[1].critical.commands[0].state=7;
+  assert(!ActorBulletStrikeCommit(&bad));
+  /* A consumed SET 6 keeps the allocation but ends the outgoing volley. */
+  cod1Actors[1].turretMount.currentStack[0]=6;cod1Actors[1].critical.command_count=0;
+  assert(ActorDeathLifetime(cod1Actors+1)&&!ActorBulletStrikeCommit(&bad));
+  cod1Actors[1]=live;g_entities[5].health=live.nativeData.entity.health;
+  assert(!ActorBulletStrikeCommit(&bad));
+  if(pending){cod1Actors[1]=dying;g_entities[5].health=dying.nativeData.entity.health;h=bad;}
   a->nativeData.entity.health=90;assert(!ActorBulletStrikeCommit(&h));a->nativeData.entity.health=100;
   assert(!events&&!finishes&&g_entities[4].health==100);
   assert(ActorBulletStrikeCommit(&h)&&finishes==1&&!events&&lastGroup==location);
   assert(a->nativeData.entity.health==100-take&&g_entities[4].health==100-take&&a->alive==(take<100));
+  assert(!memcmp(cod1Actors+1,pending?&dying:&live,sizeof(live)));
   if(take>=100)assert(a->damageAttacker.serial==11&&a->damageAttacker.owner.slot==5);
   assert(!ActorBulletStrikeCommit(&h)&&finishes==1);
   n++;
  }
- {
+ for(int pending=0;pending<=1;pending++){
   /* The 30,15,7 penetration in Burnville crosses the same actor twice.
    * Plan the second injury on the first one's queue, and reject replays. */
   C1ActorBulletStrike first={0},again,bad,third;
   reset();cod1Actors->sentientIndex=1;
   cod1Actors->nativeData.entity.health=g_entities[4].health=116;
-  cod1Actors[1].alive=cod1Actors[1].nativeDataInitialized=1;
+  if(pending)queueShooterDeath();
   cod1Sentients[1].defaults.team=2;cod1Sentients[2].defaults.team=1;
   first.source=(cod1ActorLease_t){{9,5,3},1,2,2,11};first.victim=victim;
   first.part=(cod1LocationPart_t){1,2,0,37,4};first.part.actor=ActorSpatialKey(&victim);
@@ -294,6 +330,8 @@ static void physical(void){
   bad=again;bad.incident=16;assert(!ActorBulletStrikePredict(&bad,&first));
   bad=first;bad.victim.serial++;assert(!ActorBulletStrikePending(&again,&bad));
   bad=first;bad.runtime++;assert(!ActorBulletStrikePending(&again,&bad));
+  bad=first;bad.sourcePending^=1;assert(!ActorBulletStrikePending(&again,&bad));
+  bad=again;bad.sourcePending^=1;assert(!ActorBulletStrikePending(&bad,&first));
   bad=first;bad.plan.after++;assert(!ActorBulletStrikePending(&again,&bad));
   bad=first;bad.segment=UINT32_MAX;assert(!ActorBulletStrikePending(&again,&bad));
   bad=first;bad.pending.top++;assert(!ActorBulletStrikePending(&bad,NULL));
@@ -307,15 +345,14 @@ static void physical(void){
   assert(ActorBulletStrikeCommit(&third)&&finishes==3&&g_entities[4].health==101);
   assert(!ActorBulletStrikeCommit(&again)&&!ActorBulletStrikeCommit(&third));
   cod1DamageTable.values[4]=0;
-  puts("PASS ordered re-entry, three physical hits, no writes before commit and stale contacts");
  }
+ puts("PASS live and pending three-hit sequences, no writes before commit and stale contacts");
  {
   /* A captured MG contact sent 100 incident damage to hit group 4.
    * Use a controlled multiplier and verify the original team change. */
   C1ActorBulletStrike h={0};
   reset();cod1Actors->sentientIndex=1;
   cod1Actors->nativeData.entity.health=g_entities[4].health=5;
-  cod1Actors[1].alive=cod1Actors[1].nativeDataInitialized=1;
   cod1Sentients[1].defaults.team=cod1Sentients[2].defaults.team=2;
   h.source=(cod1ActorLease_t){{9,5,3},1,2,2,11};h.victim=victim;
   cod1DamageTable.values[4]=1.0f;
@@ -329,8 +366,8 @@ static void physical(void){
   assert(!ActorBulletStrikeCommit(&h)&&finishes==1&&!events);
   cod1DamageTable.values[4]=0;
  }
- assert(n==1836);
- printf("PASS %d physical strikes, neutral target, armor, stale teams and no player tickets\n",n);
+ assert(n==3672);
+ printf("PASS %d physical strikes, live and pending shooters, armor, stale teams and no player tickets\n",n);
 }
 static int worldDamage,worldDeath,worldAmount;
 static int worldActive(void*ctx){return ctx==&worldDamage&&fault!=6;}
