@@ -433,29 +433,64 @@ static int TurretAnimationValidate(void *user,const GscEntityRef *input,uint64_t
  ok=1;
 done:cod1TurretAnimationOperation.busy=0;return ok;
 }
+static int TurretAnimationClip(const GscTurretAnimationRequest*q,C1TRecord*r,int isActor,uint64_t epoch){
+ int profile=isActor?0:1;
+ if(!memchr(q->tree,0,sizeof(q->tree))||!memchr(q->animation.tree,0,sizeof(q->animation.tree))||
+    !memchr(q->animation.name,0,sizeof(q->animation.name))||
+    strcmp(q->tree,isActor?"generic_human":"mg42")||strcmp(q->tree,q->animation.tree))return -1;
+ if(!isActor&&r->placed.index==2){
+  char module[64];
+  if(!TurretMapGunSelected()||cod1TurretProneEpoch!=epoch||
+     !TurretRecordModule(r,module,sizeof(module))||strcmp(module,"animscripts/mg42/prone")||
+     !cod1TurretAnimationDeclarations[2][0].ordinal||!cod1TurretAnimationDeclarations[2][1].ordinal||
+     !cod1TurretAnimationDeclarations[2][2].ordinal||!cod1TurretRecoverRoot)return -1;
+  profile=2;
+ }
+ for(int i=0;i<(profile==2?3:2);i++){
+  const GscAnimationCatalogEntry*d=&cod1TurretAnimationDeclarations[profile][i];
+  if(q->animation.ordinal==d->ordinal&&q->animation.flags==d->flags&&
+     !strcmp(q->animation.name,d->name))return i;
+ }
+ return -1;
+}
+static int TurretAnimationRestart(const GscTurretAnimationRequest*q,C1TARecord*next,int isActor,int which){
+ float weight,blend,rate;
+ if(q->method!=GSC_ANIMATION_SET_KNOB_RESTART)return 0;
+ memcpy(&weight,&q->weight_bits,4);memcpy(&blend,&q->blend_bits,4);memcpy(&rate,&q->rate_bits,4);
+ if(!C1ATL14_Finite(weight)||weight<0||weight>1||!C1ATL14_Finite(blend)||blend<0||blend>600||
+    !C1ATL14_Finite(rate)||rate<0||rate>100)return 0;
+ if(isActor)return (unsigned)which<2&&C1ATT14_KnobRestart(&next->actorTree[which],&next->actorTree[1-which],weight,blend,rate);
+ return next->gunActive&&TurretAnimationGunRestart(next->gunNode,which,weight,blend,rate);
+}
 static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *input,char *error,size_t cap,int(*current)(void*),void *context) {
- GscTurretAnimationRequest q;C1TRecord before,*r;C1TARecord saved,next;GscAnimationCatalogEntry declaration;
+ GscTurretAnimationRequest q;C1TRecord before,*r;C1TARecord saved,next;
  gentity_t gunBody,actorBody;cod1ActorTurretMount_t mount;
- uint64_t epoch,op;float weight,blend,rate;int index,isActor,which=-1,i,keep=0,ok=0;(void)user;
+ uint64_t epoch,op;int index,isActor,which,keep=0,ok=0;(void)user;
  if(!input||!current||!TurretAnimationBuffers(input,sizeof(*input),error,cap)||!TurretAnimationEnter())return 0;
  q=*input;epoch=cod1EntityEpoch;op=cod1TurretAnimationOperation.serial;
  {int kind=TrainingRigKind(&q.entity);if(kind>=0){ok=TrainingRigAssociate(input,kind,op,current,context,error,cap);goto done;}}
  index=TurretAnimationRow(&q.entity,&r,&isActor);if(index<0||!q.catalog_identity||!q.animation.runtime_identity||q.now_ms!=level.time||q.precision_bits!=53||q.rounding!=0||!TurretAnimationMapCurrent(cod1TurretAnimationReceipt))goto done;
  before=*r;saved=next=cod1TurretAnimations[index];
  if(!isActor&&!r->actor.epoch){
-  /* The owner was already released. Only the gun cleanup may pass
-   * without a current mounted Actor, including a repeated no-op stop. */
+  /* A queued end-of-burst recovery can run between StopUseTurret and
+   * the gun's killanimscript cleanup. Only the live prone gun clock
+   * may finish that transition. It cannot attach, aim or fire here. */
   gunBody=g_entities[r->owner.slot];
-  if(q.method!=GSC_ANIMATION_STOP_USE_TREE||q.tree[0]||q.animation.tree[0]||
-     q.animation.name[0]||q.animation.ordinal||q.animation.flags||q.weight_bits||q.blend_bits||q.rate_bits||
-     !TurretGunOnly(&saved,r,q.now_ms)||(saved.gunActive&&
-       (saved.runtime!=q.animation.runtime_identity||saved.catalog!=q.catalog_identity))||
-     current(context)!=1||!TurretAnimationOpCurrent(epoch,op,q.now_ms)||
+  if(!TurretGunOnly(&saved,r,q.now_ms)||(saved.gunActive&&
+     (saved.runtime!=q.animation.runtime_identity||saved.catalog!=q.catalog_identity)))goto done;
+  if(q.method==GSC_ANIMATION_STOP_USE_TREE){
+   if(q.tree[0]||q.animation.tree[0]||q.animation.name[0]||q.animation.ordinal||
+      q.animation.flags||q.weight_bits||q.blend_bits||q.rate_bits)goto done;
+   if(saved.gunActive)memset(&next,0,sizeof(next));
+  }else if(!saved.gunActive||q.method!=GSC_ANIMATION_SET_KNOB_RESTART||
+           TurretAnimationClip(&q,r,0,epoch)!=2||!TurretAnimationAdvance(&next,q.now_ms)||
+           !TurretAnimationRestart(&q,&next,0,2))goto done;
+  if(current(context)!=1||!TurretAnimationOpCurrent(epoch,op,q.now_ms)||
      !TurretAnimationBuffers(input,sizeof(*input),error,cap)||memcmp(input,&q,sizeof(q))||
      memcmp(&cod1TurretAnimations[index],&saved,sizeof(saved))||
      !(r=TurretFind(&before.owner))||memcmp(r,&before,sizeof(before))||
-     !TurretGunOnly(&saved,r,q.now_ms)||memcmp(&g_entities[r->owner.slot],&gunBody,sizeof(gunBody)))goto done;
-  if(saved.gunActive)memset(cod1TurretAnimations+index,0,sizeof(saved));
+     !TurretGunOnly(&next,r,q.now_ms)||memcmp(&g_entities[r->owner.slot],&gunBody,sizeof(gunBody)))goto done;
+  cod1TurretAnimations[index]=next;
   ok=1;goto done;
  }
  if(!next.used||!ActorRefEqual(&next.gun,&r->owner)||!ActorRefEqual(&next.actor,&r->actor)||!ActorLeaseValid(&next.lease)){
@@ -482,7 +517,7 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
  if(q.method==GSC_ANIMATION_USE_TREE){
   if(isActor||strcmp(q.tree,"mg42")||q.animation.tree[0]||q.animation.name[0]||q.animation.ordinal||q.animation.flags||q.weight_bits||q.blend_bits||q.rate_bits)goto done;
   if(!keep){
-   memset(next.gunNode,0,sizeof(next.gunNode));for(i=0;i<3;i++)next.gunNode[i].rate=1;next.gunActive=1;next.treeSerial=op;
+   memset(next.gunNode,0,sizeof(next.gunNode));for(int i=0;i<3;i++)next.gunNode[i].rate=1;next.gunActive=1;next.treeSerial=op;
   }
  }else if(q.method==GSC_ANIMATION_STOP_USE_TREE){
   if(isActor||q.tree[0]||q.animation.tree[0]||q.animation.name[0]||q.animation.ordinal||q.animation.flags||q.weight_bits||q.blend_bits||q.rate_bits)goto done;
@@ -490,30 +525,11 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
    memset(next.gunNode,0,sizeof(next.gunNode));next.gunActive=0;next.treeSerial=0;
   }
  }else {
-  if(strcmp(q.tree,isActor?"generic_human":"mg42")||strcmp(q.tree,q.animation.tree))goto done;
-  int profile=isActor?0:1;
-  if(!isActor&&r->placed.index==2){
-   char module[64];
-   if(!TurretMapGunSelected()||cod1TurretProneEpoch!=epoch||
-      !TurretRecordModule(r,module,sizeof(module))||strcmp(module,"animscripts/mg42/prone")||
-      !cod1TurretAnimationDeclarations[2][0].ordinal||!cod1TurretAnimationDeclarations[2][1].ordinal||
-      !cod1TurretAnimationDeclarations[2][2].ordinal||!cod1TurretRecoverRoot)goto done;
-   profile=2;
-  }
-  for(i=0;i<(profile==2?3:2);i++){declaration=cod1TurretAnimationDeclarations[profile][i];
-   if(q.animation.ordinal==declaration.ordinal&&q.animation.flags==declaration.flags&&!strcmp(q.animation.name,declaration.name))which=i;}
+  which=TurretAnimationClip(&q,r,isActor,epoch);
   if(which<0)goto done;
   if(q.method==GSC_ANIMATION_SET_TURRET){
    if(!isActor||q.weight_bits||q.blend_bits||q.rate_bits)goto done;next.selected=which;
-  }else if(q.method==GSC_ANIMATION_SET_KNOB_RESTART){
-   memcpy(&weight,&q.weight_bits,4);memcpy(&blend,&q.blend_bits,4);memcpy(&rate,&q.rate_bits,4);
-   if(!C1ATL14_Finite(weight)||weight<0||weight>1||!C1ATL14_Finite(blend)||blend<0||blend>600||!C1ATL14_Finite(rate)||rate<0||rate>100)goto done;
-   if(isActor){if(!C1ATT14_KnobRestart(&next.actorTree[which],&next.actorTree[1-which],weight,blend,rate))goto done;}
-   else {
-    if(!next.gunActive)goto done;
-    if(!TurretAnimationGunRestart(next.gunNode,which,weight,blend,rate))goto done;
-   }
-  }else goto done;
+  }else if(!TurretAnimationRestart(&q,&next,isActor,which))goto done;
  }
  if(current(context)!=1||!TurretAnimationOpCurrent(epoch,op,q.now_ms)||
     !TurretAnimationBuffers(input,sizeof(*input),error,cap)||memcmp(input,&q,sizeof(q))||

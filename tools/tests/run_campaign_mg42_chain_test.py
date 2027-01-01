@@ -240,7 +240,7 @@ static char *readText(void){
  return s;
 }
 static char *src[5];
-static void run(int stack,int active){
+static void run(int stack,int active,int releaseBeforeRecovery){
  char error[1024]={0};
  GscEntityHost entities={NULL,actor,writepos,valid};
  GscEntityDeleteHost del={NULL,ordinary};
@@ -257,8 +257,10 @@ static void run(int stack,int active){
  GscMapAnimationNames names={0};
  GscMapAnimationNamespaceSelection resources={0};
  GscProgram*g=gsc_program_create_with_dynamic_randomfloat();
- int killAt=prone&&active==1?700:active==2?650:active==3?100:500;
- #define MUST(x) do{if(!(x)){fprintf(stderr,"%d stack=%d active=%d time=%d actor=%d gun=%d shots=%d %s %s\n",__LINE__,stack,active,level.time-750,actorCount,gunCount,shoots,error,rt?gsc_runtime_error(rt):"");abort();}}while(0)
+ uint64_t retainedSerial=0;
+ int killAt=releaseBeforeRecovery?350:prone&&active==1?700:active==2?650:active==3?100:500;
+ #define MUST(x) do{if(!(x)){fprintf(stderr,"%d stack=%d active=%d released=%d time=%d actor=%d gun=%d shots=%d %s %s\n",__LINE__,stack,active,releaseBeforeRecovery,level.time-750,actorCount,gunCount,shoots,error,rt?gsc_runtime_error(rt):"");abort();}}while(0)
+ MUST(!releaseBeforeRecovery||(prone&&active==1));
  live=1;gscTestId=23;
  access.getorigin=access.getangles=readvec;access.setangles=writepos;
  steps=gscTestStopRequested=liveCalls=mutation=firing=shoots=gets=draws=actorCount=gunCount=0;
@@ -367,31 +369,42 @@ static void run(int stack,int active){
   }
   /* The pose clock is a controlled input in this fixture. Deliver its
    * completion only after a full 10-interval recovery at 30 Hz. */
-  if(prone&&active==1&&t==600){
+  if(prone&&active==1&&!releaseBeforeRecovery&&t==600){
    float p[3],w[3];
    MUST(TurretAnimationGunSamples(cod1Turrets,level.time,p,w)==1&&p[2]==1&&w[2]==1);
    MUST(gsc_notify_entity_with_payload(rt,&owner,"animdone",NULL,0,&woken)&&woken==1);
   }
-  if(t==killAt&&active==3){
+  if((t==killAt&&active==3)||(releaseBeforeRecovery&&t==250)){
    float p[3],w[3];
    C1TARecord*v=cod1TurretAnimations;
-   uint64_t serial=v->treeSerial;
-   /* The gun's init task is waiting on the old Actor. Release that
-    * mount before delivering the Actor's script replacement. */
+   retainedSerial=v->treeSerial;
+   /* In the recovery case the burst waiter is already queued. Release
+    * the mount before it runs, while init still waits for killanimscript. */
+   MUST(v->used&&v->gunActive&&retainedSerial&&ActorRefEqual(&v->actor,&owner));
    TurretAnimationRetire(&owner);cod1Actors->turretMount=0;
    memset(&cod1Turrets->actor,0,sizeof(owner));
-   MUST(serial&&v->treeSerial==serial&&v->gunActive&&!v->used&&!v->lease.serial&&
-     !v->actor.epoch&&!v->actorClockIdentity&&!v->actorClockRevision&&
-     TurretAnimationGunSamples(cod1Turrets,level.time,p,w)==1&&w[1]>0);
+   MUST(v->treeSerial==retainedSerial&&v->gunActive&&!v->used&&!v->lease.serial&&
+     !v->actor.epoch&&!v->actorClockIdentity&&!v->actorClockRevision);
+   if(releaseBeforeRecovery){
+    MUST(gunCount==3&&gunOp[2]==1&&shoots==2);
+    MUST(gsc_notify_entity_with_payload(rt,&ref,"turretownerchange",NULL,0,&woken)&&!woken);
+   }else MUST(TurretAnimationGunSamples(cod1Turrets,level.time,p,w)==1&&w[1]>0);
   }
   if(t==killAt)MUST(gsc_notify_entity_with_payload(rt,&owner,"killanimscript",NULL,0,&woken)&&woken==1);
   MUST(gsc_r237_run_current_bucket(rt,gen)&&gsc_r237_advance_exclusive(rt,gen));
+  if(releaseBeforeRecovery&&t>=250&&t<killAt){
+   const C1TARecord*v=cod1TurretAnimations;
+   MUST(gunCount==4&&gunOp[3]==4&&gunAt[3]==250&&actorCount==6&&shoots==2);
+   MUST(!cod1Actors->turretMount&&!cod1Turrets->actor.epoch&&
+     TurretGunOnly(v,cod1Turrets,level.time)&&v->gunActive&&v->treeSerial==retainedSerial&&
+     v->gunTick==750+250&&v->gunNode[2].goalWeight==1&&!v->gunNode[1].goalWeight);
+  }
  }
  MUST(!bridge.entity_tree_call&&!cod1TurretAnimationOperation.busy&&!gsc_active_threads(rt));
  MUST(!cod1TurretAnimations->gunActive&&gunOp[gunCount-1]==3&&gunAt[gunCount-1]==killAt);
- if(active==3)MUST(!cod1TurretAnimations->runtime&&!cod1TurretAnimations->treeSerial);
+ if(active==3||releaseBeforeRecovery)MUST(!cod1TurretAnimations->runtime&&!cod1TurretAnimations->treeSerial);
  static const int groups[]={1,3,4,2},expectedShots[]={0,2,6,1};
- int visits=groups[active]+(prone&&active==1);
+ int visits=groups[active]+(prone&&active==1&&!releaseBeforeRecovery);
  MUST(actorCount==visits*2&&gunCount==visits+2&&
       shoots==expectedShots[active]&&draws==groups[active]-1);
  for(int i=0;i<actorCount;i+=2){
@@ -420,9 +433,10 @@ int main(void){
  for(int i=0;i<5;i++)src[i]=readText();
  for(int s=0;s<2;s++){
   prone=0;
-  for(unmanned=0;unmanned<=1;unmanned++)for(int active=0;active<4;active++)run(s,active);
+  for(unmanned=0;unmanned<=1;unmanned++)for(int active=0;active<4;active++)run(s,active,0);
   prone=1;
-  for(unmanned=0;unmanned<=1;unmanned++){run(s,0);run(s,1);run(s,3);}
+  for(unmanned=0;unmanned<=1;unmanned++){run(s,0,0);run(s,1,0);run(s,3,0);run(s,1,1);}
+  printf("PASS mode=%d prone gun recovery after mount release and before animation cleanup\n",s);
   printf("PASS mode=%d installed prone gun and actor aim, fire, recovery, return to aim and release during burst\n",s);
   printf("PASS mode=%d mounted deletion wakes only the surviving gun after committed release\n",s);
   printf("PASS mode=%d crew and unoccupied attacker, installed stand/common idle, stop, timed burst, kill, re-entry, death, release, brush damage and trigger, 14 invalid rays\n",s);

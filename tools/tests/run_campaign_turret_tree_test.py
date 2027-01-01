@@ -168,8 +168,9 @@ static void run(int stack,int fault){
     "e shared\\gun::apply();}",error,sizeof(error)));
  snprintf(script,sizeof(script),"#using_animtree(\"%s\"); apply(){%s"
     "self %s(%%aim); wait .05; self useanimtree(#animtree); wait .05;"
-    "self setanimknobrestart(%%fire,.75,0,1.5); wait .05; self stopuseanimtree(); self stopuseanimtree();}",
-    names.names[1],bad==3?"":"self useanimtree(#animtree);",bad==4?"setanim":"setanimknobrestart");
+    "self setanimknobrestart(%%%s,.75,0,1.5); wait .05; self stopuseanimtree(); self stopuseanimtree();}",
+    names.names[1],bad==3?"":"self useanimtree(#animtree);",bad==4?"setanim":"setanimknobrestart",
+    bad==28?"aim":bad>=29?"recover":"fire");
  MUST(gsc_module_compile(g,"shared/gun",script,error,sizeof(error))&&
       gsc_program_link_with_dynamic_randomfloat(g,"caller",error,sizeof(error)));
  rt=gsc_runtime_new_with_dynamic_randomfloat(g,onfog,NULL,&entities,&access,&controls,
@@ -189,7 +190,7 @@ static void run(int stack,int fault){
  bridge.map_animation_names=names;bridge.animation_namespace_catalogs[0]=def;bridge.animation_namespace_catalogs[1]=rig;
  bridge.entity_tree=(GscEntityTreeHost){&bridge,invoke};
  ok=gsc_start_with_map(rt,&map,running,NULL);
- if(bad>=23){
+ if(bad>=23&&bad<=26){
   MUST(!ok&&steps==1&&row->gunActive&&!row->gunNode[0].goalWeight&&!row->gunNode[1].goalWeight);
  }else if(bad&&bad<=12){
   MUST(!ok&&steps==(bad==4)&&row->gunActive==(bad==4)&&!row->gunNode[0].goalWeight&&mutation==(bad>=6));
@@ -216,10 +217,27 @@ static void run(int stack,int fault){
     if(bad==15)cod1TurretAnimationDeclarations[1][1].ordinal++;
     if(bad==16)cod1TurretAnimationDeclarations[1][1].flags++;
     if(bad==17)g_entities[ref.slot].s.modelindex++;
+    if(bad>=27){
+     TurretAnimationRetire(&owner);
+     memset(&cod1Turrets->actor,0,sizeof(owner));
+     cod1Actors->turretMount=0;
+     MUST(TurretGunOnly(row,cod1Turrets,level.time)&&row->gunActive);
+     if(bad==29)row->catalog++;
+     if(bad==30)row->runtime++;
+     if(bad==31)row->gun.generation++;
+     if(bad==32)row->treeSerial=0;
+     if(bad==33)cod1Turrets->placed.index=0;
+     if(bad==34)cod1TurretProneEpoch++;
+     if(bad==35)cod1TurretAnimationDeclarations[2][2].flags++;
+     if(bad==36)cod1TurretRecoverRoot=NULL;
+     if(bad==37)memset(row,0,sizeof(*row));
+    }
     old=*row;
    }
    ok=gsc_advance(rt,i*50);
-   if((bad>=19&&bad<=21&&i==1)||(bad>0&&bad<=17&&i==2)){MUST(!ok&&steps==2&&!memcmp(&old,row,sizeof(old)));break;}
+   if((bad>=19&&bad<=21&&i==1)||(((bad>0&&bad<=17)||bad>=27)&&i==2)){
+    MUST(!ok&&steps==2&&!memcmp(&old,row,sizeof(old)));break;
+   }
    MUST(ok);
    if(i==1&&bad==18){
     MUST(steps==2&&row->used&&ActorRefEqual(&row->actor,&owner)&&row->actorClockIdentity&&
@@ -239,8 +257,8 @@ static void run(int stack,int fault){
 }
 int main(void){
  for(int s=0;s<2;s++){
-  for(int b=0;b<=26;b++)run(s,b);
-  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, standing and prone, new mount transfer, 24 refusals\n",s);
+  for(int b=0;b<=37;b++)run(s,b);
+  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, standing and prone, new mount transfer, 35 refusals\n",s);
  }
  return 0;
 }
