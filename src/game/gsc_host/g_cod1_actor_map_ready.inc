@@ -522,6 +522,32 @@ static void ActorMapIdleLookClock(const cod1ActorLease_t*l,int now){
     !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection)
   clock->tick=now;
 }
+/* 5039A can retire the last path during movement, after the travel
+ * MAIN has been selected. Keep that owner only across the next
+ * decision on the same goal and the same solid. It cannot supply
+ * points for another movement step. */
+static int ActorMapWallRetired(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const unsigned hit=a->defaults.lifeWords[(0x35c-0x26c)/4];
+ const int base=a->combat.active?2:4;
+ /* 5B136 rechecks a missing approach before 59F50 chooses the next
+  * combat action. A sidestep or a cover order has a different owner. */
+ if(a->combat.active&&(m->timer28!=215||a->turretMount.claimedNode40||a->combat.coverRoot||
+    a->combat.receipt!=a->goalGraphReceipt||!ActorMapCombatGaitSelection(a)))return 0;
+ return a->alive&&!a->pathPlanning&&!a->pathGraphReceipt&&
+   a->goalGraphReceipt&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+   !a->turretMount.mounted&&a->turretMount.currentStack[0]==base&&!a->turretMount.currentTop&&
+   a->critical.stack[0]==base&&!a->critical.top&&!a->critical.command_count&&
+   a->serial&&m->actorSerial==a->serial&&m->entered&&!m->invalid&&!m->force250&&!m->resumed4&&
+   m->selectionSerial&&m->lastSelectionFrame&&m->lastSelectionFrame==a->mapPath.frame&&
+   m->currentSource==a->mapPath.source&&(m->currentSource==2||m->currentSource==3)&&
+   !m->nativeClass268&&!a->mapPath.kind&&!a->mapPath.contact.serial&&
+   !a->mapPath.singleWait&&a->mapPath.timeout>=0&&a->mapPath.timeout<=level.time&&!ActorMapYieldState(a)&&
+   a->mapPath.category==1&&a->defaults.allocation.cell025c==1&&
+   (a->defaults.allocation.cell0120==2||a->defaults.allocation.cell0120==4)&&
+   !a->defaults.cell0774&&!C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)&&
+   hit&&hit!=2047&&!a->contacts.hit.actorSerial&&ActorContactCurrent(hit,&a->contacts.hit);
+}
 /* Failure-only receipt. Do not query the game, NAV or VM a second time
  * to explain a rejection. Each check below still runs in its original order. */
 static int ActorMapRunningReject(const C1MCPrepared*row,const char*reason){
@@ -565,7 +591,7 @@ static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
  if(a->mapPath.goal!=a->goal.assignment)return ActorMapRunningReject(row,"assignment");
  if(!ActorLocomotionControllerCurrent(a,row->lease.serial))return ActorMapRunningReject(row,"controller");
  if(!ActorMapRouteGoal(&row->lease,a))return ActorMapRunningReject(row,"goal");
- if(!ActorMapControllerPath(a)&&!ActorMapPendingCoverTransition(&row->lease,a))
+ if(!ActorMapControllerPath(a)&&!ActorMapPendingCoverTransition(&row->lease,a)&&!ActorMapWallRetired(a))
   return ActorMapRunningReject(row,"path");
  return 3;
 }

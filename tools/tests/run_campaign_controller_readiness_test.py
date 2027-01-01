@@ -60,6 +60,7 @@ static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t *a,uint64_t 
 static int ActorMapRouteGoal(const cod1ActorLease_t *l,const cod1ActorRecord_t *a){return readBit(16);}
 static int ActorMapControllerPath(const cod1ActorRecord_t *a){return readBit(32);}
 static int ActorMapPendingCoverTransition(const cod1ActorLease_t *l,const cod1ActorRecord_t *a){return readBit(64);}
+static int ActorMapWallRetired(const cod1ActorRecord_t *a){return readBit(128);}
 """
 
 CHECK = r"""
@@ -74,7 +75,7 @@ static int expected(const cod1ActorRecord_t *a){
         c->lastSelectionFrame==a->mapPath.frame && c->lastSelectionFrame<20 &&
         c->nativeClass268==a->mapPath.kind && !c->resumed4 &&
         a->mapPath.goal==a->goal.assignment && readBit(8) && readBit(16) &&
-        (readBit(32) || readBit(64))?3:-1;
+        (readBit(32) || readBit(64) || readBit(128))?3:-1;
 }
 int main(void){
     static const char *reasons[]={"death","replaced-frame","replaced-goal","face","source",
@@ -82,7 +83,7 @@ int main(void){
     C1MCPrepared r={0};
     unsigned seen=0,i,j,n=0;
     r.lease.entity.slot=595;
-    for(i=0;i<2048;i++)for(flags=0;flags<128;flags++){
+    for(i=0;i<2048;i++)for(flags=0;flags<256;flags++){
         cod1ActorRecord_t *a=cod1Actors, snapshot;
         int target,sequence,actual;
         memset(a,0,sizeof(*a));

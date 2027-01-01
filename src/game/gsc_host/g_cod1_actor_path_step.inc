@@ -733,7 +733,7 @@ typedef struct {
  C1SentientPosition nearest;
  Cod1ActorSuppressionPlane planes[4];
  unsigned team;
- int built;
+ int planned;
  cod1ActorRouteGraphPlan_t plan;
 } C1MapReplan;
 static int ActorMapReplanCheck(const C1MapReplan*c,uint64_t graph){
@@ -789,11 +789,17 @@ static int ActorMapWallPlan(C1MapReplan*c,C1MapMovement*move,unsigned char*p){
   memcpy(input.request.normals[n],c->planes[i].normal,8);input.request.limits[n]=c->planes[i].limit;
  }
  if(!G_Cod1GscMapReplan(frame->clock.q,frame->borrowed,&input,&services,plan)||
-    !ActorMapReplanCurrent(c)||plan->graphReceipt!=move->graph||
-    plan->result.action!=C1PN_ACTOR_ROUTE_BUILT||C1PFShort(plan->path.words,0x380)<=0)return 0;
+    !ActorMapReplanCurrent(c)||plan->graphReceipt!=move->graph)return 0;
+ /* A solid may have disconnected the two endpoints. A completed miss
+  * must return the retired descriptor intact, with no route or retry.
+  * The next state visit can query the original order again. */
+ if(plan->result.action==C1PN_ACTOR_ROUTE_EMPTY){
+  if(plan->result.search.found||plan->path.actor0774||
+     memcmp(plan->path.words,input.path.words,C1PF_BYTES))return 0;
+ }else if(plan->result.action!=C1PN_ACTOR_ROUTE_BUILT||C1PFShort(plan->path.words,0x380)<=0)return 0;
  memcpy(plan->path.words+0x38c,p+0x38c,12);
  memcpy(p,plan->path.words,C1PF_BYTES);
- c->built=1;
+ c->planned=1;
  return 1;
 }
 /* 5128B calls 4FEB0 instead of the stationary solver. A completed
@@ -966,8 +972,11 @@ static int ActorMapWallFinish(C1MapReplan*c,C1MapMovement*move,C1PredictionStep*
    s->contacts.hit=last->owner;
   }
  }
- C1PWFinish(p,body,from,s->move.result&&!same,
-   c->built?c->plan.path.nearestFallback:cod1Sentients[l->sentientIndex].observation59);
+ /* With no new route, keep the solid's solved displacement. Applying
+  * the old slope or a nearest-node fallback would cross the plane. */
+ if(!request||C1PFShort(p,0x380)>0)
+  C1PWFinish(p,body,from,s->move.result&&!same,
+    c->planned?c->plan.path.nearestFallback:cod1Sentients[l->sentientIndex].observation59);
  if(g_debugMove.integer>1&&!s->move.result)
   G_Printf("[wall zero] owner=%u tick=%d count=%d at=%.3f %.3f %.3f\n",
     l->entity.slot,move->owner->request.now,count,C1APF(body,0),C1APF(body,4),C1APF(body,8));
@@ -1498,9 +1507,9 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   stage=12;
   if(!ActorMapTraverseUnchanged(a,plan.path,&arrival)||!ActorMapMovementCurrent(&c))goto fail;
  }
- if(wall.built&&!ActorMapReplanCurrent(&wall))goto fail;
+ if(wall.planned&&!ActorMapReplanCurrent(&wall))goto fail;
  if(released&&!ActorMapFreedSupport(&c.fields,e,q->now))goto fail;
- if(wall.built){
+ if(wall.planned){
   cod1SentientRecord_t*ownerSentient=cod1Sentients+l->sentientIndex;
   if(wall.plan.result.startQueries){
    ownerSentient->nearestGraphReceipt=wall.plan.graphReceipt;
@@ -1509,6 +1518,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
    ownerSentient->observation59=(unsigned char)wall.plan.path.nearestFallback;
   }
   a->defaults.cell0774=wall.plan.path.actor0774;
+  a->pathGraphReceipt=C1PFShort(plan.path,0x380)>0?wall.plan.graphReceipt:0;
  }
  stage=7;
  ActorMovementWrite(r,&s,ground,m->nativeClass268);

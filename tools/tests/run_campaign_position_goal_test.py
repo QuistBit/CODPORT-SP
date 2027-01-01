@@ -17,6 +17,10 @@ FIXTURE = r"""
 typedef struct {uint64_t epoch;unsigned index,generation;} GscNodeRef;
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex;uint64_t serial;} cod1ActorLease_t;
+typedef struct {GscEntityRef ref;uint64_t actorSerial;} C1ContactOwner;
+static int ActorContactCurrent(unsigned hit,const C1ContactOwner*c){
+ return hit==2046?!c->ref.epoch:hit==37&&c->ref.slot==37&&c->ref.epoch==8&&c->ref.generation==4;
+}
 typedef struct {int assigned;GscNodeRef node;float position[3];uint64_t assignment;int changed;} cod1ActorGoalSnapshot_t;
 typedef struct {
  int mounted,claimedNode40,currentStack[4],currentTop,initialized,pendingOwnerNotify,pendingStateNotify,pendingStand;
@@ -53,7 +57,8 @@ typedef struct {
  GscEntityRef owner;
  struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
  struct {uint64_t serial;} mapTraverse;
- struct {uint32_t pathWords[246],cell0774;struct {int cell0120,cell025c;} allocation;} defaults;
+ struct {C1ContactOwner hit;} contacts;
+ struct {uint32_t pathWords[246],lifeWords[68],cell0774;struct {int cell0120,cell025c;} allocation;} defaults;
  int nativeMode264;
  struct {uint64_t runtime,program;int module,function;} custom244;
  char customLabel248[9];
@@ -204,7 +209,11 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
         (a->scriptedController.timer28==208||a->scriptedController.timer28==210)&&
         a->defaults.allocation.cell0120==4&&a->mapPath.source==GSC_MAP_REACQUIRE;
 }
-static int ActorMapCombatShape(const cod1ActorRecord_t*a){return a->combat.active&&a->combat.receipt==a->goalGraphReceipt;}
+static int ActorMapCombatMoving(const cod1ActorRecord_t*);
+static int ActorMapCombatShape(const cod1ActorRecord_t*a){
+ if(a->mapPath.category==1&&a->scriptedController.timer28==215)return ActorMapCombatMoving(a);
+ return a->combat.active&&a->combat.receipt==a->goalGraphReceipt;
+}
 static int physical;
 static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return physical&&l->entity.slot==18;}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
@@ -1560,6 +1569,53 @@ int main(void){
     b.goal.changed=0;assert(ActorMapRestOwner(&lease,&b,NULL,frame)==(from==1));
     ++b.goal.node.generation;assert(!ActorMapRestOwner(&lease,&b,NULL,frame));--b.goal.node.generation;
     b.mapPath.goal=b.goal.assignment;assert(ActorMapRestOwner(&lease,&b,NULL,frame)==(from==1));
+    if(from==2||from==3){
+     cod1ActorRecord_t q=b,bad;
+     q.defaults.allocation.cell025c=1;q.defaults.allocation.cell0120=4;
+     q.defaults.lifeWords[(0x35c-0x26c)/4]=37;
+     q.contacts.hit.ref.epoch=8;q.contacts.hit.ref.slot=37;q.contacts.hit.ref.generation=4;
+     before=q;
+     assert(ActorMapWallRetired(&q)&&!ActorMapSelectedPath(&q)&&!ActorMapControllerPath(&q));
+     assert(ActorMapRestOwner(&lease,&q,NULL,frame)&&!memcmp(&q,&before,sizeof(q)));
+     assert(!ActorMapRestOwner(&lease,&q,NULL,q.mapPath.frame));
+#define WALL_LOST(change) do{ bad=q;change;before=bad;assert(!ActorMapWallRetired(&bad)); \
+ assert(!ActorMapRestOwner(&lease,&bad,NULL,frame)&&!memcmp(&bad,&before,sizeof(bad)));checks++; }while(0)
+     WALL_LOST(++bad.contacts.hit.ref.generation);WALL_LOST(++bad.contacts.hit.actorSerial);
+     WALL_LOST(bad.defaults.lifeWords[(0x35c-0x26c)/4]=0);
+     WALL_LOST(bad.defaults.lifeWords[(0x35c-0x26c)/4]=2047);
+     WALL_LOST(++bad.pathGraphReceipt);WALL_LOST(bad.goalGraphReceipt=0);
+     WALL_LOST(++bad.defaults.cell0774);WALL_LOST(++bad.mapPath.contact.serial);
+     WALL_LOST(++bad.mapPath.singleWait);WALL_LOST(bad.mapPath.timeout=level.time+1);
+     WALL_LOST(bad.mapPath.timeout=-1);
+     WALL_LOST(++bad.defaults.pathWords[0x380/4]);WALL_LOST(bad.defaults.pathWords[0x380/4]=65536);
+     WALL_LOST(++bad.combat.active);WALL_LOST(++bad.critical.command_count);
+     WALL_LOST(++bad.mapPath.frame);WALL_LOST(++bad.mapPath.goal);
+     WALL_LOST(++bad.scriptedController.actorSerial);WALL_LOST(++bad.scriptedController.nativeClass268);
+     WALL_LOST(++bad.mapPath.category);WALL_LOST(++bad.defaults.allocation.cell025c);
+     WALL_LOST(++bad.defaults.allocation.cell0120);
+#undef WALL_LOST
+     {
+      cod1ActorRecord_t fight=q;
+      fight.combat.active=1;fight.combat.receipt=fight.goalGraphReceipt;
+      fight.turretMount.currentStack[0]=fight.critical.stack[0]=2;
+      fight.scriptedController.timer28=215;fight.mapPath.timeout=level.time-1;
+      before=fight;
+      assert(ActorMapWallRetired(&fight)&&!ActorMapControllerPath(&fight));
+      assert(!ActorMapCombatMoving(&fight)&&!ActorMapSelectedPath(&fight));
+      assert(!ActorMapRestOwner(&lease,&fight,NULL,frame)&&!memcmp(&fight,&before,sizeof(fight)));
+#define LOST_APPROACH(change) do{ bad=fight;change;before=bad;assert(!ActorMapWallRetired(&bad)); \
+ assert(!memcmp(&bad,&before,sizeof(bad)));checks++; }while(0)
+      LOST_APPROACH(bad.scriptedController.timer28=211);LOST_APPROACH(bad.scriptedController.timer28=214);
+      LOST_APPROACH(++bad.combat.receipt);LOST_APPROACH(++bad.combat.coverRoot);
+      LOST_APPROACH(++bad.turretMount.claimedNode40);LOST_APPROACH(bad.defaults.allocation.cell0120=2);
+      LOST_APPROACH(bad.critical.stack[0]=4);LOST_APPROACH(bad.turretMount.currentStack[0]=4);
+      LOST_APPROACH(++bad.contacts.hit.ref.generation);LOST_APPROACH(++bad.mapPath.goal);
+#undef LOST_APPROACH
+     }
+     ++q.goal.node.generation;assert(!ActorMapRestOwner(&lease,&q,NULL,frame));--q.goal.node.generation;
+     q.defaults.lifeWords[(0x35c-0x26c)/4]=2046;q.contacts.hit=(C1ContactOwner){0};
+     assert(ActorMapRestOwner(&lease,&q,NULL,frame));
+    }
     ++b.mapPath.goal;assert(!ActorMapRestOwner(&lease,&b,NULL,frame));
    }
   }
@@ -1614,6 +1670,7 @@ def main():
         "ActorMapChangedCombatTravelOwner", "ActorMapChangedCombatTravelGoal",
         "ActorMapChangedTravelGoal", "ActorMapHeldTravelGoal", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
     update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
+    initial.append(function(ready, "ActorMapWallRetired"))
     initial.append(function(route, "ActorMapRestOwner"))
     initial.append(function(update, "ActorMapBeforeBody"))
     initial.append(function(update, "ActorMapOrdinaryRegistration"))

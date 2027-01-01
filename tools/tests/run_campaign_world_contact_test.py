@@ -12,10 +12,13 @@ CHECK = r"""
 #include <stdint.h>
 #include <math.h>
 #include <string.h>
+#include "bg_cod1_path_search.h"
+#include "bg_cod1_path_navigation.h"
 #include "bg_cod1_actor_slide.h"
 #include "bg_cod1_actor_move_api.h"
 #include "bg_cod1_actor_path_wall.h"
 #include "bg_cod1_actor_path_step14.h"
+@ROUTE_API@
 enum { COD1_ACTOR_LEASE_PLAYER=1, COD1_ACTOR_LEASE_ACTOR=2, ENTITYNUM_WORLD=1022, ENTITYNUM_NONE=1023 };
 typedef struct {uint64_t epoch;unsigned slot,generation;} Ref;
 typedef struct {Ref ref;uint64_t actorSerial;} C1ContactOwner;
@@ -23,13 +26,13 @@ typedef struct {uint64_t serial;Ref entity;unsigned kind,actorIndex,sentientInde
 typedef struct {int linked;float currentOrigin[3],mins[3],maxs[3];int bmodel;} entityShared_t;
 typedef struct {entityShared_t r;} gentity_t;
 typedef struct {cod1ActorLease_t lease;unsigned flags,contents;int linked;} cod1ActorPathView_t;
-typedef struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;struct {int now;} request;} C1MapPoseCall;
+typedef struct {struct {struct {cod1ActorLease_t lease;} owner;void*q;} clock;struct {int now;} request;void*borrowed;} C1MapPoseCall;
 typedef struct {
  C1MapPoseCall*owner;
  struct {float origin[3];struct {C1ContactOwner hit;} contacts;} fields;
  unsigned char path[C1PF_BYTES];
  C1PathHeading history;
- uint64_t world,graph;
+ uint64_t world,graph,pathGraph;
  unsigned flags;
  cod1ActorLease_t target;
 } C1MapMovement;
@@ -39,13 +42,23 @@ typedef struct {
  C1APMovement move;
  struct {C1ContactOwner hit,ground;} contacts;
 } C1PredictionStep;
-typedef struct {
- int built;
- struct {struct {int nearestFallback;} path;} plan;
-} C1MapReplan;
+typedef struct {uint64_t graph;unsigned slot;int valid,fallback;} C1SentientPosition;
+typedef struct {int since;float normal[2],limit;} Cod1ActorSuppressionPlane;
+@REPLAN@
 static struct {int integer;} g_debugMove;
-static struct {struct {int cell0774;}defaults;struct {struct {unsigned nativeServerFlags;}entity;}nativeData;} cod1Actors[3];
-static struct {int observation59;} cod1Sentients[3];
+typedef struct {
+ struct {int cell0774;}defaults;
+ struct {struct {unsigned nativeServerFlags;}entity;}nativeData;
+ Cod1ActorSuppressionPlane suppressionPlanes[4];
+ uint64_t pathGraphReceipt;
+} cod1ActorRecord_t;
+typedef struct {
+ struct {unsigned team;}defaults;
+ uint64_t nearestGraphReceipt;
+ int observation54,observation58,observation59;
+} cod1SentientRecord_t;
+static cod1ActorRecord_t cod1Actors[3];
+static cod1SentientRecord_t cod1Sentients[3];
 static gentity_t g_entities[1024];
 static unsigned cod1SentientByEntity[1024],generation[1024];
 static cod1ActorLease_t player,ally;
@@ -95,9 +108,49 @@ static int worldStep(C1APMovement*out,const unsigned char*input){
  if(change==2)physical.time++;
  return 1;
 }
-static int ActorMapWallPlan(C1MapReplan*c,C1MapMovement*move,unsigned char*p){
- c->built=1;
- if(shrink)C1PFSetShort(p,0x380,1);
+static int ActorEnemyEndpoint(const cod1ActorLease_t*l,C1SentientPosition*nearest){
+ *nearest=(C1SentientPosition){0};return l->serial==11;
+}
+static int ActorMapReplanCurrent(void*ctx){return ActorMapMovementCurrent(((C1MapReplan*)ctx)->move);}
+static int ActorMapReplanPinned(void*ctx){return ActorMapReplanCurrent(ctx);}
+static int ActorRouteSight(void*opaque,const float*a,const float*mins,const float*maxs,const float*b,
+ unsigned pass,unsigned skip,unsigned mask,int*hit){
+ *hit=0;return ActorMapReplanPinned(opaque);
+}
+static int ActorRouteTrace(void*p,int cap,const float*a,const float*b,const float*lo,const float*hi,
+ int pass,uint32_t mask,c1mmp14Trace_t*t){abort();return 0;}
+static C1PNGraph graph;
+static int G_Cod1GscMapReplan(void*q,void*borrowed,const cod1ActorRouteGraphInput_t*in,
+ const cod1ActorRouteGraphServices_t*services,cod1ActorRouteGraphPlan_t*out){
+ assert(!C1PFWord(in->path.words,0x380)&&!in->path.actor0774&&services->current(services->context));
+ out->graphReceipt=in->graphReceipt;
+ if(graph.count){
+  assert(C1PNActorRoute(&out->path,&out->result,&in->path,&graph,&in->request,
+   services->sight,services->trace,NULL,services->context));
+  assert(out->result.action==C1PN_ACTOR_ROUTE_EMPTY&&!out->result.search.found&&
+    out->result.start.node==0&&out->result.goal.node==1&&
+    out->result.startQueries==1&&out->result.goalQueries==1);
+  switch(change){
+   case 1:return 0;
+   case 2:out->graphReceipt++;break;
+   case 3:out->path.actor0774++;break;
+   case 4:out->result.search.found=1;break;
+   case 5:out->result.action=C1PN_ACTOR_ROUTE_RETAINED;break;
+   case 6:out->result.action=C1PN_ACTOR_ROUTE_BUILT;break;
+   case 7:out->path.words[0x380]++;break;
+   case 8:out->path.words[0x382]++;break;
+   case 9:out->path.words[0x38c]++;break;
+   case 10:((C1MapReplan*)services->context)->move->world++;break;
+   case 11:physical.revision++;break;
+   case 12:generation[70]++;break;
+   case 13:out->path.nearestFallback=1;break;
+  }
+  return 1;
+ }
+ out->path=in->path;
+ out->result.action=C1PN_ACTOR_ROUTE_BUILT;
+ C1PFSetShort(out->path.words,0x380,shrink?1:2);
+ C1PFSetShort(out->path.words,0x382,3);
  if(change==3)generation[71]++;
  if(change==4)physical.revision++;
  return 1;
@@ -235,7 +288,7 @@ static void check(int entity,int axis,int sign,int blocked){
  }
 }
 static void sequences(void){
- C1MapMovement c={.owner=&frame,.graph=501,.world=73};
+ C1MapMovement c={.owner=&frame,.graph=501,.pathGraph=501,.world=73};
  for(int k=0;k<14;k++){
   C1MapWallHits w={0};
   setup();
@@ -285,10 +338,58 @@ static void sequences(void){
   unsigned actual=C1APU(body,0xf0);
   assert(ActorContactCurrent(actual,&s.contacts.hit));
   assert(actual==(k==0?71:k<9?70:k==9?31:2047));
-  if(k>=9)assert(!route.built&&C1PFShort(p,0x384)==-1&&C1PFShort(p,0x38a)==31);
-  else assert(route.built&&C1PFShort(p,0x380)==(shrink?1:2));
+  if(k>=9)assert(!route.planned&&C1PFShort(p,0x384)==-1&&C1PFShort(p,0x38a)==31);
+  else assert(route.planned&&C1PFShort(p,0x380)==(shrink?1:2));
  }
  puts("PASS three live planes, 14 stale owners or hulls, 11 retry, replan and Sentient transitions");
+}
+static void disconnected(void){
+ unsigned char records[232]={0};
+ C1PSNode nodes[2]={0};
+ C1PSLink links[2]={{1,{1,1,1,1},400},{0,{1,1,1,1},400}};
+ for(int i=0;i<2;++i){
+  nodes[i].first=i;nodes[i].active=1;nodes[i].origin[0]=400.f*i;
+  records[116*i+0x20]=records[116*i+0x24]=1;
+  memcpy(records+116*i+0x38,nodes[i].origin,12);
+ }
+ C1NTree*tree=C1NTreeBuild(records,sizeof(records),2);
+ graph=(C1PNGraph){records,2,tree,nodes,links,2};
+ assert(tree&&C1PNGraphMatchesSearch(&graph));
+ for(int k=0;k<14;k++){
+  struct {unsigned char path[C1PF_BYTES];} plan={0};
+  unsigned char*path=plan.path,life[C1AP_BYTES]={0};
+  C1PredictionStep s={0};
+  C1MapWallHits w={0};
+  C1MapMovement c={.owner=&frame,.graph=501,.pathGraph=501,.world=73};
+  C1MapReplan wall={0};
+  cod1ActorRecord_t*a=cod1Actors;
+  const cod1ActorLease_t*l=&frame.clock.owner.lease;
+  unsigned char*body=s.move.physics;
+  setup();change=k;physical.time=420;
+  a->defaults.cell0774=125;a->pathGraphReceipt=c.graph;
+  cod1Sentients[0]=(cod1SentientRecord_t){0};
+  C1PFSetFloat(path,0,400);C1PFSetFloat(path,0x38c,403);
+  C1PFSetShort(path,0x380,2);C1PFSetShort(path,0x382,3);
+  C1PFSetFloat(path,0x3b0,.001f);C1PFSetWord(path,0x3bc,400);
+  C1PFSetFloat(path,0x3a0,k==13?0:8);
+  C1APSetF(body,0,2);C1APSetF(body,0x2c,9);C1APSetF(body,0x34,1);
+  C1APSetS(life,0x18,71);C1APSetS(body,0x18,71);C1APSetU(body,0xf0,70);
+  s.move.result=1;
+  assert(ActorMapWallTurn(&c,&s,path,life,&w)&&!moves&&w.choice.rebuild);
+  assert(ActorContactBind(70,&s.contacts.hit)&&ActorContactBind(71,&s.contacts.ground));
+  int ok=ActorMapWallFinish(&wall,&c,&s,path,&w);
+  assert(a->pathGraphReceipt==501&&a->defaults.cell0774==125&&!cod1Sentients[0].nearestGraphReceipt);
+  if(k>0&&k<13){assert(!ok);continue;}
+  assert(ok&&wall.planned&&ActorMapWallCurrent(&c,&w)&&ActorMapReplanCurrent(&wall));
+  assert(!C1PFWord(path,0x380)&&C1PFFloat(path,0x38c)==403);
+  assert(C1APF(body,0)==2&&C1APF(body,8)==0&&C1APU(body,0xf0)==70&&s.ground==71);
+  assert(ActorContactCurrent(70,&s.contacts.hit)&&ActorContactCurrent(71,&s.contacts.ground));
+  @COMMIT@
+  assert(!a->pathGraphReceipt&&!a->defaults.cell0774&&cod1Sentients[0].nearestGraphReceipt==501&&
+     cod1Sentients[0].observation54==1&&cod1Sentients[0].observation59==(k==13));
+ }
+ C1NTreeFree(tree);graph=(C1PNGraph){0};
+ puts("PASS disconnected wall search preserves collision, ground and requested goal, 12 refused plans");
 }
 static void travel(void){
  int total=0;
@@ -329,6 +430,7 @@ static void travel(void){
 }
 int main(void){
  sequences();
+ disconnected();
  travel();
  int count=0;
  setup();
@@ -360,6 +462,13 @@ def main():
     start = resources.index("static int ActorMovementGround(")
     ground = resources[start:resources.index("\n}", start) + 2] + "\n"
     wall = step[step.index("/* A step can touch three different surfaces"):step.index("/* 572C0 leaves the GSC orientation")]
+    api = (ROOT / "src/game/g_cod1_navigation_route.h").read_text(encoding="utf-8")
+    api = api[api.index("typedef struct {"):api.index("int G_Cod1NodeGraphPlanActorPath(")]
+    start = step.index("typedef struct {", step.index("extern int G_Cod1GscMapReplan("))
+    replan = step[start:step.index("static int ActorMapReplanCheck(", start)]
+    wall = step[step.index("static int ActorMapWallPlan("):step.index("/* 5128B calls")] + wall
+    start = step.index(" if(wall.planned){")
+    commit = step[start:step.index(" stage=7;", start)]
     travel = (ROOT / "src/game/gsc_host/g_cod1_actor_reacquire.inc").read_text(encoding="utf-8")
     travel = travel[travel.index("/* 52E37 uses"):travel.index("static int ActorMapSideReach(")]
     # These contact fixtures have complete paths. No graph lookup is
@@ -368,6 +477,7 @@ def main():
               + "static int ActorMapExtendTravel(void*c,const unsigned char*p,const float*x,unsigned char*o){abort();return 0;}\n"
               + travel[travel.index("static int ActorMapPrepareTravel("):])
     code = (CHECK.replace("/* map contact gate */", gate).replace("@GAME@", ground + wall + travel)
+            .replace("@ROUTE_API@", api).replace("@REPLAN@", replan).replace("@COMMIT@", commit)
             .replace("static cod1PathContact_t physical;", fields + "static cod1PathContact_t physical;"))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)

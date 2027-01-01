@@ -808,6 +808,7 @@ static int ActorMapRestOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  if(m->resumed4||m->currentSource<1||m->currentSource>3||m->currentSource!=a->mapPath.source||
     m->lastSelectionFrame!=a->mapPath.frame||m->nativeClass268!=a->mapPath.kind)return 0;
  if(ActorMapStopped(a))return 1;
+ if(ActorMapWallRetired(a))return ActorMapRouteGoal(l,a);
  /* Reassigning the same node increments assignment without changing
   * XYZ. A different node can clear both path counts during motion. */
  return (a->goal.assigned||a->positionAssignment==a->goal.assignment)&&
