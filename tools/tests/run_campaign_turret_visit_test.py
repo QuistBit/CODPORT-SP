@@ -147,6 +147,9 @@ static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_
 static int ActorMapPainCritical(const cod1ActorRecord_t*a){
  assert(a->turretMount.currentStack[0]!=2);return 0;
 }
+static int ActorMapPainCriticalShape(const cod1ActorRecord_t*a,int entered){
+ assert(entered);return ActorMapPainCritical(a);
+}
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  int state=a->turretMount.currentStack[0];
  return a->critical.stack[0]==state&&(state==4?!a->combat.active:(state==1||state==2)&&a->combat.active);

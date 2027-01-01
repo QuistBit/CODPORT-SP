@@ -597,17 +597,23 @@ static int ActorMapPendingPositionPop(const cod1ActorRecord_t*a){
    ActorMapChangedTravelShape(a);
 }
 /* A stance notetrack can start a second critical section after a hit
- * queued REPLACE(7) on top of state 2. PUSH(8) suspends the new pain
- * state. Until its POP only the original stationary combat MAIN runs. */
-static int ActorMapPainCritical(const cod1ActorRecord_t*a){
+ * queued REPLACE(7). PUSH(8) suspends pain and preserves the old MAIN.
+ * The consumer keeps the original stacks until commit, but ENTER7 has
+ * already recorded the held cover node by the time SUSPEND7 runs. */
+static int ActorMapPainCriticalShape(const cod1ActorRecord_t*a,int entered){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(!a->alive||!a->combat.active||!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt||
-    a->turretMount.currentStack[0]!=2||a->critical.stack[0]!=2||a->turretMount.claimedNode40||
-    m->force250||m->painHeldNode||m->timer28!=200||m->currentSource!=GSC_MAP_COMBAT||
-    !m->selectionSerial||!ActorMapCombatStationary(a)||a->pathPlanning||a->pathGraphReceipt||
+    a->turretMount.currentStack[0]!=a->critical.stack[0]||
+    !m->selectionSerial||a->pathPlanning||a->pathGraphReceipt||
     a->mapPath.goal!=a->goal.assignment||a->critical.stack[1]!=7)return 0;
+ if(a->critical.stack[0]==1){
+  if(m->currentSource!=1||a->mapPath.source!=1||!ActorMapStopped(a)||!ActorMapCombatStopped(a)||
+     (entered||current==2?m->painHeldNode!=cod1Sentients[a->sentientIndex].rawGoal.node0040:
+                          m->painHeldNode!=0))return 0;
+ }else if(a->critical.stack[0]!=2||a->turretMount.claimedNode40||m->painHeldNode||
+          m->timer28!=200||m->currentSource!=GSC_MAP_COMBAT||!ActorMapCombatStationary(a))return 0;
  if(current==1)return a->turretMount.currentStack[1]==8&&planned==2&&a->critical.stack[2]==8&&
     a->critical.command_count==2&&command[0].operation==1&&command[0].state==7&&
     command[1].operation==2&&command[1].state==8;
@@ -618,6 +624,9 @@ static int ActorMapPainCritical(const cod1ActorRecord_t*a){
  return planned==1&&command->operation==3&&!command->state&&
     (a->critical.command_count==1||(a->critical.command_count==2&&
       command[1].operation==1&&command[1].state==7));
+}
+static int ActorMapPainCritical(const cod1ActorRecord_t*a){
+ return !a->scriptedController.force250&&ActorMapPainCriticalShape(a,0);
 }
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;

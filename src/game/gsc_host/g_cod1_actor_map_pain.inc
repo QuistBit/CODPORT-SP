@@ -104,7 +104,7 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
  *out=0;
  if(state==7){
   if(related==8&&phase==COD1_ACTOR_STATE_SUSPEND){
-   if(!m->force250||m->painEnteredMs!=c->now||m->currentSource!=GSC_MAP_COMBAT)return 0;
+   if(!m->force250||m->painEnteredMs!=c->now||!ActorMapPainCriticalShape(a,1))return 0;
    m->force250=0;
    return 1;
   }
@@ -124,7 +124,12 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
    const unsigned node=t->rawGoal.node0040;
    if(node){
     C1AC14Node held;
-    if(!a->combat.active||a->turretMount.currentTop!=1||
+    /* A second hit can reduce to POP8, REPLACE7. RESUME7 has
+     * run locally, while the published stack still contains 8. */
+    if(!a->combat.active||(a->turretMount.currentTop!=1&&
+       !(related==7&&a->turretMount.currentTop==2&&a->critical.top==1&&
+         a->critical.command_count==2&&m->force250&&m->painEnteredMs==c->now&&
+         ActorMapPainCriticalShape(a,1)))||
        a->turretMount.currentStack[1]!=related||node>UINT16_MAX||
        (related==8?m->painHeldNode!=0:(related!=7||m->painHeldNode!=node))||
        !ActorClaimRead(l,c->now,&held))return 0;
@@ -137,7 +142,8 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
  }
  if(a->turretMount.currentStack[0]==3)return ActorMapTurretPain(p,phase,state,related,out);
  if(state==8){
-  if(phase==COD1_ACTOR_STATE_ENTER&&m->painEnteredMs==c->now&&ActorMapPainCritical(a)){
+  if(phase==COD1_ACTOR_STATE_ENTER&&m->painEnteredMs==c->now&&!m->force250&&
+     ActorMapPainCriticalShape(a,1)){
    m->criticalEnteredMs=c->now;return 1;
   }
   return phase==COD1_ACTOR_STATE_EXIT&&(related==7||related==11);
@@ -243,7 +249,8 @@ static int ActorPainConsume(C1MapOverlay*p,int pop){
  if(!queue.command_count||!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||
     (unsigned)actual.top>2u||queue.command_count||queue.top!=actual.top||
     (actual.top&&(pop||actual.stack[1]!=7))||
-    (actual.top==2&&(actual.stack[2]!=8||!ActorMapPainCritical(a)))||
+    (actual.top==2&&(actual.stack[2]!=8||a->scriptedController.force250||
+                     !ActorMapPainCriticalShape(a,1)))||
     (actual.stack[0]!=1&&actual.stack[0]!=2&&actual.stack[0]!=3&&actual.stack[0]!=4)||
     !ActorMapPathOwner(c->operation)||!ActorLeaseValid(c->owner))return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);

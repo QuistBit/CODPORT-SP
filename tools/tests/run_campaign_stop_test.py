@@ -598,6 +598,50 @@ static void validatePainStack(cod1ActorRecord_t a){
  assert(ActorMapSelectedPath(&a));a.critical.commands[0].operation=2;
  assert(!ActorMapSelectedPath(&a));
 }
+/* Pegasus Day, actor 189. Both the outgoing stance command and the
+ * suspended STOP must still see state 8 and the same occupied cover. */
+static void validateCoverPain(cod1ActorRecord_t a){
+ cod1ActorRecord_t bad;
+ a.critical.native_cell02a4=1;
+ a.scriptedController.selectionSerial=58;
+ a.scriptedController.lastSelectionFrame=a.mapPath.frame=2398;
+ a.scriptedController.currentSource=a.mapPath.source=1;
+ a.mapPath.category=a.defaults.allocation.cell025c=7;
+ a.mapPath.kind=0;a.pathGraphReceipt=0;memset(a.defaults.pathWords,0,C1PF_BYTES);
+ a.turretMount.currentTop=a.critical.top=1;
+ a.turretMount.currentStack[1]=a.critical.stack[1]=8;
+ assert(ActorMapStopped(&a)&&ActorMapCombatStopped(&a)&&ActorMapSelectedPath(&a));
+ assert(Cod1ActorPlanPush(&a.critical,7)==1&&ActorMapSelectedPath(&a));
+ assert(Cod1ActorCriticalBegin(&a.critical,0)==COD1_CRITICAL_READ_LABEL);
+ assert(ActorMapPainCritical(&a)&&ActorMapSelectedPath(&a)&&ActorMapInterruptRow(&a)==8);
+#define BAD_COVER_PAIN(edit) do{bad=a;edit;assert(!ActorMapOrdinaryStack(&bad)&&!ActorMapSelectedPath(&bad));}while(0)
+ BAD_COVER_PAIN(bad.scriptedController.painHeldNode=12);
+ BAD_COVER_PAIN(bad.scriptedController.currentSource=GSC_MAP_COMBAT);
+ BAD_COVER_PAIN(bad.scriptedController.currentSource=bad.mapPath.source=3);
+ BAD_COVER_PAIN(bad.scriptedController.selectionSerial=0);
+ BAD_COVER_PAIN(bad.scriptedController.timer28=101);
+ BAD_COVER_PAIN(bad.turretMount.claimedNode40=0);
+ BAD_COVER_PAIN(bad.turretMount.currentStack[0]=2);
+ BAD_COVER_PAIN(bad.critical.stack[0]=2);
+ BAD_COVER_PAIN(bad.mapPath.category=4);
+ BAD_COVER_PAIN(bad.mapPath.kind=1);
+ BAD_COVER_PAIN(bad.defaults.allocation.cell0120=3);
+ BAD_COVER_PAIN(bad.mapPath.frame=0);
+ BAD_COVER_PAIN(bad.pathPlanning=1);
+ BAD_COVER_PAIN(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+ BAD_COVER_PAIN(++bad.goal.assignment);
+ a.turretMount.currentTop=2;a.turretMount.currentStack[1]=7;a.turretMount.currentStack[2]=8;
+ a.critical.command_count=0;a.scriptedController.painHeldNode=12;
+ ActorMapStageCritical(&a,2399);
+ assert(ActorMapPainCritical(&a)&&ActorMapSelectedPath(&a)&&ActorMapInterruptRow(&a)==8);
+ BAD_COVER_PAIN(bad.scriptedController.painHeldNode=0);
+ BAD_COVER_PAIN(++bad.scriptedController.painHeldNode);
+ assert(Cod1ActorCriticalEnd(&a.critical,0)==COD1_CRITICAL_LEFT);
+ assert(ActorMapSelectedPath(&a)&&ActorMapInterruptRow(&a)==8);
+ BAD_COVER_PAIN(bad.scriptedController.painHeldNode=0);
+#undef BAD_COVER_PAIN
+ puts("PASS cover STOP retains the same claim and stance through injury, suspension and queued POP");
+}
 static void validateTravel(cod1ActorRecord_t src){
  int n=0;
  for(int paired=0;paired<=1;paired++)for(int orient=2;orient<=4;orient+=2)
@@ -1773,6 +1817,7 @@ static void validateStop(void){
    cover.mapPath.source=2;cover.mapPath.category=1;
    assert(ActorMapCoverTravel(&cover)&&ActorMapCombatMoving(&cover)&&ActorMapSelectedPath(&cover));
    assert(ActorMapInterruptRow(&cover)==1);
+   validateCoverPain(cover);
    /* Burnville, 32300. A second POP7 reclaims the cover path with
     * 300 ms of a player separation wait still in force. */
    {

@@ -528,9 +528,18 @@ static void replaceCritical(void){
 static void nestedCritical(void){
  cod1ActorRecord_t*a=cod1Actors,bad;
  cod1ActorScriptedController_t*m=&a->scriptedController;
- for(int release=0;release<3;release++){
+ cod1SentientRecord_t*t=cod1Sentients;
+ for(int base=1;base<=2;base++)for(int release=0;release<3;release++){
   const int timeout=release==1,again=release==2;
-  setup(2,0);
+  const int source=base==1?1:GSC_MAP_COMBAT;
+  const unsigned held=base==1?142:0;
+  setup(base,0);
+  if(base==1){
+   /* Pegasus Day, 120650. The arriving STOP still owns the
+    * CrouchToStand transition when the head hit queues pain. */
+   m->currentSource=a->mapPath.source=1;m->timer28=100;
+   a->mapPath.category=7;a->mapPath.kind=0;a->defaults.allocation.cell0120=4;
+  }
   a->turretMount.currentTop=a->critical.top=1;
   a->turretMount.currentStack[1]=a->critical.stack[1]=8;
   assert(Cod1ActorPlanPush(&a->critical,7)==1);
@@ -542,10 +551,22 @@ static void nestedCritical(void){
   BAD_OVERLAP(bad.critical.command_count=1);BAD_OVERLAP(bad.critical.stack[1]=8);
   BAD_OVERLAP(bad.turretMount.currentStack[1]=7);BAD_OVERLAP(bad.combat.receipt++);
   BAD_OVERLAP(bad.scriptedController.force250=1);BAD_OVERLAP(bad.mapPath.goal++);
-  BAD_OVERLAP(bad.turretMount.claimedNode40=1);BAD_OVERLAP(bad.pathGraphReceipt=50);
+  BAD_OVERLAP(bad.turretMount.claimedNode40^=1);BAD_OVERLAP(bad.pathGraphReceipt=50);
+  BAD_OVERLAP(bad.scriptedController.painHeldNode=142);
+  if(held){
+   assert(!ActorMapPainCriticalShape(a,1));
+   ++t->claimGraph;assert(!ActorMapControllerStack(a));--t->claimGraph;
+  }
   assert(step(17000)==0&&m->criticalEnteredMs==17000&&!m->force250&&!pain&&!query);
   assert(a->turretMount.currentTop==2&&a->turretMount.currentStack[1]==7&&a->turretMount.currentStack[2]==8);
-  assert(m->currentSource==GSC_MAP_COMBAT&&m->selectionSerial==41&&ActorMapPainCritical(a));
+  assert(m->currentSource==source&&m->selectionSerial==41&&ActorMapPainCritical(a));
+  assert(!claim&&!attempt&&m->painHeldNode==held&&t->rawGoal.node0040==held);
+  BAD_OVERLAP(++bad.scriptedController.painHeldNode);
+  if(held){
+   BAD_OVERLAP(bad.scriptedController.painHeldNode=0);
+   ++t->rawGoal.node0040;assert(!ActorMapControllerStack(a));--t->rawGoal.node0040;
+   ++t->claimGraph;assert(!ActorMapControllerStack(a));--t->claimGraph;
+  }
   BAD_OVERLAP(bad.critical.stack[2]=9);BAD_OVERLAP(bad.turretMount.currentStack[2]=11);
   BAD_OVERLAP(bad.critical.command_count=1);
   if(timeout)assert(step(27000)==0&&ActorMapPainCritical(a)&&!pain&&!query);
@@ -559,13 +580,16 @@ static void nestedCritical(void){
    BAD_OVERLAP(bad.critical.commands[0].state=7);BAD_OVERLAP(bad.critical.commands[0].operation=2);
   }
   const int now=timeout?27050:17100;
+  assert(!claim&&!attempt&&m->painHeldNode==held&&t->rawGoal.node0040==held);
   assert(step(now)==1&&a->turretMount.currentTop==1&&ActorMapPainCurrent(a));
   assert(pain==1&&!query&&notice==again&&m->painEnteredMs==now&&m->currentSource==GSC_MAP_PAIN);
+  assert(!claim&&!attempt&&m->painHeldNode==held&&t->rawGoal.node0040==held);
   live=GSC_MAP_PAIN_ENDED;
   assert(step(now+50)==0&&query==1&&notice==1&&!a->turretMount.currentTop&&m->base_entered_ms==420);
+  assert(claim==(base==1)&&attempt==1&&!m->painHeldNode&&t->rawGoal.node0040==(base==1?190:0));
 #undef BAD_OVERLAP
  }
- puts("PASS combat stance over a pending injury, explicit release, timeout, second hit, retained base and rejected queues");
+ puts("PASS combat and cover STOP over injury, explicit release, timeout, second hit, held node and single release");
 }
 int main(void){
  nestedCritical();
