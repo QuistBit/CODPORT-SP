@@ -809,6 +809,18 @@ static int ActorMapCombatWait(const cod1ActorRecord_t*a,int now){
     a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
     now>=0&&a->mapPath.timeout>now&&ActorMapOrdinaryWait(a,now);
 }
+/* The last volley can reach interruptPoint after SCRIPTED has queued
+ * PUSH 9, before ENTER. Only the stationary combat MAIN still owns
+ * this callback. ActorMapMovementBeforePush verifies the live request,
+ * goal, tree and frame on both reads, without admitting ordinary motion. */
+static int ActorMapClosingInterrupt(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*c=&a->scriptedController;
+ return a->alive&&!a->turretMount.currentTop&&a->turretMount.currentStack[0]==2&&
+    a->critical.top==1&&a->critical.stack[0]==2&&a->critical.stack[1]==9&&
+    a->critical.command_count==1&&a->critical.commands[0].operation==2&&
+    a->critical.commands[0].state==9&&c->currentSource==GSC_MAP_COMBAT&&c->timer28==200&&
+    a->mapPath.goal==a->goal.assignment&&!a->pathGraphReceipt&&ActorMapCombatStationary(a);
+}
 /* 66CB0 dispatches through the current stack, even with a POP pending.
  * Only the state-2 callback consults the queued top at +BC. */
 static int ActorMapInterruptRow(const cod1ActorRecord_t*a){
@@ -819,7 +831,7 @@ static int ActorMapInterruptRow(const cod1ActorRecord_t*a){
   int state=a->turretMount.currentStack[0];
   return ActorDeathLifetime(a)&&(state==1||state==2)?state:0;
  }
- if(!ActorMapOrdinaryStack(a))return 0;
+ if(!ActorMapOrdinaryStack(a)&&!ActorMapClosingInterrupt(a))return 0;
  return a->turretMount.currentStack[a->turretMount.currentTop];
 }
 /* 4E9E0 unwinds overlays immediately. Base 4 can therefore receive

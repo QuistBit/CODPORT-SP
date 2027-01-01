@@ -601,6 +601,37 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   *cod1Actors=a;cod1FaceFrames->identity=op.treeOwnerIdentity;
   cmd.lease=*l;cmd.lookNodes=10;cmd.frame=f.frame;cmd.bank.program=op.map.bank.program;
   cmd.bank.epoch=cod1EntityEpoch=cod1LocoResources.epoch=op.epoch;
+  {
+   /* The volley ends in the trigger wave which also queued PUSH 9.
+    * Read the actual base callback, then skip the prospective cover
+    * search. Neither the selected animation nor the queue is consumed. */
+   const TestCommand interrupt={GSC_ACTOR_INTERRUPT_POINT};
+   int savedOrdinary=ordinary;
+   ordinary=0;cmd.q=&interrupt;cmd.lookNodes=0;
+   sessionReads=0;sessionAccept=1;
+   if(aim&&!arrived){
+    assert(ActorMapInterruptRow(cod1Actors)==2);
+    assert(ActorMapPathCommandCurrent(&cmd,0)&&ActorMapPathCommandCurrent(&cmd,1));
+    assert(sessionReads==3&&ActorInterruptAction(1,cod1Actors->critical.top,0,0,4900,0,1,0)==C1CI_SKIP);
+    assert(!memcmp(cod1Actors,&a,sizeof(a)));
+#define BAD_INTERRUPT(x) do{++(x);assert(!ActorMapPathCommandCurrent(&cmd,1));--(x);}while(0)
+    BAD_INTERRUPT(cmd.frame);BAD_INTERRUPT(cmd.bank.epoch);BAD_INTERRUPT(cmd.lease.serial);
+    BAD_INTERRUPT(cmd.lookNodes);BAD_INTERRUPT(cod1FaceFrames->identity);
+    BAD_INTERRUPT(cod1Actors->turretMount.currentTop);BAD_INTERRUPT(cod1Actors->critical.top);
+    BAD_INTERRUPT(cod1Actors->critical.stack[0]);BAD_INTERRUPT(cod1Actors->critical.stack[1]);
+    BAD_INTERRUPT(cod1Actors->critical.command_count);BAD_INTERRUPT(cod1Actors->critical.commands[0].operation);
+    BAD_INTERRUPT(cod1Actors->critical.commands[0].state);BAD_INTERRUPT(cod1Actors->scriptedAux.prefix);
+    BAD_INTERRUPT(cod1Actors->scriptedAux.admitted);BAD_INTERRUPT(cod1Actors->scriptedController.timer28);
+    BAD_INTERRUPT(cod1Actors->mapPath.goal);BAD_INTERRUPT(cod1Actors->pathGraphReceipt);
+    BAD_INTERRUPT(cod1Actors->combat.receipt);BAD_INTERRUPT(cod1Actors->defaults.pathWords[0x380/4]);
+#undef BAD_INTERRUPT
+    assert(sessionReads==3);sessionAccept=0;
+    assert(!ActorMapPathCommandCurrent(&cmd,1)&&!strcmp(rejectedClaim,"session")&&sessionReads==5);
+   }else{
+    assert(!ActorMapInterruptRow(cod1Actors)&&!ActorMapPathCommandCurrent(&cmd,0)&&!sessionReads);
+   }
+   ordinary=savedOrdinary;cmd.q=NULL;cmd.lookNodes=10;
+  }
   sessionReads=0;sessionAccept=1;
   assert(ActorMapPathCommandCurrent(&cmd,0)&&ActorMapPathCommandCurrent(&cmd,1)&&sessionReads==3);
   cmd.lookNodes=1;assert(!ActorMapPathCommandCurrent(&cmd,0));cmd.lookNodes=10;
@@ -1741,8 +1772,11 @@ def main():
         function(route, "ActorMapScriptedResumeOwner"))
     eyes = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_look_host.inc").read_text(encoding="utf-8")
     code = code.replace("@DISARM@", function(eyes, "ActorMapEmptyHands") + "\n" + function(eyes, "G_Cod1MapDisarmedRun"))
-    code = code.replace("@COMMAND@", function(controller, "ActorMapClosingAim") +
-                        "\n" + function(route, "ActorMapPathCommandCurrent"))
+    interrupt = route.index("enum { C1CI_SKIP")
+    code = code.replace("@COMMAND@", "\n".join((
+        function(controller, "ActorMapClosingAim"), function(selection, "ActorMapClosingInterrupt"),
+        function(selection, "ActorMapInterruptRow"), function(route, "ActorMapPathCommandCurrent"),
+        route[interrupt:route.index("/* 52940", interrupt)])))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

@@ -1287,7 +1287,8 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
   GscMapControllerSource(c->currentSource)&&c->currentSource==a->mapPath.source&&
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]))reason="selection";
  else if(!(ActorLocomotionControllerCurrent(a,m->lease.serial)||
-    (a->alive&&((m->q&&!m->lookNodes&&m->q->method!=GSC_ACTOR_INTERRUPT_POINT)||
+    (a->alive&&((m->q&&!m->lookNodes&&(m->q->method!=GSC_ACTOR_INTERRUPT_POINT||
+       ActorMapClosingInterrupt(a)))||
       /* AimAtPos follows the node writes of the same selected MAIN.
        * Its last trigger wake can precede a scripted PUSH or REPLACE.
        * The movement owner below still checks the exact queued state,
