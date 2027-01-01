@@ -289,6 +289,7 @@ int main(void){
    BAD_ARRIVE(invalid.combat.receipt++);BAD_ARRIVE(invalid.combat.coverRoot=1);
    BAD_ARRIVE(invalid.combat.enemy.epoch++);BAD_ARRIVE(invalid.combat.enemy.generation=0);
    BAD_ARRIVE(invalid.combat.enemy.slot=invalid.owner.slot);
+   BAD_ARRIVE(memset(&invalid.combat.enemy,0,sizeof(invalid.combat.enemy)));
    BAD_ARRIVE(invalid.scriptedController.timer28=500);BAD_ARRIVE(invalid.scriptedController.timer28=211);
    BAD_ARRIVE(invalid.defaults.allocation.cell0120=2);
   }
@@ -333,7 +334,22 @@ int main(void){
   BAD_FACE(invalid.critical.stack[1]=9);BAD_FACE(invalid.mapPath.releasedSerial=1);
 #undef BAD_FACE
   x.pathGraphReceipt=280;assert(!ActorCustomCurrent(&x)&&!ActorCustomGroundFacing(&x));x.pathGraphReceipt=0;
-  if(combat)x.defaults.allocation.cell0120=4;
+  if(combat){
+   cod1ActorRecord_t cleared=x;
+   /* Ranking can lose the target while an actual 2/10 has queued
+    * its first critical 8. The next controller still owns the POP. */
+   memset(&cleared.combat.enemy,0,sizeof(cleared.combat.enemy));
+   cleared.defaults.allocation.cell0120=x.defaults.allocation.cell0120=4;
+   cleared.critical.top=2;cleared.critical.stack[2]=COD1_CRITICAL_STATE;
+   cleared.critical.command_count=1;cleared.critical.commands[0].operation=2;
+   cleared.critical.commands[0].state=COD1_CRITICAL_STATE;
+   assert(ActorCustomCurrent(&cleared)&&ActorCustomGroundFacing(&cleared));
+   cleared.combat.enemy.slot=4;assert(!ActorCustomCurrent(&cleared));cleared.combat.enemy.slot=0;
+   cleared.combat.enemy.generation=1;assert(!ActorCustomCurrent(&cleared));cleared.combat.enemy.generation=0;
+   cleared.critical=x.critical;
+   assert(ActorCustomPop(&cleared,1650)&&ActorCustomReturned(&cleared,32)&&resumes==count);
+   q->locomotion_source=1;assert(ActorCustomResumeSelection(&op,&cleared));
+  }
   assert(ActorCustomPop(&x,1650)&&resumes==count+!combat);resumes=count;
   assert(!x.mapPath.push.selection&&!x.mapPath.push.lower&&!x.mapPath.push.tree);
   if(!combat)assert(!ActorCustomGroundFacing(&x));

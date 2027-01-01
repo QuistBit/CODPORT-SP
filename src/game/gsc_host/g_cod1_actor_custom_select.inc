@@ -143,9 +143,14 @@ static int ActorCustomArrival(const cod1ActorRecord_t*a){
   * The controller compares this opponent with the live Sentient. */
  if(a->turretMount.currentStack[0]==2){
   if(a->combat.active!=1||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
-     a->turretMount.claimedNode40||a->combat.coverRoot||!a->combat.enemy.epoch||
-     a->combat.enemy.epoch!=a->owner.epoch||!a->combat.enemy.generation||
-     a->combat.enemy.slot==a->owner.slot)return 0;
+     a->turretMount.claimedNode40||a->combat.coverRoot)return 0;
+  /* The first sight pass inside 10 can rank every opponent out.
+   * Keep the selected MAIN for a fully cleared enemy reference.
+   * Admission of the original PUSH still requires a real opponent. */
+  if(a->combat.enemy.epoch){
+   if(a->combat.enemy.epoch!=a->owner.epoch||!a->combat.enemy.generation||
+      a->combat.enemy.slot==a->owner.slot)return 0;
+  }else if(m->currentSource!=GSC_MAP_CUSTOM||a->combat.enemy.slot||a->combat.enemy.generation)return 0;
  }else if(a->turretMount.currentStack[0]!=4)return 0;
  return a->rawGoalCell078f==1&&
    a->goal.assigned==1&&a->goal.assignment&&a->initialGoalAssignment==a->goal.assignment&&
