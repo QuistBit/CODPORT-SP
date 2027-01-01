@@ -1227,6 +1227,48 @@ static void validateStop(void){
      ActorMapSelectCategory(&p,1);ActorFinishCategory(&p);
      p.scriptedController.lastSelectionFrame=p.mapPath.frame;level.time+=50;
      assert(ActorMapOrdinaryStack(&p)&&ActorMapHeldTravelGoal(&p)&&!ActorMapSelectedPath(&p));
+     /* A second stance transition before the visit reduces the queued
+      * POP and PUSH to REPLACE 8. Keep the same retired position order. */
+     {
+      cod1ActorRecord_t r=p;
+      level.time=171700;r.critical.native_cell02a4=1;
+      assert(Cod1ActorCriticalEnd(&r.critical,0)==COD1_CRITICAL_LEFT);
+      assert(Cod1ActorCriticalBegin(&r.critical,0)==COD1_CRITICAL_READ_LABEL);
+      assert(r.critical.command_count==1&&r.critical.commands[0].operation==1&&r.critical.commands[0].state==8);
+      assert(ActorMapPendingTravelReplace(&r)&&ActorMapOrdinaryStack(&r));
+      assert(!ActorMapChangedTravelGoal(&r)&&!ActorMapHeldTravelGoal(&r)&&!ActorMapSelectedPath(&r));
+      for(int op=0;op<4;op++)for(int state=0;state<12;state++){
+       bad=r;bad.critical.commands[0].operation=op;bad.critical.commands[0].state=state;
+       assert(ActorMapOrdinaryStack(&bad)==(op==1&&state==COD1_CRITICAL_STATE));
+      }
+#define NO_POSITION_REPLACE(change) do{bad=r;change;assert(!ActorMapPendingTravelReplace(&bad));}while(0)
+      NO_POSITION_REPLACE(bad.critical.command_count=0);NO_POSITION_REPLACE(bad.critical.command_count=2);
+      NO_POSITION_REPLACE(bad.critical.top=0);NO_POSITION_REPLACE(bad.turretMount.currentTop=0);
+      NO_POSITION_REPLACE(bad.turretMount.currentStack[1]=7);NO_POSITION_REPLACE(bad.critical.stack[1]=7);
+      NO_POSITION_REPLACE(--bad.positionAssignment);NO_POSITION_REPLACE(bad.goal.changed=0);
+      NO_POSITION_REPLACE(bad.goal.assigned=1);NO_POSITION_REPLACE(bad.goalGraphReceipt=0);
+      NO_POSITION_REPLACE(bad.pathGraphReceipt=bad.goalGraphReceipt);NO_POSITION_REPLACE(bad.combat.receipt=1);
+      NO_POSITION_REPLACE(++bad.scriptedController.actorSerial);NO_POSITION_REPLACE(++bad.scriptedController.selectionSerial);
+      NO_POSITION_REPLACE(bad.scriptedController.criticalEnteredMs=0);
+      NO_POSITION_REPLACE(bad.scriptedController.criticalEnteredMs=level.time+1);
+      NO_POSITION_REPLACE(bad.scriptedController.timer28=215);NO_POSITION_REPLACE(bad.defaults.allocation.cell0120=4);
+      NO_POSITION_REPLACE(bad.mapPath.source=bad.scriptedController.currentSource=3);
+      NO_POSITION_REPLACE(bad.scriptedController.lastCategory258=bad.defaults.allocation.cell025c=bad.mapPath.category=1);
+      NO_POSITION_REPLACE(bad.mapPath.timeout=level.time-1);NO_POSITION_REPLACE(bad.defaults.cell0774=level.time+50);
+      NO_POSITION_REPLACE(bad.mapPath.contact.serial=1);NO_POSITION_REPLACE(bad.pair=1);
+      NO_POSITION_REPLACE(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+      NO_POSITION_REPLACE(C1PFSetShort(bad.defaults.pathWords,0x38a,421));
+#undef NO_POSITION_REPLACE
+      assert(ActorMapConsumeState(&r,level.time,0)&&r.scriptedController.criticalEnteredMs==level.time);
+      assert(!ActorMapPendingTravelReplace(&r)&&ActorMapHeldTravelGoal(&r)&&!ActorMapSelectedPath(&r));
+      ActorMapStageCritical(&r,r.mapPath.frame+1);ActorMapSelectCategory(&r,1);ActorFinishCategory(&r);
+      r.scriptedController.lastSelectionFrame=r.mapPath.frame;level.time+=50;
+      assert(Cod1ActorCriticalEnd(&r.critical,0)==COD1_CRITICAL_LEFT);
+      assert(ActorMapHeldTravelGoal(&r)&&ActorMapConsumeState(&r,level.time,0));
+      assert(!r.turretMount.currentTop&&!ActorMapSelectedPath(&r)&&ActorMapGoalReplaced(&r));
+      assert(r.mapPath.goal==1&&r.goal.assignment==2&&r.positionAssignment==2&&!r.pathGraphReceipt);
+      level.time=170650;
+     }
      assert(Cod1ActorCriticalEnd(&p.critical,0)==COD1_CRITICAL_LEFT);
      assert(ActorMapHeldTravelGoal(&p)&&ActorMapConsumeState(&p,level.time,0));
      assert(!p.turretMount.currentTop&&!ActorMapChangedTravelGoal(&p)&&ActorMapGoalReplaced(&p));

@@ -670,7 +670,16 @@ static int ActorMapPendingTravelReplace(const cod1ActorRecord_t*a){
    a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
    m->lastSelectionFrame==a->mapPath.frame&&m->lastCategory258==a->mapPath.category&&
    !m->requestedCategory260&&a->defaults.allocation.cell025c==a->mapPath.category&&
-   (a->combat.active?ActorMapChangedCombatTravelOwner(a):ActorMapChangedTravelSelection(a));
+   (a->combat.active?ActorMapChangedCombatTravelOwner(a):
+    ActorMapChangedTravelSelection(a)||
+    /* Another stance can replace the first RUN's active 8 while the
+     * new point still waits for the physical POP. Dispatch only. */
+    (!a->goal.assigned&&a->positionAssignment==a->goal.assignment&&a->mapPath.category==7&&
+     !a->combat.receipt&&!a->combat.coverRoot&&m->timer28==500&&
+     m->criticalEnteredMs>0&&m->criticalEnteredMs<=level.time&&
+     m->selectionSerial==1&&m->currentSource==2&&a->defaults.allocation.cell0120==2&&
+     !a->mapPath.timeout&&!a->defaults.cell0774&&!ActorMapYieldState(a)&&
+     C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)==2047&&ActorMapChangedTravelShape(a)));
 }
 /* An ordinary travel MAIN may query its stance after a position or
  * leader assignment retired the node route and queued Leave. 4DC40
