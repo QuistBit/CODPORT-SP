@@ -60,6 +60,27 @@ static int ActorDamagePenalizesCover(int active,int team,unsigned claimed,const 
  * and PUSH 7. A second enemy hit on a still occupied weapon calls
  * 6D2B0 even when it came from a different enemy. */
 typedef struct { GscEntityRef gun; int stop; } C1GunPain;
+/* Training transfers the actor clock to the mounted MG tree without
+ * selecting an ordinary map MAIN. TurretAnimationLive verifies the actual
+ * gun, occupant and both linked transforms. Keep the same pending PUSH 7
+ * window as a map gunner for another impact before the next Think. */
+static int ActorTrainingGunnerCurrent(const cod1ActorLease_t*l,C1TRecord*r){
+    const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+    const cod1ActorTurretMount_t*m=&a->turretMount;
+    const C1GARecord*g=cod1GenericActors+l->actorIndex;
+    const C1TARecord*tree=cod1TurretAnimations+(r-cod1Turrets);
+    if(cod1GenericMapOwner.program||cod1GenericMapPeer||a->mapTurret.program||
+       a->mapTurret.gun.epoch||a->mapTurret.source||a->scriptedController.selectionSerial||
+       !ActorLocomotionReady(l->entity.epoch)||!cod1GenericReceipt||
+       cod1GenericReceipt!=cod1TurretAnimationReceipt||cod1TurretAnimationOperation.busy||
+       !g->used||g->runtime!=tree->runtime||g->catalog!=tree->catalog||
+       memcmp(&g->lease,l,sizeof(*l))||memcmp(&tree->lease,l,sizeof(*l))||
+       !TurretAnimationLive(tree,r,level.time)||m->pendingOwnerNotify||
+       m->pendingStateNotify||m->pendingStand||a->critical.stack[0]!=3)return 0;
+    return (!a->critical.top&&!a->critical.command_count)||
+        (a->critical.top==1&&a->critical.stack[1]==7&&a->critical.command_count==1&&
+         a->critical.commands[0].operation==2&&a->critical.commands[0].state==7);
+}
 static int ActorGunnerHitPlan(const cod1ActorLease_t*l,const cod1ActorLease_t*source,
                               C1GunPain*out){
     static const unsigned enemy[]={0,2,1,0,0};
@@ -69,8 +90,9 @@ static int ActorGunnerHitPlan(const cod1ActorLease_t*l,const cod1ActorLease_t*so
     unsigned team,from;
     if(m->currentStack[m->currentTop]!=3)return 1;
     if(!m->mounted)return !m->occupiedGun.epoch;
-    if(cod1TurretMountBusyEpoch||!ActorMapMountedPhysical(l)||!ActorMapTurretStack(a)||
-       !(r=TurretFind(&m->occupiedGun))||!ActorLeaseValid(source)||
+    if(cod1TurretMountBusyEpoch||!(r=TurretFind(&m->occupiedGun))||
+       (cod1GenericMapOwner.program?(!ActorMapMountedPhysical(l)||!ActorMapTurretStack(a)):
+                                    !ActorTrainingGunnerCurrent(l,r))||!ActorLeaseValid(source)||
        source->sentientIndex>=C1PER14_SLOTS||l->sentientIndex>=C1PER14_SLOTS)return 0;
     team=cod1Sentients[l->sentientIndex].defaults.team;
     from=cod1Sentients[source->sentientIndex].defaults.team;

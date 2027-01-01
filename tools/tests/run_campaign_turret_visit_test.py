@@ -16,6 +16,7 @@ CHECK = r"""
 #include <string.h>
 #include "bg_cod1_actor_stop14.h"
 #include "g_cod1_actor_critical_core.h"
+#include "gsc_host/g_cod1_script_damage_plan.h"
 #include "g_cod1_actor_state_consumer_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 #include "bg_cod1_turret_bipod.h"
@@ -63,10 +64,18 @@ typedef struct {
 } C1MapPathOperation;
 typedef struct { int kind; } C1AC14Node;
 @ENGAGEMENT@
-typedef struct { GscEntityRef owner,actor; int used,pendingStateNotify; c1ttConfig_t config;
+typedef struct { GscEntityRef owner,actor; int used,pendingStateNotify,modelIndex; c1ttConfig_t config;
  struct {uint64_t serial;GscEntityRef owner;} attacker58;
  c1ttState_t tracking; C1TRPlaced placed; float arc[4]; } C1TRecord;
-typedef struct { struct {float currentOrigin[3],currentAngles[3];}r; } gentity_t;
+enum {ET_GENERAL=0};
+typedef struct { struct {float currentOrigin[3],currentAngles[3];int bmodel;}r;
+ struct {int modelindex,eType;}s;const char *classname;int client,physicsObject,neverFree; } gentity_t;
+typedef struct {int used;uint64_t runtime,catalog;cod1ActorLease_t lease;} C1GARecord;
+typedef struct {int used;uint64_t runtime,catalog;cod1ActorLease_t lease;GscEntityRef actor,gun;} C1TARecord;
+static C1GARecord cod1GenericActors[2];
+static C1TARecord cod1TurretAnimations[1];
+static uint64_t cod1GenericMapPeer,cod1GenericReceipt,cod1TurretAnimationReceipt;
+static struct {int busy;} cod1TurretAnimationOperation;
 static cod1ActorRecord_t cod1Actors[2];
 static cod1SentientRecord_t cod1Sentients[2];
 static cod1ActorLease_t actors[2];
@@ -76,6 +85,7 @@ static int cod1EntityReady=1;
 static uint64_t cod1TurretMountBusyEpoch;
 static gentity_t g_entities[4];
 static C1TRecord gun;
+static C1TRecord *const cod1Turrets=&gun;
 static C1MapPathOperation operation;
 static GscSession scene;
 static GscActorControllerPrefixRun resume;
@@ -103,6 +113,10 @@ static int ActorDeathLifetime(const cod1ActorRecord_t*a){
 }
 static C1TRecord*TurretFind(const GscEntityRef*g){return g&&ActorRefEqual(g,&gun.owner)?&gun:NULL;}
 static int TurretMapGunSelected(void){return active;}
+static int ActorLocomotionReady(uint64_t epoch){return !active&&epoch==72;}
+static int TurretAnimationMapCurrent(uint64_t receipt){return receipt==91;}
+static int TurretBodyClass(const C1TRecord*r,const char*name){return r==&gun&&name&&!strcmp(name,"misc_turret");}
+static int ActorOwnerAllowed(const GscEntityRef*r,int mode){return !mode&&ActorRefEqual(r,&gun.owner);}
 static int firing;
 static int G_Cod1MapPlacedGunFiring(const GscEntityRef*r){return firing&&ActorRefEqual(r,&gun.owner);}
 static int ActorMapTreeForLease(const cod1ActorLease_t*l){return ActorLeaseValid(l);}
@@ -431,6 +445,55 @@ static void gunHits(void){
   assert(ActorGunnerHitPlan(actors,actors+1,&again)&&!again.gun.epoch);
  }
 }
+static void trainingMount(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1ActorTurretMount_t*m=&a->turretMount;
+ start(4,1,0,1);
+ active=0;level.time=15000;
+ cod1GenericMapOwner.epoch=cod1GenericMapOwner.program=cod1GenericMapPeer=0;
+ cod1GenericReceipt=cod1TurretAnimationReceipt=91;cod1TurretAnimationOperation.busy=0;
+ gun.actor=actors->entity;gun.modelIndex=g_entities[3].s.modelindex=17;
+ g_entities[3].classname="misc_turret";gun.tracking.flags=0x100;
+ m->currentStack[0]=a->critical.stack[0]=3;m->mounted=1;m->occupiedGun=gun.owner;
+ assert(TurretMountRelative(m,&actors->entity,&gun.owner));
+ *cod1GenericActors=(C1GARecord){1,30,7,*actors};
+ *cod1TurretAnimations=(C1TARecord){1,30,7,*actors,actors->entity,gun.owner};
+ cod1Sentients[0].defaults.team=cod1Sentients[1].defaults.team=2;
+}
+static void trainingHits(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ C1GunPain hit={0};
+ C1ScriptDamage damage;
+ cod1ActorCriticalState_t pending;
+ const float direction[]={1,0,0};
+ trainingMount();
+ C1TRecord before=gun;
+ /* A friendly hit still goes through damage and PUSH 7 without changing gun ownership. */
+ assert(!ActorMapMountedPhysical(actors)&&!ActorMapTurretStack(a));
+ assert(SDAreaPlan(178,direction,1,350,1,&a->critical,&damage)&&damage.take==178&&damage.after==172);
+ assert(ActorGunnerHitPlan(actors,actors+1,&hit)&&!hit.gun.epoch&&!hit.stop);
+ assert(SDQueuePlan(&a->critical,damage.after<=0,3,0,&pending)==SD_PENDING);
+ ActorStateQueueCommit(a,&pending);
+ assert(ActorGunnerHitPlan(actors,actors+1,&hit)&&!memcmp(&before,&gun,sizeof(gun)));
+ a->critical.commands[0].state=8;assert(!ActorGunnerHitPlan(actors,actors+1,&hit));
+#define STALE(x) do{trainingMount();x;assert(!ActorGunnerHitPlan(actors,actors+1,&hit));}while(0)
+ STALE(cod1GenericMapOwner.program=777);STALE(cod1GenericMapPeer=77);
+ STALE(a->mapTurret.program=777);STALE(a->mapTurret.gun=gun.owner);
+ STALE(a->mapTurret.source=32);STALE(a->scriptedController.selectionSerial=92);
+ STALE(cod1GenericReceipt++);STALE(cod1TurretAnimationOperation.busy=1);
+ STALE(cod1GenericActors->lease.serial++);STALE(cod1GenericActors->runtime++);
+ STALE(cod1TurretAnimations->catalog++);STALE(cod1TurretAnimations->used=0);
+ STALE(cod1TurretAnimations->lease.entity.generation++);STALE(cod1TurretAnimations->gun.generation++);
+ STALE(gun.actor.generation++);STALE(g_entities[3].r.currentAngles[0]++);
+ STALE(g_entities[1].r.currentOrigin[1]++);STALE(a->turretMount.requestedGun.generation++);
+ STALE(a->turretMount.pendingStand=1);STALE(a->critical.stack[0]=4);
+#undef STALE
+ trainingMount();cod1Sentients[1].defaults.team=1;
+ assert(ActorGunnerHitPlan(actors,actors+1,&hit)&&!hit.stop&&ActorRefEqual(&hit.gun,&gun.owner));
+ assert(ActorGunnerHitCommit(actors,actors+1,&hit)&&gun.attacker58.serial==actors[1].serial);
+ assert(ActorGunnerHitPlan(actors,actors+1,&hit)&&hit.stop);
+ puts("PASS Training gunner ownership, friendly and enemy hits, pending pain and stale mounts");
+}
 static void injury(int mode){
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -535,6 +598,7 @@ static void scripted_resume(int kind,int custom){
  else assert(a->combat.active&&a->combat.receipt==17&&m->timer28==(kind==2?202:200));
 }
 int main(void){
+ trainingHits();
  int count=0;
  for(int k=0;k<5;k++){scripted_resume(k,0);scripted_resume(k,1);}
  puts("PASS scripted combat resumes for lost, visible, hidden, covered and reacquired targets");
@@ -595,6 +659,7 @@ def production():
             function(read("actor_locomotion_select"), "ActorMapGunnerDeath"),
             function(mount, "TurretMountRelative"), function(mount, "TurretMountOccupantLease"),
             function(mount, "TurretMountOwnerCurrent"),
+            function(read("turret_animation_host"), "TurretAnimationLive"),
             function(read("turret_shot_host"), "TurretMountedShotLease"),
             function(read("actor_generic_host"), "ActorMapMountedPhysical"),
             function(read("actor_locomotion_select"), "ActorMapPainCurrent"),
