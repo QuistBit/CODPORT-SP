@@ -20,15 +20,18 @@ typedef struct { GscEntityRef entity; unsigned actorIndex,serial; } cod1ActorLea
 typedef struct {
  uint64_t frame,identity,runtime,catalog;
  int done,open,count,nextNote,tick,gameFrame,poisoned,suppressed;
+ int selected,scripted;
+ cod1ActorLease_t lease;
 } C1FaceFrame;
 typedef struct {
  uint64_t actorSerial,revision,runtime,catalog,initTask,selectionSerial,lastSelectionFrame;
- int currentSource,initialized,entered,invalid,entered_ms;
+ int currentSource,initialized,entered,invalid,entered_ms,force250,resumed4;
 } cod1ActorScriptedController_t;
 typedef struct {
  int selected,alive,initialized,nativeDataInitialized,dataInitialized;
  cod1ActorScriptedController_t scriptedController;
  struct {uint64_t frame;}mapPath;
+ uint64_t serial;GscEntityRef owner;
 } cod1ActorRecord_t;
 static cod1ActorRecord_t cod1Actors[2];
 typedef struct { int pendingMuzzle; } C1ActorPoseRead;
@@ -121,6 +124,7 @@ static int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*cu
  return q==&mapped&&now==250&&current==SessionShot&&ctx==&mapped;
 }
 static int MapSessionTagReader(const GscEntityRef*e,const GscActorLookRequest*q,uint64_t rt,int now,int(*cb)(void*),void*p){return 0;}
+static int ActorMapShotTargetCurrent(C1ALCall*);
 /* initial request */
 static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){++normalReads;return live;}
 static int priorFall;
@@ -131,6 +135,7 @@ static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){
  if(!attached||live)return 0;
  *l=cod1GenericActors[1].lease;return 1;
 }
+/* falling target */
 static int retainedSelf,ownTask;
 static int ActorMapDeathSelfLease(const GscEntityRef*e,cod1ActorLease_t*l){
  if(!retainedSelf||live)return 0;
@@ -414,6 +419,34 @@ int main(void){
   NO_HEAD(shot.method,GSC_ACTOR_LOOK_MELEE);NO_HEAD(shot.tag[0],'A');NO_HEAD(shot.now_ms,249);
   NO_HEAD(c.current,SessionShot);NO_HEAD(c.mapEye,4);NO_HEAD(c.bytes,1);
   NO_HEAD(f->poisoned,1);NO_HEAD(f->identity,11);NO_HEAD(cod1ActorXAnim[1].tree.revision,47);
+  {
+   cod1ActorRecord_t*a=cod1Actors+1,beforeActor=*a;
+   C1FaceFrame beforeFace=*f;
+   cod1ActorScriptedController_t*m=&a->scriptedController;
+   C1MapEyeRead separate;
+   a->selected=1;a->owner=c.lease.entity;a->serial=m->actorSerial=c.lease.serial;
+   a->mapPath.frame=m->lastSelectionFrame=8;m->currentSource=GSC_MAP_DEATH;
+   m->selectionSerial=30;m->revision=68;m->entered=1;m->invalid=m->force250=m->resumed4=0;
+   m->runtime=f->runtime=90;m->catalog=f->catalog=91;
+   f->done=0;f->suppressed=f->selected=f->scripted=1;f->lease=c.lease;
+   assert(!ActorMapEyeRead(&c.lease,250,&separate,0));
+   assert(ActorMapShotTargetRead(&c.lease,250,&c.eye,0)&&!c.eye.partial);
+   assert(c.eye.shotSelection==30&&c.eye.shotRevision==68);
+   assert(ActorMapDeathHeadLease(&t)&&ActorMapEyeTagOwned(&t,NULL));
+   NO_HEAD(f->suppressed,0);NO_HEAD(f->done,1);NO_HEAD(f->open,1);NO_HEAD(f->count,1);
+   NO_HEAD(f->nextNote,1);NO_HEAD(f->poisoned,1);NO_HEAD(f->scripted,0);NO_HEAD(f->selected,0);
+   NO_HEAD(f->lease.serial,20);NO_HEAD(f->lease.entity.generation,6);NO_HEAD(f->tick,200);
+   NO_HEAD(f->gameFrame,4);NO_HEAD(f->identity,22);NO_HEAD(f->runtime,45);NO_HEAD(f->catalog,17);
+   NO_HEAD(m->selectionSerial,31);NO_HEAD(m->revision,69);NO_HEAD(m->lastSelectionFrame,7);
+   NO_HEAD(m->currentSource,2);NO_HEAD(m->invalid,1);NO_HEAD(m->force250,1);NO_HEAD(m->resumed4,1);
+   NO_HEAD(a->selected,0);NO_HEAD(a->serial,20);NO_HEAD(attached,0);
+   NO_HEAD(c.current,SessionShot);NO_HEAD(shot.method,GSC_ACTOR_LOOK_MELEE);NO_HEAD(shot.tag[0],'T');
+   NO_HEAD(c.eye.shotSelection,0);NO_HEAD(c.eye.shotRevision,69);NO_HEAD(cod1ActorXAnim[1].tree.revision,47);
+   *f=beforeFace;*a=beforeActor;
+   assert(!ActorMapShotTargetRead(&c.lease,250,&c.eye,1));
+   c.eye=saved;
+   puts("PASS suppressed death head during Shoot, exact selection, target, tick and graph");
+  }
   receipt.pendingMuzzle=C1_POSE_DEATH_SIGHT;
   c.poseRead=t.poseRead=&receipt;
   assert(!ActorMapDeathHeadLease(&t));
@@ -860,7 +893,8 @@ static C1GARecord cod1GenericActors[2];""")
         section("typedef struct {GscActorLookRequest q;float eye[3]", "/* Original5EA40"),
         section("static int ActorMapLookCommand(", "/* A cover MAIN"),
     ))
-    return prefix + reader + COMMAND.replace("/* command functions */", functions)
+    unused = "static int ActorMapShotTargetCurrent(C1ALCall*c){assert(0);return 0;}\n"
+    return prefix + reader + unused + COMMAND.replace("/* command functions */", functions)
 
 
 TIME = r"""
@@ -1024,6 +1058,11 @@ def main():
     reader = source[start:end]
     fixture = FIXTURE.replace("/* reader */", reader)
     fixture = fixture.replace("/* initial request */", initial_request(source))
+    select = HOST.with_name("g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
+    a = select.index("static int ActorMapSuppressedDeath(")
+    b = source.index("static int ActorMapShotTargetRead(")
+    fixture = fixture.replace("/* falling target */", select[a:select.index("\n}", a) + 2] + "\n" +
+                              source[b:source.index("static int ActorMapOpponentPrior(", b)])
     fixture = fixture.replace("/* death clock */", ready[clock:ready.index("\n}", clock) + 2])
     start = source.index("static int ActorMapTagName(")
     end = source.index("static int ActorLookBeginScope(", start)

@@ -31,7 +31,7 @@ static int ActorFirePeerBound(const C1ActorFire*f){
  cod1ActorLease_t actual;
  const gentity_t*t;
  if(l->kind!=COD1_ACTOR_LEASE_ACTOR||f->stamp!=level.time||!ActorMapOpponentLease(&l->entity,&actual)||
-    memcmp(l,&actual,sizeof(actual))||!ActorMapEyeRead(l,f->stamp,&frame,1))return 0;
+    memcmp(l,&actual,sizeof(actual))||!ActorMapShotTargetRead(l,f->stamp,&frame,1))return 0;
  t=g_entities+l->entity.slot;
  return !t->client&&!memcmp(t->r.currentOrigin,f->origin,12)&&C1TeleportFinite(f->origin);
 }
@@ -199,7 +199,7 @@ static int ActorFireDirection(C1ALCall*c,C1ActorFire*f,cod1ActorRecord_t*a,
  memcpy(v.origin,a->nativeData.entity.origin,12);
  memcpy(v.target,f->origin,12);
  if(peer){
-  if(!c->mapEye||!ActorMapEyeRead(&f->target,c->now,&f->frame,0))goto fail;
+  if(!c->mapEye||!ActorMapShotTargetRead(&f->target,c->now,&f->frame,0))goto fail;
   f->stamp=c->now;
   if(!ActorFirePeerEye(c,f)){
    if(error&&cap)snprintf(error,cap,"shoot: target head unavailable (actor=%u target=%u/%u tick=%d pose=%d cached=%d)",

@@ -131,6 +131,11 @@ static int ActorMapEyeRead(const cod1ActorLease_t*t,int now,C1MapEyeRead*f,int v
  f->tick=now-priorAge;
  return validQuest&&ActorLeaseValid(t);
 }
+/* The eye suite exercises the suppressed death row. These samples
+ * all read an ordinary committed or partial frame. */
+static int ActorMapShotTargetRead(const cod1ActorLease_t*t,int now,C1MapEyeRead*f,int verify){
+ return ActorMapEyeRead(t,now,f,verify);
+}
 static const gentity_t*G_Cod1CompletedLocalPlayer(void){return g_entities;}
 static float BG_Cod1LeanEyeHeight(const playerState_t*p){return p->height;}
 static int C1TeleportFinite(const float*p){return isfinite(p[0])&&isfinite(p[1])&&isfinite(p[2]);}

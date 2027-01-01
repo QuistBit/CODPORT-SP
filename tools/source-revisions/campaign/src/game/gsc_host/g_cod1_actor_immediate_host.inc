@@ -583,7 +583,7 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
     memcmp(q->animation+used,empty.animation+used,sizeof(q->animation)-used*sizeof(q->animation[0]))||
     !G_Cod1ActorReserveSettled()||!ActorMapCommandCurrent(m,q,&m->lease,m->current,m->ctx)||
     !ActorMapReviewRecord(m,a,finish)||!r->used||!ActorPoseReadAllowed(r,m->now,p)||
-    !ActorMapEyeReadScoped(&m->lease,m->now,eye,finish,1))return 0;
+    !ActorMapEyeReadScoped(&m->lease,m->now,eye,finish,1,NULL))return 0;
  if(p&&!p->frame&&(!eye->initTask||eye->initInstance!=p->phase.instance||
     eye->initGeneration!=p->phase.generation||eye->initSession!=p->phase.session))return 0;
  memcpy(&look,r->lookCells,sizeof(look));

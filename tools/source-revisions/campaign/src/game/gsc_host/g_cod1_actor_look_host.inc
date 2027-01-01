@@ -38,7 +38,7 @@ typedef struct C1MapEyeRead {
  uint64_t frame,tree,record,identity,bank,initTask,initRevision;
  int gameFrame,tick,partial;
  const void *initInstance;
- uint64_t initGeneration,initSession;
+ uint64_t initGeneration,initSession,shotSelection,shotRevision;
 } C1MapEyeRead;
 enum { C1_EYE_NATIVE=1, C1_EYE_NOTE_LOOK, C1_EYE_NOTE_SHOT, C1_EYE_NOTE_ORIGIN, C1_EYE_NOTE_TAG };
 /* The first trigger wave of the next frame can address INIT before the
@@ -71,7 +71,7 @@ static int ActorMapPoseCommitted(const cod1ActorLease_t*l,const C1FaceFrame*f){
     m->runtime==f->runtime&&m->catalog==f->catalog;
 }
 static int ActorMapEyeReadScoped(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify,
- int allowed){
+ int allowed,const cod1ActorScriptedController_t*shot){
  unsigned i;
  C1MapEyeRead p={0};
  const C1FaceFrame*f;
@@ -83,7 +83,13 @@ static int ActorMapEyeReadScoped(const cod1ActorLease_t*l,int now,C1MapEyeRead*o
  f=cod1FaceFrames+i;
  p.partial=!f->done&&f->open;
  if(f->poisoned||f->count||f->nextNote||f->tick>now)return 0;
- if(!f->frame){
+ if(shot){
+  /* An attached target can be in a manually stepped death animation.
+   * Keep this receipt distinct from a closed pose and a scheduler wake. */
+  if(f->suppressed!=1||f->open||f->done||!f->frame||f->tick!=now||f->gameFrame!=level.framenum||
+     shot!=&cod1Actors[i].scriptedController||!shot->selectionSerial||!shot->revision)return 0;
+  p.shotSelection=shot->selectionSerial;p.shotRevision=shot->revision;
+ }else if(!f->frame){
   /* ActorControllerInitClock publishes a tree in the INIT invocation.
    * ActorMapClock advances it only on the next GAME frame. A synchronous
    * read here must keep the actual INIT owner and its committed revision. */
@@ -101,6 +107,7 @@ static int ActorMapEyeReadScoped(const cod1ActorLease_t*l,int now,C1MapEyeRead*o
  p.tick=f->tick;p.gameFrame=f->gameFrame;
  if(verify)return p.initTask==out->initTask&&p.initRevision==out->initRevision&&
   p.initInstance==out->initInstance&&p.initGeneration==out->initGeneration&&p.initSession==out->initSession&&
+  p.shotSelection==out->shotSelection&&p.shotRevision==out->shotRevision&&
   p.partial==out->partial&&p.frame==out->frame&&p.tree==out->tree&&p.identity==out->identity&&
    p.record==out->record&&p.bank==out->bank&&p.tick==out->tick&&p.gameFrame==out->gameFrame;
  *out=p;return 1;
@@ -109,7 +116,7 @@ typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial
  cod1ActorBankOwner_t lookBank;uint64_t lookPeer;
 } C1ALCall;
 static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify){
- return ActorMapEyeReadScoped(l,now,out,verify,0);
+ return ActorMapEyeReadScoped(l,now,out,verify,0,NULL);
 }
 static int ActorLookCommandRead(C1ALCall*c,int verify);
 static int ActorMapLookFrameCurrent(void*);
@@ -210,6 +217,26 @@ static int ActorFireEyeCurrent(void*ctx);
  * share a target lifetime, never the right to animate or move it. */
 static int ActorMapOpponentLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return ActorGoalLease(ref,l)||ActorMapDeathSightLease(ref,l);
+}
+/* A running burst can keep its opponent between SET 6 and the
+ * Sentient detach. The shooter can only read the opponent's head.
+ * A suppressed clock grants no general playback or tag authority. */
+static int ActorMapShotTargetRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify){
+ cod1ActorLease_t current;
+ const cod1ActorRecord_t*a;
+ if(!l||l->actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+ if(!cod1FaceFrames[l->actorIndex].suppressed)return ActorMapEyeRead(l,now,out,verify);
+ a=cod1Actors+l->actorIndex;
+ return ActorMapDeathSightLease(&l->entity,&current)&&!memcmp(l,&current,sizeof(*l))&&
+    ActorMapSuppressedDeath(a,cod1FaceFrames+l->actorIndex)&&
+    ActorMapEyeReadScoped(l,now,out,verify,0,&a->scriptedController);
+}
+static int ActorMapShotTargetCurrent(C1ALCall*c){
+ const GscActorLookRequest*q;
+ return !c->mapCommand&&!c->poseRead&&c->mapEye==2&&c->current==ActorFireEyeCurrent&&
+    c->bytes==sizeof(*q)&&(q=c->copy)!=NULL&&q->now_ms==c->now&&
+    q->method==GSC_ACTOR_LOOK_SHOOT&&!q->tag[0]&&
+    ActorMapShotTargetRead(&c->lease,c->now,&c->eye,1);
 }
 static int ActorMapOpponentPrior(C1ALCall*c,C1ActorPoseRead*read){
  cod1ActorLease_t l;
@@ -425,6 +452,7 @@ static int ActorSessionLookRequest(const C1ALCall*c,const C1FaceFrame*f,int note
 static int ActorLookCommandRead(C1ALCall*c,int verify){
  unsigned i=c->lease.actorIndex;
  int allowed=0;
+ if(verify&&c->eye.shotSelection)return ActorMapShotTargetCurrent(c);
  if(i<COD1_ACTOR_CAPACITY&&!cod1FaceFrames[i].frame&&cod1FaceFrames[i].tick<c->now)
   allowed=ActorSessionLookRequest(c,cod1FaceFrames+i,0);
  if(i<COD1_ACTOR_CAPACITY&&cod1FaceFrames[i].frame&&cod1FaceFrames[i].open&&
@@ -439,7 +467,7 @@ static int ActorLookCommandRead(C1ALCall*c,int verify){
        (c->mapEye==3||method==GSC_ACTOR_LOOK_TAG_ORIGIN||method==GSC_ACTOR_LOOK_TAG_ANGLES)?
        C1_EYE_NOTE_TAG:C1_EYE_NOTE_LOOK;
  }
- return ActorMapEyeReadScoped(&c->lease,c->now,&c->eye,verify,allowed);
+ return ActorMapEyeReadScoped(&c->lease,c->now,&c->eye,verify,allowed,NULL);
 }
 
 extern int MapSessionBeginLook(const GscActorLookRequest*,int(*)(void*),void*);
