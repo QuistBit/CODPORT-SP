@@ -498,9 +498,9 @@ static int ActorMapCombatShape(const cod1ActorRecord_t*a){
  return ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a)||
    ActorMapCombatSearching(a)||ActorMapCoverFiring(a)||ActorMapCoverCritical(a);
 }
-/* 593BE retains the active source while state 8 owns the clock. A
- * changed position or node has already retired the route. Keep the existing
- * claim only through the owner's checks and SELECT. Neither movement
+/* 593BE retains the active source while state 8 owns the clock. The
+ * node writer can retire the route after PUSH, before ENTER. Keep the
+ * existing claim through the stack checks and SELECT. Neither movement
  * nor firing may use that selection until SELECT binds the new order. */
 static int ActorMapRetainedCombatShape(const cod1ActorRecord_t*a){
  if(ActorMapCombatShape(a)||ActorMapChangedCombatTravelGoal(a))return 1;
@@ -528,9 +528,12 @@ static int ActorMapRetainedCombatShape(const cod1ActorRecord_t*a){
  }else if(a->positionAssignment!=a->goal.assignment)return 0;
  return a->alive&&a->mapPath.goal<a->goal.assignment&&a->goal.changed==1&&
    a->combat.receipt==a->goalGraphReceipt&&!a->pathGraphReceipt&&
-   a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
    a->critical.top==1&&a->critical.stack[0]==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
-   !a->critical.command_count&&a->scriptedController.currentSource==a->mapPath.source&&
+   ((a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+     !a->critical.command_count)||
+    (a->goal.assigned==1&&!a->turretMount.currentTop&&a->critical.command_count==1&&
+     a->critical.commands[0].operation==2&&a->critical.commands[0].state==COD1_CRITICAL_STATE))&&
+   a->scriptedController.currentSource==a->mapPath.source&&
    ActorMapCoverOwner(a);
 }
 /* Damage can replace the active overlay while the previous MAIN still

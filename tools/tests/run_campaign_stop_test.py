@@ -2297,6 +2297,29 @@ static void validateStop(void){
       assert(ActorMapRetainedCombatShape(&next)&&ActorMapOrdinaryStack(&next));
       assert(!ActorMapCoverFiring(&next)&&!ActorMapCombatRoot(&next)&&!ActorMapSelectedPath(&next));
       assert(!memcmp(&held,&next,sizeof(next)));
+      /* The writer can also run between PUSH 8 and ENTER 8. The
+       * outbound claim survives both stack checks without firing. */
+      next.turretMount.currentTop=next.critical.top=0;
+      assert(Cod1ActorCriticalBegin(&next.critical,0)==COD1_CRITICAL_READ_LABEL);
+      assert(ActorMapRetainedCombatShape(&next)&&ActorMapOrdinaryStack(&next));
+      assert(!ActorMapCoverFiring(&next)&&!ActorMapCombatRoot(&next)&&!ActorMapSelectedPath(&next));
+      REJECT_COVER_ORDER(broken.critical.command_count=0);
+      REJECT_COVER_ORDER(broken.critical.command_count=2);
+      REJECT_COVER_ORDER(broken.critical.commands[0].operation=1);
+      REJECT_COVER_ORDER(broken.critical.commands[0].state=7);
+      REJECT_COVER_ORDER(broken.critical.stack[1]=7);
+      REJECT_COVER_ORDER(broken.critical.stack[0]=2);
+      REJECT_COVER_ORDER(broken.turretMount.currentTop=1);
+      REJECT_COVER_ORDER(broken.goal.assigned=0;broken.positionAssignment=broken.goal.assignment);
+      REJECT_COVER_ORDER(--broken.mapPath.replacement);
+      REJECT_COVER_ORDER(broken.scriptedController.selectionSerial=0);
+      REJECT_COVER_ORDER(broken.turretMount.claimedNode40=0);
+      REJECT_COVER_ORDER(++broken.pathGraphReceipt);
+      assert(ActorMapConsumeState(&next,650,0)&&ActorMapRetainedCombatShape(&next));
+      assert(ActorMapOrdinaryStack(&next)&&!ActorMapSelectedPath(&next)&&!ActorMapCoverFiring(&next));
+      ActorMapStageCritical(&next,next.mapPath.frame+1);
+      assert(ActorMapCoverFiring(&next)&&ActorMapSelectedPath(&next));
+      next=held;
       REJECT_COVER_ORDER(--broken.mapPath.replacement);
       REJECT_COVER_ORDER(broken.positionAssignment=broken.goal.assignment);
       REJECT_COVER_ORDER(broken.goal.assigned=2);
@@ -2321,7 +2344,7 @@ static void validateStop(void){
       ActorMapStageCritical(&held,held.mapPath.frame+1);
       assert(held.mapPath.goal==held.goal.assignment&&ActorMapCoverFiring(&held)&&ActorMapSelectedPath(&held));
      }
-     puts("PASS held cover node order, ten cover sources and 210 rejected mutations");
+     puts("PASS queued and held cover node orders, ten cover sources and 330 rejected mutations");
 #undef REJECT_COVER_ORDER
      next.mapPath.goal=next.goal.assignment;
      assert(ActorMapCoverFiring(&next)&&ActorMapSelectedPath(&next));
