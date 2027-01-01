@@ -29,7 +29,7 @@ typedef struct {
     int inRange;
     float velocity[3];
     float goal[3],goalRadius,personalSpace;
-    int firstSelection;
+    int firstSelection,traverseReturn;
 } C1AF14Frame;
 typedef struct {
     int classified,nearKind,nearIndex;
@@ -93,8 +93,12 @@ static int C1AF14Begin(const C1AF14Frame*v,C1AF14Stage*s){
 /* 53500 reads the previous MAIN category, even after changing combat
  * actions. A hold can still select a bend or a stop. A running or
  * stopped Actor alone retains an old +778/+77C pair during +770. */
-static int C1AF14HeldPose(int category){
- return category>=2&&category<=4;
+static int C1AF14HeldPose(const C1AF14Frame*v){
+    if(!v->traverseReturn)return v->category>=2&&v->category<=4;
+    /* A completed negotiation can still own the slide or no-gravity
+     * pose. The host checks the selection across this scan. */
+    return v->traverseReturn==1&&(v->category==5||v->category==6)&&
+        (unsigned)v->owner<C1AF14_ROWS&&v->members[v->owner].category==v->category;
 }
 static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
     uint32_t seen[64]={0};
@@ -107,8 +111,8 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
        /* A new controller reaches path choice before its first MAIN
         * sets an animation category. Only that visit may carry zero. */
        (v->firstSelection?
-           (v->firstSelection!=1||v->category||v->timeout||v->deadline||v->nonzero11d0):
-           (v->category!=1&&!C1AF14HeldPose(v->category)&&v->category!=7)) ||
+           (v->firstSelection!=1||v->traverseReturn||v->category||v->timeout||v->deadline||v->nonzero11d0):
+           ((v->traverseReturn||(v->category!=1&&v->category!=7))&&!C1AF14HeldPose(v))) ||
        (unsigned)v->nonzero11d0>1u || v->empty778!=!v->members[v->owner].link.driver ||
        (v->nonzero11d0 && v->timeout<=v->now && v->now>INT32_MAX-50) ||
        !C1MMP14_Vec(movement)||!C1MMP14_Vec(v->origin)||v->interval<0 ||
@@ -430,7 +434,7 @@ static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
     if(s->nearKind==C1AF14_ACTOR){
         const C1AF14Member *r;
         int close=s->nearSquared<1406.25f;
-        if((v->category!=7&&!v->firstSelection&&!C1AF14HeldPose(v->category)&&
+        if((v->category!=7&&!v->firstSelection&&!C1AF14HeldPose(v)&&
       !(v->category==1&&close&&s->peerDelay))||
            s->clearPairs!=2||s->opposing||v->now<v->timeout||
            (unsigned)s->nearIndex>=C1AF14_ROWS||s->nearIndex==v->owner)return 0;

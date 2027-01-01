@@ -335,6 +335,26 @@ static void ActorMapPublishYield(const cod1ActorLease_t*rows,cod1ActorRecord_t*a
   a->avoidance778=driver;a->avoidance77c=blocker;
  }else ActorMapReleaseYield(a,now);
 }
+static int ActorMapTraversalSight(const C1MapPathOperation*,const cod1ActorRecord_t*);
+/* 53500 reads +25C before the resumed base selects its next MAIN.
+ * The scan can see the final slide/no-gravity pose on POP 11. The
+ * first replacement can also have inherited the old animation mode. */
+static int ActorMapScanReturn(const C1MapPathOperation*op,const cod1ActorRecord_t*a,uint64_t frame){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const unsigned category=a->defaults.allocation.cell025c;
+ if(!op||!frame||frame!=op->frame.request.generation||!a->alive||!a->serial||
+    a->serial!=op->frame.clock.owner.lease.serial||!a->mapPath.frame||a->mapPath.frame>=frame||
+    (category!=5&&category!=6)||a->pathPlanning||ActorMapTraverseOwned(a)||
+    !GscMapTraverseSource(a->mapPath.motionReturn.source))return 0;
+ if(!op->traverseSelection)
+  return !op->traverseSource&&category==6&&(ActorMapTravelReturnCategory(a)==6||
+    ActorMapStopReturnCategory(a)==6||(a->mapPath.category==2&&ActorMapSearchMotionCategory(a)==6));
+ return ActorMapTraversalSight(op,a)&&a->mapPath.motionReturn.frame==frame&&
+    a->mapPath.motionReturn.selection==op->traverseSelection&&a->mapPath.motionReturn.source==op->traverseSource&&
+    a->mapPath.motionReturn.mode==a->nativeMode264&&(!a->nativeMode264||a->nativeMode264==4||a->nativeMode264==6)&&
+    m->nativeClass268==1&&!m->requestedCategory260&&m->lastCategory258==category&&
+    (category==6||a->mapPath.category==5);
+}
 static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now,uint64_t frame){
  C1AF14Frame v={0};
  C1AF14Stage step={0};
@@ -357,6 +377,9 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
      operation->returned||operation->interrupt||operation->cover||a->mapPath.frame||prior||
      !ActorMapNewController(a,l,operation->frame.request.binding.bank.program))return 0;
   v.firstSelection=1;
+ }else if(v.category==5||v.category==6){
+  if(!ActorMapScanReturn(operation,a,frame))return 0;
+  v.traverseReturn=1;
  }
  v.deadline=a->defaults.cell0774;v.timeout=a->mapPath.timeout;
  /* Keep live references untouched through the stationary scan,
@@ -472,7 +495,8 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  }else if(!C1AG14Decide(path,&in,&gait))return 0;
  if(contact.serial&&(!ActorMapSeparationPeer(l,&contact)||gait.category!=7||
     (gait.action!=C1AG14_WALK&&gait.action!=C1AG14_STOP)))return 0;
- if(!ActorMapYieldCurrent(rows,&v,&step))return 0;
+ if(!ActorMapYieldCurrent(rows,&v,&step)||
+    (v.traverseReturn&&!ActorMapScanReturn(operation,a,frame)))return 0;
  if(discard){
   if((!contact.serial&&gait.action!=C1AG14_STOP)||gait.category!=7||
      gait.cell0120!=(a->combat.active||in.inRange?4:2))return 0;

@@ -178,6 +178,18 @@ static void firstPath(void){
   v.delta[0]=i&32?0.f:4.f;r->delta[0]=i&64?-3.1f:0.f;r->delta[1]=i&128?1.f:0.f;
   C1PFSetFloat(p,0x3ac,i&256?4.8f:72.f);
   v.category=4;assert(C1AF14Resolve(p,&v,&saved)&&!saved.classified);
+  /* A returning negotiation has the same corridor and speed rules
+   * as a held root. Both the return and the physical pose must agree. */
+  for(int category=5;category<=6;category++){
+   v.members[0].category=v.category=category;
+   step=saved;
+   assert(!C1AF14Scan(p,&v,&step)&&!memcmp(&step,&saved,sizeof(saved)));
+   v.traverseReturn=1;before=v;
+   assert(C1AF14Resolve(p,&v,&step)&&!memcmp(&step,&saved,sizeof(step))&&!memcmp(&before,&v,sizeof(v)));
+   ++v.members[0].category;assert(!C1AF14Scan(p,&v,&step));--v.members[0].category;
+   v.traverseReturn=2;assert(!C1AF14Scan(p,&v,&step));v.traverseReturn=0;
+  }
+  v.members[0].category=0;
   v.category=0;step=saved;before=v;
   assert(!C1AF14Scan(p,&v,&step)&&!memcmp(&step,&saved,sizeof(saved))&&!memcmp(&before,&v,sizeof(v)));
   v.firstSelection=1;before=v;
@@ -186,12 +198,13 @@ static void firstPath(void){
  }
  v.firstSelection=2;assert(!C1AF14Scan(p,&v,&step));
  v.firstSelection=1;
+ v.traverseReturn=1;assert(!C1AF14Scan(p,&v,&step));v.traverseReturn=0;
  v.category=1;assert(!C1AF14Scan(p,&v,&step));v.category=0;
  v.deadline=1;assert(!C1AF14Scan(p,&v,&step));v.deadline=0;
  v.timeout=1;assert(!C1AF14Scan(p,&v,&step));v.timeout=0;
  v.nonzero11d0=1;assert(!C1AF14Scan(p,&v,&step));v.nonzero11d0=0;
  v.empty778=0;assert(!C1AF14Scan(p,&v,&step));
- puts("PASS 512 first paths before MAIN, category, timer, contact and pair boundaries");
+ puts("PASS 512 first paths before MAIN, 1024 traversal returns, category, timer, contact and pair boundaries");
 }
 static void movingActor(void){
  C1AF14Frame v={0},before;

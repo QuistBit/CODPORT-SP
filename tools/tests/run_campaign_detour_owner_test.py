@@ -17,6 +17,7 @@ FIXTURE = r"""
 #include "bg_cod1_actor_gait14.h"
 #include "bg_cod1_actor_stop14.h"
 #include "g_cod1_actor_critical_core.h"
+#include "cod1_gsc/gsc_map_ordinary_source.h"
 
 enum {COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_ACTOR_CAPACITY=32,
       COD1_SENTIENT_CAPACITY=36,COD1_SPATIAL_ACTOR_CONTENTS=0x2000000,CONTENTS_CORPSE=0x4000000};
@@ -34,6 +35,11 @@ typedef struct {
  struct {float position[3];} rawGoal;
 } cod1SentientRecord_t;
 typedef struct {
+ int timer28,timer2c,timer34,currentSource,requestedCategory260,initTask,base_entered_ms,nativeClass268;
+ unsigned lastCategory258;
+ uint64_t selectionSerial,lastSelectionFrame;
+} cod1ActorScriptedController_t;
+typedef struct {
  uint64_t serial,goalGraphReceipt,pathGraphReceipt;
  GscEntityRef owner;
  Cod1ObservationTarget avoidance778,avoidance77c;
@@ -44,9 +50,13 @@ typedef struct {
  struct {int currentStack[6],currentTop;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {struct {unsigned nativeServerFlags,cell01a4;}entity;} nativeData;
- struct {int timer28,timer2c,timer34,currentSource,requestedCategory260,initTask,base_entered_ms;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
+ cod1ActorScriptedController_t scriptedController;
+ int pathPlanning;unsigned nativeMode264;
+ struct {uint64_t serial;struct {struct {unsigned entry;}script;}edge;} mapTraverse;
  struct {uint64_t assignment;struct {unsigned index;}node;} goal;
- struct {uint64_t goal,frame;int source,category,kind,timeout,singleWait;cod1ActorLease_t contact;} mapPath;
+ struct {uint64_t goal,frame;int source,category,kind,timeout,singleWait;cod1ActorLease_t contact;
+  struct {uint64_t selection,frame;unsigned mode;int source;} motionReturn;
+ } mapPath;
  struct {
   unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[64];
   struct {int cell025c,cell0120;float interval,personalspace,walkdist;} allocation;
@@ -56,7 +66,8 @@ typedef struct {float currentOrigin[3],mins[3],maxs[3];int linked;} entityShared
 typedef struct {entityShared_t r;struct {struct {float trBase[3];}pos;}s;int *client,inuse;} gentity_t;
 typedef struct {
  struct {struct {struct {cod1ActorLease_t lease;}owner;}clock;
-  struct {struct {struct {int program;}bank;}binding;}request;}frame;
+  struct {struct {struct {int program;}bank;}binding;uint64_t generation;}request;}frame;
+ uint64_t traverseSelection;int traverseSource;
  cod1ActorRecord_t actor;cod1SentientRecord_t sentient;
  int firstInit,returned,interrupt,cover;
 } C1MapPathOperation;
@@ -125,6 +136,7 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*pe
  if(fail==31)cod1Actors[1].scriptedController.currentSource=0;
  if(fail==32)cod1Actors[1].spatial.linked=0;
  if(fail==33){cod1Sentients[0].enemyKnown=1;cod1Sentients[0].enemy=player.entity;}
+ if(fail==34)cod1Actors->mapPath.motionReturn.selection++;
  stopped++;return fail!=17;
 }
 #define ActorMapPathOwner(c) (current)
@@ -182,6 +194,7 @@ static int ActorMapDetourProbe(void*ctx,const float*a,const float*b,const float*
 #define ActorMapDisplacedSearch(a) 0
 #define ActorMapCombatRoot(a) 0
 #define ActorMapCoverTravel(a) ((a)->turretMount.currentStack[0]==1&&(a)->scriptedController.timer28==100)
+#define ActorMapTraverseStack(a) (assert(!"active traversal in a base scan"),0)
 @GAME@
 static int ActorMapDetourTrace(void*ctx,int cap,const float*a,const float*b,const float*lo,
  const float*hi,int pass,uint32_t mask,c1mmp14Trace_t*t){
@@ -872,7 +885,74 @@ static void crossingPlayer(void){
  }
  puts("PASS opposing player crossing a search path to a different target, bend, wait and 32 interruptions");
 }
+static void returnedPose(unsigned category,float distance){
+ cod1ActorRecord_t*a=cod1Actors;
+ setup(category,distance);
+ op.firstInit=0;op.frame.request.generation=75;
+ a->mapPath.frame=a->scriptedController.lastSelectionFrame=74;
+ a->mapPath.goal=a->goal.assignment;
+ a->mapPath.motionReturn.selection=op.traverseSelection=a->scriptedController.selectionSerial=3;
+ a->mapPath.motionReturn.frame=75;
+ a->mapPath.motionReturn.source=op.traverseSource=a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_TRAVERSE_FIRST;
+ a->mapPath.category=a->scriptedController.lastCategory258=category;
+ a->mapPath.kind=a->scriptedController.nativeClass268=1;
+ a->mapPath.motionReturn.mode=a->nativeMode264=category==6?6:0;
+ a->turretMount.currentStack[0]=a->critical.stack[0]=4;
+}
+static void returnedScan(void){
+ cod1ActorRecord_t*a=cod1Actors,prior;
+ C1MapPathOperation snapshot;
+ unsigned char*p=a->defaults.pathWords;
+ for(unsigned category=5;category<=6;category++){
+  returnedPose(category,512);
+  prior=*a;snapshot=op;
+#define BAD_RETURN(edit) do{edit;assert(!choose()&&!legs&&!stopped);*a=prior;op=snapshot;}while(0)
+  BAD_RETURN(op.traverseSelection=0);
+  BAD_RETURN(op.traverseSource++);
+  BAD_RETURN(op.frame.clock.owner.lease.serial++);
+  BAD_RETURN(op.frame.request.generation++);
+  BAD_RETURN(a->alive=0);
+  BAD_RETURN(a->pathPlanning=1);
+  BAD_RETURN(a->mapTraverse.serial=1);
+  BAD_RETURN(a->turretMount.currentTop=1;a->turretMount.currentStack[1]=11);
+  BAD_RETURN(a->critical.top=1;a->critical.stack[1]=11);
+  BAD_RETURN(a->mapPath.motionReturn.selection++);
+  BAD_RETURN(a->mapPath.motionReturn.frame--);
+  BAD_RETURN(a->mapPath.motionReturn.mode++);
+  BAD_RETURN(a->mapPath.motionReturn.source++);
+  BAD_RETURN(a->mapPath.kind=0);
+  BAD_RETURN(a->mapPath.frame++);
+  BAD_RETURN(a->scriptedController.currentSource++);
+  BAD_RETURN(a->scriptedController.lastCategory258++);
+  BAD_RETURN(a->scriptedController.nativeClass268=0);
+  BAD_RETURN(a->scriptedController.requestedCategory260=1);
+  if(category==5)BAD_RETURN(a->mapPath.category=6);
+  assert(choose()&&!legs&&!stopped&&a->mapPath.frame==75&&a->mapPath.category==1);
+  assert(a->defaults.allocation.cell025c==category&&C1PFShort(p,0x380)==3);
+  /* The replacement can carry mode 6 for its first interval. A slide
+   * is authored on the edge only and cannot survive the replacement. */
+  op.traverseSelection=op.traverseSource=0;
+  a->mapPath.motionReturn.frame=a->mapPath.frame=a->scriptedController.lastSelectionFrame=74;
+  a->scriptedController.currentSource=a->mapPath.source;
+  a->scriptedController.selectionSerial++;a->scriptedController.nativeClass268=a->nativeMode264=0;
+  prior=*a;snapshot=op;
+  BAD_RETURN(a->mapPath.motionReturn.selection--);
+  BAD_RETURN(a->mapPath.motionReturn.source=GSC_MAP_COMBAT);
+  BAD_RETURN(a->mapPath.motionReturn.frame--);
+  BAD_RETURN(a->scriptedController.timer28++);
+  assert(choose()==(category==6));
+#undef BAD_RETURN
+  returnedPose(category,63);
+  assert(choose()&&legs&&stopped==1&&C1PFShort(p,0x38a)==0&&a->mapPath.category==7);
+  returnedPose(category,63);prior=*a;fail=34;
+  assert(!choose()&&legs&&stopped==1);
+  prior.mapPath.motionReturn.selection++;
+  assert(!memcmp(&prior,a,sizeof(prior)));
+ }
+ puts("PASS traversal return scans, held motion, physical detour, stale selection and interrupted publication");
+}
 int main(void){
+ returnedScan();
  crossingPlayer();
  physicalTeams();
  peerProgress();
@@ -1048,6 +1128,11 @@ def main():
     peers += contact(select, "ActorMapCombatTravel") + contact(motion, "ActorMapContactState")
     peers += contact(select, "ActorMapPainCurrent") + contact(motion, "ActorMapContactHeld")
     held = select.index("static int ActorMapCriticalStopOwner(")
+    traversal = contact(select, "ActorMapTraverseOwned") + contact(select, "ActorMapTraverseActive")
+    traversal += contact(route[route.index("/* State 11. Selection and completion"):], "ActorMapTraversalSight")
+    for name in ("ActorMapReturnMotionCategory", "ActorMapStopReturnCategory",
+                 "ActorMapSearchMotionCategory", "ActorMapTravelReturnCategory"):
+        traversal += contact(motion, name)
     game = (
         select[held:select.index("static int ActorMapStopShape(", held)] + "\n"
         + sense[left:sense.index("\n}", left) + 2] + "\n"
@@ -1055,7 +1140,7 @@ def main():
         + detour[detour.index("typedef struct {"):detour.index("static int ActorMapDetourProbe(")]
         + detour[detour.index("static int ActorMapDetourTrace("):]
         + route[route.index("static int ActorMapCombatGait("):route.index('#include "g_cod1_actor_detour.inc"')]
-        + route[route.index("static int ActorMapCombatYield("):route.index("extern uint64_t G_Cod1PositionGoalGraph(")]
+        + traversal + route[route.index("static int ActorMapCombatYield("):route.index("extern uint64_t G_Cod1PositionGoalGraph(")]
         + contact(route, "ActorMapContactDispatch") + contact(select, "ActorMapStopShape")
         + contact(select, "ActorMapRetainedStop") + contact(select, "ActorMapCombatStopped")
         + contact(combat, "ActorMapAtCover") + contact(combat, "ActorMapCoverPath")
