@@ -316,9 +316,8 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
  if(a->mapPath.timeout){
   const int tail=C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a);
   /* Clearing the path counts leaves +6FE intact. An expired wait can
-   * outlive the peer even during open combat travel. Only a recorded
-   * setgoalnode replacement can retire that slot. It carries no contact,
-   * reciprocal yield, retry or route into the new assignment. */
+   * outlive the peer even during open combat travel. It carries no
+   * contact, reciprocal yield, retry or route into the new assignment. */
   const int position=!a->combat.active&&!a->goal.assigned;
   const int base=a->turretMount.currentStack[0];
   const int retiredPeer=tail>0&&tail<2046&&a->mapPath.replacement==a->goal.assignment;
@@ -338,8 +337,13 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
        (tail==2047||retiredPeer)));
   if((!position&&!node&&!travel)||a->mapPath.timeout<0||a->mapPath.timeout>=level.time||
      ActorMapYieldState(a)||(unsigned)tail>2047u||tail==2046||
-     /* A pending Leave on the original gait has no active hold. */
-     (tail!=2047&&a->mapPath.category==1&&a->critical.command_count))return 0;
+     /* A new point may arrive between a completed detour and the
+      * physical POP. The outgoing gait is observable only through
+      * ActorMapPendingPositionPop. Never reacquire the old peer. */
+     (tail!=2047&&a->mapPath.category==1&&a->critical.command_count&&
+      (!position||!tail||a->defaults.cell0774||a->defaults.allocation.cell0120!=2||
+       a->critical.top||a->critical.command_count!=1||a->critical.commands[0].operation!=3||
+       a->critical.commands[0].state)))return 0;
  }
  if(a->mapPath.category==1){
   if(a->defaults.allocation.cell025c!=1||a->mapPath.frame!=m->lastSelectionFrame)return 0;

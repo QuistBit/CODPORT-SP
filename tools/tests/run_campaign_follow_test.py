@@ -881,9 +881,10 @@ static void terminalTravel(void){
  cod1ActorScriptedController_t*m=&a->scriptedController;
  cod1SentientRecord_t*s=cod1Sentients+1;
  /* node to point, node to player, node to ally, player to ally,
-  * ally to player, and reissuing either leader without replacement. */
- static const unsigned previous[]={0,0,0,1,2,1,2},targets[]={0,0,2,2,0,0,2};
- for(int src=2;src<=3;src++)for(int k=0;k<7;k++){
+  * ally to player, reissuing either leader without replacement, and
+  * a new point after a previous detour has expired. */
+ static const unsigned previous[]={0,0,0,1,2,1,2,0},targets[]={0,0,2,2,0,0,2,0};
+ for(int src=2;src<=3;src++)for(int k=0;k<8;k++){
   const unsigned target=targets[k];
   cod1SentientRecord_t*t=cod1Sentients+target;
   cod1ActorLease_t lease;
@@ -896,10 +897,15 @@ static void terminalTravel(void){
   a->turretMount.currentStack[0]=4;a->turretMount.currentTop=a->critical.top=1;
   a->turretMount.currentStack[1]=a->critical.stack[1]=COD1_CRITICAL_STATE;
   a->critical.native_cell02a4=1;
-  assert(mappedFor(k!=0,0,target));
+  if(k==7){
+   a->goal.assigned=0;a->positionAssignment=a->goal.assignment;
+   a->mapPath.timeout=level.time-500;a->defaults.cell0774=0;
+   C1PFSetShort((unsigned char*)a->defaults.pathWords,0x38a,1588);
+  }
+  assert(mappedFor(k!=0&&k!=7,0,target));
   assert(ActorMapPositionOnGraph(&lease,a,9)&&!ActorMapPendingPositionPop(a));
   assert(Cod1ActorCriticalEnd(&a->critical,0)==COD1_CRITICAL_LEFT);
-  if(k>=5){
+  if(k==5||k==6){
    assert(a->goal.assignment==8&&a->pathGraphReceipt==9&&a->defaults.pathWords[0x380/4]==0x20002);
    assert(ActorFollowTarget(s)==t&&!ActorMapPendingPositionPop(a));
    continue;
@@ -907,7 +913,30 @@ static void terminalTravel(void){
   assert(a->positionAssignment==9&&a->goal.assignment==9&&a->mapPath.goal==8);
   assert(!a->pathGraphReceipt&&!a->defaults.pathWords[0x380/4]&&ActorMapPendingPositionPop(a));
   a->mapPath.contact.serial=1;assert(!ActorMapPendingPositionPop(a));a->mapPath.contact.serial=0;
-  if(!k){assert(!s->rawGoal.entityGoal.epoch);continue;}
+  if(k==7){
+   cod1ActorRecord_t bad,before=*a;
+   assert(a->mapPath.timeout==level.time-500&&
+          C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)==1588);
+   assert(ActorMapPendingPositionPop(a)&&!memcmp(a,&before,sizeof(before)));
+#define BAD_LEAVE(change) do{bad=before;change;assert(!ActorMapPendingPositionPop(&bad));}while(0)
+   BAD_LEAVE(bad.mapPath.timeout=level.time);BAD_LEAVE(bad.mapPath.timeout=level.time+1);
+   BAD_LEAVE(bad.mapPath.timeout=-1);BAD_LEAVE(++bad.defaults.cell0774);
+   BAD_LEAVE(++bad.mapPath.singleWait);BAD_LEAVE(++bad.mapPath.contact.serial);
+   BAD_LEAVE(++bad.pathGraphReceipt);BAD_LEAVE(++bad.defaults.pathWords[0x380/4]);
+   BAD_LEAVE(--bad.mapPath.goal);BAD_LEAVE(++bad.positionAssignment);
+   BAD_LEAVE(++bad.scriptedController.lastSelectionFrame);BAD_LEAVE(++bad.scriptedController.actorSerial);
+   BAD_LEAVE(++bad.turretMount.claimedNode40);BAD_LEAVE(++bad.combat.active);
+   BAD_LEAVE(++bad.critical.command_count);BAD_LEAVE(--bad.critical.commands[0].operation);
+   BAD_LEAVE(++bad.critical.commands[0].state);BAD_LEAVE(++bad.critical.top);
+   BAD_LEAVE(bad.defaults.allocation.cell0120=4);
+   BAD_LEAVE(C1PFSetShort((unsigned char*)bad.defaults.pathWords,0x38a,0));
+   BAD_LEAVE(C1PFSetShort((unsigned char*)bad.defaults.pathWords,0x38a,2046));
+   BAD_LEAVE(C1PFSetShort((unsigned char*)bad.defaults.pathWords,0x38a,-1));
+   for(testYield=-1;testYield<=2;testYield++)assert(ActorMapPendingPositionPop(a)==!testYield);
+   testYield=0;
+#undef BAD_LEAVE
+  }
+  if(!k||k==7){assert(!s->rawGoal.entityGoal.epoch);continue;}
   assert(ActorFollowTarget(s)==t);
 #define STALE_LEADER(field) do{++(field);assert(!ActorMapPositionOnGraph(&lease,a,9));--(field);}while(0)
   STALE_LEADER(s->rawGoal.entityGoal.generation);STALE_LEADER(s->rawGoal.entityGoal.epoch);
@@ -918,7 +947,7 @@ static void terminalTravel(void){
   s->rawGoal.entityGoal.slot=target?0:2;assert(!ActorMapPositionOnGraph(&lease,a,9));
   s->rawGoal.entityGoal.slot=target;assert(ActorMapPositionOnGraph(&lease,a,9));
  }
- puts("PASS 14 live travel POP transitions, physical positions, player, peer, repeat and stale leaders");
+ puts("PASS 16 live travel POP transitions, physical positions, player, peer, repeat, expired detours and stale leaders");
 }
 static void mappedOrders(void){
  cod1ActorRecord_t*a=cod1Actors+1;
@@ -1117,7 +1146,7 @@ def main():
             "ActorMapGoalReplaced", "ActorMapChangedTravelOwner", "ActorMapChangedTravelShape", "ActorMapPendingPositionPop")]
         shape.extend([method(controller, "ActorMapRawGoalCurrent"),
                       method(route_owner, "ActorMapPositionFields"), method(route_owner, "ActorMapPositionOnGraph")])
-        code = code.replace("/* selected position predicates */", "#define ActorMapYieldState(a) 0\n" + "\n".join(shape))
+        code = code.replace("/* selected position predicates */", "static int testYield;\n#define ActorMapYieldState(a) testYield\n" + "\n".join(shape))
         (out/'follow.c').write_text(code,encoding='utf-8')
         subprocess.run(['cl','/nologo','/std:c11','/MT','/W3','/fp:precise','/I',ROOT/'tools/source-revisions/campaign/src/game','/I',SRC/'gsc_host','/I',SRC,
                         *flags,'follow.c','/link','/incremental:no'],cwd=out,check=True)
