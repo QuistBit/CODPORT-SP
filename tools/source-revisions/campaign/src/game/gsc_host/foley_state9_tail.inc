@@ -48,9 +48,21 @@ static int TrainingContactRefused(C1ControllerOperation *o,int line,int slot){
     o->entity->r.currentOrigin[0],o->entity->r.currentOrigin[1],o->entity->r.currentOrigin[2]);
  return 0;
 }
+/* As in Cod1NavigationGrenade, the trace mask belongs to flight. Only
+ * the registered, linked missile with empty contents can be skipped. */
+static int TrainingContactGrenade(const GscEntityRef *ref){
+ const gentity_t *e=g_entities+ref->slot;
+ GscEntityRef missile;
+ return e->s.eType==ET_MISSILE&&e->s.number==(int)ref->slot&&e->r.linked&&
+    !e->r.contents&&!e->r.bmodel&&!e->client&&!e->takedamage&&!e->touch&&!e->use&&
+    !e->freeAfterEvent&&!e->unlinkAfterEvent&&e->classname&&!strcmp(e->classname,"grenade")&&
+    G_Cod1NativeGrenadeFrameRef(e,&missile)&&ActorRefEqual(ref,&missile);
+}
 static int ActorState9Contacts(C1ControllerOperation *o,unsigned team,GscEntityRef *hit){
  cod1SpatialAreaQuery_t q={0};
  int slots[MAX_GENTITIES],count=-1,result,i,self=0,player=0,narrow=0;
+ uint32_t grenades[MAX_GENTITIES]={0};
+ int grenadeCount=0,pass;
  GscEntityRef brush={0};
  cod1PlayerLifetime_t life;int candidate=-1;
  static const float extent[3]={40.f,40.f,52.f};
@@ -68,8 +80,15 @@ static int ActorState9Contacts(C1ControllerOperation *o,unsigned team,GscEntityR
  for(i=0;i<count;i++){
   gentity_t *p;GscEntityRef ref;int slot=slots[i];candidate=slot;
   if(slot==(int)o->lease.entity.slot){if(self++)return TrainingContactRefused(o,__LINE__,candidate);continue;}
-  if(slot<0 || slot>=level.num_entities)return TrainingContactRefused(o,__LINE__,candidate);
+  if(slot<0 || slot>=level.num_entities || slot>=MAX_GENTITIES)return TrainingContactRefused(o,__LINE__,candidate);
   if(slot>=level.maxclients){
+   if(g_entities[slot].s.eType==ET_MISSILE){
+    if(grenades[slot]||!G_Cod1EntityCapture(&g_entities[slot],&ref)||
+       ref.epoch!=o->lease.entity.epoch||!TrainingContactGrenade(&ref))return TrainingContactRefused(o,__LINE__,candidate);
+    grenades[slot]=ref.generation;
+    ++grenadeCount;
+    continue;
+   }
    if(G_Cod1EntityCapture(&g_entities[slot],&ref) && G_Cod1TeleportEffectCurrent(&ref))continue;
    if(G_Cod1EntityCapture(&g_entities[slot],&ref)&&TrainingRigReceiverCurrent(&ref,ref.generation)&&
       !g_entities[slot].r.contents&&!g_entities[slot].r.bmodel)continue;
@@ -87,19 +106,21 @@ static int ActorState9Contacts(C1ControllerOperation *o,unsigned team,GscEntityR
      !G_Cod1PlayerLifetimeRead(&ref,&life) || !G_Cod1PlayerLifetimeSameCompleted(&life))return TrainingContactRefused(o,__LINE__,candidate);
  }
  if(self!=1 || !TrainingBrushesCovered(q.mins,q.maxs,brush.epoch?g_entities[brush.slot].s.modelindex:0))return TrainingContactRefused(o,__LINE__,candidate);
- q.contentsMask=0x40000u<<(team-1);
- result=trap_Cod1SpatialArea(&q,slots,MAX_GENTITIES,&count);
- if(!ActorControllerCurrent(o)||result!=COD1_SPATIAL_OK||count){
-  if(g_debugMove.integer)G_Printf("[Training actor area] owner=%u mask=%x status=%d count=%d first=%d\n",
-    o->lease.entity.slot,q.contentsMask,result,count,result==COD1_SPATIAL_OK&&count?slots[0]:-1);
-  return TrainingContactRefused(o,__LINE__,candidate);
- }
- q.contentsMask=0x800000u;
- result=trap_Cod1SpatialArea(&q,slots,MAX_GENTITIES,&count);
- if(!ActorControllerCurrent(o)||result!=COD1_SPATIAL_OK||count){
-  if(g_debugMove.integer)G_Printf("[Training actor area] owner=%u mask=%x status=%d count=%d first=%d\n",
-    o->lease.entity.slot,q.contentsMask,result,count,result==COD1_SPATIAL_OK&&count?slots[0]:-1);
-  return TrainingContactRefused(o,__LINE__,candidate);
+ for(pass=0;pass<2;pass++){
+  int remaining=grenadeCount;
+  q.contentsMask=pass?0x800000u:0x40000u<<(team-1);
+  result=trap_Cod1SpatialArea(&q,slots,MAX_GENTITIES,&count);
+  if(!ActorControllerCurrent(o)||result!=COD1_SPATIAL_OK||count){
+   if(g_debugMove.integer)G_Printf("[Training actor area] owner=%u mask=%x status=%d count=%d first=%d\n",
+     o->lease.entity.slot,q.contentsMask,result,count,result==COD1_SPATIAL_OK&&count?slots[0]:-1);
+   return TrainingContactRefused(o,__LINE__,candidate);
+  }
+  /* Neither query may replace the captured grenade or turn it solid. */
+  for(i=0;remaining&&i<MAX_GENTITIES;i++)if(grenades[i]){
+   GscEntityRef ref={o->lease.entity.epoch,(uint32_t)i,grenades[i]};
+   if(!TrainingContactGrenade(&ref))return TrainingContactRefused(o,__LINE__,i);
+   --remaining;
+  }
  }
  if(player && (!G_Cod1PlayerLifetimeSameCompleted(&life) ||
     g_entities[life.entity.slot].r.contents!=CONTENTS_BODY))return TrainingContactRefused(o,__LINE__,candidate);
