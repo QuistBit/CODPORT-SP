@@ -272,7 +272,8 @@ int main(void){
  }
  /* The arrival callback can queue custom movement on a direct INIT
   * route. Preserve both the live tree and the retired path index. */
- for(int combat=0;combat<=1;combat++)for(int gait=2;gait<=3;gait++)for(int lower=0;lower<=1;lower++){
+ for(int combat=0;combat<=1;combat++)for(int replace=0;replace<=1-combat;replace++)
+ for(int gait=2;gait<=3;gait++)for(int lower=0;lower<=1;lower++){
   cod1ActorRecord_t x=a,invalid;
   cod1ActorScriptedController_t*c=&x.scriptedController;
   cod1ActorActualState_t actual;
@@ -470,8 +471,19 @@ int main(void){
   x.mapPath.source=c->currentSource=1;x.defaults.allocation.cell0120=5;
   ++c->selectionSerial;c->lastSelectionFrame=x.mapPath.frame=50;
   ActorSelectCategory(&x,7,0,0);ActorFinishCategory(&x);
+  x.critical.native_cell02a4=1;
+  if(replace){
+   /* Leaving the critical stop and requesting a custom action in
+    * one visit reduces POP8 + PUSH10 to SET10 over a suspended 4. */
+   c->base_entered_ms=1600;c->criticalEnteredMs=2500;
+   x.defaults.allocation.cell0120=4;
+   x.turretMount.currentTop=x.critical.top=1;
+   x.turretMount.currentStack[1]=x.critical.stack[1]=COD1_CRITICAL_STATE;
+   assert(Cod1ActorCriticalEnd(&x.critical,0)==COD1_CRITICAL_LEFT);
+  }
+  assert(!x.critical.top&&Cod1ActorCriticalAppend(&x.critical,2,10));
   x.critical.top=1;x.critical.stack[1]=10;
-  x.critical.command_count=1;x.critical.commands[0].operation=2;x.critical.commands[0].state=10;
+  assert(x.critical.command_count==1&&x.critical.commands[0].operation==(replace?1:2));
   assert(ActorCustomGroundPush(&x)&&!ActorCustomResumeOwner(&x));
   x.mapPath.push.frame=x.mapPath.frame=51;x.mapPath.push.selection=c->selectionSerial;
   x.mapPath.push.tree=x.mapPath.directTree;x.mapPath.push.lower=lower;
@@ -487,22 +499,41 @@ int main(void){
   BAD_REPEAT(invalid.defaults.pathWords[(0x6f4-0x374)/4]=1);
   BAD_REPEAT(invalid.defaults.pathWords[(0x6f4-0x374)/4]=0x10000);
   BAD_REPEAT(invalid.mapPath.contact.serial++);BAD_REPEAT(invalid.mapPath.timeout++);
-  BAD_REPEAT(invalid.critical.commands[0].operation=1);BAD_REPEAT(invalid.critical.commands[0].state=9);
+  BAD_REPEAT(invalid.critical.commands[0].operation=replace?2:1);BAD_REPEAT(invalid.critical.commands[0].state=9);
+  if(replace){
+   int out;
+   BAD_REPEAT(invalid.turretMount.currentTop=2);
+   BAD_REPEAT(invalid.turretMount.currentStack[1]=9);
+   BAD_REPEAT(invalid.scriptedController.criticalEnteredMs=c->base_entered_ms-1);
+   BAD_REPEAT(invalid.defaults.allocation.cell0120=5);
+   BAD_REPEAT(invalid.critical.command_count=2);
+   BAD_REPEAT(invalid.mapPath.replacement=x.goal.assignment);
+   BAD_REPEAT(invalid.positionAssignment=x.goal.assignment);
+   BAD_REPEAT(invalid.turretMount.claimedNode40=1);
+   BAD_REPEAT(invalid.combat.active=1);
+   assert(!ActorCustomGroundTransition(&x,COD1_ACTOR_STATE_SUSPEND,4,10,&out));
+   assert(!ActorCustomGroundTransition(&x,COD1_ACTOR_STATE_EXIT,9,10,&out));
+   assert(!ActorCustomGroundTransition(&x,COD1_ACTOR_STATE_EXIT,8,9,&out));
+   assert(!ActorCustomGroundTransition(&x,COD1_ACTOR_STATE_ENTER,10,9,&out));
+   assert(!c->force250&&x.customReturn.arrivalGoal);
+  }
 #undef BAD_REPEAT
   ActorControllerActualRead(&x,&actual);queue=x.critical;
   assert(Cod1ActorStateConsume(&actual,&queue,2550,&cb));
   ActorControllerActualCommit(&x,&actual);ActorStateQueueCommit(&x,&queue);
   assert(!x.customReturn.arrivalGoal&&!x.customReturn.arrivalTree&&!x.customReturn.selection);
   assert(!x.pathGraphReceipt&&!C1PFWord(path,0x380)&&C1PFShort(path,0x386)==lower);
-  assert(c->force250&&ActorCustomGroundOwner(&x));
+  assert(c->force250&&ActorCustomGroundOwner(&x)&&x.turretMount.currentTop==1);
+  assert(x.turretMount.currentStack[1]==10&&x.critical.stack[1]==10&&!x.critical.command_count);
+  if(replace)assert(c->base_entered_ms==1600&&c->criticalEnteredMs==2500);
   c->currentSource=GSC_MAP_CUSTOM;c->nativeClass268=1;c->lastSelectionFrame=51;
   c->selectionSerial++;c->force250=0;
   assert(ActorCustomCurrent(&x));
   for(unsigned mode=0;mode<5;mode++){
    x.defaults.allocation.cell0134=mode;
-   assert(ActorCustomGroundFacing(&x)==(mode==1));
+   assert(ActorCustomGroundFacing(&x)==(mode==1||(replace&&mode==3)));
   }
-  x.defaults.allocation.cell0134=1;
+  x.defaults.allocation.cell0120=5;x.defaults.allocation.cell0134=1;
   invalid=x;invalid.mapPath.directTree++;assert(!ActorCustomGroundFacing(&invalid));
   invalid=x;invalid.mapPath.push.frame++;assert(!ActorCustomGroundFacing(&invalid));
   invalid=x;invalid.rawGoalCell078f=0;assert(!ActorCustomGroundFacing(&invalid));
@@ -511,7 +542,7 @@ int main(void){
   assert(ActorCustomReturned(&x,51)&&!ActorCustomReturned(&x,32));resumes=count;
   cod1EntityLinks[1].parent=parent;
  }
- puts("PASS repeated direct node PUSH10 from STOP, four returns and 72 refused owners");
+ puts("PASS direct node STOP PUSH10 and critical SET10, eight POP returns and stale owner refusals");
  puts("PASS ordinary and combat walk/run arrival PUSH10 path retirement, fixed angle, tree identity, POP10 mode 3 travel/STOP and stale markers");
  /* StopUseTurret followed by animcustom in the same VM wave. There
   * has never been a scripted clip. The actual base stays 3 to POP. */

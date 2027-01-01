@@ -214,7 +214,8 @@ static int ActorCustomArrivalPath(const cod1ActorRecord_t*a){
  if(!ActorCustomArrival(a)||a->mapPath.push.tree!=a->mapPath.directTree||
     !a->mapPath.push.selection||!a->mapPath.push.frame||lower>32||
     a->mapPath.push.lower!=lower)return 0;
- if(!a->turretMount.currentTop)return ActorCustomArrivalEntry(a)&&ActorCustomGroundPush(a);
+ if(!a->turretMount.currentTop||a->turretMount.currentStack[1]==COD1_CRITICAL_STATE)
+  return ActorCustomArrivalEntry(a)&&ActorCustomGroundPush(a);
  return !a->pathGraphReceipt&&ActorControllerUnrouted(a);
 }
 /* STOP after a scripted clip can still own the spawned Actor's first
@@ -265,8 +266,8 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
      (base==1?(m->currentSource<GSC_MAP_COVER_FIRST||m->currentSource>GSC_MAP_COVER_LAST):
       arrival?(m->currentSource!=2&&m->currentSource!=3&&
         (m->currentSource!=1||base!=4)):m->currentSource!=1))return 0;
-  if(!a->turretMount.currentTop)return ActorCustomGroundPush(a)&&
-      (base!=1||ActorCoverBinding(a));
+  if(!a->turretMount.currentTop||a->turretMount.currentStack[1]==COD1_CRITICAL_STATE)
+   return ActorCustomGroundPush(a)&&(base!=1||ActorCoverBinding(a));
  }
  return !a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->turretMount.currentTop&&
     a->turretMount.currentStack[1]==10&&(replacing?ActorCustomScriptQueue(a):ActorCustomShape(a));
@@ -539,7 +540,10 @@ static int ActorCustomGroundTransition(void*ctx,int phase,int state,int related,
  cod1ActorRecord_t*a=ctx;
  if(!a||!out||(!ActorCustomGroundPush(a)&&!ActorCustomGunnerPush(a)))return 0;
  *out=0;
- if(phase==COD1_ACTOR_STATE_SUSPEND)return state==a->turretMount.currentStack[0]&&related==10;
+ if(phase==COD1_ACTOR_STATE_SUSPEND)
+  return !a->turretMount.currentTop&&state==a->turretMount.currentStack[0]&&related==10;
+ if(phase==COD1_ACTOR_STATE_EXIT)
+  return a->turretMount.currentTop==1&&state==COD1_CRITICAL_STATE&&related==10;
  if(phase!=COD1_ACTOR_STATE_ENTER||state!=10||related!=a->turretMount.currentStack[1])return 0;
  if((a->turretMount.currentStack[0]==4||a->turretMount.currentStack[0]==2)&&a->mapPath.directInit){
   if(!ActorCustomArrivalPath(a)||

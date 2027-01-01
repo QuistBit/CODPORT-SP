@@ -498,14 +498,23 @@ static int ActorControllerPendingGun(const cod1ActorTurretMount_t*m){
    (r=TurretFind(&m->requestedGun))!=NULL&&G_Cod1EntitySameAllocation(&r->owner)&&
    TurretRecordModule(r,module,sizeof(module)));
 }
-/* An unlinked custom action can be requested while a stopped Actor
- * or a cover volley still owns this frame. Only PUSH 10 suspends the
- * base. A SET or a queued scripted clip has a different predecessor. */
+/* Only PUSH 10 suspends the base. At a stopped INIT node, leaving
+ * critical and requesting the action together reduces POP 8 + PUSH 10
+ * to SET 10. The suspension of 4 then belongs to the existing 8. */
 static int ActorCustomGroundPush(const cod1ActorRecord_t*a){
  const int base=a->turretMount.currentStack[0];
- return !a->turretMount.currentTop&&a->critical.stack[0]==base&&
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(a->turretMount.currentTop&&
+    (a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
+     base!=4||m->criticalEnteredMs<m->base_entered_ms||m->currentSource!=1||m->timer28!=500||
+     a->defaults.allocation.cell0120!=4||a->defaults.allocation.cell025c!=7||
+     a->pathGraphReceipt||a->defaults.pathWords[(0x6f4-0x374)/4]||
+     a->rawGoalCell078f!=1||a->goal.assigned!=1||!a->goal.assignment||
+     a->initialGoalAssignment!=a->goal.assignment||a->positionAssignment||a->mapPath.replacement||
+     !m->initTask||m->initTask!=a->mapPath.directInit||!a->mapPath.directTree))return 0;
+ return a->critical.stack[0]==base&&
    a->critical.top==1&&a->critical.stack[1]==10&&
-   a->critical.command_count==1&&a->critical.commands[0].operation==2&&
+   a->critical.command_count==1&&a->critical.commands[0].operation==(a->turretMount.currentTop?1:2)&&
    a->critical.commands[0].state==10&&a->goalGraphReceipt&&
    (base==1?(a->turretMount.claimedNode40&&a->combat.active&&a->combat.receipt==a->goalGraphReceipt):
     !a->turretMount.claimedNode40&&

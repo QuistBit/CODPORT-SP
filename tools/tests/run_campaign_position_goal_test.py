@@ -512,6 +512,30 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   C1PFSetFloat(path,0x3c4,1);C1PFSetFloat(path,0x3b0,3);
   assert(C1PFData(path,g_entities[l->entity.slot].r.currentOrigin));
  }
+ if(base==4&&direct&&source==1&&!arrived){
+  const cod1ActorRecord_t stopped=a;
+  a.rawGoalCell078f=1;a.goal.changed=1;
+  a.scriptedAux.prefix=FRESH_PREFIX_UNUSED;a.scriptedAux.admitted=0;
+  a.turretMount.currentTop=1;a.turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+  a.critical.stack[1]=a.critical.commands[0].state=10;a.critical.commands[0].operation=1;
+  m->base_entered_ms=1400;m->criticalEnteredMs=4850;m->timer28=500;
+  a.defaults.allocation.cell0120=4;a.defaults.allocation.cell025c=7;
+  a.custom244.program=op.map.bank.program;a.custom244.runtime=m->runtime;
+  memcpy(a.customLabel248,"<custom>",sizeof(a.customLabel248));
+#define STOPPED_CUSTOM() ActorMapRouteScriptOwner(l,&a,NULL,f.frame,op.treeOwnerIdentity,op.map.bank.program,0)
+  assert(ActorCustomGroundPush(&a)&&STOPPED_CUSTOM());
+#define REFUSE_STOP(field) do{++(field);assert(!STOPPED_CUSTOM());--(field);}while(0)
+  REFUSE_STOP(a.turretMount.currentTop);REFUSE_STOP(a.turretMount.currentStack[1]);
+  REFUSE_STOP(a.critical.commands[0].operation);REFUSE_STOP(a.critical.commands[0].state);
+  REFUSE_STOP(a.mapPath.category);REFUSE_STOP(a.mapPath.directTree);REFUSE_STOP(a.mapPath.directInit);
+  REFUSE_STOP(a.mapPath.contact.serial);REFUSE_STOP(a.mapPath.frame);REFUSE_STOP(a.pathGraphReceipt);
+  REFUSE_STOP(a.defaults.allocation.cell0120);REFUSE_STOP(a.defaults.allocation.cell025c);
+  REFUSE_STOP(a.rawGoalCell078f);REFUSE_STOP(a.positionAssignment);REFUSE_STOP(a.initialGoalAssignment);
+  REFUSE_STOP(a.defaults.pathWords[(0x6f4-0x374)/4]);REFUSE_STOP(m->timer28);REFUSE_STOP(f.frame);
+  assert(STOPPED_CUSTOM());a=stopped;
+#undef REFUSE_STOP
+#undef STOPPED_CUSTOM
+ }
  /* A live enemy may be acquired during the initial run. On arrival
   * PUSH 10 borrows that same moving MAIN without a preceding state 9. */
  if(base==2&&direct&&pathMove){
