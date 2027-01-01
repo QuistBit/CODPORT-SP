@@ -4734,6 +4734,15 @@ static int cod1BoundRunning,cod1BoundNested;
 static int PM_Cod1AfterTimer(pmove_t *m,const pml_t *slice,int requested){
     (void)requested;
     if(pm!=m || slice!=&pml)return 0;
+    /* A seat with a weapon routes the trigger to the vehicle. Keep
+     * reload and cooldown time on the same GAME and CGAME slices. */
+    if(m->ps->stats[STAT_COD1_MODE]&COD1_VEHICLE_WEAPON){
+        int buttons=m->cmd.buttons;
+        m->cmd.buttons&=~(BUTTON_ATTACK|BUTTON_SPRINT);
+        PM_Weapon();
+        m->cmd.buttons=buttons;
+        return 1;
+    }
     PM_Weapon();
     return 1;
 }

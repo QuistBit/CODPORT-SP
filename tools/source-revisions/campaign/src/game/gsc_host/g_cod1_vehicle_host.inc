@@ -359,6 +359,7 @@ static void GscVehicleForgetDriver(GscVehicleRow *r,const GscEntityRef *ref){
             other=g_entities+r->driver.slot;
             if(other->client&&other->r.ownerNum==(int)r->owner.slot){
                 other->r.ownerNum=ENTITYNUM_NONE;
+                other->client->ps.stats[STAT_COD1_MODE]&=~COD1_VEHICLE_WEAPON;
                 if(other->client->ps.viewlocked_entNum==(int)r->owner.slot)
                     other->client->ps.viewlocked_entNum=ENTITYNUM_NONE;
                 G_Cod1PlayerLifetimeActivity(other);

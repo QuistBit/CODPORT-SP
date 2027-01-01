@@ -165,6 +165,8 @@ static int GscSeatEnter(GscVehicleSeat *s,char *error,size_t cap){
     r->driverFollow=0;r->driverBlocked=0;
     g_entities[r->owner.slot].r.ownerNum=(int)q->slot;
     s->p->r.ownerNum=(int)r->owner.slot;
+    if(r->weaponItem)ps->stats[STAT_COD1_MODE]|=COD1_VEHICLE_WEAPON;
+    else ps->stats[STAT_COD1_MODE]&=~COD1_VEHICLE_WEAPON;
     ps->viewlocked_entNum=type==4?ENTITYNUM_NONE:(int)r->owner.slot;
     return 1;
 }
@@ -182,6 +184,7 @@ static int GscSeatLeave(GscVehicleSeat *s,char *error,size_t cap){
     if(!GscSeatPlace(s,point)||G_Cod1EntityLinkPlayerBound(q))return 0;
     g_entities[r->owner.slot].r.ownerNum=ENTITYNUM_NONE;
     s->p->r.ownerNum=s->client->ps.viewlocked_entNum=ENTITYNUM_NONE;
+    s->client->ps.stats[STAT_COD1_MODE]&=~COD1_VEHICLE_WEAPON;
     memset(&r->driver,0,sizeof(r->driver));
     r->driverLife=r->driverBinding=0;r->driverFollow=r->driverBlocked=0;
     return 1; /* Mode two continues with neutral input. */

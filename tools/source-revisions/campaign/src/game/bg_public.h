@@ -394,6 +394,9 @@ typedef enum {
     STAT_COD1_EDGES, STAT_COD1_ADS_REMAINDER, STAT_COD1_SPREAD, STAT_COD1_SHOT_CONE
 } statIndex_t;
 
+/* STAT_COD1_MODE bit 14 is set only while a linked driver owns a gun.
+ * The vehicle consumes the unmodified command, including BUTTON_ATTACK. */
+#define COD1_VEHICLE_WEAPON (1 << 14)
 
 // player_state->persistant[] indexes
 // these fields are the only part of player_state that isn't

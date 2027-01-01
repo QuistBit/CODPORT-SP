@@ -2694,6 +2694,11 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 
     if (cg_renderTestActive && CG_RenderTestFirstPerson()) return;
 
+    if (ps->cod1LinkMode && (ps->stats[STAT_COD1_MODE] & COD1_VEHICLE_WEAPON)) {
+        CG_Cod1ResetSway();
+        return;
+    }
+
     /* Clear the turn history across hidden/other-weapon views, including
      * early returns below. The actual update uses the final camera in ADS. */
     if (!CG_Cod1SwayVisible(ps)) CG_Cod1ResetSway();

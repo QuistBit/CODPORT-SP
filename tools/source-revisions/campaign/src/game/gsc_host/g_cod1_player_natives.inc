@@ -330,7 +330,7 @@ static int PlayerLegacyInvoke(const GscPlayerNativeRequest *input,
     case GSC_PLAYER_TAKE_ALL_WEAPONS:
         memset(after.weapons,0,sizeof(after.weapons));memset(after.cod1Slots,0,sizeof(after.cod1Slots));
         memset(after.ammo,0,sizeof(after.ammo));memset(after.ammoclip,0,sizeof(after.ammoclip));
-        after.stats[STAT_COD1_MODE]&=(COD1_MOTION_PERMISSION_MASK|COD1_BLOCK_AUTO_PICKUP);sendWeapon=WP_NONE;PlayerNativeActionReset(&after,WP_NONE);break;
+        after.stats[STAT_COD1_MODE]&=(COD1_MOTION_PERMISSION_MASK|COD1_BLOCK_AUTO_PICKUP|COD1_VEHICLE_WEAPON);sendWeapon=WP_NONE;PlayerNativeActionReset(&after,WP_NONE);break;
     case GSC_PLAYER_SWITCH_TO_WEAPON:
         if(!COM_BitCheck(before.weapons,weapon))goto refuse;
         CW_SetMode(&after,weapon,definition);sendWeapon=weapon;PlayerNativeActionReset(&after,weapon);break;

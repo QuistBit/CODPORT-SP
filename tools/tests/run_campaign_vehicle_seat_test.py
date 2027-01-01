@@ -116,6 +116,7 @@ static void positions(void){
  r->target=man;r->record.targetEntity=0;r->record.targetActive=1;r->record.values190[4]=18;
  assert(toggle(car,dummy)&&!readsAt&&!r->driver.epoch&&r->target.epoch);
  assert(toggle(car,man)&&readsAt==3&&activities==1&&!r->spawnFlags);
+ assert(ps->stats[STAT_COD1_MODE]&COD1_VEHICLE_WEAPON);
  assert(!r->target.epoch&&!r->record.targetActive&&r->record.targetEntity==2047&&!r->record.values190[4]);
  assert(r->mode==2&&!r->driverFollow&&!r->driverBlocked&&GscVehicleDriverSampleRead(r,&receipt));
  assert(receipt.life.completion==42&&r->driverBinding&&ps->viewlocked_entNum==CAR);
@@ -135,8 +136,10 @@ static void positions(void){
  assert(G_Cod1PlayerLinkEndFrame(g_entities)&&!ps->cod1LinkMode);
  gscVehicleBank.definitions[0].type=4;r->record.tags[C1VT14_DETACH]=-1;
  assert(toggle(car,man)&&ps->viewlocked_entNum==ENTITYNUM_NONE);
+ assert(ps->stats[STAT_COD1_MODE]&COD1_VEHICLE_WEAPON);
  assert(!G_Cod1VehicleDriverCovered(&man));
  assert(toggle(car,man)&&ps->origin[0]==100&&!ps->origin[1]&&ps->origin[2]==205);
+ assert(!(ps->stats[STAT_COD1_MODE]&COD1_VEHICLE_WEAPON));
 }
 static void retired(void){
  GscVehicleRow*r=gscVehicles;
@@ -162,6 +165,7 @@ static void retired(void){
    if(k==0||k==4){
     assert(g_entities[0].r.ownerNum==ENTITYNUM_NONE);
     old.viewlocked_entNum=k?DUMMY:ENTITYNUM_NONE;
+     old.stats[STAT_COD1_MODE]&=~COD1_VEHICLE_WEAPON;
    }else assert(g_entities[0].r.ownerNum==(k==3?DUMMY:CAR));
   }else{
    assert(EntityLinksRetire(&man,0)&&!G_Cod1EntityLinkPlayerBound(&man));

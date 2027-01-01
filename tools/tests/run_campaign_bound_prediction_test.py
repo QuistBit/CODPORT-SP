@@ -23,6 +23,7 @@ static void emit(FILE *out,int mode){
     playerState_t *ps=&g_clients[0].ps;
     assert(G_Cod1PlayerLinkEndFrame(g_entities));
     assert(ps->cod1LinkMode==mode);
+    assert(!!(ps->stats[STAT_COD1_MODE]&COD1_VEHICLE_WEAPON)==!!mode);
     assert(fwrite(ps,sizeof(*ps),1,out)==1);
 }
 int main(void){
@@ -71,6 +72,7 @@ def seats(work,flags):
 
 CLIENT=r'''
 #include "cg_local.h"
+#include "../game/bg_local.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -126,6 +128,32 @@ float BG_AnimGetFootstepGap(playerState_t*ps,float x){return 0;}
 
 @ADJUST@
 
+/* Sample the personal weapon input inside the bound post-timer call.
+ * The following full prediction tests still use the real PM_Weapon. */
+static int personalCalls;
+static usercmd_t personalCommand;
+static void PM_Weapon(void){personalCommand=pm->cmd;++personalCalls;}
+@AFTER_TIMER@
+
+static void seatTrigger(playerState_t *ps,int armed){
+    pmove_t move={0};
+    pmove_t *saved=pm;
+    playerState_t sample=*ps;
+    if(!armed)sample.stats[STAT_COD1_MODE]&=~COD1_VEHICLE_WEAPON;
+    pm=&move;move.ps=&sample;
+    for(int bits=0;bits<4;bits++){
+        move.cmd.buttons=BUTTON_ACTIVATE|BUTTON_GESTURE|
+            (bits&1?BUTTON_ATTACK:0)|(bits&2?BUTTON_SPRINT:0);
+        move.cmd.wbuttons=WBUTTON_LEANRIGHT;
+        usercmd_t original=move.cmd,expected=original;
+        if(armed)expected.buttons&=~(BUTTON_ATTACK|BUTTON_SPRINT);
+        personalCalls=0;
+        assert(PM_Cod1AfterTimer(&move,&pml,0)==1&&personalCalls==1);
+        assert(!memcmp(&personalCommand,&expected,sizeof(expected)));
+        assert(!memcmp(&move.cmd,&original,sizeof(original)));
+    }
+    pm=saved;
+}
 
 static snapshot_t first,last;
 static playerState_t rows[4][3];
@@ -291,6 +319,8 @@ int main(void){
     FILE *f=fopen("../seat.bin","rb");assert(f);
     assert(fread(rows,sizeof(rows),1,f)==1 && fgetc(f)==EOF);fclose(f);
     for(int k=0;k<4;k++){
+        seatTrigger(&rows[k][0],1);
+        seatTrigger(&rows[k][1],0);
         for(int fixed=0;fixed<2;fixed++){
             for(int i=0;i<12;i++)live(k,fixed,i);
             detached(k,fixed);
@@ -324,7 +354,8 @@ def main(args, override=None, directory=None):
         for rel in (*units, *(override or {})):
             (host / rel).write_text(source(rel), encoding="utf-8")
         adjust = function(source("cgame/cg_ents.c"), "void CG_AdjustPositionForMover(")
-        (work / "test.c").write_text(CLIENT.replace("@ADJUST@", adjust), encoding="utf-8")
+        timer = function(source("game/bg_pmove.c"), "static int PM_Cod1AfterTimer(")
+        (work / "test.c").write_text(CLIENT.replace("@ADJUST@", adjust).replace("@AFTER_TIMER@", timer), encoding="utf-8")
         cmd = ["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise", "/DWIN32",
                "/D_WINDOWS", "/DCGAMEDLL", "/D_CRT_SECURE_NO_WARNINGS", "/Gy", "/Gw",
                "/I.", "/I../game", "/I../renderer", "/I../qcommon", *flags,
