@@ -30,6 +30,17 @@ VM = r"""
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
 void set_clock(GscRuntime*,int,int);
 int G_Cod1MapDisarmedRunFrame(const GscEntityRef*,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int);
+/* Exercise the initializer that the campaign binds, without the
+ * training wrapper. These four unrelated services are never called. */
+#define ActorControllerInitReturn NULL
+#define ActorControllerSelectMain NULL
+#define ActorControllerAnimationStep NULL
+#define ActorControllerNormalUpdate NULL
+@CONTROLLER@
+#undef ActorControllerInitReturn
+#undef ActorControllerSelectMain
+#undef ActorControllerAnimationStep
+#undef ActorControllerNormalUpdate
 static int proof,checks;
 int G_Cod1MapDisarmedRun(const GscEntityRef*ref,uint64_t serial,uint64_t runtime,
  uint64_t catalog,uint64_t selection,uint64_t frame,int now){
@@ -86,7 +97,8 @@ static void exercise(GscProgram*g,int archived,int left,int dispatch){
  r->anim_data.current=map_gate;r->anim_data.receipt=15;r->animation_namespace.map_certificate=r->anim_data;
  r->map_actor_animations_enabled=r->advancing=r->started=r->r237_frame_open=1;
  r->r243_select_with_cleanup=select_gate;r->r243_previous_host_ms=50;
- r->r243_controller.disarmed_run_frame=G_Cod1MapDisarmedRunFrame;
+ r->r243_controller=cod1ControllerHost;
+ assert(r->r243_controller.disarmed_run_frame==G_Cod1MapDisarmedRunFrame);
  r->r237_frame_generation=7;r->r237_frame_time_root=1;
  r->execution_budget=&r->r237_frame_budget;r->now_ms=r->r237_frame_target_ms=100;
  r->task_count=2;r->stack_wait_queue_enabled=archived;
@@ -185,7 +197,10 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         stage(path)
-        (path / "handoff.c").write_text(VM, encoding="utf-8")
+        host = (CAMPAIGN / "src/game/gsc_host/g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
+        start = host.index("static const GscActorScriptedControllerHost cod1ControllerHost=")
+        controller = host[start:host.index("};", start) + 2]
+        (path / "handoff.c").write_text(VM.replace("@CONTROLLER@", controller), encoding="utf-8")
         source = (CAMPAIGN / "src/game/gsc_host/g_cod1_native_thread_frame.inc").read_text(encoding="utf-8")
         start = source.index("int G_Cod1MapDisarmedRunFrame(")
         frame = source[start:source.index("\n}", start) + 2]

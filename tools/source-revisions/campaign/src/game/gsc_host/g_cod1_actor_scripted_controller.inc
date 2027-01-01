@@ -253,8 +253,12 @@ static int ActorControllerAnimationStep(void*,const GscActorControllerRequest*,
 static int ActorControllerInitReturn(void*,const GscActorInitReturnRequest*,char*,size_t,int(*)(void*),void*);
 static int ActorControllerSelectMain(void*,const GscActorControllerRequest*,GscActorControllerSelection*,char*,size_t,int(*)(void*),void*);
 static int ActorControllerNormalUpdate(void*,const GscActorControllerRequest*,int*,char*,size_t,int(*)(void*),void*);
+/* Map sessions bind this host directly. The training wrapper copies
+ * the same table and replaces only its INIT callback. */
+extern int G_Cod1MapDisarmedRunFrame(const GscEntityRef*,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int);
 static const GscActorScriptedControllerHost cod1ControllerHost={NULL,
- ActorControllerInitReturn,ActorControllerSelectMain,ActorControllerAnimationStep,ActorControllerNormalUpdate};
+ ActorControllerInitReturn,ActorControllerSelectMain,ActorControllerAnimationStep,ActorControllerNormalUpdate,
+ G_Cod1MapDisarmedRunFrame};
 
 /* A dynamic grant exists only on the synchronous real INIT call stack.
  * No public request can supply a returned-task certificate or select it. */
