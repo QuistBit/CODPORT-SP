@@ -64,7 +64,6 @@ static int fault,mode,currentCalls,readCount,nodeCount;
 static GscActorGoalRequest request;
 static cod1ActorLease_t lease={{71,21,3},0,0,45};
 static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->combat.active;}
-#define ActorMapCriticalStopOwner(a) 0
 #define ActorMapYieldState(a) ((a)->avoidance77c.pair)
 static int C1PFShort(const unsigned char*p,unsigned off){int16_t n;memcpy(&n,p+off,2);return n;}
 static uint32_t C1PFWord(const unsigned char*p,unsigned off){uint32_t n;memcpy(&n,p+off,4);return n;}
@@ -242,7 +241,7 @@ static int vectorInvoke(void){
 static void repeatedTravel(void){
  cod1ActorRecord_t*a=cod1Actors;
  const int faults[]={1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,30};
- for(int active=0;active<=3;active++)for(int gait=2;gait<=3;gait++)
+ for(int active=0;active<=4;active++)for(int gait=2;gait<=3;gait++)
  for(unsigned k=0;k<=sizeof(faults)/sizeof(*faults);k++){
   cod1ActorGoalSnapshot_t next;
   C1PostinitPosition prior;
@@ -269,11 +268,25 @@ static void repeatedTravel(void){
    a->turretMount.currentTop=1;a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
    a->critical.command_count=0;
   }
-  if(active==2){
+  if(active==2||active==4){
    a->combat.active=1;a->combat.receipt=source.receipt;
    a->turretMount.currentStack[0]=a->critical.stack[0]=2;
    a->defaults.allocation.cell0120=4;a->mapPath.frame=29;
    a->scriptedController.timer28=gait==2?215:211;
+  }
+  if(active==4){
+   /* EXIT8 has not run yet. The STOP selection retains a two-point
+    * route and the original pair 300 ms beyond the yield deadline. */
+   a->alive=1;a->mapPath.category=a->defaults.allocation.cell025c=7;
+   a->mapPath.source=a->scriptedController.currentSource=gait==2?1:3;
+   a->scriptedController.selectionSerial=13;
+   a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+   a->mapPath.timeout=level.time-300;
+   a->avoidance77c.pair=1;a->avoidance77c.owner.slot=24;
+   a->defaults.pathWords[0x380/4]=2|(2u<<16);
+   a->defaults.pathWords[0x384/4]=1u<<16;
+   a->defaults.pathWords[0x388/4]=24u<<16;
+   assert(ActorMapCombatStopped(a));
   }
   if(k){
    fault=faults[k-1];
@@ -292,13 +305,21 @@ static void repeatedTravel(void){
   NO_REPEAT(++bad.goalGraphReceipt);NO_REPEAT(++bad.pathGraphReceipt);NO_REPEAT(bad.combat.active=!a->combat.active);
   NO_REPEAT(p.node8=1);NO_REPEAT(p.node4c=1);NO_REPEAT(p.node40=1);
   NO_REPEAT(bad.defaults.pathWords[0x380/4]=0);NO_REPEAT(p.path6f4=bad.defaults.pathWords[0x380/4]=0);
-  NO_REPEAT(bad.mapPath.category=active==3?1:7);NO_REPEAT(bad.mapPath.source=active==3?2:1);NO_REPEAT(bad.mapPath.kind=1);
+  NO_REPEAT(bad.mapPath.category=active==4?4:active==3?1:7);
+  NO_REPEAT(bad.mapPath.source=active>=3?2:1);NO_REPEAT(bad.mapPath.kind=1);
   NO_REPEAT(++bad.critical.stack[0]);NO_REPEAT(++bad.turretMount.currentStack[0]);
-  if(active==2){
+  if(active==2||active==4){
    NO_REPEAT(++bad.combat.receipt);NO_REPEAT(bad.combat.coverRoot=7);
    NO_REPEAT(bad.turretMount.claimedNode40=1);NO_REPEAT(bad.turretMount.currentTop=0);
    NO_REPEAT(bad.defaults.allocation.cell0120=3);NO_REPEAT(bad.scriptedController.timer28=200);
    NO_REPEAT(bad.mapPath.frame=0);
+  }
+  if(active==4){
+   NO_REPEAT(bad.alive=0);NO_REPEAT(bad.pathPlanning=1);NO_REPEAT(bad.turretMount.mounted=1);
+   NO_REPEAT(bad.scriptedController.selectionSerial=0);NO_REPEAT(bad.scriptedController.currentSource=2);
+   NO_REPEAT(bad.mapPath.frame+=2);NO_REPEAT(bad.mapPath.singleWait=1);
+   NO_REPEAT(bad.avoidance77c.pair=-1);NO_REPEAT(++bad.avoidance77c.owner.slot);
+   NO_REPEAT(p.path6f4=bad.defaults.pathWords[0x380/4]=3|(2u<<16));
   }
   if(active==3){
    NO_REPEAT(bad.alive=0);NO_REPEAT(bad.mapPath.timeout=level.time);
@@ -319,8 +340,10 @@ static void repeatedTravel(void){
    assert(invoke()&&a->goal.assignment==serial&&a->mapPath.goal==serial&&!a->goal.changed);
    assert(cod1Sentients->defaults.cell0020==-96&&a->pathGraphReceipt==source.receipt);
    assert(a->defaults.pathWords[0x380/4]==prior.path6f4&&a->defaults.cell0774==49&&a->rawGoalCell07e4==98&&a->rawGoalCell078f);
-   assert(a->defaults.pathWords[0x384/4]==(2u<<16));
+   assert(a->defaults.pathWords[0x384/4]==((active==4?1u:2u)<<16));
    if(active==3)assert(a->mapPath.timeout==level.time+250&&ActorMapTravelStop(a,level.time));
+   if(active==4)assert(a->mapPath.timeout==level.time-300&&ActorMapCombatStopped(a)&&
+      a->avoidance77c.pair==1&&a->avoidance77c.owner.slot==24&&a->defaults.pathWords[0x388/4]==(24u<<16));
   }
   request.node.index=repeatNode=730;cod1Nodes[730].type=1;source.position[0]+=64;
   assert(invoke()&&a->mapPath.goal==9&&a->goal.assignment==10&&a->goal.changed);
@@ -328,7 +351,7 @@ static void repeatedTravel(void){
   repeatNode=731;
  }
  memset(g_entities[lease.entity.slot].r.currentOrigin,0,12);
- puts("PASS repeated orders in state 8 and during paired and unpaired travel delays, 144 changed callbacks");
+ puts("PASS repeated orders in state 8 and during travel and combat stops, 180 changed callbacks");
 }
 /* Two setgoalnode calls can run in one wake before EXIT8. A cover
  * claim and the selected gait survive both writes, but the path does not. */
@@ -636,7 +659,8 @@ def main():
         start = source.index(("static void " if name in ("ActorGoalPublishPosition", "ActorGoalReleasePoint") else "static int ") + name + "(")
         return source[start:source.index("\n}", start) + 2]
     methods = "\n".join(get(locomotion, name) for name in (
-        "ActorMapStopGait", "ActorMapCoverTravel", "ActorMapCombatTravel", "ActorMapCombatGaitSelection",
+        "ActorMapCriticalStopOwner", "ActorMapStopGait", "ActorMapStopShape",
+        "ActorMapCoverTravel", "ActorMapCombatTravel", "ActorMapRetainedStop", "ActorMapCombatStopped", "ActorMapCombatGaitSelection",
         "ActorMapCombatMoving", "ActorMapGoalReplaced", "ActorMapChangedTravelOwner",
         "ActorMapChangedCombatTravelOwner", "ActorMapChangedCombatTravelGoal"))
     methods += "\n" + get(step, "ActorMapTravelStop")

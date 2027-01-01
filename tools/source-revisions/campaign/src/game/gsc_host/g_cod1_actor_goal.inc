@@ -182,6 +182,8 @@ static int ActorMapPositionCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapFollowCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapNodeGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
+static int ActorMapCriticalStopOwner(const cod1ActorRecord_t*);
+static int ActorMapCombatStopped(const cod1ActorRecord_t*);
 static int ActorMapChangedCombatTravelGoal(const cod1ActorRecord_t*);
 static int ActorMapTravelStop(const cod1ActorRecord_t*,int);
 /* Diagnose a refused command from its copy. A callback can change the
@@ -348,13 +350,16 @@ static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoa
  /* Another actor can finish first and wake the caller during this
   * actor's yield. Rebind the unchanged path, keeping its old deadline
   * and peer. Do not treat the stop as arrival at the node. */
- if(a->mapPath.category==7)
-  return !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&
+ if(a->mapPath.category==7){
+  if(!a->combat.active)return !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&
      !a->critical.top&&a->critical.stack[0]==4&&!a->critical.command_count&&
      !a->turretMount.claimedNode40&&!a->turretMount.mounted&&!a->pathPlanning&&
      a->mapPath.timeout>level.time&&ActorMapTravelStop(a,level.time);
- if(a->mapPath.category!=1||(a->mapPath.source!=2&&a->mapPath.source!=3)||
-    a->critical.top!=1||a->critical.stack[1]!=COD1_CRITICAL_STATE)return 0;
+  /* The selected combat STOP can retain its path and pair beyond
+   * the yield deadline while state 8 owns the animation. */
+  if(a->turretMount.mounted||a->pathPlanning||!ActorMapCriticalStopOwner(a))return 0;
+ }else if(a->mapPath.category!=1||(a->mapPath.source!=2&&a->mapPath.source!=3))return 0;
+ if(a->critical.top!=1||a->critical.stack[1]!=COD1_CRITICAL_STATE)return 0;
  /* A second order can name the same node while the actor is travelling
   * in combat. Keep that live route only for the already selected 2/8
   * gait on this graph. No cover claim or command may be pending. */
@@ -362,7 +367,7 @@ static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoa
   return a->turretMount.currentStack[0]==2&&a->critical.stack[0]==2&&
      a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
      !a->critical.command_count&&!a->combat.coverRoot&&!a->turretMount.claimedNode40&&
-     a->combat.receipt==graph&&ActorMapCombatMoving(a);
+     a->combat.receipt==graph&&(ActorMapCombatMoving(a)||ActorMapCombatStopped(a));
  if(a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4)return 0;
  if(a->turretMount.currentTop==1)
   return a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count;
