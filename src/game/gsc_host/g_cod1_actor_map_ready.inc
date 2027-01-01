@@ -216,8 +216,11 @@ static int ActorMapFallingLease(const GscEntityRef*ref,cod1ActorLease_t*l,int ph
  a=cod1Actors+l->actorIndex;
  team=cod1Sentients[l->sentientIndex].defaults.team;
  if(a->alive||!a->spatial.linked||(team!=1&&team!=2&&!(physical&&team==3)))return 0;
+ /* The sight pass may run after EXIT 9 and before the target handles
+  * SET 6. Only a sight read may borrow that released pose. */
  if(a->turretMount.currentStack[0]!=6)
   return !physical&&(ActorMapPendingCommand(a,NULL)||ActorMapInitDeath(l,a)||
+       (a->scriptedController.currentSource==4&&ActorMapScriptedDeathPose(l,a))||
        (a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
  return ActorMapDeathSource(a)&&a->scriptedController.timer28==400&&
    a->scriptedController.currentSource==GSC_MAP_DEATH&&

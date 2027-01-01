@@ -94,7 +94,11 @@ typedef struct {
 static C1ActorSight*cod1Sight;
 static int ActorSightCurrent(void*ctx){return ctx==cod1Sight;}
 static int ActorMapInitDeath(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return 0;}
-static int ActorMapScriptedDeathPose(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return 0;}
+/* position_goal exercises the full released selection, graph and tree checks. */
+static int releasedPose;
+static int ActorMapScriptedDeathPose(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return releasedPose&&ActorLeaseValid(l)&&a==cod1Actors&&a->scriptedController.currentSource==4;
+}
 @FLOAT@
 static void check_sight(const GscEntityRef*r,const cod1ActorLease_t*l){
  C1ActorPoseRead prior={C1_POSE_DEATH_SIGHT};
@@ -118,6 +122,35 @@ static void check_sight(const GscEntityRef*r,const cod1ActorLease_t*l){
   if(prev){prior.pendingMuzzle=1;assert(!ActorSightDeathTagLease(&c));prior.pendingMuzzle=C1_POSE_DEATH_SIGHT;}
  }
  cod1Sight=NULL;assert(!ActorSightDeathTagLease(&c));
+}
+/* Dawnville: EXIT 9 has released the clip. The observer visits the
+ * combatant before the pending SET 6 selects the death MAIN. */
+static int released_sight(const GscEntityRef*r,const cod1ActorLease_t*l){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ cod1ActorLease_t k;
+ assert(!a->alive&&a->combat.active&&a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop);
+ assert(a->critical.command_count==1&&a->critical.commands[0].operation==1&&a->critical.commands[0].state==6);
+ m->currentSource=4;m->timer28=203;m->actorSerial=l->serial;
+ m->initialized=m->initTask=1;m->selectionSerial=23;
+ a->mapPath.frame=a->mapPath.goal=a->mapPath.source=0;
+ a->turretMount.currentStack[1]=9;
+ cod1ActorRecord_t pending=*a;
+ releasedPose=1;
+ assert(ActorMapPendingTagLease(r,&k)&&!memcmp(&k,l,sizeof(k)));
+ if(!ActorMapDeathSightLease(r,&k))return 0;
+ assert(!memcmp(&k,l,sizeof(k))&&!ActorMapFallingLease(r,&k,1)&&!ActorGoalLease(r,&k));
+ check_sight(r,l);
+ assert(!memcmp(a,&pending,sizeof(pending)));
+ releasedPose=0;assert(!ActorMapDeathSightLease(r,&k));releasedPose=1;
+ cod1Sentients[7].defaults.team=3;assert(!ActorMapDeathSightLease(r,&k));
+ cod1Sentients[7].defaults.team=2;assert(ActorMapDeathSightLease(r,&k));
+ cod1Sentients[7].defaults.team=1;
+ a->spatial.linked=0;assert(!ActorMapDeathSightLease(r,&k));a->spatial.linked=1;
+ a->critical.commands[0].state=7;assert(!ActorMapDeathSightLease(r,&k));a->critical.commands[0].state=6;
+ unbound=1;assert(!ActorMapDeathSightLease(r,&k));unbound=0;
+ assert(ActorMapDeathSightLease(r,&k)&&!memcmp(a,&pending,sizeof(pending)));
+ releasedPose=0;return 1;
 }
 static void check_heading(void){
  float x,aim[2]={-1,0},v[3]={0,-125,0};
@@ -488,6 +521,8 @@ int main(void){
 #define ANGLE ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k)
    cod1Sentients[7].defaults.team=1;
    check_sight(&ref,&l);
+   if(!released_sight(&ref,&l)){fputs("FAIL sight after EXIT 9 before SET 6\n",stderr);return 1;}
+   *a=pending;
 #define NO_READ(x) do{x;assert(!ANGLE&&!ActorMapDeathSightLease(&ref,&k));*a=pending;++cases;}while(0)
    assert(ANGLE&&!memcmp(&k,&l,sizeof(k))&&!memcmp(&pending,a,sizeof(pending)));
    assert(!ActorMapFallingLease(&ref,&k,1));
@@ -552,7 +587,7 @@ int main(void){
   k=l;++k.entity.generation;assert(!ActorRetainedFieldOwner(&k.entity,"lookright",&l));assert(!ActorScriptFlagWrite(&k.entity,"dropweapon",&setDrop));assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
   assert(!ActorFloatReceiver(&k.entity,COD1_ACTOR_MOTION_ANGLE,&l));
  }
- puts("PASS head-only sight across pending SET 6 and action 400, both frames, detach and changed owner");
+ puts("PASS head-only sight after EXIT 9, pending SET 6 and action 400, both frames, detach and changed owner");
  puts("PASS 4 direct flags on live and dying actors, queued and selected state 6, 12 excluded fields and rejected stale writes");
  printf("PASS four team names, state 6 clock and BSP lifetime, outgoing run and selected death headings, WORLD and player, %d invalid states, stale leases and goal refusal\n",cases);
  return 0;
