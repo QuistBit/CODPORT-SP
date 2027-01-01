@@ -40,7 +40,14 @@ int G_Cod1VehicleFreePhase(const GscEntityRef*ref,int phase){GscVehicleDeleteLea
   return GscVehicleDeleteCurrent();
  }
  if(phase==2){
-  if(l->phase[n]!=2||(!n&&!l->resources)||!GscVehicleDeleteCurrent())return 0;
+  if(l->phase[n]!=2||(!n&&!l->resources))return 0;
+  /* EntityFree retires native strings after the DObj and both helpers.
+   * Bind the expected change before checking the Session again. */
+  if(memcmp(l->bodies+n,g_entities+ref->slot,sizeof(gentity_t))){
+   if(!G_Cod1EntityNativeDetachedMatch(ref,l->bodies+n))return 0;
+   memcpy(l->bodies+n,g_entities+ref->slot,sizeof(gentity_t));
+  }
+  if(!GscVehicleDeleteCurrent())return 0;
   l->phase[n]=3;return 1;
  }
  if(l->phase[n]!=3)return 0;

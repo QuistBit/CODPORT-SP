@@ -20,7 +20,7 @@ typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct ent {
  int inuse,health,neverFree,freetime;
  int takedamage,client,aiCharacter,item,freeAfterEvent,think,nextthink;
- const char *team,*classname,*tagName;
+ const char *team,*classname,*tagName,*target,*targetname,*message,*spawnitem,*track;
  struct ent *teamchain,*teammaster,*tagParent;
  struct {int bmodel,contents,linkcount,linked;float absmin[3],absmax[3],mins[3],maxs[3],currentOrigin[3],currentAngles[3];}r;
  struct {int solid,loopSound,modelindex,density,eType;struct {int trType;}pos,apos;}s;
@@ -41,6 +41,11 @@ typedef struct {
  struct {uint64_t vehicle_program;}request;
 } GscVehicleDeleteLease;
 static gentity_t g_entities[32];
+typedef struct {
+ GscEntityRef owner;
+ struct {struct {char text[32];}classname,target,targetname,message,spawnitem,track;}stored;
+}cod1EntityNativeStaticRecord_t;
+static cod1EntityNativeStaticRecord_t cod1EntityNativeStatic[32];
 static GscVehicleRow gscVehicles[32];
 static GscVehicleDeleteLease gscVehicleDelete;
 static struct {int num_entities;} level={32};
@@ -75,6 +80,19 @@ static void G_FreeEntity(gentity_t*e){
  assert((l->helper?links==children:!links)&&e==g_entities+ref->slot&&G_Cod1VehicleFreePhase(ref,0));
  e->r.linked=qfalse;assert(G_Cod1VehicleFreePhase(ref,1));
  if(!l->helper){assert(GscVehicleDeleteHelpers(l));l->resources=1;}
+ if(!l->helper){
+  cod1EntityNativeStaticRecord_t*record=cod1EntityNativeStatic+ref->slot;
+  assert(e->target==record->stored.target.text&&e->targetname);
+  NativeStaticClearNames(record,e);assert(!e->target&&e->targetname);
+  assert(!G_Cod1VehicleFreePhase(ref,2)); /* still published */
+  memset(record,0,sizeof(*record));
+  e->target=cod1EntityNativeStatic[5].stored.target.text;
+  assert(!G_Cod1VehicleFreePhase(ref,2));e->target=NULL;
+  e->targetname=NULL;assert(!G_Cod1VehicleFreePhase(ref,2));
+  e->targetname=l->bodies[0].targetname;
+  ++e->health;assert(!G_Cod1VehicleFreePhase(ref,2));--e->health;
+  assert(!G_Cod1EntityNativeDetachedMatch(&(GscEntityRef){1,4,3},l->bodies));
+ }
  ++frees;
  assert(G_Cod1VehicleFreePhase(ref,2));
  memset(e,0,sizeof(*e));e->classname="freed";e->freetime=l->time;
@@ -125,6 +143,9 @@ int main(void){
   r->record.targetEntity=2047;
   links=frees=children=0;
   g_entities[4].health=healths[h];g_entities[4].inuse=g_entities[4].r.linked=qtrue;
+  cod1EntityNativeStatic[4].owner=r->owner;
+  g_entities[4].target=cod1EntityNativeStatic[4].stored.target.text;
+  g_entities[4].targetname="unowned";
   l->bodies[0]=g_entities[4];
   for(int i=0;i<2;i++){
    r->record.soundEntities[i]=2047;
@@ -143,6 +164,7 @@ int main(void){
   failed=1;assert(!GscVehicleDeleteHelpers(l)&&!links&&!frees&&g_entities[4].health==healths[h]);failed=0;
   if(convert){
    assert(GscVehicleDeleteHelpers(l)&&g_entities[4].health==0&&g_entities[4].inuse);
+   assert(g_entities[4].target==cod1EntityNativeStatic[4].stored.target.text);
    assert(gscVehicles[1].record.targetEntity==4&&r->present);
   }else{
    G_FreeEntity(g_entities+4);
@@ -166,6 +188,7 @@ def main():
     args = parser.parse_args()
     delete = (HOST / "g_cod1_vehicle_delete.inc").read_text(encoding="utf-8")
     host = (HOST / "g_cod1_vehicle_host.inc").read_text(encoding="utf-8")
+    native = (HOST / "g_cod1_entity_native_static.inc").read_text(encoding="utf-8")
 
     def routine(text, name):
         start = text.index(name)
@@ -180,6 +203,8 @@ def main():
         routine(host, "static int GscVehicleRetainedHull("),
         routine(host, "static GscVehicleRow *GscVehicleRetireReferences("),
         next(line for line in delete.splitlines() if line.startswith("static int GscVehicleDeleteSlot(")),
+        routine(native, "static void NativeStaticClearNames("),
+        routine(native, "int G_Cod1EntityNativeDetachedMatch("),
         routine(delete, "int G_Cod1VehicleFreePhase("),
         routine(delete, "static int GscVehicleDeleteHelpers("),
         routine(delete, "static int GscVehicleDeleteTopology(")]))

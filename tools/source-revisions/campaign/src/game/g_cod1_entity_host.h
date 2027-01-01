@@ -97,6 +97,7 @@ const GscWeaponClassnameHost*G_Cod1WeaponClassnameHost(void);
 /* R104 checked DObj cleanup before pure retirement. Failure retains the
  * allocation/lease; callers must not clear it. A trap can change ownership. */
 int G_Cod1EntityFree( const GscEntityRef *entity );
+int G_Cod1EntityNativeDetachedMatch(const GscEntityRef *,const gentity_t *);
 /* Last rejectable resource operation before the allocation is cleared. */
 int G_Cod1ScriptTreeBeforeClear(const GscEntityRef *);
 int G_Cod1BodyBeforeClear(const GscEntityRef *);

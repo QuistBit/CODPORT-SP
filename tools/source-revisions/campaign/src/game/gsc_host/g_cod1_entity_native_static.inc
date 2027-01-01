@@ -178,8 +178,29 @@ static int NativeStaticReadTextField(const GscEntityRef *ref,GscStringCastValue 
 int G_Cod1EntityReadNoteworthy(const GscEntityRef *ref,GscStringCastValue *out,char *error,size_t size) {
     return NativeStaticReadTextField(ref,out,error,size,0);
 }
+static void NativeStaticClearNames(const cod1EntityNativeStaticRecord_t *record,gentity_t *e) {
+    if(e->classname==record->stored.classname.text)e->classname=NULL;
+    if(e->target==record->stored.target.text)e->target=NULL;
+    if(e->targetname==record->stored.targetname.text)e->targetname=NULL;
+    if(e->message==record->stored.message.text)e->message=NULL;
+    if(e->spawnitem==record->stored.spawnitem.text)e->spawnitem=NULL;
+    if(e->track==record->stored.track.text)e->track=NULL;
+}
+/* The slot's inline buffers keep their addresses after retirement. A
+ * delete lease may account for detachment of just these exact pointers
+ * while the same allocation is still alive and before its final clear. */
+int G_Cod1EntityNativeDetachedMatch(const GscEntityRef *ref,const gentity_t *before) {
+    const cod1EntityNativeStaticRecord_t *record;
+    gentity_t expected;
+    if(!before||!ref||ref->slot>=MAX_GENTITIES||!G_Cod1EntitySameAllocation(ref))return 0;
+    record=&cod1EntityNativeStatic[ref->slot];
+    if(record->owner.epoch)return 0;
+    memcpy(&expected,before,sizeof(expected));
+    NativeStaticClearNames(record,&expected);
+    return !memcmp(&expected,g_entities+ref->slot,sizeof(expected));
+}
 static void NativeStaticDetachAndRetire(const GscEntityRef *ref) {
-    cod1EntityNativeStaticRecord_t *record;gentity_t *e;
+    cod1EntityNativeStaticRecord_t *record;
     if(!ref||ref->slot>=MAX_GENTITIES)return;
     record=&cod1EntityNativeStatic[ref->slot];
     if(!ActorRefEqual(&record->owner,ref))return;
@@ -191,15 +212,7 @@ static void NativeStaticDetachAndRetire(const GscEntityRef *ref) {
         record->spawnNames=0;
         return;
     }
-    if(G_Cod1EntitySameAllocation(ref)) {
-        e=&g_entities[ref->slot];
-        if(e->classname==record->stored.classname.text)e->classname=NULL;
-        if(e->target==record->stored.target.text)e->target=NULL;
-        if(e->targetname==record->stored.targetname.text)e->targetname=NULL;
-        if(e->message==record->stored.message.text)e->message=NULL;
-        if(e->spawnitem==record->stored.spawnitem.text)e->spawnitem=NULL;
-        if(e->track==record->stored.track.text)e->track=NULL;
-    }
+    if(G_Cod1EntitySameAllocation(ref))NativeStaticClearNames(record,g_entities+ref->slot);
     memset(record,0,sizeof(*record));
 }
 static void NativeStaticMapReset(void) {
