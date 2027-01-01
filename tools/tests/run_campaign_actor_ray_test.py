@@ -120,6 +120,32 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  out->trace.fraction=0.1f;
  out->trace.entityNum=n==0?71:n==1?0:ENTITYNUM_WORLD;
  out->trace.endpos[0]=(float)((n+1)*10);
+ if(mode>=158){
+  trace_t*t=&out->trace;
+  assert(!n);segments=0;
+  t->entityNum=ENTITYNUM_WORLD;t->contents=CONTENTS_SOLID;
+  t->startsolid=qtrue;t->fraction=0;t->plane.normal[2]=1;t->plane.type=2;
+  memcpy(t->endpos,q->start,sizeof(t->endpos));
+  switch(mode){
+  case 159:t->contents|=CONTENTS_DETAIL;break;
+  case 160:t->allsolid=qtrue;break;
+  case 161:t->startsolid=(qboolean)2;break;
+  case 162:t->entityNum=71;break;
+  case 163:t->entityNum=0;t->contents=CONTENTS_BODY;break;
+  case 164:t->contents|=CONTENTS_TRIGGER;break;
+  case 165:t->contents=0;break;
+  case 166:t->plane.dist=1;break;
+  case 167:t->plane.normal[2]=-1;break;
+  case 168:t->plane.normal[2]=0;break;
+  case 169:t->plane.normal[2]=NAN;break;
+  case 170:t->plane.normal[2]=2;break;
+  case 171:t->endpos[2]+=0.01f;break;
+  case 172:out->part.actor.slot=71;break;
+  case 173:out->part.kind=COD1_LOCATION_BOX;break;
+  case 174:t->plane.normal[2]=0;t->plane.normal[1]=1;break;
+  }
+  return COD1_SPATIAL_OK;
+ }
  if(mode>=150){
   /* The first broad player contact is followed by a friendly DObj
    * embedded in the capsule margin, then the player at fraction zero. */
@@ -815,7 +841,7 @@ int main(void){
  player.serial=1;player.kind=COD1_ACTOR_LEASE_PLAYER;player.entity.epoch=5;
  g_entities[0].client=&client;g_entities[0].takedamage=qtrue;
  g_entities[0].health=600;client.ps.origin[0]=20;
- for(;rayOwner>=69;rayOwner-=3)for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=157;mode++){
+ for(;rayOwner>=69;rayOwner-=3)for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=174;mode++){
   if(mode==21||mode==22||(mode>=40&&mode<47)||(mode>=100&&mode<150))continue;
   C1ALCall c={0};C1ActorBulletContact v={0};
   cod1LocationTraceRequest_t q;
@@ -831,6 +857,7 @@ int main(void){
   client.ps.origin[0]=mode>=80?20.125f:20.f;
   client.ps.origin[1]=mode==81?8.f:mode==82?8.25f:0.f;
   if(mode>=150){segments=0;client.ps.origin[1]=mode==151?7:13;}
+  if(mode>=158){start[2]=.120250f;end[2]=-15;}
   if(mode>=47&&mode<=58){
    bodyOwner=mode==49?0:mode==50?2:1;
    a->alive=mode==58;
@@ -846,6 +873,14 @@ int main(void){
    C1ActorRay ray={c.entity,c.lease,1,mountedFence,&rayOwner,
        {c.entity,c.now,NULL,mountedFence,&rayOwner,&pathSeed,C1TB_Draw}};
    ok=ActorBulletRay(&ray,&v,&q,&trace,dir,1,rifle,125,&stage);
+  }
+  if(mode>=158){
+   assert(ok==(mode<=159)&&calls==1&&segments==ok&&!v.player.serial&&
+      !v.strikes&&!v.allies&&!v.damage&&g_entities[0].health==600);
+   if(ok)assert(incident[0]==125&&trace.entityNum==ENTITYNUM_WORLD&&
+      trace.fraction==0&&!memcmp(start,trace.endpos,sizeof(start)));
+   else assert(stage==2);
+   continue;
   }
   if(mode>=150){
    const int struck=mode==151;

@@ -427,7 +427,24 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
     * into the world miss. It keeps NONE, the unmodified end position,
     * an empty plane and no material or part. It is not a wall hit. */
    const int overlapMiss=exitWorld&&trace->entityNum==ENTITYNUM_NONE&&!trace->contents;
-   if(trace->fraction<=0)return 0;
+   /* v59 mesh_sweep can hit terrain within its initial contact margin
+    * (for example a prone muzzle just above the ground). SV returns
+    * that world face before querying entities. This is a terminal hit
+    * at the exact origin, never a zero-length pass through a body. */
+   if(trace->fraction==0){
+    static const cod1LocationPart_t empty={0};
+    double length2=0,approach=0;
+    if(trace->entityNum!=ENTITYNUM_WORLD||trace->startsolid!=qtrue||
+       !BulletBrushSolidFace(trace->contents)||!(query->mask&CONTENTS_SOLID)||
+       trace->plane.dist||memcmp(&hit->part,&empty,sizeof(empty)))return 0;
+    for(unsigned i=0;i<3;i++){
+     double n=trace->plane.normal[i];
+     if(trace->endpos[i]!=query->start[i])return 0;
+     length2+=n*n;
+     approach+=n*((double)query->end[i]-query->start[i]);
+    }
+    return length2>=.999&&length2<=1.001&&isfinite(approach)&&approach<0;
+   }
    if(exitWorld&&((trace->entityNum!=ENTITYNUM_WORLD&&!overlapMiss)||trace->startsolid!=qtrue||
       trace->plane.dist||trace->plane.type!=3||trace->plane.signbits||
       trace->surfaceFlags||trace->plane.normal[0]||trace->plane.normal[1]||
