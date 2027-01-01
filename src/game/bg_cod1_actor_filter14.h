@@ -137,6 +137,27 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
     return 1;
 }
 
+/* A stopped ally may still be waiting for this Actor to pass when
+ * the detour expires. Only discard the obstruction after the full
+ * 60-unit release distance, with the direct pair still alive and all
+ * remaining points on the far side of the separating plane. Leave the
+ * actual +6FE release to 53F7D and the waiting Actor's lease untouched. */
+static int C1AF14PassedWaiter(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
+    float a,float b,float squared){
+    const int count=C1PFShort(p,0x380),tail=C1PFShort(p,0x38a);
+    if(squared<3600.f||r->category!=7||r->until<=v->now||r->goalKnown!=1||r->inRange||
+       !r->link.driver||r->link.driver>C1AF14_ROWS||r!=v->members+r->link.driver-1||
+       r->link.blocker!=v->owner+1||v->members[v->owner].link.driver||
+       (tail==2047?v->deadline!=0:(tail!=r->slot||!v->deadline||v->deadline>v->now))||
+       count<2||C1PFShort(p,0x386)||C1PFFloat(p,0x3ac)<=0||!C1MMP14_Vec(v->goal)||
+       ((double)v->goal[0]-v->origin[0])*a+((double)v->goal[1]-v->origin[1])*b>=0)return 0;
+    for(int i=count-2;i>=0;i--){
+        const double dx=(double)C1PFFloat(p,i*28)-v->origin[0],dy=(double)C1PFFloat(p,i*28+4)-v->origin[1];
+        if(dx*a+dy*b>=0)return 0;
+    }
+    return 1;
+}
+
 /* At the minimum turn budget 61AE0 has discarded the long lookahead.
  * A positive cursor marks an active bend. Once past a stationary peer
  * or the player, a second bend would turn the actor back. Require
@@ -148,7 +169,8 @@ static int C1AF14PassedAlly(const unsigned char*p,const C1AF14Frame*v,const C1AF
     const float x=(float)((double)v->delta[0]*20),y=(float)((double)v->delta[1]*20);
     return !held&&v->category==1&&C1PFShort(p,0x384)>0&&squared>=1406.25f&&
         r->team==v->members[v->owner].team&&!r->enemy&&
-        (r->player||(r->kind==C1AF14_ACTOR&&!r->link.driver&&!r->delta[0]&&!r->delta[1]))&&
+        (r->player||(r->kind==C1AF14_ACTOR&&!r->delta[0]&&!r->delta[1]&&
+           (!r->link.driver||C1AF14PassedWaiter(p,v,r,a,b,squared))))&&
         (double)x*x+(double)y*y>=1.0&&
         (double)a*x+(double)b*y<0&&
         (double)a*C1PFFloat(p,0x398)+(double)b*C1PFFloat(p,0x39c)<0&&

@@ -463,8 +463,64 @@ static void crossingTurn(const C1AF14Frame*sample,const unsigned char*path,int x
  }
  assert(fabsf(side[0])==37.5f&&side[0]==-side[1]);
 }
+/* The selected peer can still be yielding to the moving Actor when
+ * the detour expires after passing. Check both the retained tail path
+ * and the next scan, including a different obstacle farther ahead. */
+static void passedWaiter(void){
+ unsigned kept=0;
+ for(unsigned k=0;k<8;k++){
+  C1AF14Frame v={0},before;C1AF14Stage step;
+  unsigned char p[C1PF_BYTES]={0},old[C1PF_BYTES],out[C1PF_BYTES];
+  const int x=(k>>2)&1,y=1-x,sx=k&1?1:-1,sy=k&2?1:-1;
+  C1AF14Member *r=v.members+1;
+  for(int i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+  v.members[0].kind=C1AF14_ACTOR;v.members[0].team=2;v.members[0].slot=17;
+  v.empty778=1;v.now=v.deadline=3850;v.timeout=2850;v.interval=96;v.category=1;v.goalRadius=128;
+  v.delta[x]=-.02f*sx;v.delta[y]=5.68f*sy;
+  v.goal[x]=8.49f*sx;v.goal[y]=134.48f*sy;
+  r->kind=C1AF14_ACTOR;r->slot=21;r->team=2;r->category=7;r->until=4200;
+  r->motionKnown=r->goalKnown=1;r->hit=2047;r->link.driver=2;r->link.blocker=1;
+  r->trBase[x]=44.53f*sx;r->trBase[y]=-57.91f*sy;
+  C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,4);C1PFSetShort(p,0x384,1);C1PFSetShort(p,0x38a,r->slot);
+  C1PFSetFloat(p,0x398+4*x,-.0038f*sx);C1PFSetFloat(p,0x398+4*y,1.f*sy);memcpy(p+0x3a4,p+0x398,8);
+  C1PFSetFloat(p,0x3ac,137.1691f);C1PFSetFloat(p,0x3b0,.001f);
+  C1PFSetFloat(p,0x3b4,9.4868f);C1PFSetFloat(p,0x3c4,137.169f);C1PFSetWord(p,0x3b8,0x10);
+  C1PFSetFloat(p,0x3c8+4*x,.02f*sx);C1PFSetFloat(p,0x3c8+4*y,-5.69f*sy);
+  memcpy(p,v.goal,12);C1PFSetFloat(p,28+4*x,-.51f*sx);C1PFSetFloat(p,28+4*y,131.48f*sy);
+  C1PFSetFloat(p,56+4*x,.11f*sx);C1PFSetFloat(p,56+4*y,-28.94f*sy);
+  before=v;memcpy(old,p,sizeof(p));
+  assert(C1AF14Scan(p,&v,&step)&&!step.nearKind&&step.classified==-1&&step.tail==r->slot);
+  assert(step.links[1].driver==2&&step.links[1].blocker==1&&step.used[1]);
+  assert(C1AD14Try(out,p,&v,&step,r->trBase,500,NULL,NULL,NULL));
+  assert(!step.classified&&!step.retire&&!step.pairedStop&&step.tail==2047&&!step.deadline);
+  assert(step.links[1].driver==2&&step.links[1].blocker==1&&step.timeout==2850);
+  assert(!memcmp(p,old,sizeof(p))&&!memcmp(&before,&v,sizeof(v)));
+  C1PFSetShort(out,0x38a,r->slot);assert(!memcmp(out,p,sizeof(p)));
+  C1PFSetShort(out,0x38a,2047);v.deadline=0;v.now+=50;
+  assert(C1AF14Scan(out,&v,&step)&&!step.nearKind&&!step.classified&&step.tail==2047);
+  assert(step.links[1].driver==2&&step.links[1].blocker==1);
+  v.members[2]=v.members[1];v.members[2].slot=31;v.members[2].link=(C1AF14Link){0};
+  v.members[2].trBase[x]=0;v.members[2].trBase[y]=89*sy;
+  assert(C1AF14Scan(out,&v,&step)&&step.nearIndex==2&&step.nearKind==C1AF14_ACTOR);
+#define WAIT(edit) do{v=before;memcpy(p,old,sizeof(p));edit; \
+  assert(C1AF14Scan(p,&v,&step)&&step.nearKind==C1AF14_ACTOR&&step.nearIndex==1);kept++;}while(0)
+  WAIT(v.deadline++);WAIT(v.deadline=0);WAIT(r->until=v.now);WAIT(r->goalKnown=0);
+  WAIT(v.category=7);WAIT(r->category=1);WAIT(v.inRange=1);WAIT(r->inRange=1);
+  WAIT(r->team=3);WAIT(r->delta[y]=1);WAIT(r->trBase[x]=0;r->trBase[y]=-59.9f*sy);
+  WAIT(r->trBase[y]*=-1);WAIT(v.delta[y]*=-1);WAIT(v.delta[0]=v.delta[1]=0);
+  WAIT(C1PFSetFloat(p,0x398+4*y,-1.f*sy));WAIT(C1PFSetFloat(p,0x3a4+4*y,-1.f*sy));
+  WAIT(C1PFSetShort(p,0x38a,34));WAIT(C1PFSetShort(p,0x384,0));WAIT(C1PFSetShort(p,0x386,1));
+  WAIT(C1PFSetFloat(p,0x3ac,0));WAIT(v.goal[y]*=-1);WAIT(C1PFSetFloat(p,4*y,-1.f*sy));
+  WAIT(C1PFSetFloat(p,28+4*y,-1.f*sy));
+  WAIT(v.members[2]=*r;v.members[2].slot=31;v.members[2].trBase[x]=500;r->link.blocker=3);
+  WAIT(v.members[2]=*r;v.members[2].slot=31;v.members[2].trBase[x]=500;v.members[2].link.driver=r->link.driver=3);
+#undef WAIT
+ }
+ printf("PASS 8 direct yielding peers after a detour, 8 farther blockers and %u negative controls\n",kept);
+}
 static void beyondTurn(void){
  C1AF14Frame v={0},before;
+ passedWaiter();
  C1AF14Stage step;
  C1AF14Member *r=v.members+1;
  unsigned char p[C1PF_BYTES]={0},old[C1PF_BYTES];
