@@ -481,7 +481,8 @@ static int ActorMapUnlinkRecord(const GscEntityLinkRequest*input,const GscEntity
  float target[12],local[12];
  const int rebind=q->operation==GSC_ENTITY_LINK_ATTACH;
  int frame=level.framenum,now=level.time;
- if((rebind?(q->explicit_offsets||!q->tag[0]):q->operation!=GSC_ENTITY_UNLINK)||
+ if((rebind?(!q->tag[0]||(q->explicit_offsets&&(q->explicit_offsets!=1||q->argc<4))):
+            q->operation!=GSC_ENTITY_UNLINK)||
     !ActorGoalLease(child,&l)||
     l.actorIndex>=COD1_ACTOR_CAPACITY||!EntityLinkSame(&l.entity,child))return 0;
  edge=cod1EntityLinks[child->slot];n=cod1NormalRecords[l.actorIndex];
@@ -497,13 +498,18 @@ static int ActorMapUnlinkRecord(const GscEntityLinkRequest*input,const GscEntity
  childBefore=g_entities[child->slot];parentBefore=g_entities[destination->slot];
  if(edge.named)memcpy(&tag,cod1LinkTags+child->slot,sizeof(tag));
  /* A seat change carries the old tag into world space first. An
-  * unbound record is already there and keeps its entire authored pose. */
+  * unbound record is already there and keeps its entire authored pose.
+  * Explicit offsets describe the local seat, including an exact zero
+  * offset. The animation still follows only the new parent's motion
+  * since attachment. */
  if((!first&&(!EntityLinkParentFrame(child,&edge.parent,edge.named?&tag:NULL,0,parent)||
        !C1EL_DetachRecord(&after.value,before.bindInverse,parent)))||
     (rebind&&((!first&&revision>=UINT64_MAX-2)||
        !EntityLinkLookup(q,&replacement)||
        !EntityLinkParentFrame(child,destination,&replacement,0,target)||
-       !C1EL_Bind(target,0,childBefore.r.currentOrigin,childBefore.r.currentAngles,local,after.bindInverse)))||
+       !C1EL_Bind(target,q->explicit_offsets,
+         q->explicit_offsets?q->origin:childBefore.r.currentOrigin,
+         q->explicit_offsets?q->angles:childBefore.r.currentAngles,local,after.bindInverse)))||
     !EntityLinkContext(q,current,ctx)||memcmp(input,q,sizeof(*q))||level.framenum!=frame||
     !ActorMapUnlinkOwner(&l,&edge,n,first)||aux->revision!=revision||memcmp(n,&before,sizeof(before))||
     memcmp(&pending,&cod1MapTrees.projection[l.actorIndex].queued,sizeof(pending))||

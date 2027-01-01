@@ -26,7 +26,10 @@ enum {MAX_GENTITIES=32,FRESH_LINK_ATTACHED=2,FRESH_LINK_UNATTACHED=1,FRESH_PREFI
       FRESH_AUX_OWNED=2,FRESH_AUX_EMPTY=1,FRESH_PREFIX_QUEUE_COMMITTED=1};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex;uint64_t serial;unsigned sentientIndex;} cod1ActorLease_t;
-typedef struct {GscEntityRef child;int operation,now_ms;GscEntityRef parent;int explicit_offsets;char tag[16];} GscEntityLinkRequest;
+typedef struct {
+ GscEntityRef child;int operation,now_ms;GscEntityRef parent;int explicit_offsets;char tag[16];
+ int argc;float origin[3],angles[3];
+} GscEntityLinkRequest;
 typedef struct {
  uint64_t epoch,receipt,transaction;unsigned row;GscEntityRef entity;cod1ActorLease_t lease;
  GscEntityRef occupiedGun;
@@ -300,6 +303,71 @@ static int review(void*context){
  }
  return 1;
 }
+/* A passenger jumps between moving vehicles. The first unlink has
+ * already put the old animation in world space. Bind the new local seat
+ * separately and preserve both vehicles' other passengers. */
+static void transferCase(unsigned index,C1NormalRecord*n){
+ GscEntityRef previous=parent;
+ uint32_t previousHead=cod1EntityLinkHeads[previous.slot];
+ C1NormalRecord before=*n;
+ C1EntityLink *edge=cod1EntityLinks+index,*sibling=cod1EntityLinks+11;
+ cod1ActorScriptedAux_t *aux=&cod1Actors[1].scriptedAux;
+ GscEntityLinkRequest q,input;
+ float expected[12],frame[12],world[12],local[12],angles[3]={0},pos[3]={60},zero[3]={0};
+ parent=(GscEntityRef){1,5,74};
+ memset(cod1EntityLinks+parent.slot,0,sizeof(*edge));
+ memset(g_entities+parent.slot,0,sizeof(*g_entities));
+ *sibling=(C1EntityLink){{1,11,45},parent};
+ cod1EntityLinkHeads[parent.slot]=12;cod1EntityLinkParents[parent.slot]=parent;
+ q=(GscEntityLinkRequest){child,GSC_ENTITY_LINK_ATTACH,750,parent,1,"seat",4};
+ if(index!=6){
+  q.origin[0]=(float)index;q.origin[1]=-7;q.origin[2]=3;
+  q.angles[1]=90;q.angles[2]=15;
+ }
+ for(int cause=0;cause<8;cause++){
+  GscEntityLinkRequest bad=q;
+  switch(cause){
+   case 0:bad.argc=3;break;
+   case 1:bad.explicit_offsets=2;break;
+   case 2:bad.origin[2]=NAN;break;
+   case 3:bad.angles[1]=360001;break;
+   case 4:++bad.parent.generation;break;
+   case 5:bad.tag[0]=0;break;
+   case 6:fault=7;break;
+   case 7:fault=9;break;
+  }
+  input=bad;
+  assert(!ActorMapUnlinkRecord(&input,&bad,review,&input));fault=0;
+  assert(!memcmp(n,&before,sizeof(before))&&!edge->owner.epoch&&poses==1);
+  assert(aux->revision==14&&aux->link==FRESH_LINK_UNATTACHED);
+  assert(cod1EntityLinkHeads[parent.slot]==12&&cod1EntityLinkHeads[previous.slot]==previousHead);
+ }
+ input=q;
+ assert(ActorMapUnlinkRecord(&input,&q,review,&input)&&poses==1);
+ assert(EntityLinkOwner(&child)&&EntityLinkSame(&edge->parent,&parent)&&edge->named);
+ assert(edge->actorSerial==live.serial&&edge->actorBinding==15&&cod1LinkTags[index].model==2);
+ assert(aux->revision==15&&aux->link==FRESH_LINK_ATTACHED&&aux->record==FRESH_AUX_OWNED);
+ assert(cod1EntityLinkHeads[previous.slot]==previousHead&&cod1EntityLinkHeads[parent.slot]==index+1);
+ assert(edge->next==12&&EntityLinkSame(&sibling->parent,&parent)&&!sibling->next);
+ assert(C1EL_Frame(q.origin,q.angles,expected)&&!memcmp(edge->local,expected,sizeof(expected)));
+ assert(C1EL_Frame((float[3]){90},zero,frame)&&C1EL_Multiply(edge->local,frame,world));
+ assert(world[9]==90+q.origin[0]&&world[10]==q.origin[1]&&world[11]==q.origin[2]);
+ before.parent=parent;++before.revision;
+ assert(C1EL_Inverse(frame,before.bindInverse)&&!memcmp(n,&before,sizeof(before)));
+ assert(C1EL_Frame((float[3]){120},zero,frame)&&C1EL_Record(n->bindInverse,frame,pos,angles,local));
+ assert(pos[0]==90&&local[9]==-30&&g_entities[index].r.currentOrigin[0]==75);
+ /* A later seat adjustment on that same vehicle uses the same local
+  * convention but must remove the old edge before inserting its replacement. */
+ q.origin[0]=-8;q.angles[1]=-45;input=q;
+ assert(ActorMapUnlinkRecord(&input,&q,review,&input)&&poses==2);
+ assert(C1EL_Frame(q.origin,q.angles,expected)&&!memcmp(edge->local,expected,sizeof(expected)));
+ assert(cod1EntityLinkHeads[parent.slot]==index+1&&edge->next==12&&!sibling->next);
+ assert(n->revision==20&&n->value.clip==4&&n->value.origin[0]==60&&n->bindInverse[9]==-90);
+ assert(edge->actorBinding==17&&aux->revision==17&&aux->link==FRESH_LINK_ATTACHED);
+ memset(edge,0,sizeof(*edge));memset(cod1LinkTags+index,0,sizeof(*cod1LinkTags));
+ memset(sibling,0,sizeof(*sibling));cod1EntityLinkHeads[parent.slot]=0;
+ memset(cod1EntityLinkParents+parent.slot,0,sizeof(parent));parent=previous;
+}
 static void unlinkCase(unsigned index,int cause,int deleting){
  const float origin[]={10,30,4},zero[3]={0};
  float bind[12];
@@ -314,7 +382,7 @@ static void unlinkCase(unsigned index,int cause,int deleting){
  g_entities[parent.slot].r.currentOrigin[0]=60;
  level.framenum=15;input=q=(GscEntityLinkRequest){child,GSC_ENTITY_UNLINK,750};
  n=cod1NormalRecords[1];
- n->mapRegistration=92;n->mapSlot=71;n->created=100;n->updated=level.time;
+ n->mapRegistration=92;n->mapSlot=71;n->created=100;n->updated=deleting==7?level.previousTime:level.time;
  n->clipNative=cod1GenericSourceOrder.order[4]=23;
  memset(&cod1MapTrees.projection[1].queued,0,sizeof(C1MapQueued));
  cod1MapTrees.projection[1].tree=6;cod1MapTrees.projection[1].record=8;
@@ -357,6 +425,11 @@ static void unlinkCase(unsigned index,int cause,int deleting){
    q.explicit_offsets=0;strcpy(q.tag,"missing");input=q;assert(!ActorMapUnlinkRecord(&input,&q,review,&input));
    strcpy(q.tag,"seat");
   }
+  input=q;
+ }else if(deleting==7){
+  GscEntityLinkRequest direct={child,GSC_ENTITY_LINK_ATTACH,750,{1,5,74},1,"seat",4};
+  input=direct;assert(!ActorMapUnlinkRecord(&input,&direct,review,&input));
+  assert(!poses&&EntityLinkOwner(&child)&&!memcmp(&before,&n->value,sizeof(before)));
   input=q;
  }else if(deleting&&deleting!=6){
   cod1ActorLease_t lease=n->lease;lease.serial=a->scriptedAux.actorSerial;
@@ -450,6 +523,7 @@ static void unlinkCase(unsigned index,int cause,int deleting){
    assert(cursor==i+1);cursor=cod1EntityLinks[i].next;
   }
   assert(!cursor&&!ActorMapUnlinkRecord(&input,&q,review,&input));
+  if(deleting==7)transferCase(index,n);
   if(!deleting){
    /* Real unlink above converted the moving world pose to an unbound
     * record. A later delete must release it without another detach. */
@@ -888,6 +962,8 @@ int main(void){
     unlinkCase(i,cause,1);unlinkCase(i,cause,2);
    }
  }
+ for(unsigned i=6;i<=10;i++)unlinkCase(i,0,7);
+ puts("PASS 5 vehicle transfers, 5 seat adjustments, zero and nonzero offsets, 40 failed attaches and 5 missing unlinks");
  for(int ended=0;ended<=1;ended++){
   for(unsigned i=6;i<=10;i++)firstLinkCase(i,0,ended);
   for(int cause=1;cause<=(ended?50:44);cause++)firstLinkCase(8,cause,ended);
