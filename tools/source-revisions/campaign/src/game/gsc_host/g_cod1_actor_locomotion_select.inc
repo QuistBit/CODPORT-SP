@@ -353,8 +353,11 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
   const int node=a->combat.active&&a->goal.assigned==1&&!a->positionAssignment&&
      a->turretMount.currentTop==1&&!a->defaults.cell0774&&
      ((base==1&&m->timer28==100&&tail==2047)||
-      (base==2&&m->timer28==211&&!a->turretMount.claimedNode40&&!a->combat.coverRoot&&
-       (tail==2047||retiredPeer)));
+      /* Both open travel actions can retire a detour on a node write.
+       * The old peer is only a trace of that route. It carries no wait. */
+      (base==2&&!a->turretMount.claimedNode40&&!a->combat.coverRoot&&
+       ((m->timer28==211&&tail==2047)||
+        ((m->timer28==211||m->timer28==215)&&retiredPeer))));
   if((!position&&!node&&!travel)||a->mapPath.timeout<0||a->mapPath.timeout>=level.time||
      ActorMapYieldState(a)||(unsigned)tail>2047u||tail==2046||
      /* A new point may arrive between a completed detour and the

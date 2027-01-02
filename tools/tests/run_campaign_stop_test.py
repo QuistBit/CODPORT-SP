@@ -2384,10 +2384,13 @@ static void validateStop(void){
       NO_EXPIRED_OPEN(bad.combat.receipt++);NO_EXPIRED_OPEN(bad.pathGraphReceipt=bad.goalGraphReceipt);
       NO_EXPIRED_OPEN(bad.goal.assigned=0;bad.positionAssignment=bad.goal.assignment);
 #undef NO_EXPIRED_OPEN
-      {
+      /* Both open travel actions can still name an old detour actor.
+       * The node write must have retired the entire route first. */
+      for(int action=211;action<=215;action+=4){
        cod1ActorRecord_t stale=ended;
+       stale.scriptedController.timer28=action;
        stale.mapPath.replacement=stale.goal.assignment;
-       C1PFSetShort(stale.defaults.pathWords,0x38a,445);
+       C1PFSetShort(stale.defaults.pathWords,0x38a,action==215?240:445);
        assert(ActorMapChangedCombatTravelGoal(&stale)&&ActorMapOrdinaryStack(&stale));
        assert(!ActorMapSelectedPath(&stale)&&!ActorMapCombatMoving(&stale));
 #define NO_RETIRED_PEER(change) do{bad=stale;change;assert(!ActorMapChangedCombatTravelGoal(&bad));}while(0)
@@ -2397,7 +2400,11 @@ static void validateStop(void){
        NO_RETIRED_PEER(bad.mapPath.contact.serial=1);NO_RETIRED_PEER(bad.pathGraphReceipt=bad.goalGraphReceipt);
        NO_RETIRED_PEER(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
        NO_RETIRED_PEER(C1PFSetShort(bad.defaults.pathWords,0x38a,0));
-       NO_RETIRED_PEER(bad.combat.coverRoot=6);NO_RETIRED_PEER(bad.scriptedController.timer28=215);
+       NO_RETIRED_PEER(bad.combat.coverRoot=6);NO_RETIRED_PEER(bad.scriptedController.timer28=210);
+       NO_RETIRED_PEER(bad.goal.changed=0);NO_RETIRED_PEER(bad.combat.receipt++);
+       NO_RETIRED_PEER(bad.turretMount.claimedNode40=1);NO_RETIRED_PEER(bad.pair=-1);
+       NO_RETIRED_PEER(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+       if(action==215)NO_RETIRED_PEER(C1PFSetShort(bad.defaults.pathWords,0x38a,2047));
 #undef NO_RETIRED_PEER
        ActorMapStageCritical(&stale,stale.mapPath.frame+1);
        assert(ActorMapHeldTravelGoal(&stale)&&ActorMapOrdinaryStack(&stale));
