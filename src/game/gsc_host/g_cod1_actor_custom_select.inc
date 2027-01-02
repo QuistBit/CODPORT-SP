@@ -170,9 +170,37 @@ static int ActorCustomArrival(const cod1ActorRecord_t*a){
      a->mapPath.frame!=a->customReturn.frame||a->customReturn.arrivalTree!=a->mapPath.directTree||
      a->customReturn.arrivalGoal!=a->goal.assignment)return 0;
  }else if(a->rawGoalCell078f!=1||a->mapPath.push.leftFrame)return 0;
- return a->goal.assigned==1&&a->goal.assignment&&a->initialGoalAssignment==a->goal.assignment&&
-   !a->positionAssignment&&!a->mapPath.replacement&&!a->mapPath.singleWait&&
-   !a->mapPath.timeout&&m->initTask&&a->mapPath.directInit==m->initTask&&
+ /* A dynamic actor can keep its INIT tree while several explicit
+  * orders replace the spawn point. The current node must be the one
+  * certified by the final write, reached by STOP on the ground. */
+ if(a->mapPath.replacement){
+  if(a->mapPath.replacement!=a->goal.assignment||a->mapPath.goal!=a->goal.assignment||
+     a->goal.assignment<=1||a->initialGoalAssignment||a->turretMount.currentStack[0]!=4||
+     !a->alive||!a->serial||!a->spawnCompletion.operation||a->spawnCompletion.serial!=a->serial||
+     a->dynamicTargetApplied!=1||a->placedTargetApplied||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+     (m->currentSource!=1&&m->currentSource!=GSC_MAP_CUSTOM)||m->timer28!=500||
+     !a->goalGraphReceipt||a->pathGraphReceipt||a->pathPlanning||a->mapPath.contact.serial||
+     a->turretMount.claimedNode40||a->combat.active||a->combat.receipt||a->combat.coverRoot||
+     a->defaults.pathWords[(0x6f4-0x374)/4]||ActorMapYieldState(a))return 0;
+ }else if(a->initialGoalAssignment!=a->goal.assignment)return 0;
+ /* STOP can reach the node long after a detour expired.
+  * +770 keeps the old deadline. It cannot grant an active wait,
+  * release a remaining peer, or replace a route on ENTER 10. */
+ if(a->mapPath.timeout){
+  const int tail=C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a);
+  if(a->mapPath.timeout<0||a->mapPath.timeout>=level.time||
+    a->turretMount.currentStack[0]!=4||m->timer28!=500||
+    (m->currentSource!=1&&m->currentSource!=GSC_MAP_CUSTOM)||
+    a->mapPath.goal!=a->goal.assignment||a->pathGraphReceipt||a->mapPath.contact.serial||
+    a->defaults.cell0774||ActorMapYieldState(a)||a->defaults.pathWords[(0x6f4-0x374)/4]||
+    (tail!=2047&&
+     /* Retiring both counts can leave the previous blocker at +6FE.
+      * It is not a reference. Do not query or reacquire that slot. */
+     (!a->mapPath.replacement||tail<=0||tail>=2046||tail==(int)a->owner.slot)))return 0;
+ }
+ return a->goal.assigned==1&&a->goal.assignment&&
+   !a->positionAssignment&&!a->mapPath.singleWait&&
+   m->initTask&&a->mapPath.directInit==m->initTask&&
    a->mapPath.directTree&&!a->mapPath.releasedSerial&&!a->mapPath.releasedTree&&
    !a->mapPath.releasedLeaf&&!a->mapPath.releasedSlot&&!a->mapPath.releasedFrame&&
    !a->mapPath.releasedSelection&&!a->mapPath.releasedAux&&!a->mapPath.releasedQueueFrame;

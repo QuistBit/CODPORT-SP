@@ -69,6 +69,7 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memc
 static struct {struct {float currentOrigin[3];}r;}g_entities[2];
 static int ActorControllerMobileBase(const cod1ActorRecord_t*a){return !a->turretMount.mounted;}
 static int yieldPair;
+static struct { int time; } level={1600};
 static int ActorMapYieldState(const cod1ActorRecord_t*a){return yieldPair;}
 static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->turretMount.claimedNode40&&a->combat.coverRoot;}
 static int EntityLinkScripted(const cod1ActorRecord_t*a){
@@ -651,6 +652,40 @@ int main(void){
   BAD_ARRIVE(invalid.scriptedController.lastSelectionFrame--);
   BAD_ARRIVE(invalid.critical.commands[0].state=9);
   BAD_ARRIVE(invalid.scriptedController.currentSource=1);
+  if(!combat){
+   cod1ActorRecord_t arrived=x;
+   arrived.pathGraphReceipt=0;arrived.defaults.pathWords[0x380/4]=0;
+   arrived.defaults.allocation.cell025c=7;arrived.defaults.allocation.cell0120=5;
+   arrived.scriptedController.currentSource=1;arrived.mapPath.timeout=750;
+   C1PFSetShort(arrived.defaults.pathWords,0x38a,2047);
+   assert(ActorCustomArrival(&arrived)&&ActorCustomArrivalEntry(&arrived)&&ActorCustomGroundOwner(&arrived));
+#define STALE_ARRIVAL(change) do{invalid=arrived;change;assert(!ActorCustomArrival(&invalid));}while(0)
+   STALE_ARRIVAL(invalid.mapPath.timeout=-1);STALE_ARRIVAL(invalid.mapPath.timeout=1600);
+   STALE_ARRIVAL(invalid.mapPath.timeout=1601);STALE_ARRIVAL(invalid.mapPath.contact.serial=1);
+   STALE_ARRIVAL(invalid.defaults.cell0774=1700);STALE_ARRIVAL(invalid.pathGraphReceipt=280);
+   STALE_ARRIVAL(invalid.defaults.pathWords[0x380/4]=1);STALE_ARRIVAL(invalid.mapPath.singleWait=1);
+   STALE_ARRIVAL(invalid.scriptedController.currentSource=2);STALE_ARRIVAL(invalid.mapPath.goal++);
+   STALE_ARRIVAL(C1PFSetShort(invalid.defaults.pathWords,0x38a,184));
+   yieldPair=1;assert(!ActorCustomArrival(&arrived));yieldPair=0;
+   arrived.mapPath.replacement=arrived.goal.assignment=arrived.mapPath.goal=4;
+   arrived.initialGoalAssignment=0;arrived.spawnCompletion.operation=57;
+   arrived.spawnCompletion.serial=arrived.serial;arrived.dynamicTargetApplied=1;
+   arrived.placedTargetApplied=0;
+   assert(ActorCustomArrival(&arrived)&&ActorCustomArrivalEntry(&arrived)&&ActorCustomGroundOwner(&arrived));
+   STALE_ARRIVAL(--invalid.mapPath.replacement);STALE_ARRIVAL(++invalid.spawnCompletion.serial);
+   STALE_ARRIVAL(invalid.spawnCompletion.operation=0);STALE_ARRIVAL(invalid.dynamicTargetApplied=0);
+   STALE_ARRIVAL(invalid.placedTargetApplied=1);STALE_ARRIVAL(invalid.initialGoalAssignment=4);
+   STALE_ARRIVAL(invalid.mapPath.goal++);STALE_ARRIVAL(invalid.scriptedAux.link=FRESH_LINK_ATTACHED);
+   STALE_ARRIVAL(invalid.pathGraphReceipt=280);STALE_ARRIVAL(invalid.combat.receipt=280);
+   STALE_ARRIVAL(invalid.pathPlanning=1);STALE_ARRIVAL(invalid.turretMount.claimedNode40=1);
+   C1PFSetShort(arrived.defaults.pathWords,0x38a,184);
+   assert(ActorCustomArrival(&arrived)&&ActorCustomGroundOwner(&arrived));
+   STALE_ARRIVAL(C1PFSetShort(invalid.defaults.pathWords,0x38a,0));
+   STALE_ARRIVAL(C1PFSetShort(invalid.defaults.pathWords,0x38a,2046));
+   STALE_ARRIVAL(C1PFSetShort(invalid.defaults.pathWords,0x38a,arrived.owner.slot));
+   STALE_ARRIVAL(invalid.mapPath.contact.serial=1);STALE_ARRIVAL(invalid.mapPath.timeout=1700);
+#undef STALE_ARRIVAL
+  }
 #undef BAD_ARRIVE
   x.customReturn.arrivalGoal=85;x.customReturn.arrivalTree=34;
   C1PFSetShort(path,0x382,3);
