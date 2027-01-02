@@ -1121,6 +1121,27 @@ static int ActorMapPendingAnimation(const cod1ActorRecord_t*a,const GscActorAnim
  return ActorMapPendingCommand(a,q)||(q&&ActorMapPendingCommand(a,NULL)&&ActorMapFacialPose(q));
 }
 static int ActorMapCustomDeathPose(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+/* A turretstatechange can wake the gunner between a lethal hit and
+ * EXIT 3. His last script still selects the animation and restarts it
+ * on the existing mount. Use the same physical pair as the death exit.
+ * Identity validation precedes the VM's operand reads. */
+static int ActorMapPendingGunner(const cod1ActorLease_t*l,const GscActorAnimationRequest*q){
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(a->alive||a->turretMount.currentStack[0]!=3||!a->turretMount.mounted||
+    !ActorMapGunnerDeath(a)||m->currentSource!=a->mapTurret.source||
+    !m->entered||m->invalid||m->resumed4||m->actorSerial!=l->serial||
+    !m->runtime||!m->catalog||m->nativeClass268||a->motion.busy||
+    a->scriptedAux.record!=FRESH_AUX_EMPTY||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+    !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||!ActorMapMountedPhysical(l))return 0;
+ if(!q)return 1;
+ if(q->runtime_identity!=m->runtime||q->catalog_identity!=m->catalog||
+    q->notify[0]||!q->animation[0].ordinal||q->animation[1].ordinal)return 0;
+ return q->method==GSC_ACTOR_ANIMATION_SET_TURRET||
+   (q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART&&
+    a->turretAnimRuntime==m->runtime&&a->turretAnimCatalog==m->catalog&&
+    a->turretAnim11B4==q->animation[0].ordinal);
+}
 /* A tracking thread can wake between a lethal hit and killanimscript,
  * or survive the switch to the death MAIN. Only the stored override
  * changes. Death motion uses its own heading throughout. */
@@ -1156,6 +1177,7 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  if(a->alive)return 1;
  if(ActorMapPendingAim(a,q,lookNodes))return 1;
  if(lookNodes)return 0;
+ if(a->turretMount.currentStack[0]==3)return ActorMapPendingGunner(l,q);
  if(a->turretMount.currentStack[0]!=6){
   if(q&&q->method==GSC_ACTOR_ANIMATION_SET&&a->scriptedController.currentSource==GSC_MAP_CUSTOM)
    return ActorMapDeathAimEnd(l,q);

@@ -1377,6 +1377,7 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
        ActorMapTriggerAim(m)))&&
      m->bank.epoch==m->lease.entity.epoch&&
      ActorMapMovementBeforePush(&m->lease,a,dispatch,cod1FaceFrames[i].identity,m->bank.program))||
+    (!a->alive&&m->q&&!m->lookNodes&&ActorMapPendingGunner(&m->lease,m->q))||
     (!a->alive&&((m->q&&ActorMapPendingCommand(a,m->q))||ActorMapPendingAim(a,m->q,m->lookNodes))&&
      !a->motion.busy&&!a->turretMount.mounted&&
      a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED)))reason="controller";

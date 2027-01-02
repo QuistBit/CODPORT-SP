@@ -28,9 +28,9 @@ enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT
 typedef struct {unsigned ordinal;} GscAnimationLengthRequest;
 typedef struct { unsigned method,scalar_bits[3];char notify[64];GscAnimationLengthRequest animation[6];
  uint64_t runtime_identity,catalog_identity; } GscActorAnimationRequest;
-enum { GSC_ACTOR_ANIMATION_ANIM_MODE=20,GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART,
- GSC_ACTOR_ANIMATION_PRONE_NODES,GSC_ACTOR_ANIMATION_ENTER_PRONE,
- GSC_ACTOR_ANIMATION_EXIT_PRONE,GSC_ACTOR_ANIMATION_UPDATE_PRONE };
+enum { GSC_ACTOR_ANIMATION_SET_TURRET=20,GSC_ACTOR_ANIMATION_ANIM_MODE=10,GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART=17,
+ GSC_ACTOR_ANIMATION_PRONE_NODES=3,GSC_ACTOR_ANIMATION_ENTER_PRONE=4,
+ GSC_ACTOR_ANIMATION_EXIT_PRONE=5,GSC_ACTOR_ANIMATION_UPDATE_PRONE=9 };
 typedef struct { int method; } GscActorLookRequest;
 enum { GSC_ACTOR_ANIMATION_AIM_NODES=18,GSC_ACTOR_LOOK_AIM_AT_POS=1 };
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=64,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
@@ -74,6 +74,8 @@ typedef struct { int mounted,claimedNode40,currentTop,currentStack[COD1_CRITICAL
 } cod1ActorTurretMount_t;
 typedef struct {
  cod1ActorTurretMount_t turretMount;
+ uint64_t turretAnimRuntime,turretAnimCatalog;
+ unsigned turretAnim11B4;
  GscEntityRef owner;uint64_t serial;
  struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
  cod1ActorCriticalState_t critical;
@@ -117,6 +119,10 @@ static struct {int spawning,restarted,time,previousTime,framenum;}level;
 static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*l){
  if(!r||!ActorRefEqual(r,&cod1Actors->owner))return 0;
  memset(l,0,sizeof(*l));l->entity=*r;l->serial=cod1Actors->serial;return 1;
+}
+static int mountPhysical;
+static int ActorMapMountedPhysical(const cod1ActorLease_t*l){
+ return mountPhysical&&l->serial==cod1Actors->serial&&ActorRefEqual(&l->entity,&cod1Actors->owner);
 }
 static int ActorMapScriptedDeathPose(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return 0;}
 typedef struct { int active,hasDObj;uint64_t topologySerial;unsigned contents; } cod1SpatialActorState_t;
@@ -892,6 +898,37 @@ int main(void){
   assert(ActorMapGunnerDeath(a));
   a->turretMount.occupiedGun=a->turretMount.requestedGun=a->mapTurret.gun;
   a->turretMount.mounted=1;assert(!ActorMapDeathStep(&c));
+  {
+   cod1ActorRecord_t saved=*a,valid;
+   cod1ActorLease_t lease;
+   GscActorAnimationRequest cmd={0};
+   assert(ActorClockLease(&a->owner,&lease));
+   m->actorSerial=a->serial;m->entered=1;
+   m->runtime=cmd.runtime_identity=27;m->catalog=cmd.catalog_identity=31;
+   a->scriptedAux.link=FRESH_LINK_UNATTACHED;a->scriptedAux.record=FRESH_AUX_EMPTY;
+   cmd.method=GSC_ACTOR_ANIMATION_SET_TURRET;cmd.animation[0].ordinal=33;
+   assert(!ActorMapPendingGunner(&lease,&cmd));
+   mountPhysical=1;
+   assert(ActorMapAnimationLease(&a->owner,&lease,NULL,NULL)==!j);
+   assert(ActorMapAnimationLease(&a->owner,&lease,&cmd,NULL)==!j);
+   cmd.method=GSC_ACTOR_ANIMATION_KNOB_RESTART;
+   assert(!ActorMapAnimationLease(&a->owner,&lease,&cmd,NULL));
+   a->turretAnim11B4=33;a->turretAnimRuntime=27;a->turretAnimCatalog=31;
+   assert(ActorMapAnimationLease(&a->owner,&lease,&cmd,NULL)==!j);
+   valid=*a;
+#define BAD_GUN(field) do{++a->field;assert(!ActorMapPendingGunner(&lease,&cmd));*a=valid;}while(0)
+   BAD_GUN(turretAnimRuntime);BAD_GUN(turretAnimCatalog);BAD_GUN(turretAnim11B4);
+   BAD_GUN(turretMount.occupiedGun.generation);BAD_GUN(turretMount.requestedGun.slot);
+   BAD_GUN(mapTurret.program);BAD_GUN(mapPath.goal);BAD_GUN(mapPath.frame);
+   BAD_GUN(scriptedController.actorSerial);BAD_GUN(scriptedController.resumed4);
+   BAD_GUN(scriptedController.invalid);BAD_GUN(scriptedController.nativeClass268);
+   BAD_GUN(scriptedAux.record);BAD_GUN(scriptedAux.link);BAD_GUN(motion.busy);
+#undef BAD_GUN
+   cmd.notify[0]='x';assert(!ActorMapPendingGunner(&lease,&cmd));cmd.notify[0]=0;
+   cmd.animation[1].ordinal=5;assert(!ActorMapPendingGunner(&lease,&cmd));cmd.animation[1].ordinal=0;
+   cmd.method=GSC_ACTOR_ANIMATION_SET;assert(!ActorMapPendingGunner(&lease,&cmd));
+   *a=saved;mountPhysical=0;
+  }
   a->turretMount.mounted=0;
   memset(&a->turretMount.requestedGun,0,sizeof(GscEntityRef));
   memset(&a->turretMount.occupiedGun,0,sizeof(GscEntityRef));
@@ -1452,7 +1489,8 @@ def main():
               function(selection, "ActorMapDeathSource"),
               function(ready, "ActorMapCustomDeathPose"),
               function(ready, "ActorMapPendingCoverRead"),
-              function(placed, "ActorMapPendingAnimation"), function(placed, "ActorMapDeathFacing"),
+              function(placed, "ActorMapPendingAnimation"), function(placed, "ActorMapPendingGunner"),
+        function(placed, "ActorMapDeathFacing"),
               function(placed, "ActorMapDeathAimEnd"),
               placed[placed.index("static int ActorMapAnimationLease("):placed.index("\n}", placed.index("static int ActorMapAnimationLease("))+2],
               function(ready, "ActorMapDeathReady").replace("ActorMapDeathReady(", "DeathReady("),

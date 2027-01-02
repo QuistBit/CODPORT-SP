@@ -135,6 +135,7 @@ uint64_t R232MapSideTask(const GscRuntime*r,const GscActorAnimationRequest*q,
 #define ActorMapClosingAim(a) 0
 #define ActorMapSearchAimPush(...) 0
 #define ActorCustomCoverPush(a) 0
+#define ActorMapPendingGunner(...) 0
 #define ActorMapPendingCommand(...) 0
 #define ActorMapPendingAim(...) 0
 #define ActorMapRouteGoal(...) 1

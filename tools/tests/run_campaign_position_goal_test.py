@@ -265,6 +265,7 @@ static int ActorMapQueuedTree(const C1MapQueued*q,const cod1ActorLease_t*l,
 /* Issued replacement and EXIT9 ownership have a dedicated fixture in position_restart. */
 static int ActorMapQueuedSelection(const C1ControllerOperation*o,const C1GARecord*r){return 0;}
 static int pendingCombat;
+#define ActorMapPendingGunner(...) 0
 #define ActorMapPendingCommand(...) pendingCombat
 @SCRIPTED@
 /* VM instruction and face-clock leases are tested separately. With an
