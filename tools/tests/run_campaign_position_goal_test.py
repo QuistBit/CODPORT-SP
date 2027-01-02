@@ -76,7 +76,8 @@ typedef struct {const GscActorControllerPrefixRun*returned;GscActorControllerPre
  struct {struct {uint64_t generation;int now;}request;}frame;} C1MapPathOperation;
 #define ActorMapCoverReceipt(...) 0
 #define ActorCoverBinding(a) ((a)->turretMount.claimedNode40==1)
-#define ActorMapYieldState(...) 0
+static int yieldState;
+#define ActorMapYieldState(...) yieldState
 typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoalSource_t;
 static int valid=1,bound=1,unrouted=1,ordinary=1,cod1ActorGoalBusy,cod1NormalRecords[1];
 typedef struct {uint64_t selection,aux;} C1MapQueued;
@@ -770,6 +771,38 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   sessionAccept=1;*cod1Actors=savedActor;*cod1FaceFrames=savedFace;
  }
 #define BAD_PUSH(x) do{ ++x;assert(!ActorControllerRecordDomain(&op,&a));--x; }while(0)
+ if(base==4&&source==2&&arrived&&!direct){
+  cod1ActorRecord_t saved=a;
+  cod1ActorActualState_t entered=actual;
+  cod1ActorCriticalState_t pending=queue;
+  /* A fresh vector order interrupted by the next scripted action
+   * during a critical run, before the actual goal notification. */
+  a.alive=a.dynamicTargetApplied=1;a.placedTargetApplied=0;
+  a.spawnCompletion.operation=3;a.spawnCompletion.serial=l->serial;
+  a.goal.assigned=0;memset(&a.goal.node,0,sizeof(a.goal.node));a.goal.changed=1;
+  a.rawGoalCell078f=0;a.goal.assignment=a.positionAssignment=a.mapPath.goal=7;
+  a.initialGoalAssignment=a.mapPath.replacement=0;
+  a.defaults.allocation.cell025c=1;a.defaults.allocation.cell0120=2;m->timer28=500;
+  before=a;
+  assert(ActorControllerRecordDomain(&op,&a));
+  BAD_PUSH(a.spawnCompletion.serial);BAD_PUSH(a.positionAssignment);BAD_PUSH(a.placedTargetApplied);
+  BAD_PUSH(a.mapPath.replacement);BAD_PUSH(a.mapPath.singleWait);BAD_PUSH(yieldState);
+  a.mapPath.timeout=-1;assert(!ActorControllerRecordDomain(&op,&a));
+  a.mapPath.timeout=level.time;before=a;assert(ActorControllerRecordDomain(&op,&a));
+  BAD_PUSH(a.mapPath.timeout);a.mapPath.timeout=level.time-1;before=a;
+  assert(ActorControllerRecordDomain(&op,&a));
+  BAD_PUSH(a.mapPath.category);BAD_PUSH(a.mapPath.contact.serial);BAD_PUSH(m->timer28);
+  BAD_PUSH(a.defaults.allocation.cell025c);BAD_PUSH(a.defaults.allocation.cell0120);
+  BAD_PUSH(a.critical.commands[0].operation);BAD_PUSH(a.turretMount.currentStack[1]);
+  BAD_PUSH(a.pathGraphReceipt);BAD_PUSH(m->lastSelectionFrame);BAD_PUSH(a.mapPath.releasedTree);
+  a.rawGoalCell078f=2;assert(!ActorControllerRecordDomain(&op,&a));a.rawGoalCell078f=0;
+  a.alive=0;assert(!ActorControllerRecordDomain(&op,&a));a.alive=1;
+  a.mapPath.releasedFrame=0;assert(!ActorControllerRecordDomain(&op,&a));a.mapPath.releasedFrame=60;
+  assert(ActorControllerScriptStart(&op,&entered,&pending)&&entered.top==1&&entered.stack[1]==9);
+  assert(!a.rawGoalCell078f&&!a.pathGraphReceipt&&!a.mapPath.frame&&!a.mapPath.goal&&
+         !C1PFWord(path,0x380)&&a.positionAssignment==7&&!memcmp(&a.goal,&before.goal,sizeof(a.goal)));
+  before=a=saved;
+ }
  if(search&&a.goal.assigned){
   cod1ActorRecord_t saved=a;
   cod1ActorActualState_t entered=actual;

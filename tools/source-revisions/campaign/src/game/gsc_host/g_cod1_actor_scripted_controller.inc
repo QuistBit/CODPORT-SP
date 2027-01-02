@@ -1128,9 +1128,23 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
          a->mapPath.replacement==a->goal.assignment))&&
        !a->pathGraphReceipt&&a->mapPath.category==7&&
        a->defaults.allocation.cell025c==7&&a->defaults.allocation.cell0120==4;
+    /* A spawned Actor can start its next clip during the critical
+     * part of a run after the previous clip released its tree. The
+     * explicit vector is still the active destination, not an arrival.
+     * Check the outgoing route below before clearing it on ENTER 9. */
+    const int running=!writing&&!retarget&&a->alive&&m->timer28==500&&
+       m->currentSource==2&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+       a->spawnCompletion.operation&&a->spawnCompletion.serial==l->serial&&
+       a->dynamicTargetApplied==1&&!a->placedTargetApplied&&!a->goal.assigned&&
+       a->goal.assignment>1&&a->positionAssignment==a->goal.assignment&&!a->initialGoalAssignment&&
+       !a->rawGoalCell078f&&!a->mapPath.contact.serial&&a->mapPath.timeout>=0&&
+       a->mapPath.timeout<=level.time&&!a->mapPath.singleWait&&!ActorMapYieldState(a)&&
+       !a->mapPath.replacement&&a->mapPath.releasedFrame&&
+       a->defaults.allocation.cell025c==1&&a->defaults.allocation.cell0120==2&&
+       C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0;
     if(a->turretMount.currentStack[0]!=1&&m->currentSource!=GSC_MAP_COMBAT&&!combatStop&&
        (a->turretMount.currentStack[0]!=4||a->combat.active||a->turretMount.claimedNode40||
-        a->rawGoalCell078f!=1||m->lastSelectionFrame!=frame-1||a->mapPath.kind||
+        (a->rawGoalCell078f!=1&&!running)||m->lastSelectionFrame!=frame-1||a->mapPath.kind||
         (!stopped&&((m->currentSource!=2&&m->currentSource!=3)||
           a->mapPath.category!=1||a->pathGraphReceipt!=a->goalGraphReceipt))))return 0;
    }else if(a->critical.commands[0].operation!=2)return 0;
