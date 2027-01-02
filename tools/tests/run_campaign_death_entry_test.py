@@ -239,6 +239,61 @@ static void pendingNamedLeaf(cod1ActorRecord_t*a){
  printf("PASS %d pending leaf checks, %d grants for cover and combat MAIN families\n",checks,accepted);
 }
 static unsigned restartChecks;
+/* A hit may queue death while exposed combat reuses its current
+ * named movement leaf. Never release or consume that note here. */
+static void sameMovementLeaf(cod1ActorRecord_t*a){
+ Registration note;
+ C1GANameEntry names[C1GA_COUNT];
+ C1GARecord*r=cod1GenericActors;
+ const cod1ActorRecord_t saved=*a;
+ for(int k=0;k<29;k++){
+  GscActorAnimationRequest q={0};
+  memset(&note,0,sizeof(note));memset(names,0,sizeof(names));
+  *a=saved;r->notify=&note;r->names=names;
+  q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL;
+  q.animation[0].ordinal=14;q.animation[1].ordinal=2;
+  q.scalar_bits[0]=q.scalar_bits[2]=0x3f800000u;q.scalar_bits[1]=0x3e19999au;
+  strcpy(q.notify,"sideStepAnim");assert(ActorGenericNameSet(r,14,q.notify,12));
+  weighted=(c1XAnimRow_t){{1,1,1},{15},8};
+  note.flags[14].token=15;note.serial=9;note.generation[14]=8;
+  cod1GenericDefinitions[14]=(c1agt14Definition_t){0,0,5};
+  cod1GenericDefinitions[5]=(c1agt14Definition_t){3,1,2};
+  cod1GenericDefinitions[2]=(c1agt14Definition_t){1,0,0};
+  switch(k){
+   case 1:note.serial=8;break;
+   case 2:weighted.flag.token=33;break;
+   case 3:weighted.server.currentWeight=.5f;break;
+   case 4:weighted.server.goalWeight=0;break;
+   case 5:weighted.server.rate=0;break;
+   case 6:q.scalar_bits[0]=0;break;
+   case 7:q.scalar_bits[2]=0x3f000000u;break;
+   case 8:q.notify[0]='X';break;
+   case 9:q.notify[0]=0;break;
+   case 10:memset(q.notify,'X',sizeof(q.notify));break;
+   case 11:q.animation[1].ordinal=14;break;
+   case 12:cod1GenericDefinitions[14].children=1;break;
+   case 13:cod1GenericDefinitions[5].flags=2;break;
+   case 14:q.method=GSC_ACTOR_ANIMATION_FLAGGED_KNOB;break;
+   case 15:cod1GenericDefinitions[14].parent=0;break;
+   case 16:note.pending[14]=8;break;
+   case 17:note.pendingTick[14]=1;break;
+   case 18:note.generation[14]=7;break;
+   case 19:note.serial=UINT64_MAX;break;
+   case 20:note.serial=7;break;
+   case 21:note.flags[14].token=0;break;
+   case 22:r->notify=NULL;break;
+   case 23:r->names=NULL;break;
+   case 24:weighted.registrationGeneration=note.generation[14]=0;break;
+   case 25:a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_REACQUIRE;break;
+   case 26:a->mapPath.frame++;break;
+   case 27:note.nameCount=C1GA_COUNT+1;break;
+   case 28:weighted.flag.token=note.flags[14].token=14;break;
+  }
+  assert(ActorMapPendingCommand(a,&q)==(k<2&&a->turretMount.currentStack[0]==2));
+  assert(weighted.registrationGeneration==(k==24?0:8)&&note.pending[14]==(k==16?8:0));
+ }
+ *a=saved;memset(r,0,sizeof(*r));
+}
 static void repeatRegistration(cod1ActorRecord_t*a){
  Registration note;
  C1GANameEntry names[C1GA_COUNT];
@@ -772,7 +827,7 @@ int main(void){
     }
     m->currentSource=a->mapPath.source=previous;
    }
-   if(!claim&&!i&&!j&&!k&&category==1){repeatRegistration(a);automaticRegistration(a);}
+   if(!claim&&!i&&!j&&!k&&category==1){sameMovementLeaf(a);repeatRegistration(a);automaticRegistration(a);}
    for(int change=0;change<=16;change++){
     GscActorAnimationRequest shot={0};
     shot.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
@@ -1275,7 +1330,8 @@ def main():
               function(custom, "ActorCustomArrival"), function(custom, "ActorCustomDeathPath"),
               function(selection, "ActorMapUnroutedDeath"), function(selection, "ActorMapGoalDeath"),
               function(selection, "ActorMapBaseDeath"),
-              function(placed, "ActorMapPendingGait"), function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
+              function(placed, "ActorMapPendingGait"), function(placed, "ActorMapPendingRegistration"),
+              function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
               next(line for line in (overlay / "g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8").splitlines()
                    if line.startswith("static int ActorAimLeaf(")),
               function((overlay / "g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8"), "ActorMapAimNodes"),

@@ -934,6 +934,14 @@ static int ActorMapPendingGait(unsigned index,const GscActorAnimationRequest*q){
     row->server.goalWeight>=0&&row->server.goalWeight<=1&&
     row->server.currentWeight>=0&&row->server.currentWeight<=1);
 }
+/* The old notification remains owned until the normal tree transaction
+ * replaces it. A queued note must reach the original waiter first. */
+static int ActorMapPendingRegistration(const C1GARecord*r,const c1XAnimRow_t*row,unsigned n){
+ return row->flag.token==n+1&&r->notify&&r->notify->flags[n].token==row->flag.token&&
+        row->registrationGeneration&&r->notify->generation[n]==row->registrationGeneration&&
+        row->registrationGeneration<=r->notify->serial&&r->notify->serial!=UINT64_MAX&&
+        !r->notify->pending[n]&&!r->notify->pendingTick[n];
+}
 /* A wait may resume after the damage event and before killanimscript.
  * The outgoing MAIN can prepare a paused pose or restart an already
  * weighted node. A nonloopsync group owns the single shot phase shared
@@ -1001,8 +1009,18 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
      q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB&&!q->scalar_bits[2];
   if((source!=GSC_MAP_COMBAT&&!leaf&&!group)||q->scalar_bits[0]!=0x3f800000u||
      q->scalar_bits[1]>=0x7f800000u||
-     (leaf?(q->scalar_bits[2]<0x00800000u||q->scalar_bits[2]>0x42c80000u):(!paused&&q->scalar_bits[2]!=0x3f800000u))||
-     (row&&row->flag.token))return 0;
+     (leaf?(q->scalar_bits[2]<0x00800000u||q->scalar_bits[2]>0x42c80000u):(!paused&&q->scalar_bits[2]!=0x3f800000u)))return 0;
+  if(row&&row->flag.token){
+   /* Exposed combat can repeat a side step on the same loopsync
+    * branch. The active leaf must still own the requested event. */
+   const C1GARecord*r=cod1GenericActors+index;
+   const unsigned p=cod1GenericDefinitions[n].parent;
+   if(!leaf||base!=2||!p||p>=C1GA_COUNT||p==n||!cod1GenericDefinitions[p].children||
+      (cod1GenericDefinitions[p].flags&3u)!=1u||row->server.goalWeight!=1||
+      row->server.currentWeight!=1||row->server.rate!=1||q->scalar_bits[2]!=0x3f800000u||
+      !ActorMapPendingRegistration(r,row,n)||
+      strncmp(ActorGenericName(r,n),q->notify,sizeof(q->notify)))return 0;
+  }
   if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL){
    if(q->notify[0]||!cod1GenericDefinitions[n].children||(cod1GenericDefinitions[n].flags&3u))return 0;
   }else if(!q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))||cod1GenericDefinitions[n].children)return 0;
@@ -1038,11 +1056,7 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
        (base==2&&source==GSC_MAP_COMBAT))||
      q->animation[1].ordinal||q->scalar_bits[0]!=0x3f800000u||
      !q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))||
-     !cod1GenericDefinitions[n].children||row->flag.token!=n+1||
-     !r->notify||r->notify->flags[n].token!=row->flag.token||
-     !row->registrationGeneration||r->notify->generation[n]!=row->registrationGeneration||
-     row->registrationGeneration>r->notify->serial||r->notify->serial==UINT64_MAX||
-     r->notify->pending[n]||r->notify->pendingTick[n])return 0;
+     !cod1GenericDefinitions[n].children||!ActorMapPendingRegistration(r,row,n))return 0;
   previous=ActorGenericName(r,n);
   if(sync==2u)
    return !q->scalar_bits[1]&&q->scalar_bits[2]==0x3f800000u&&
