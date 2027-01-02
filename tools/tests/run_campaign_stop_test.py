@@ -1880,6 +1880,59 @@ static void validateStop(void){
   side.scriptedController.timer28=211;side.defaults.allocation.cell0120=3;
   assert(!ActorMapSelectedPath(&side));
   {
+   /* A node write during a physical critical section clears the
+    * approach after negotiation. Only the search animation survives. */
+   cod1ActorRecord_t q=side,bad,prior;
+   q.scriptedController.currentSource=GSC_MAP_REACQUIRE;
+   q.scriptedController.lastSelectionFrame=q.mapPath.frame;
+   q.scriptedController.actorSerial=q.serial=9;q.scriptedController.selectionSerial=35;
+   q.scriptedController.lastCategory258=q.defaults.allocation.cell025c=2;
+   q.turretMount.currentTop=q.critical.top=1;
+   q.turretMount.currentStack[1]=q.critical.stack[1]=COD1_CRITICAL_STATE;
+   q.mapPath.timeout=level.time-1;
+   C1PFSetShort(q.defaults.pathWords,0x38a,2047);
+   q.goal.assigned=1;q.goal.changed=1;q.mapPath.replacement=++q.goal.assignment;
+   prior=q;
+   assert(ActorMapOrdinaryStack(&q)&&ActorMapRetainedCombatShape(&q));
+   assert(!ActorMapSelectedPath(&q)&&!ActorMapCombatRoot(&q)&&!memcmp(&q,&prior,sizeof(q)));
+#define NO_HELD_SEARCH(op) do{bad=q;op;assert(!ActorMapCombatSearching(&bad));}while(0)
+   NO_HELD_SEARCH(bad.mapPath.replacement--);
+   NO_HELD_SEARCH(bad.scriptedController.lastSelectionFrame--);
+   NO_HELD_SEARCH(bad.scriptedController.actorSerial++);
+   NO_HELD_SEARCH(bad.scriptedController.currentSource=GSC_MAP_COMBAT);
+   NO_HELD_SEARCH(bad.scriptedController.timer28=209);
+   NO_HELD_SEARCH(bad.scriptedController.nativeClass268=1);
+   NO_HELD_SEARCH(bad.goal.changed=0);
+   NO_HELD_SEARCH(bad.positionAssignment=bad.goal.assignment;bad.goal.assigned=0);
+   NO_HELD_SEARCH(bad.turretMount.claimedNode40=1);
+   NO_HELD_SEARCH(bad.turretMount.currentTop=0);
+   NO_HELD_SEARCH(bad.critical.stack[0]=1);
+   NO_HELD_SEARCH(bad.critical.command_count=1);
+   NO_HELD_SEARCH(bad.mapPath.contact.serial=1);
+   NO_HELD_SEARCH(bad.mapPath.timeout=level.time);
+   NO_HELD_SEARCH(bad.pair=1);
+   NO_HELD_SEARCH(bad.combat.coverRoot=1);
+   NO_HELD_SEARCH(bad.combat.receipt++);
+   NO_HELD_SEARCH(bad.pathGraphReceipt=bad.goalGraphReceipt);
+   NO_HELD_SEARCH(C1PFSetWord(bad.defaults.pathWords,0x380,0x10000));
+   NO_HELD_SEARCH(C1PFSetShort(bad.defaults.pathWords,0x38a,883));
+   ActorMapStageCritical(&q,q.mapPath.frame+1);
+   assert(ActorMapSelectedPath(&q)&&ActorMapCombatRoot(&q)&&!ActorMapCombatMoving(&q));
+   q.scriptedController.lastSelectionFrame=q.mapPath.frame;
+   assert(ActorMapSelectedPath(&q));
+   NO_HELD_SEARCH(bad.mapPath.replacement--);
+   NO_HELD_SEARCH(bad.scriptedController.lastSelectionFrame-=2);
+   NO_HELD_SEARCH(bad.turretMount.currentTop=0);
+   q.critical.top=0;q.critical.command_count=1;
+   q.critical.commands[0].operation=3;q.critical.commands[0].state=0;
+   assert(ActorMapOrdinaryStack(&q));
+   NO_HELD_SEARCH(bad.critical.commands[0].operation=2);
+   q.turretMount.currentTop=0;q.critical.command_count=0;
+   assert(!ActorMapSelectedPath(&q)&&!ActorMapCombatRoot(&q));
+#undef NO_HELD_SEARCH
+   puts("PASS node replacement during critical reacquisition, retired route and physical POP");
+  }
+  {
    cod1ActorRecord_t point=side,bad;
    point.defaults.allocation.cell0120=4;point.turretMount.claimedNode40=1;
    point.combat.coverRoot=0;cod1Sentients[0].rawGoal.node0040=22;

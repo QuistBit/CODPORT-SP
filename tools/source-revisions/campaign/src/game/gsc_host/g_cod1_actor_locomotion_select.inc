@@ -473,6 +473,31 @@ static int ActorMapSearchStop(const cod1ActorRecord_t*a){
     (a->defaults.allocation.cell0120==3||a->defaults.allocation.cell0120==4)&&
     !a->pathGraphReceipt&&!C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
 }
+/* A setgoalnode during state 8 can clear the sidestep path between
+ * the traversal return and the next Think. Keep its search MAIN only
+ * while the physical overlay owns it. 593BE rolls the frame and binds
+ * the new order, but no waypoint or claim survives the node write. */
+static int ActorMapRetainedSidestep(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ if(!a->alive||!a->serial||m->actorSerial!=a->serial||!m->selectionSerial||
+    m->currentSource!=GSC_MAP_REACQUIRE||m->nativeClass268||m->lastCategory258!=2||
+    m->requestedCategory260||a->defaults.allocation.cell025c!=2||
+    !m->lastSelectionFrame||(a->mapPath.frame!=m->lastSelectionFrame&&
+      (a->mapPath.goal!=a->goal.assignment||a->mapPath.frame-1!=m->lastSelectionFrame))||
+    a->goal.assigned!=1||a->goal.changed!=1||a->positionAssignment||
+    a->mapPath.replacement!=a->goal.assignment||!a->goalGraphReceipt||
+    a->combat.receipt!=a->goalGraphReceipt||a->pathPlanning||a->pathGraphReceipt||
+    C1PFWord(p,0x380)||C1PFShort(p,0x38a)!=2047||a->combat.coverRoot||
+    a->turretMount.claimedNode40||a->mapPath.contact.serial||a->mapPath.singleWait||
+    a->defaults.cell0774||ActorMapYieldState(a)||a->mapPath.timeout<0||
+    (a->mapPath.timeout&&a->mapPath.timeout>=level.time))return 0;
+ return a->turretMount.currentStack[0]==2&&a->critical.stack[0]==2&&
+   a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+   (a->critical.top==1?(a->critical.stack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count):
+    !a->critical.top&&a->critical.command_count==1&&
+    a->critical.commands[0].operation==3&&!a->critical.commands[0].state);
+}
 /* A successful sidestep retains the search animation for the tick
  * that created the route. The next visit can move or resume firing. */
 static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
@@ -503,8 +528,9 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
      (C1PFShort(p,0x380)>0?a->pathGraphReceipt==a->goalGraphReceipt:
                             !a->pathGraphReceipt&&!C1PFWord(p,0x380));
   }
-  return a->defaults.allocation.cell0120==3&&a->pathGraphReceipt&&
-    a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;
+  return a->defaults.allocation.cell0120==3&&
+    (a->pathGraphReceipt?(a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0):
+                          ActorMapRetainedSidestep(a));
  }
  if(action==207||action==209)return a->defaults.allocation.cell0120==4&&a->pathGraphReceipt&&
    a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort(p,0x380)>0;

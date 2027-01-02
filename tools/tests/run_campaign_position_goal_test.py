@@ -2279,7 +2279,7 @@ def main():
                function(route, "ActorMapFirstGoal")]
     initial.extend(function(selection, name) for name in (
         "ActorMapCriticalStopOwner", "ActorMapStopGait", "ActorMapStopShape", "ActorMapStopped", "ActorMapRetainedStop",
-        "ActorMapCombatStationary", "ActorMapCoverTravel", "ActorMapCoverOwner", "ActorMapCoverFiring", "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving", "ActorMapCombatStopped", "ActorMapGoalReplaced", "ActorMapSearchStop", "ActorMapCombatSearching",
+        "ActorMapCombatStationary", "ActorMapCoverTravel", "ActorMapCoverOwner", "ActorMapCoverFiring", "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving", "ActorMapCombatStopped", "ActorMapGoalReplaced", "ActorMapSearchStop", "ActorMapRetainedSidestep", "ActorMapCombatSearching",
         "ActorMapChangedTravelOwner", "ActorMapChangedTravelShape", "ActorMapChangedTravelSelection",
         "ActorMapChangedCombatTravelOwner", "ActorMapChangedCombatTravelGoal",
         "ActorMapChangedTravelGoal", "ActorMapHeldTravelGoal", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
