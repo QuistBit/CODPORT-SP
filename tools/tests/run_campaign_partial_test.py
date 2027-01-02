@@ -41,6 +41,7 @@ static int result;
 static C1MCPrepared owner={{{41,3,7},101},88};
 #define NATIVE_BEGIN 0
 #define GSC_MAP_COMBAT 5
+#define GSC_MAP_REACQUIRE 6
 #define GSC_MAP_DEATH 17
 #define GSC_MAP_PAIN 18
 #define GT_SINGLE_PLAYER 2
@@ -71,7 +72,8 @@ static int MapSessionPoseWrite(const void*s,uint64_t id,int logical,const GscEnt
  return s==&timing&&id==12&&logical==450&&e->slot==41&&v->type==1&&runtime==21&&catalog==31&&
     serial==101&&selection==3&&frame==10&&selected==9&&
     ((source==2&&!rootOnly)||(source>=1&&source<=3&&rootOnly==1)||(source==GSC_MAP_DEATH&&rootOnly)||
-     (source==GSC_MAP_PAIN&&rootOnly==1)||(source==GSC_MAP_COMBAT&&!rootOnly));
+     (source==GSC_MAP_REACQUIRE&&rootOnly==1)||(source==GSC_MAP_PAIN&&rootOnly==1)||
+     (source==GSC_MAP_COMBAT&&!rootOnly));
 }
 /* pose store */
 static int stepped(void){
@@ -143,7 +145,10 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
   assert(DEATH_HERE&&!pain(80,GSC_MAP_DEATH,1)&&!pain(88,GSC_MAP_DEATH,1));
   assert(!pain(81,GSC_MAP_DEATH,0)&&!pain(81,GSC_MAP_DEATH,2));
   assert(PAIN_HERE&&!pain(80,GSC_MAP_PAIN,1)&&!pain(88,GSC_MAP_PAIN,1));
-  assert(!pain(81,GSC_MAP_PAIN,0)&&!pain(81,GSC_MAP_PAIN,2)&&!pain(81,6,1));
+  assert(!pain(81,GSC_MAP_PAIN,0)&&!pain(81,GSC_MAP_PAIN,2));
+  assert(pain(81,GSC_MAP_REACQUIRE,1)&&rootRequired==1);
+  assert(!pain(80,GSC_MAP_REACQUIRE,1)&&!pain(88,GSC_MAP_REACQUIRE,1));
+  assert(!pain(81,GSC_MAP_REACQUIRE,0)&&!pain(81,GSC_MAP_REACQUIRE,2));
   assert(COMBAT_HERE&&!pain(80,GSC_MAP_COMBAT,1)&&!pain(88,GSC_MAP_COMBAT,1));
   assert(!pain(81,GSC_MAP_COMBAT,0)&&!pain(81,GSC_MAP_COMBAT,2));
   for(int m=1;m<=3;++m)assert(pain(81,m,1)&&!pain(80,m,1)&&!pain(88,m,1));

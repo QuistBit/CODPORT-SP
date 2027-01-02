@@ -35,7 +35,7 @@ typedef struct {
  struct { int currentTop,currentStack[4],mounted,claimedNode40;GscEntityRef occupiedGun,requestedGun; } turretMount;
  cod1ActorCriticalState_t critical;
  int allowDeathCC;
- struct { struct { int health;unsigned nativeEntityFlags,nativeContents; } entity;
+ struct { struct { int health;unsigned nativeEntityFlags,nativeContents;float origin[3]; } entity;
   struct { int dontavoidplayer,dropweapon,drawoncompass,pacifist; uint16_t chainfallback; uint8_t useable;uint32_t zeroCells[6]; } actor;
  } nativeData;
  struct { int linked,busy; } spatial;
@@ -195,6 +195,7 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t id,const GscEntityRe
      ((poseOwned==1&&!partial&&source==2)||(poseOwned==6&&partial==1&&source>=1&&source<=3)||
       (poseOwned==8&&partial==2&&source==2)||(poseOwned==(partial?5:2)&&source==GSC_MAP_DEATH)||
       (poseOwned==(partial?4:3)&&source==GSC_MAP_PAIN)||
+      (poseOwned==9&&partial==1&&source==GSC_MAP_REACQUIRE)||
       (poseOwned==7&&partial==1&&source==GSC_MAP_COMBAT));
 }
 enum{FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0};
@@ -329,6 +330,31 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
     *f=savedFrame;
    }
   }
+  /* A search MAIN completing stop in STEP must retain the actual
+   * path, receipt, selection and pending death on this actor. */
+  *a=combat;a->turretMount.currentStack[0]=2;
+  m->currentSource=a->mapPath.source=GSC_MAP_REACQUIRE;
+  m->nativeClass268=a->mapPath.kind=0;m->timer28=203;
+  a->mapPath.category=2;a->defaults.allocation.cell0120=4;
+  a->pathGraphReceipt=a->goalGraphReceipt;
+  a->defaults.pathWords[0x380/4]=0x00030003u;
+  strcpy(v.string,"stand");poseOwned=9;
+  assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
+  strcpy(v.string,"crouch");
+  DENY_POSE(a->turretMount.currentStack[0],1);DENY_POSE(a->turretMount.claimedNode40,1);
+  DENY_POSE(a->combat.active,0);DENY_POSE(a->combat.receipt,a->goalGraphReceipt+1);
+  DENY_POSE(a->goal.assignment,2);DENY_POSE(a->critical.command_count,0);
+  DENY_POSE(a->critical.commands[0].state,7);DENY_POSE(a->defaults.allocation.cell0120,3);
+  DENY_POSE(m->timer28,202);DENY_POSE(m->timer28,207);
+  DENY_POSE(a->mapPath.category,7);DENY_POSE(a->mapPath.kind,1);
+  DENY_POSE(a->pathGraphReceipt,0);DENY_POSE(a->pathGraphReceipt,a->goalGraphReceipt+1);
+  DENY_POSE(a->defaults.pathWords[0x380/4],0);DENY_POSE(a->defaults.pathWords[0x380/4],0x00020003u);
+  DENY_POSE(a->defaults.pathWords[0x380/4],0x00210021u);DENY_POSE(a->defaults.pathWords[0],0x7fc00000u);
+  DENY_POSE(a->stationaryGoal,1);DENY_POSE(a->pathPlanning,1);DENY_POSE(m->force250,1);DENY_POSE(m->resumed4,1);
+  DENY_POSE(f->done,1);DENY_POSE(f->nextNote,1);DENY_POSE(f->count,1);DENY_POSE(f->frame,11);
+  DENY_POSE(m->lastSelectionFrame,8);DENY_POSE(m->selectionSerial,94);DENY_POSE(poseOwned,7);
+  m->timer28=206;
+  assert(!strcmp(a->scriptStrings.pose,"stand")&&WRITE_POSE&&!strcmp(a->scriptStrings.pose,"crouch"));
   *a=combat;a->turretMount.currentStack[0]=2;
   m->currentSource=a->mapPath.source=GSC_MAP_COMBAT;
   m->nativeClass268=a->mapPath.kind=0;m->timer28=200;
@@ -717,7 +743,8 @@ def main():
     code = FIXTURE.replace("@FIELDS@", cells + "\n" + fields + "\n" + team).replace("@REGISTRY@", lifetime).replace("@LEASES@", lease)
     follow = (ROOT / "src/game/bg_cod1_path_follow.h").read_text(encoding="utf-8")
     code = code.replace("@PATH_WORDS@", follow[follow.index("static int C1PFShort("):
-                                              follow.index("static float C1PFFloat(")])
+                                              follow.index("static void C1PFSetShort(")] +
+                        follow[follow.index("static int C1PFData("):follow.index("/* Native62040")])
     query = (HOST / "g_cod1_actor_float.inc").read_text(encoding="utf-8")
     selection = (HOST / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     profile = (HOST.parent / "cod1_gsc/actor-float-profile.h").read_text(encoding="utf-8")

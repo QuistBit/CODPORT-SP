@@ -197,7 +197,7 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEn
                  (GscActorMethodFrame()?!GscMapUpcomingPoseRow(l,identity,frame):
                                           !GscMapTriggerPoseFrame(frame))):
      frame!=GscActorMethodFrame()||(partial?(partial!=1||((source<1||source>3)&&source!=GSC_MAP_PAIN&&
-              source!=GSC_MAP_DEATH&&source!=GSC_MAP_COMBAT)||
+              source!=GSC_MAP_DEATH&&source!=GSC_MAP_COMBAT&&source!=GSC_MAP_REACQUIRE)||
               !GscMapCurrentPoseRow(l,identity,frame)):
               !GscMapSteppedActor(l,identity,frame,complete,death)))||memcmp(entity,&l->entity,sizeof(*entity))||
     !gsc_session_timing(gscTestSession,&t)||t.session_id!=gscTestId||!t.busy||t.has_error||

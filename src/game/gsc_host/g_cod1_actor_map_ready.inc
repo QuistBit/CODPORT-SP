@@ -390,6 +390,16 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
    if(a->mapPath.kind||(a->mapPath.category!=1&&a->mapPath.category!=7)||
       a->defaults.allocation.cell0120!=4||a->pathPlanning||a->stationaryGoal||
       m->force250||m->resumed4)return 0;
+  }else if(m->currentSource==GSC_MAP_REACQUIRE){
+   /* Reacquire calls stop on its retained MAIN. A lethal hit can
+    * queue SET 6 before the last stance note on this search path.
+    * Keep the selected route intact until that same STEP returns. */
+   const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+   if(a->turretMount.currentStack[0]!=2||a->turretMount.claimedNode40||
+      m->timer28<203||m->timer28>206||a->mapPath.category!=2||a->mapPath.kind||
+      a->defaults.allocation.cell0120!=4||a->pathPlanning||a->stationaryGoal||
+      m->force250||m->resumed4||a->pathGraphReceipt!=a->goalGraphReceipt||
+      !C1PFData(p,a->nativeData.entity.origin))return 0;
   }else{
    /* The combat MAIN can still own the end of a stance transition
     * when a blast has queued SET 6 on this very animation tick. Only

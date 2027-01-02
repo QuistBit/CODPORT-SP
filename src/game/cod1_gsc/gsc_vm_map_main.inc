@@ -281,10 +281,11 @@ int R243MapPoseWrite(GscRuntime*r,const GscEntityRef*entity,const GscStringCastV
  if(!r||!p||r!=p->r||!entity||!state_ref_equal(entity,p->entity)||value!=p->value||r->error[0]||
     !(t=r->executing_task)||t!=p->task||!task_member(r,t)||t->serial!=p->serial||
     t->depth!=p->depth||!GscMapOrdinarySource(source))return 0;
- /* The complete death drain and interrupted gait, pain or death notes
-  * require the retained MAIN, never a child. */
+ /* The complete death drain and interrupted gait, search, pain or
+  * death notes require the retained MAIN, never a child. */
  if(rootOnly){
-  if(rootOnly!=1||((source<1||source>3)&&source!=GSC_MAP_DEATH&&source!=GSC_MAP_PAIN)||
+  if(rootOnly!=1||((source<1||source>3)&&source!=GSC_MAP_DEATH&&
+                   source!=GSC_MAP_PAIN&&source!=GSC_MAP_REACQUIRE)||
      t->map_path_main!=t->serial||t->retained_owner_refs!=1||
      frame<=selected||frame-selected!=1)return 0;
  }else if(source==GSC_MAP_DEATH)return 0;
