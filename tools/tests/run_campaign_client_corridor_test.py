@@ -518,9 +518,66 @@ static void passedWaiter(void){
  }
  printf("PASS 8 direct yielding peers after a detour, 8 farther blockers and %u negative controls\n",kept);
 }
+/* At the minimum lookahead the previous segment start may already be
+ * behind the feet. Check a whole departing route, then introduce an
+ * intersecting leg, a new obstruction, a moving ally and close contact. */
+static void waitingLane(void){
+ unsigned rejected=0;
+ for(unsigned k=0;k<8;k++){
+  C1AF14Frame v={0},before;
+  C1AF14Stage step;
+  unsigned char p[C1PF_BYTES]={0},old[C1PF_BYTES],out[C1PF_BYTES];
+  const int x=(k>>2)&1,y=1-x,sx=k&1?1:-1,sy=k&2?1:-1;
+  C1AF14Member *r=v.members+1;
+  for(int j=0;j<C1AF14_ROWS;j++)v.members[j].kind=C1AF14_FREE;
+  v.now=v.timeout=2200;v.interval=48;v.category=7;v.goalRadius=4;v.personalSpace=40;
+  v.members[0].kind=C1AF14_ACTOR;v.members[0].team=2;v.members[0].slot=17;
+  v.members[0].state=4;v.members[0].action=500;v.members[0].category=7;
+  v.members[0].link.driver=3;v.members[0].link.blocker=4;
+  *r=v.members[0];r->slot=21;r->motionKnown=r->goalKnown=1;r->hit=2047;r->until=2400;
+  r->trBase[x]=-9*sx;r->trBase[y]=38*sy;
+  v.members[2]=*r;v.members[2].slot=31;v.members[2].trBase[y]=220*sy;
+  v.members[3]=v.members[2];v.members[3].slot=41;v.members[3].link=(C1AF14Link){0};
+  v.goal[x]=150*sx;v.goal[y]=-90*sy;
+  C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x384,2);
+  C1PFSetShort(p,0x388,1);C1PFSetShort(p,0x38a,r->slot);
+  C1PFSetFloat(p,0x398+4*x,sx);memcpy(p+0x3a4,p+0x398,8);
+  C1PFSetFloat(p,0x3ac,22);C1PFSetFloat(p,0x3b0,.001f);
+  C1PFSetFloat(p,0x3b4,10);C1PFSetFloat(p,0x3c4,32);C1PFSetWord(p,0x3b8,0x14);
+  C1PFSetFloat(p,0x3c8+4*x,-5*sx);memcpy(p,v.goal,12);C1PFSetFloat(p,28+4*x,27*sx);
+  C1PFSetFloat(p,28+12+4*x,sx);C1PFSetFloat(p,28+20,75);
+  before=v;memcpy(old,p,sizeof(p));
+  assert(C1AF14Scan(p,&v,&step)&&!step.nearKind&&step.classified==-1&&step.tail==r->slot);
+  assert(!step.links[0].driver&&step.links[1].driver==3&&step.links[1].blocker==4);
+  assert(C1AD14Try(out,p,&v,&step,r->trBase,500,NULL,NULL,NULL));
+  assert(!step.classified&&!step.retire&&!step.pairedStop&&step.tail==r->slot);
+  assert(!memcmp(p,out,sizeof(p))&&!memcmp(&v,&before,sizeof(v)));
+  v.category=1;v.delta[x]=3*sx;
+  assert(C1AF14Scan(p,&v,&step)&&!step.nearKind);
+  v=before;r->trBase[x]=10*sx;r->trBase[y]=120*sy;
+  assert(C1AF14Scan(p,&v,&step)&&!step.nearKind);
+  C1PFSetFloat(p,28+4*y,80*sy);
+  assert(C1AF14Scan(p,&v,&step)&&step.nearIndex==1);
+  v=before;memcpy(p,old,sizeof(p));
+  v.members[4]=*r;v.members[4].slot=51;v.members[4].trBase[x]=68*sx;v.members[4].trBase[y]=0;
+  assert(C1AF14Scan(p,&v,&step)&&step.nearIndex==4);
+#define KEEP(change) do{v=before;memcpy(p,old,sizeof(p));change; \
+   assert(C1AF14Scan(p,&v,&step)&&step.nearIndex==1&&step.nearKind==C1AF14_ACTOR);++rejected;}while(0)
+  KEEP(r->trBase[y]=35*sy);KEEP(r->trBase[x]*=-1);KEEP(r->until=v.now-1);KEEP(r->until=v.now+501);
+  KEEP(r->category=1);KEEP(r->state=8);KEEP(r->action=200);KEEP(r->inRange=1);KEEP(v.inRange=1);
+  KEEP(r->team=3);KEEP(r->delta[x]=1);KEEP(r->goalKnown=0);KEEP(v.members[0].state=8);
+  KEEP(v.timeout=0);KEEP(v.deadline=v.now+1);KEEP(v.delta[x]=-1*sx);KEEP(v.goal[y]=90*sy);
+  KEEP(C1PFSetFloat(p,0x398+4*x,-sx));KEEP(C1PFSetFloat(p,0x3a4+4*x,-sx));
+  KEEP(C1PFSetFloat(p,0x3b4,31));KEEP(C1PFSetFloat(p,28+12+4*x,-sx));
+  KEEP(C1PFSetShort(p,0x388,0));KEEP(C1PFSetFloat(p,28+4*y,15*sy));
+  KEEP(C1PFSetFloat(p,4*y,90*sy));KEEP(C1PFSetShort(p,0x384,-1));
+#undef KEEP
+ }
+ printf("PASS 8 stationary lanes, retained tail, farther blocker and %u negative controls\n",rejected);
+}
 static void beyondTurn(void){
  C1AF14Frame v={0},before;
- passedWaiter();
+ passedWaiter();waitingLane();
  C1AF14Stage step;
  C1AF14Member *r=v.members+1;
  unsigned char p[C1PF_BYTES]={0},old[C1PF_BYTES];

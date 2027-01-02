@@ -231,6 +231,52 @@ static int C1AF14ClientBeyondTurn(const unsigned char*p,const C1AF14Frame*v,cons
     return 1;
 }
 
+/* A short turn can exhaust the lookahead while several allies are
+ * waiting for the same lane. A stationary waiter outside the remaining
+ * corridor cannot obstruct this route. Check the bend, every waypoint
+ * and the final goal against the same plane. For nearby peers require
+ * strict separation on both headings, including the actual stride. */
+static int C1AF14WaiterClear(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
+    float a,float b,float squared){
+    const C1AF14Member *self=v->members+v->owner;
+    const int count=C1PFShort(p,0x380);
+    double limit;
+    if(v->inRange||r->kind!=C1AF14_ACTOR||r->team!=self->team||r->enemy||
+       r->motionKnown!=1||r->delta[0]||r->delta[1]||r->delta[2]||r->category!=7||
+       r->goalKnown!=1||r->inRange||r->state!=4||r->action!=500||
+       r->until<v->now||r->until-v->now>500||(!r->link.driver&&!self->link.driver)||
+       self->state!=4||self->action!=500||squared<1406.25f||
+       v->deadline>v->now||count<2||C1PFShort(p,0x384)<0||
+       C1PFFloat(p,0x3ac)<=0||!C1MMP14_Vec(v->goal))return 0;
+    if(v->category==7){
+        if(!v->timeout||v->now<v->timeout||v->delta[0]||v->delta[1])return 0;
+    }else if(v->category!=1||((double)v->delta[0]*a+(double)v->delta[1]*b>=0))return 0;
+    if(squared<=3600.f){
+        if((double)a*C1PFFloat(p,0x398)+(double)b*C1PFFloat(p,0x39c)>=0||
+           (double)a*C1PFFloat(p,0x3a4)+(double)b*C1PFFloat(p,0x3a8)>=0)return 0;
+        limit=0;
+    }else limit=(double)squared-60.0*sqrt((double)squared);
+    if(((double)v->goal[0]-v->origin[0])*a+((double)v->goal[1]-v->origin[1])*b>=limit)return 0;
+    /* +3C8 is the stored start of the active segment, which can be
+     * behind the feet. A projection past the bound is safe only when
+     * the interpolation itself and the remaining segment are departing. */
+    const double u=(double)C1PFFloat(p,0x3c8)-v->origin[0],w=(double)C1PFFloat(p,0x3cc)-v->origin[1];
+    if(u*a+w*b>=limit){
+        const int k=(count-2)*28;
+        const double tx=C1PFFloat(p,k+12),ty=C1PFFloat(p,k+16);
+        const double partial=C1PFFloat(p,0x3b4),remaining=C1PFFloat(p,0x3c4);
+        const double d=remaining-partial;
+        if(C1PFShort(p,0x388)!=count-2||partial<=0||d<=0||remaining>C1PFFloat(p,k+20)||
+           tx*u+ty*w>=0||tx*a+ty*b>=0||(u+tx*d)*a+(w+ty*d)*b>=limit)return 0;
+    }
+    for(int i=count-2;i>=0;i--){
+        const int offset=i*28;
+        const double x=(double)C1PFFloat(p,offset)-v->origin[0],y=(double)C1PFFloat(p,offset+4)-v->origin[1];
+        if(x*a+y*b>=limit)return 0;
+    }
+    return 1;
+}
+
 /* GAME 53A56 through 53DBC. The client is projected against
  * the Actor motion before the route tangent. A candidate in either
  * corridor can still require the second pass. Only admit a proven skip.
@@ -241,7 +287,8 @@ static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C
     int first;
     float budget=C1PFFloat(p,0x3b0);
     if(budget<=.001f)return budget==.001f&&
-        (C1AF14PassedAlly(p,v,r,a,b,squared,held)||C1AF14ClientBeyondTurn(p,v,r,a,b,projection,held));
+        (C1AF14WaiterClear(p,v,r,a,b,squared)||
+         C1AF14PassedAlly(p,v,r,a,b,squared,held)||C1AF14ClientBeyondTurn(p,v,r,a,b,projection,held));
     t=(float)((double)projection*(float)(1.0/speed));
     lateralX=(float)((double)a-(double)t*x);
     lateralY=(float)((double)b-(double)t*y);
