@@ -1170,6 +1170,12 @@ goalDecision:
   c->actor.pathPlanning=1;
   pathGate="publish";
   if(!ActorRoutePublishValue(s,id,request,ActorMapPathPlanning,c))goto done;
+  /* The follow case needs the pre-search path. Combat and CUSTOM
+   * returns instead compare the committed, idle owner after STOP. */
+  if((leftCombat||fromCustom)&&!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)){
+   pathGate="empty return";
+   if(!ActorRouteEmptyResult(&c->actor,&c->sentient,a,t))goto done;
+  }
   pathGate="frame";
   if(!ActorMapPublishCurrent(&c->frame))goto done;
   pathGate="goal";

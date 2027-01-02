@@ -452,6 +452,32 @@ int main(void){
   graph.links=NULL;graph.linkCount=0;nodes[1].first=0;
  }
  for(int i=0;i<3;i++)compare(i,0,0);
+ for(int i=0;i<3;i++){
+  setup(i);edit=when=0;
+  cod1ActorRecord_t prior=*actor;
+  cod1SentientRecord_t member=*sentient;
+  prior.pathPlanning=1;
+  assert(ActorRoutePublishValue(&session,11,request,current,&checks));
+  if(actor->pathGraphReceipt||C1PFWord(actor->defaults.pathWords,0x380)){
+   assert(!ActorRouteEmptyResult(&prior,&member,actor,sentient));
+   continue;
+  }
+#define STALE_EMPTY(field) do{++(field);assert(!ActorRouteEmptyResult(&prior,&member,actor,sentient));--(field);}while(0)
+  STALE_EMPTY(prior.pathPlanning);STALE_EMPTY(actor->pathPlanning);STALE_EMPTY(actor->pathGraphReceipt);
+  STALE_EMPTY(prior.owner.generation);STALE_EMPTY(prior.serial);STALE_EMPTY(prior.sentientIndex);
+  STALE_EMPTY(prior.goalGraphReceipt);STALE_EMPTY(member.serial);STALE_EMPTY(member.actorIndex);
+  STALE_EMPTY(member.owner.generation);STALE_EMPTY(actor->defaults.pathWords[0x380]);
+  STALE_EMPTY(actor->defaults.pathWords[0x382]);
+#undef STALE_EMPTY
+  /* The subsequent actor comparison must still see unrelated changes. */
+  ++actor->nativeData.entity.nativeContents;++sentient->defaults.team;
+  assert(ActorRouteEmptyResult(&prior,&member,actor,sentient));
+  assert(memcmp(&prior,actor,sizeof(prior))&&memcmp(&member,sentient,sizeof(member)));
+  --actor->nativeData.entity.nativeContents;--sentient->defaults.team;
+  assert(!memcmp(&prior,actor,sizeof(prior))&&!memcmp(&member,sentient,sizeof(member)));
+  assert(!ActorRouteEmptyResult(&prior,&member,actor,sentient));
+  printf("PASS empty route commit %d, preserved owners and rejected stale publications\n",i);
+ }
  for(int bounded=0;bounded<=1;bounded++)for(int k=0;k<4;k++){
   C1PSRegion region={0};
   cod1ActorLease_t target={{17,4,10},71,2,3,COD1_ACTOR_LEASE_ACTOR};

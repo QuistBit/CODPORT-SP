@@ -489,6 +489,28 @@ static int ActorRoutePublishValue(GscSession*session,uint64_t id,cod1ActorRouteR
     C1PNActorRouteResult result;
     return current&&ActorRoutePublishBody(session,id,&request,NULL,NULL,current,context,&result);
 }
+/* Called immediately after an ordinary point query commits with no
+ * waypoints. The planner guard compared the actor while it was busy.
+ * Mirror only the fields published by that commit before another
+ * owner check. Preserve all unrelated bytes, even on a combat return. */
+static int ActorRouteEmptyResult(cod1ActorRecord_t*prior,cod1SentientRecord_t*member,
+    const cod1ActorRecord_t*actor,const cod1SentientRecord_t*sentient){
+    if(prior->pathPlanning!=1||actor->pathPlanning||actor->pathGraphReceipt||
+       C1PFWord((const unsigned char*)actor->defaults.pathWords,0x380)||
+       !prior->serial||prior->serial!=actor->serial||!ActorRefEqual(&prior->owner,&actor->owner)||
+       prior->sentientIndex!=actor->sentientIndex||prior->goalGraphReceipt!=actor->goalGraphReceipt||
+       member->serial!=sentient->serial||member->actorIndex!=sentient->actorIndex||
+       !ActorRefEqual(&member->owner,&sentient->owner))return 0;
+    prior->pathPlanning=0;
+    prior->pathGraphReceipt=0;
+    memcpy(prior->defaults.pathWords,actor->defaults.pathWords,sizeof(prior->defaults.pathWords));
+    prior->defaults.cell0774=actor->defaults.cell0774;
+    member->nearestGraphReceipt=sentient->nearestGraphReceipt;
+    member->observation54=sentient->observation54;
+    member->observation58=sentient->observation58;
+    member->observation59=sentient->observation59;
+    return 1;
+}
 int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
     int(*current)(void*),void*context,C1PNActorRouteResult*out) {
     return ActorRoutePublish(session,id,request,NULL,NULL,current,context,out);
