@@ -1255,6 +1255,7 @@ def production():
         part(previous, "ActorMapPrefixFrame"),
         part(queued, "ActorMapDisarmedLeaf"),
         part(queued, "ActorMapQueuedTree"),
+        part(queued, "ActorMapReplacementLeaf"),
         part(read(BASE / "gsc_host/g_cod1_actor_map_record.inc"), "ActorMapQueuedRebind"),
         part(actor("locomotion_select"), "ActorMapGoalReplaced"),
         part(actor("locomotion_select"), "ActorMapSearchStop"),

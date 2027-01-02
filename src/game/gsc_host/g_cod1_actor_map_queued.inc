@@ -20,6 +20,20 @@ static int ActorMapQueuedTree(const C1MapQueued*q,const cod1ActorLease_t*l,
     !memcmp(q,&cod1MapTrees.projection[i].queued,sizeof(*q))&&
     ActorMapDisarmedLeaf(r,&cod1ActorXAnim[i].tree,q->ordinal,q->slot,q->registration);
 }
+/* A final update has already retired the named leaf when a script
+ * starts the next animation before EXIT9. Keep the actual zero clip.
+ * Its original ordinal is valid for exactly the next frame and only
+ * with the same registration, slot, selection and tree. Callers also
+ * check the live row and the owning record against the queued edit. */
+static int ActorMapReplacementLeaf(const C1NormalRecord*p,unsigned n,uint64_t frame){
+ if(!n||n>=C1GA_COUNT)return 0;
+ if(p->value.clip)return p->value.clip==n&&!p->endOrdinal&&!p->endFrame&&!p->endSlot&&
+    !p->endSelection&&!p->endTree&&!p->endRegistration;
+ return p->value.firstUpdate&&p->revision>=3&&p->endOrdinal==n&&
+    p->endFrame&&p->endFrame!=UINT64_MAX&&p->endFrame+1==frame&&
+    p->endSlot&&p->endSlot==p->mapSlot&&p->endSelection&&p->endSelection==p->mapSelection&&
+    p->endTree&&p->endTree==p->mapIdentity&&p->endRegistration&&p->endRegistration==p->mapRegistration;
+}
 static int ActorMapQueuedSelection(const C1ControllerOperation*o,const C1GARecord*r){
  const C1MapQueued*q=&o->map.queued;
  const cod1ActorLease_t*l=&o->lease;
@@ -54,9 +68,8 @@ static int ActorMapQueuedSelection(const C1ControllerOperation*o,const C1GARecor
     p->mapRegistration==q->registration&&p->mapSlot==q->slot&&
     !p->clockSelection&&p->resources==o->resourceRevision&&p->runtime==r->runtime&&p->catalog==r->catalog&&
     !memcmp(&p->lease,l,sizeof(*l))&&p->created<=p->updated&&p->updated==level.previousTime&&
-    p->updated<o->now&&p->value.firstUpdate&&C1ASR14_Record(&p->value)&&p->value.clip==n&&
-    p->clipNative==cod1GenericSourceOrder.order[n]&&!p->endOrdinal&&!p->endFrame&&!p->endSlot&&
-    !p->endSelection&&!p->endTree&&!p->endRegistration&&!m->force250&&
+    p->updated<o->now&&p->value.firstUpdate&&C1ASR14_Record(&p->value)&&
+    ActorMapReplacementLeaf(p,n,q->frame)&&p->clipNative==cod1GenericSourceOrder.order[n]&&!m->force250&&
     aux->record==FRESH_AUX_OWNED&&aux->revision==q->aux&&a->critical.command_count==1&&
     a->critical.commands[0].operation==1&&a->critical.commands[0].state==9;
 }

@@ -67,17 +67,18 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
     p->updated!=level.previousTime||p->updated>=level.time||!p->value.firstUpdate||
     !C1ASR14_Record(&p->value)||p->resources!=c->scriptedRevision||
     p->runtime!=r->runtime||p->catalog!=r->catalog||memcmp(&p->lease,l,sizeof(*l))||
-    p->endOrdinal||p->endFrame||p->endSlot||p->endTree||p->endSelection||p->endRegistration||
     f->identity!=c->treeIdentity||
     f->runtime!=m->runtime||f->catalog!=m->catalog||memcmp(&f->lease,l,sizeof(*l))||
     x->importChecked||x->importedRevision||x->commandBaseValid||x->closureBaseValid||
     r->tick!=f->tick||r->revision==UINT64_MAX||x->tree.revision==UINT64_MAX)return 0;
- n=p->value.clip;
- if(!n||n>=C1GA_COUNT||cod1GenericDefinitions[n].children||
+ n=p->value.clip?p->value.clip:p->endOrdinal;
+ if(!ActorMapReplacementLeaf(p,n,dispatch)||cod1GenericDefinitions[n].children||
     p->clipNative!=cod1GenericSourceOrder.order[n]||
-    r->notify->serial==UINT64_MAX||!ActorMapRecordTracks(r,n,p->mapRegistration,!pending->selection)||
+    r->notify->serial==UINT64_MAX||
+    (!p->value.clip?!ActorMapDisarmedLeaf(r,&x->tree,n,p->mapSlot,p->mapRegistration):
+      !ActorMapRecordTracks(r,n,p->mapRegistration,!pending->selection))||
     !(row=C1XAnimGet(&x->tree,n))||
-    !row->generation||row->registrationGeneration!=(pending->selection?0:p->mapRegistration)||
+    !row->generation||row->registrationGeneration!=(!p->value.clip||pending->selection?0:p->mapRegistration)||
     row->server.goalWeight<=0||memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))||
     memcmp(&row->server,r->nodes+n,sizeof(row->server)))return 0;
  if(p->mapSelection!=m->selectionSerial||p->mapIdentity!=c->treeIdentity||
@@ -224,20 +225,30 @@ static int ActorMapPreviousCommit(const FreshPrefixCall*c,C1MapPrevious*old,int*
  if(!queue.native_cell02a4||Cod1ActorScriptedQueuePush(&queue)!=1||
     queue.top!=1||queue.stack[0]!=a->turretMount.currentStack[0]||queue.stack[1]!=9||queue.command_count!=1||
     queue.commands[0].operation!=1||queue.commands[0].state!=9||
-    !ActorMapStageDisarm(tx,t,n,old->row.generation,old->row.registrationGeneration)||
     !ActorCriticalReady(&c->lease)||cod1ActorCriticalBusy)return 0;
- ActorStateQueueCommit(a,&queue);
- if(!C1XAnimApply(tx))return 0;
- ActorXAnimFrameMirror(r,tx,0);
- ActorGenericNamedCancelCell(r,n);
- cod1MapTrees.projection[i].record=++r->revision;
- cod1MapTrees.projection[i].tree=t->revision;
+ if(old->record.value.clip){
+  if(!ActorMapStageDisarm(tx,t,n,old->row.generation,old->row.registrationGeneration))return 0;
+  ActorStateQueueCommit(a,&queue);
+  if(!C1XAnimApply(tx))return 0;
+  ActorXAnimFrameMirror(r,tx,0);
+  ActorGenericNamedCancelCell(r,n);
+  cod1MapTrees.projection[i].record=++r->revision;
+  cod1MapTrees.projection[i].tree=t->revision;
+ }else{
+  /* No second SET or token cancellation after the final update. */
+  const C1NormalRecord*p=cod1NormalRecords[i];
+  if(!p||p!=c->previousRecord||memcmp(p,&old->record,sizeof(*p))||
+     !ActorMapReplacementLeaf(p,n,old->dispatch)||
+     !ActorMapDisarmedLeaf(r,t,n,p->mapSlot,p->mapRegistration)||
+     tx->tree!=t||tx->revision!=t->revision||tx->failed||tx->count)return 0;
+  ActorStateQueueCommit(a,&queue);
+ }
  {
   C1MapQueued*q=&cod1MapTrees.projection[i].queued;
   memset(q,0,sizeof(*q));
   q->selection=a->scriptedController.selectionSerial;
   q->lease=c->lease.serial;q->identity=c->treeIdentity;q->frame=old->dispatch;
-  q->registration=old->row.registrationGeneration;q->slot=old->row.generation;
+  q->registration=old->record.mapRegistration;q->slot=old->row.generation;
   q->record=c->previousRevision;q->aux=a->scriptedAux.revision+1;q->ordinal=n;
  }
  *admitted=1;

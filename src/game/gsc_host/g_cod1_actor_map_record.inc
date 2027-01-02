@@ -292,10 +292,9 @@ static int ActorMapQueuedRebind(const cod1ActorLease_t*l,const cod1ActorRecord_t
     a->critical.stack[0]==a->turretMount.currentStack[0]&&
     a->critical.commands[0].operation==1&&a->critical.commands[0].state==9&&
     !m->force250&&!m->resumed4&&m->lastSelectionFrame&&m->lastSelectionFrame<q->frame&&
-    n->updated==level.previousTime&&n->value.firstUpdate&&n->value.clip==q->ordinal&&
+    n->updated==level.previousTime&&n->value.firstUpdate&&ActorMapReplacementLeaf(n,q->ordinal,q->frame)&&
     n->revision==q->record&&n->mapSelection==q->selection&&n->mapRegistration==q->registration&&
-    n->mapIdentity==q->identity&&n->mapSlot==q->slot&&!n->endOrdinal&&!n->endFrame&&
-    !n->endSlot&&!n->endSelection&&!n->endTree&&!n->endRegistration&&
+    n->mapIdentity==q->identity&&n->mapSlot==q->slot&&
     ActorMapQueuedTree(q,l,r,n->mapIdentity,ActorMapPrefixFrame(cod1FaceFrames+l->actorIndex));
 }
 /* A group order can reach a spawned passenger while the vehicle still

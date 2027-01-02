@@ -56,7 +56,8 @@ typedef struct {int importChecked,importedRevision,commandBaseValid,closureBaseV
 typedef struct {U serial,ownerIdentity,generation[C1GA_COUNT],pending[C1GA_COUNT];
  int pendingTick[C1GA_COUNT];unsigned nameCount;Flag flags[C1GA_COUNT];} Notify;
 typedef struct {U runtime,catalog,revision;int tick,used;Notify*notify;Clock*nodes;char (*names)[64];} C1GARecord;
-typedef struct {int firstUpdate;unsigned clip;} Record;
+#include "../qcommon/cod1_actor_scripted_record14.h"
+typedef c1asr14Record_t Record;
 typedef struct {int present,created,updated;U revision,mapSlot,mapRegistration,mapSelection,mapIdentity,resources,runtime,catalog;
  U endOrdinal,endFrame,endSlot,endSelection,endTree,endRegistration,clockSelection;
  unsigned clipNative;Record value;cod1ActorLease_t lease;GscEntityRef parent;float bindInverse[12];} C1NormalRecord;
@@ -140,7 +141,6 @@ static int ActorMapQueuedSelection(const C1ControllerOperation*,const C1GARecord
 #define ActorCriticalReady(l) ActorLeaseValid(l)
 static const c1XAnimRow_t*C1XAnimGet(const c1XAnimTree_t*t,unsigned n){return n<C1GA_COUNT?t->rows+n:NULL;}
 static const char*ActorGenericName(const C1GARecord*r,unsigned n){return r->names[n];}
-static int C1ASR14_Record(const Record*r){return r->clip!=0;}
 /* Isolate the native queue, ownership and state consumer from the animation allocator. */
 static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a){return a->critical;}
 static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*s){a->critical=*s;}
@@ -202,7 +202,8 @@ int main(int argc,char**argv){
  const int follow=chain||(argc==2&&!strcmp(argv[1],"cover-follow"));
  const int stopped=stopPosition||(argc==2&&!strcmp(argv[1],"stopped-passenger"));
  const int crew=argc==2&&!strcmp(argv[1],"crew-node");
- const int retarget=argc==2&&!strcmp(argv[1],"walk-later-position");
+ const int ended=argc==2&&!strcmp(argv[1],"walk-end-position");
+ const int retarget=ended||(argc==2&&!strcmp(argv[1],"walk-later-position"));
  const int later=retarget||(argc==2&&!strcmp(argv[1],"walk-later-node"));
  const int walked=later||(argc==2&&!strcmp(argv[1],"walk-node"));
  const int spawned=walked||crew||stopped||(argc==2&&!strcmp(argv[1],"spawn-node"));
@@ -775,6 +776,21 @@ int main(int argc,char**argv){
   a->mapPath.push.registration=0;assert(!ActorMapRestartPosition(&lease,a));
   a->mapPath.push.registration=17;
  }
+ if(ended){
+  /* The final update retired the token but EXIT9 has not run yet. */
+  rec.value.clip=0;rec.endOrdinal=n;rec.endFrame=f->frame-1;rec.endTree=rec.mapIdentity;
+  rec.endSelection=rec.mapSelection;rec.endRegistration=rec.mapRegistration;rec.endSlot=rec.mapSlot;
+  notes.nameCount=notes.generation[n]=row->registrationGeneration=0;names[n][0]=0;
+  notes.flags[n].token=0;notes.flags[n].cursor=-1;row->flag=notes.flags[n];
+#define BAD_END(x) DENY(ActorMapPreviousOwner(&c,&old,0),x)
+  BAD_END(rec.endOrdinal);BAD_END(rec.endSlot);BAD_END(rec.endRegistration);BAD_END(rec.endFrame);
+  BAD_END(rec.endTree);BAD_END(rec.endSelection);BAD_END(rec.value.clip);BAD_END(rec.value.mode);
+  BAD_END(notes.flags[n].token);BAD_END(notes.pending[n]);BAD_END(row->registrationGeneration);
+  BAD_END(notes.nameCount);BAD_END(rec.clipNative);BAD_END(row->server.rate);
+  rec.endFrame--;assert(!ActorMapPreviousOwner(&c,&old,0));rec.endFrame++;
+  rec.revision=2;assert(!ActorMapPreviousOwner(&c,&old,0));rec.revision=113;
+#undef BAD_END
+ }
  assert(ActorMapPreviousOwner(&c,&old,0)&&c.previousRecord==&rec&&old.dispatch==113);
 #define BAD_PRE(x) DENY(ActorMapPreviousOwner(&c,&old,1),x)
  if(moving){BAD_PRE(a->mapPath.push.registration);BAD_PRE(a->combat.enemy.generation);}
@@ -793,7 +809,16 @@ int main(int argc,char**argv){
  cod1NormalRecords[0]=NULL;assert(!ActorMapPreviousOwner(&c,&old,1));cod1NormalRecords[0]=&rec;
  assert(ActorMapPreviousOwner(&c,&old,1));
  old.review.tx.tree=&x->tree;old.review.tx.revision=x->tree.revision;
+ if(ended){
+  DENY(ActorMapPreviousCommit(&c,&old,&admitted),rec.endRegistration);
+  DENY(ActorMapPreviousCommit(&c,&old,&admitted),old.review.tx.count);
+  DENY(ActorMapPreviousCommit(&c,&old,&admitted),old.review.tx.revision);
+  DENY(ActorMapPreviousCommit(&c,&old,&admitted),old.dispatch);
+  assert(!admitted&&!a->critical.command_count);
+ }
  assert(ActorMapPreviousCommit(&c,&old,&admitted)&&admitted==1);
+ if(ended)assert(x->tree.revision==1&&r->revision==1&&!rec.value.clip&&
+    cod1MapTrees.projection[0].queued.registration==rec.endRegistration);
  assert(!ActorMapPreviousOwner(&c,&old,1)&&cod1NormalRecords[0]==&rec);
  assert(a->critical.command_count==1&&a->critical.commands[0].operation==1&&a->critical.commands[0].state==9);
  assert(!notes.nameCount&&!notes.generation[n]&&!row->registrationGeneration&&row->server.phase==1);
@@ -936,6 +961,11 @@ int main(int argc,char**argv){
  }
  assert(ActorControllerRecordDomain(&o,a)&&ActorControllerRecordDomain(&o,&stage)&&ActorMapReplaceRow(&o,&stage));
 #define BAD_Q(x) DENY(ActorControllerRecordDomain(&o,a),x)
+ if(ended){
+  BAD_Q(rec.endSlot);BAD_Q(rec.endRegistration);BAD_Q(rec.endTree);BAD_Q(rec.endSelection);
+  BAD_Q(rec.value.clip);BAD_Q(rec.endOrdinal);BAD_Q(rec.value.mode);
+  puts("PASS completed clip, intact tree and registration through a new queue and SELECT");
+ }
  BAD_Q(o.kind);BAD_Q(o.q.step.locomotion_source);BAD_Q(o.map.bank.epoch);BAD_Q(o.q.step.frame_generation);
  BAD_Q(o.lease.entity.generation);BAD_Q(o.lease.serial);BAD_Q(o.treeOwnerIdentity);BAD_Q(o.resourceRevision);
  BAD_Q(o.map.exited9);BAD_Q(before.goal.assignment);BAD_Q(before.initialGoalAssignment);
@@ -1033,7 +1063,7 @@ def source():
         ("map_update", "ActorMapRecordTracks ActorMapRegisteredLeaf ActorMapLiveRecord"),
         ("path_step", "ActorMapScriptedPositionOwner ActorMapScriptedPositionFrame"),
         ("map_previous", "ActorMapPrefixFrame"),
-        ("map_queued", "ActorMapDisarmedLeaf ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
+        ("map_queued", "ActorMapDisarmedLeaf ActorMapQueuedTree ActorMapReplacementLeaf ActorMapQueuedSelection ActorMapReplaceRow"),
         ("map_record", "ActorMapQueuedRebind ActorMapDetachedNode ActorMapQueuedPosition ActorMapLinkedNode"),
         ("scripted_controller", "ActorMapScriptedStack ActorMapSpawnGoalCurrent ActorMapUnlinkedPassenger ActorMapScriptedClockOwner ActorMapScriptedGoalPath ActorMapCaptureGoalOwner"),
         ("map_previous", "ActorMapPreviousOwner ActorMapStageDisarm ActorMapPreviousCommit"),
@@ -1058,7 +1088,7 @@ def main():
                         "/I" + str(ROOT / "src/game"), *flags, "work.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "work.exe"], cwd=path, check=True)
-        for mode in ("spawn-node", "crew-node", "walk-node", "walk-later-node", "walk-later-position", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node", "stopped-passenger", "stopped-position", "placed-position", "cover-follow", "cover-chain"):
+        for mode in ("spawn-node", "crew-node", "walk-node", "walk-later-node", "walk-later-position", "walk-end-position", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node", "stopped-passenger", "stopped-position", "placed-position", "cover-follow", "cover-chain"):
             subprocess.run([path / "work.exe", mode], cwd=path, check=True)
 
 if __name__ == "__main__":
