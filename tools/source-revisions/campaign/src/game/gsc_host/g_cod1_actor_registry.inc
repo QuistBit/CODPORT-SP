@@ -167,6 +167,8 @@ typedef struct {
         /* Direct INIT and a completed scripted leaf are separate owners. */
         uint64_t directInit, directTree;
         uint64_t releasedFrame, releasedTree, releasedSlot, releasedSelection, releasedSerial;
+        /* Forced MAIN restarts of the same on-foot SET 10 after EXIT 9. */
+        uint64_t nodeResumes;
         /* A linked REPLACE 9 can disarm the old leaf before SET 6 wins. */
         uint64_t releasedQueueFrame;
         unsigned releasedLeaf;

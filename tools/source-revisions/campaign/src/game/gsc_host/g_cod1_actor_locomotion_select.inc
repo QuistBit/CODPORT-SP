@@ -1323,6 +1323,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
   if(o->map.bank.program&&(m->currentSource==4||
      (m->currentSource==GSC_MAP_CUSTOM&&source==GSC_MAP_DEATH)))
    memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
+  if(source==GSC_MAP_CUSTOM&&!ActorCustomNodeSelected(a))goto done;
   m->currentSource=source;m->selectionSerial=selection+1;m->resumed4=0;
  }else if(!selection||!service||!service->run)goto done;
  stage="publish selection";

@@ -302,7 +302,8 @@ static int ActorCustomStoppedNode(const cod1ActorRecord_t*a){
   const uint64_t selection=m->currentSource==GSC_MAP_CUSTOM?m->selectionSerial:a->customReturn.selection;
   return a->mapPath.goal==a->goal.assignment&&a->mapPath.releasedSerial&&
     a->mapPath.releasedTree&&a->mapPath.releasedLeaf&&a->mapPath.releasedSlot&&
-    a->mapPath.releasedSelection&&selection>1&&a->mapPath.releasedSelection==selection-1&&
+    a->mapPath.releasedSelection&&selection>a->mapPath.releasedSelection&&
+    selection-a->mapPath.releasedSelection-1==a->mapPath.nodeResumes&&
     a->mapPath.releasedFrame&&a->mapPath.releasedFrame<m->lastSelectionFrame&&
     !a->mapPath.push.selection&&!a->mapPath.push.frame&&!a->mapPath.push.tree&&
     !a->mapPath.push.registration&&!a->mapPath.push.heldNode&&!a->mapPath.push.lower;
@@ -312,6 +313,21 @@ static int ActorCustomStoppedNode(const cod1ActorRecord_t*a){
     a->goal.assigned==1&&a->goal.assignment==1&&a->initialGoalAssignment==a->goal.assignment&&
     !a->positionAssignment&&!a->mapPath.replacement&&a->mapPath.goal==a->goal.assignment&&
     !a->mapPath.directInit&&!a->mapPath.directTree&&!a->pathGraphReceipt;
+}
+/* A critical POP forces selection again even when the callable stays
+ * the same. Keep the EXIT9 selection intact. Count only those restarts
+ * that passed the previous MAIN and both replacement fences. */
+static int ActorCustomNodeSelected(cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!ActorCustomScriptedNode(a))return 1;
+ if(m->currentSource==4){
+  a->mapPath.nodeResumes=0;
+  return 1;
+ }
+ if(m->currentSource!=GSC_MAP_CUSTOM||m->selectionSerial==UINT64_MAX||
+    !ActorCustomStoppedNode(a))return 0;
+ ++a->mapPath.nodeResumes;
+ return 1;
 }
 /* SET 10 can directly replace a scripted loop on a later node. Until
  * EXIT9 it owns the recorded PUSH and the live clip. SELECT releases

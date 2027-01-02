@@ -45,7 +45,7 @@ typedef struct {
  struct {int busy,model;}motion;
  struct {int assigned,changed;uint64_t assignment;}goal;
  struct {int kind,source,category;uint64_t goal,replacement,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
-         uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux,releasedQueueFrame;
+         uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux,releasedQueueFrame,nodeResumes;
          int singleWait,timeout;GscEntityRef releasedParent;
           struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration,leftFrame;unsigned lower,heldNode;}push;}mapPath;
  struct {uint64_t serial;}mapTraverse;
@@ -168,6 +168,7 @@ int main(void){
   assert(ActorCustomBody(&x));
   BAD_LOOP(b.mapPath.releasedTree++);BAD_LOOP(b.mapPath.releasedSerial=274);
   BAD_LOOP(b.mapPath.releasedSelection--);BAD_LOOP(b.mapPath.releasedFrame++);
+  x.mapPath.nodeResumes=2;assert(ActorCustomNodeSelected(&x)&&!x.mapPath.nodeResumes);
   c->force250=0;c->currentSource=GSC_MAP_CUSTOM;c->lastSelectionFrame=4432;
   ++c->selectionSerial;memset(&x.mapPath.push,0,sizeof(x.mapPath.push));
   assert(ActorCustomCurrent(&x)&&ActorCustomStoppedNode(&x));
@@ -184,6 +185,17 @@ int main(void){
   BAD_LOOP(b.mapPath.goal--);BAD_LOOP(b.goal.assignment++);
   BAD_LOOP(b.mapPath.releasedLeaf=0);BAD_LOOP(b.mapPath.releasedTree=0);
   BAD_LOOP(b.scriptedController.timer28=215);
+  /* RESUME10 starts the same MAIN again, without a second EXIT9. */
+  b=x;b.scriptedController.selectionSerial++;assert(!ActorCustomNodeSelected(&b));
+  b=x;b.mapPath.releasedSelection--;assert(!ActorCustomNodeSelected(&b));
+  b=x;b.mapPath.releasedSlot=0;assert(!ActorCustomNodeSelected(&b));
+  for(int n=1;n<=2;n++){
+   assert(ActorCustomNodeSelected(&x));++c->selectionSerial;
+   assert(x.mapPath.nodeResumes==n&&x.mapPath.releasedSelection==15);
+   assert(ActorCustomCurrent(&x)&&ActorCustomGroundFacing(&x));
+   BAD_LOOP(--b.mapPath.nodeResumes);BAD_LOOP(++b.mapPath.releasedSelection);
+   BAD_LOOP(b.scriptedController.selectionSerial--);BAD_LOOP(b.mapPath.goal--);
+  }
 #undef BAD_LOOP
   x.mapPath.frame=c->lastSelectionFrame=4433;
   assert(ActorCustomCurrent(&x));
@@ -2428,6 +2440,7 @@ def main():
                     read_function(select, "static int ActorCustomArrivalPath("),
                     read_function(select, "static int ActorCustomScriptedNode("),
                     read_function(select, "static int ActorCustomStoppedNode("),
+        read_function(select, "static int ActorCustomNodeSelected("),
                     read_function(select, "static int ActorCustomInitialPosition("),
                     read_function(select, "static int ActorCustomPositionStop("),
                     read_function(select, "static int ActorCustomPositionPath("),
