@@ -271,7 +271,7 @@ static int pendingCombat;
 /* VM instruction and face-clock leases are tested separately. With an
  * ordinary stack already rejected, only the queued predecessor may pass
  * the real path guard and reach the session's two-sided consumption. */
-enum {GSC_ACTOR_ANIMATION_KNOB_ALL=7};
+enum {GSC_ACTOR_ANIMATION_KNOB_ALL=7,GSC_ACTOR_ANIMATION_PRONE_NODES=3,GSC_ACTOR_ANIMATION_ENTER_PRONE=4};
 typedef struct {int method;struct {unsigned ordinal;}animation[2];} TestCommand;
 typedef struct {cod1ActorLease_t lease;struct {uint64_t epoch,program;} bank;
  const TestCommand*q;int lookNodes;uint64_t frame,rootTask,rootStep,rootGoal;int rootSource;

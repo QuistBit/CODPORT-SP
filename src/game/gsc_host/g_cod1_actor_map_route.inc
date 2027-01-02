@@ -1361,6 +1361,16 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
     ActorMapTriggerPathEdit(m,cod1GenericActors+i)?dispatch:0;
  const int rootKnob=step||(root&&f->done&&!f->open&&
     ActorGenericBinding(m->q->animation+1,m->view.instance));
+ /* After setting the root, a prone-only spawn also binds the slope
+  * nodes and starts its ground blend. These are separate instructions
+  * of the side task, on the just-closed first selection. Keep the
+  * same source and goal across the ground query. */
+ const uint64_t prone=m->q&&!m->lookNodes&&a->alive&&m->triggerPose&&
+    (m->q->method==GSC_ACTOR_ANIMATION_PRONE_NODES||
+     m->q->method==GSC_ACTOR_ANIMATION_ENTER_PRONE)&&
+    dispatch&&dispatch==a->mapPath.frame+1&&c->selectionSerial==1&&
+    f->done&&!f->open&&ActorMapTriggerPathEdit(m,cod1GenericActors+i)?dispatch:0;
+ const uint64_t sideStep=prone?prone:step;
  const char*reason;
  if(!dispatch)reason="clock";
  else if(!(a->mapPath.frame==c->lastSelectionFrame&&c->selectionSerial&&c->entered&&!c->invalid&&
@@ -1384,17 +1394,18 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  else if(!a->mapPath.goal||a->goal.assignment<a->mapPath.goal||
          !ActorMapRouteGoal(&m->lease,a))reason="goal";
  else if(cod1LocoResources.epoch!=cod1EntityEpoch||cod1LocoResources.busy)reason="resources";
- /* A root knob has its own instruction receipt. Keep the same side
+ /* A base pose has its own instruction receipt. Keep the same side
   * task and clock domain across current(). */
  else if(m->rootTask){
-  if(take&&rootKnob&&m->rootStep==step&&
-     (!step||(m->rootSource==c->currentSource&&m->rootGoal==a->mapPath.goal))&&
+  if(take&&(rootKnob||prone)&&m->rootStep==sideStep&&
+     (!sideStep||(m->rootSource==c->currentSource&&m->rootGoal==a->mapPath.goal))&&
+     MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,0)==m->rootTask&&
      MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,1)==m->rootTask)return 1;
   reason="side task";
  }
- else if(!take&&rootKnob&&
+ else if(!take&&(rootKnob||prone)&&
     (m->rootTask=MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,0))){
-  m->rootStep=step;m->rootSource=c->currentSource;m->rootGoal=a->mapPath.goal;
+  m->rootStep=sideStep;m->rootSource=c->currentSource;m->rootGoal=a->mapPath.goal;
   return 1;
  }
  else if(m->lookNodes?

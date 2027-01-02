@@ -158,7 +158,7 @@ static int ActorMapProneStage(C1MapSetReview*a,C1ActorXAnim*x,const C1ProneMutat
  ++edits;a->tx.tree=1;return 1;
 }
 static int ActorProneFence(C1CheckProneCall*m){
- assert(cod1MapReview&&checked==1&&!call.initialSetTaken);
+ assert(cod1MapReview&&checked==(m->owner.call->mapCommand->rootTask?0:1)&&!call.initialSetTaken);
  switch(mutation){
  case 1:return 0;
  case 2:++phase.generation;break;
@@ -179,6 +179,9 @@ static int ActorProneFence(C1CheckProneCall*m){
  case 19:++cod1FaceFrames->tick;break;
  case 20:++cod1Actors->mapPath.frame;break;
  case 21:++notes.serial;break;
+ case 22:++side;break;
+ case 23:++cod1Actors->mapPath.goal;++cod1Actors->goal.assignment;break;
+ case 24:++cod1Actors->mapPath.source;++cod1Actors->scriptedController.currentSource;break;
  }
  return 1;
 }
@@ -236,7 +239,7 @@ static int attempt(int active){
  if(!ok){
   assert(!commits&&(mutation==17||taken==call.initialSetTaken));++denied;
  }else{
-  assert(checked==2&&call.initialSetTaken&&edits==(active&&v.q.method==9)&&commits==edits);
+  assert(checked==(cmd.rootTask?0:2)&&call.initialSetTaken&&edits==(active&&v.q.method==9)&&commits==edits);
  }
  return ok;
 }
@@ -303,7 +306,7 @@ static void root_knob(void){
    assert(call.initialSetTaken&&checked==2*(k==14));
    assert(!ActorMapPathCommandCurrent(&cmd,1));
   }else{
-   assert(!ActorMapPathCommandCurrent(&cmd,1)&&!checked);
+   assert(!ActorMapPathCommandCurrent(&cmd,1)&&!checked&&!call.initialSetTaken);
   }
   assert(cod1GenericActors->tick==(post?129500:129450)&&cod1FaceFrames->frame==610+post);
  }
@@ -406,8 +409,24 @@ static void partial_root_knob(int stop){
  printf("PASS root knob on the first partial %s STEP and %d stale owners or callbacks\n",
         stop?"stop":"search",denied);
 }
+/* The spawn thread is independent of the selected MAIN. Neither
+ * receipt may stand in for the other after a callback. */
+static void spawn_prone(void){
+ const int cases[]={0,2,3,7,10,13,14,18,19,20,22,23,24};
+ for(int method=3;method<=5;method++)for(int k=0;k<sizeof(cases)/sizeof(*cases);k++){
+  setup(method);side=931;vm=0;mutation=cases[k];
+  cod1Actors->scriptedController.selectionSerial=1;
+  int ok=attempt(0);
+  assert(ok==(method!=5&&(!mutation||mutation==7))&&!checked);
+  if(ok)assert(cmd.rootTask==side&&cmd.rootStep==611&&!attempt(0));
+ }
+ setup(3);side=931;vm=0;assert(!attempt(0)&&!cmd.rootTask);
+ setup(4);side=0;vm=0;cod1Actors->scriptedController.selectionSerial=1;
+ assert(!attempt(0)&&!cmd.rootTask);
+}
 int main(void){
  int n,active,method;
+ spawn_prone();
  C1ActorPoseRead alien={0};
  root_knob();
  partial_root_knob(1);

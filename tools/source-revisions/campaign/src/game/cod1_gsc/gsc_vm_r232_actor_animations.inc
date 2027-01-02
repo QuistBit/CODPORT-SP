@@ -269,7 +269,8 @@ uint64_t R232MapSideTask(const GscRuntime*r,const GscActorAnimationRequest*q,
  const MapValidationInput*m=mapValidationInput;
  const R232ActorAnimationLease*l;
  const Task*t;
- if(!q||q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL||!m||m->request!=q||
+ if(!q||(q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL&&
+    q->method!=GSC_ACTOR_ANIMATION_PRONE_NODES&&q->method!=GSC_ACTOR_ANIMATION_ENTER_PRONE)||!m||m->request!=q||
     m->borrowed!=&q->entity||!m->expected||memcmp(q,m->expected,sizeof(*q))||
     !serial||m->serial!=serial||m->look||m->lookExpected||!(l=m->lease)||m->context!=l||
     m->current!=current||ctx!=l||r!=l->runtime||current!=actor_animation_current||l->checking||mapModeLease||r243CommandActive||

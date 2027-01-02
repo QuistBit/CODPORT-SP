@@ -291,7 +291,8 @@ uint64_t MapSessionSideTask(const GscActorAnimationRequest*q,int(*current)(void*
   int(*)(void*),void*,uint64_t);
  SessionMapActorAnimationLease*l=sessionMapValidation;
  uint64_t task;
- if(!l||(take!=0&&take!=1)||q!=&l->q||q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL||
+ if(!l||(take!=0&&take!=1)||q!=&l->q||(q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL&&
+    q->method!=GSC_ACTOR_ANIMATION_PRONE_NODES&&q->method!=GSC_ACTOR_ANIMATION_ENTER_PRONE)||
     current!=session_map_validation_current||!ctx||l->nonce!=(uintptr_t)ctx||
     l->taken!=2||l->checking||l->initialSetTaken||!l->borrowed||
     q->now_ms!=l->hostNow||!session_map_actor_animation_scope(l))return 0;

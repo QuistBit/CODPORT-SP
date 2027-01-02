@@ -133,7 +133,7 @@ static int dispatch(void *user,const GscActorAnimationRequest *q,char *e,size_t 
     (void)user;(void)e;(void)cap;
     assert(l&&l->taken==-1&&q==&l->q&&l->nonce==(uintptr_t)ctx);
     ++dispatches;l->taken=2;
-    if(action==161){
+    if(action>=161&&action<=163){
         GscActorAnimationRequest copy=*q;
         /* Supply the GAME copy and host clock. Only the exact Session can
          * rebind them to this independent script task at logical time. */
@@ -216,7 +216,11 @@ static Outcome run(int prior,int fault,int effect,int extra){
     vm.instance=r.array_token;vm.catalog=r.animation_namespace.identity;vm.now=r.now_ms;
     q.entity=vm.entity;q.method=GSC_ACTOR_ANIMATION_SET;
     q.runtime_identity=vm.instance;q.catalog_identity=vm.catalog;q.now_ms=vm.now;
-    if(effect==161){q.method=GSC_ACTOR_ANIMATION_KNOB_ALL;r.r237_frame_open=r.advancing=1;}
+    if(effect>=161&&effect<=163){
+        q.method=effect==161?GSC_ACTOR_ANIMATION_KNOB_ALL:
+                 effect==162?GSC_ACTOR_ANIMATION_PRONE_NODES:GSC_ACTOR_ANIMATION_ENTER_PRONE;
+        r.r237_frame_open=r.advancing=1;
+    }
     expected=q;
     input.lease=&vm;input.current=current;input.context=&vm;
     input.borrowed=&q.entity;input.request=&q;input.expected=&expected;
@@ -372,7 +376,9 @@ static void compare(int fault,int action,int extra,int saved){
 }
 int main(void){
     int i;
-    {Outcome gaze=run(0,0,161,0);assert(gaze.result&&gaze.dispatched==1);}
+    for(int kind=161;kind<=163;kind++){
+        Outcome pose=run(0,0,kind,0);assert(pose.result&&pose.dispatched==1);
+    }
     for(i=0;i<16;++i)compare(0,i,0,1);
     for(i=1;i<=90;++i)compare(i,0,0,i==60);
     for(i=1;i<=3;++i){compare(37,0,i,0);compare(45,0,i,0);compare(56,0,i,0);compare(72,0,i,0);}
