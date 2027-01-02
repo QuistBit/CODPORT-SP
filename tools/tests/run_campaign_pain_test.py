@@ -565,7 +565,7 @@ static void nestedCritical(void){
  cod1ActorRecord_t*a=cod1Actors,bad;
  cod1ActorScriptedController_t*m=&a->scriptedController;
  cod1SentientRecord_t*t=cod1Sentients;
- for(int base=1;base<=2;base++)for(int release=0;release<3;release++){
+ for(int base=1;base<=2;base++)for(int fresh=0;fresh<base;fresh++)for(int release=0;release<3;release++){
   const int timeout=release==1,again=release==2;
   const int source=base==1?1:GSC_MAP_COMBAT;
   const unsigned held=base==1?142:0;
@@ -577,17 +577,28 @@ static void nestedCritical(void){
    a->mapPath.category=7;a->mapPath.kind=0;a->defaults.allocation.cell0120=4;
   }
   a->serial=m->actorSerial=43;m->entered=1;m->lastSelectionFrame=a->mapPath.frame;
-  a->turretMount.currentTop=a->critical.top=1;
-  a->turretMount.currentStack[1]=a->critical.stack[1]=8;
+  /* The hit can precede the first stance command. The first PUSH
+   * then suspends combat directly without an EXIT of state 8. */
+  if(!fresh){
+   a->turretMount.currentTop=a->critical.top=1;
+   a->turretMount.currentStack[1]=a->critical.stack[1]=8;
+  }
   assert(Cod1ActorPlanPush(&a->critical,7)==1);
   assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+  assert(a->critical.commands[0].operation==(fresh?2:1));
   assert(!ActorDamagePainExitReady(a));
   assert(ActorMapPainCritical(a)&&ActorMapControllerStack(a));
 #define BAD_OVERLAP(op) do{bad=*a;op;assert(!ActorMapOrdinaryStack(&bad));}while(0)
-  BAD_OVERLAP(bad.critical.commands[0].operation=2);BAD_OVERLAP(bad.critical.commands[0].state=8);
+  BAD_OVERLAP(bad.critical.commands[0].operation=fresh?1:2);BAD_OVERLAP(bad.critical.commands[0].state=8);
   BAD_OVERLAP(bad.critical.commands[1].operation=1);BAD_OVERLAP(bad.critical.commands[1].state=9);
   BAD_OVERLAP(bad.critical.command_count=1);BAD_OVERLAP(bad.critical.stack[1]=8);
-  BAD_OVERLAP(bad.turretMount.currentStack[1]=7);BAD_OVERLAP(bad.combat.receipt++);
+  if(fresh){
+   BAD_OVERLAP(bad.turretMount.currentTop=1);
+   BAD_OVERLAP(bad.critical.stack[2]=9);BAD_OVERLAP(bad.scriptedController.timer28=202);
+   BAD_OVERLAP(bad.scriptedController.currentSource=1);
+   BAD_OVERLAP(bad.pathPlanning=1);
+  }else BAD_OVERLAP(bad.turretMount.currentStack[1]=7);
+  BAD_OVERLAP(bad.combat.receipt++);
   BAD_OVERLAP(bad.scriptedController.force250=1);BAD_OVERLAP(bad.mapPath.goal++);
   BAD_OVERLAP(bad.turretMount.claimedNode40^=1);BAD_OVERLAP(bad.pathGraphReceipt=50);
   BAD_OVERLAP(bad.scriptedController.painHeldNode=142);
@@ -642,7 +653,7 @@ static void nestedCritical(void){
   assert(claim==(base==1)&&attempt==1&&!m->painHeldNode&&t->rawGoal.node0040==(base==1?190:0));
 #undef BAD_OVERLAP
  }
- puts("PASS combat and cover STOP over injury, explicit release, timeout, second hit, held node and single release");
+ puts("PASS PUSH or REPLACE pain before stance, explicit release, timeout, second hit, held node and single release");
 }
 int main(void){
  redirectedCoverPain();

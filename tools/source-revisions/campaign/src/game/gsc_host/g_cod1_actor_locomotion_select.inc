@@ -698,8 +698,8 @@ static int ActorMapPendingPositionPop(const cod1ActorRecord_t*a){
    !m->requestedCategory260&&a->defaults.allocation.cell025c==a->mapPath.category&&
    ActorMapChangedTravelShape(a);
 }
-/* A stance notetrack can start a second critical section after a hit
- * queued REPLACE(7). PUSH(8) suspends pain and preserves the old MAIN.
+/* A stance notetrack can start a critical section after a hit queued
+ * PUSH(7) or REPLACE(7). PUSH(8) suspends pain and preserves the old MAIN.
  * The consumer keeps the original stacks until commit, but ENTER7 has
  * already recorded the held cover node by the time SUSPEND7 runs. */
 static int ActorMapPainCriticalShape(const cod1ActorRecord_t*a,int entered){
@@ -716,8 +716,12 @@ static int ActorMapPainCriticalShape(const cod1ActorRecord_t*a,int entered){
                           m->painHeldNode!=0))return 0;
  }else if(a->critical.stack[0]!=2||a->turretMount.claimedNode40||m->painHeldNode||
           m->timer28!=200||m->currentSource!=GSC_MAP_COMBAT||!ActorMapCombatStationary(a))return 0;
- if(current==1)return a->turretMount.currentStack[1]==8&&planned==2&&a->critical.stack[2]==8&&
-    a->critical.command_count==2&&command[0].operation==1&&command[0].state==7&&
+ /* Only an unclaimed, stationary combat base can take both PUSHes
+  * directly. Cover must already be suspended beneath the old 8. */
+ if(current==0||current==1)return
+    (current?a->turretMount.currentStack[1]==8:a->critical.stack[0]==2)&&
+    planned==2&&a->critical.stack[2]==8&&a->critical.command_count==2&&
+    command[0].operation==(current?1:2)&&command[0].state==7&&
     command[1].operation==2&&command[1].state==8;
  if(current!=2||a->turretMount.currentStack[1]!=7||a->turretMount.currentStack[2]!=8)return 0;
  if(planned==2)return a->critical.stack[2]==8&&!a->critical.command_count;
