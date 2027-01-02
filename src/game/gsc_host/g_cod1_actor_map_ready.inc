@@ -273,9 +273,8 @@ static int ActorMapDeathBlendLease(const GscEntityRef*ref,cod1ActorLease_t*l){
        (!f->open&&f->done==1&&G_Cod1GscMapPathStepped(l,f->identity,f->frame)))));
 }
 
-/* A delayed node order can reach the Sentient after INIT has entered
- * death, before 59510 detaches it. Only the original position and the
- * first death MAIN are current. No running or interrupted route exists. */
+/* A delayed node order can reach the Sentient before 59510 detaches
+ * it. Keep the first death MAIN and the original position owner. */
 static int ActorMapDeathNodeCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
@@ -283,15 +282,27 @@ static int ActorMapDeathNodeCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out)
  const C1FaceFrame*f=cod1FaceFrames+i;
  cod1ActorLease_t checked;
  if(a->alive||!ActorMapDeathBlendLease(&l->entity,&checked)||!ActorSameSenseOwner(l,&checked)||
-    !ActorMapUnroutedDeath(a)||a->goal.assignment!=1||a->scriptedController.selectionSerial!=1||
+    a->goal.assignment!=1||a->goal.assigned||a->initialGoalAssignment||
     !ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
     cod1MapTrees.projection[i].queued.selection||cod1NormalRecords[i]||
     (f->tick!=level.previousTime&&f->tick!=level.time)||!f->identity||
     (s->defaults.team!=1&&s->defaults.team!=2)||s->rawGoal.node0040||s->claimGraph||
-    s->rawGoal.entityGoal.epoch||s->followSerial||a->initialGoalAssignment||a->positionAssignment||
+    s->rawGoal.entityGoal.epoch||s->followSerial||
     a->stationaryGoal||a->motion.busy||a->motion.active||a->motion.model||
-    a->mapPath.contact.serial||C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)||
-    !ActorMapStoredGoal(l,a))return -1;
+    a->mapPath.contact.serial||C1PFWord((const unsigned char*)a->defaults.pathWords,0x380))return -1;
+ /* A spawned actor can set its position between scripted clips.
+  * SET 6 keeps the outgoing selection and position in that case. */
+ if(a->positionAssignment){
+  const uint64_t prior=a->mapPath.deathSelection;
+  if(a->positionAssignment!=a->goal.assignment||
+     !a->spawnCompletion.operation||a->spawnCompletion.serial!=l->serial||
+     !a->dynamicTargetApplied||a->placedTargetApplied||a->mapPath.deathFrom!=4||
+     a->mapPath.deathGoal!=a->goal.assignment||!prior||prior==UINT64_MAX||
+     a->scriptedController.selectionSerial!=prior+1||
+     a->combat.active||a->combat.receipt||a->combat.enemy.epoch||
+     a->turretMount.claimedNode40||a->pathPlanning||a->pathGraphReceipt)return -1;
+ }else if(!ActorMapUnroutedDeath(a)||a->scriptedController.selectionSerial!=1)return -1;
+ if(!ActorMapStoredGoal(l,a))return -1;
  return ActorMapRunningGoalSnapshot(l,out);
 }
 

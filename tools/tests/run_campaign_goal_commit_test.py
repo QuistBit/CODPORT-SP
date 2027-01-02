@@ -28,6 +28,7 @@ typedef struct {
 typedef struct {
  cod1ActorNativeData_t nativeData;
  int alive,nativeMode264;
+ struct {uint64_t serial,operation;} spawnCompletion;
  uint64_t serial;
  struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;} combat;
  struct {int currentStack[4],currentTop,mounted,claimedNode40;} turretMount;
@@ -742,7 +743,7 @@ static void deathNode(void){
  cod1SentientRecord_t*s=cod1Sentients;
  C1FaceFrame*f=cod1FaceFrames;
  mode=2;
- for(int i=1;i<=2;++i)for(int tick=0;tick<2;tick++){
+ for(int scripted=0;scripted<2;scripted++)for(int i=1;i<=2;++i)for(int tick=0;tick<2;tick++){
   reset(5);level.previousTime=level.time-50;
   a->alive=0;a->spatial.linked=1;s->defaults.team=i;
   a->goal.assignment=a->mapPath.goal=1;a->goalGraphReceipt=source.receipt;
@@ -750,6 +751,15 @@ static void deathNode(void){
   a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_DEATH;
   a->scriptedController.timer28=400;a->scriptedController.entered=1;
   a->scriptedController.selectionSerial=1;a->scriptedController.actorSerial=lease.serial;
+  if(scripted){
+   /* The first position was written between two scripted clips.
+    * A group order arrives after the death MAIN replaced the last clip. */
+   a->spawnCompletion.operation=20;a->spawnCompletion.serial=lease.serial;
+   a->positionAssignment=1;a->goal.changed=1;
+   a->positionPostinit=a->targetAttempted=a->dynamicTargetApplied=1;
+   a->mapPath.deathSelection=4;a->mapPath.deathFrom=4;a->mapPath.deathGoal=1;
+   a->scriptedController.selectionSerial=5;
+  }
   *f=(C1FaceFrame){0};f->identity=8;f->done=1;f->tick=tick?level.time:level.previousTime;
   f->frame=a->mapPath.frame=a->scriptedController.lastSelectionFrame=202;
   cod1ActorRecord_t before=*a,expected=*a;
@@ -758,7 +768,7 @@ static void deathNode(void){
   expected.defaults.cell0774=expected.rawGoalCell07e4=0;
   assert(invoke()&&nodeCount==2&&readCount==1&&currentCalls==4);
   assert(!memcmp(a,&expected,sizeof(*a))&&!memcmp(s->rawGoal.position,source.position,12));
-  assert(s->defaults.cell0020==source.yaw&&ActorMapDeathSource(a)&&ActorMapUnroutedDeath(a));
+  assert(s->defaults.cell0020==source.yaw&&ActorMapDeathSource(a)&&ActorMapUnroutedDeath(a)==!scripted);
   assert(invoke()&&!memcmp(a,&expected,sizeof(*a)));
   request.positional=1;assert(!vectorInvoke());request.positional=0;
   *a=before;*s=prior;
@@ -770,7 +780,16 @@ static void deathNode(void){
   BAD_DEATH(a->combat.active=1);BAD_DEATH(a->motion.active=1);
   BAD_DEATH(a->spatial.linked=0);BAD_DEATH(a->turretMount.mounted=1);
   BAD_DEATH(a->goalGraphReceipt++);BAD_DEATH(a->pathGraphReceipt++);
-  BAD_DEATH(a->defaults.pathWords[0x380/4]=0x10000);BAD_DEATH(a->positionAssignment=1);
+  BAD_DEATH(a->defaults.pathWords[0x380/4]=0x10000);BAD_DEATH(a->positionAssignment++);
+  BAD_DEATH(a->initialGoalAssignment++);BAD_DEATH(a->mapPath.deathGoal++);
+  BAD_DEATH(a->mapPath.deathFrom=3);BAD_DEATH(a->pathPlanning=1);
+  BAD_DEATH(a->combat.receipt=1);BAD_DEATH(a->turretMount.claimedNode40=1);
+  BAD_DEATH(a->combat.enemy.epoch=71);
+  if(scripted){
+   BAD_DEATH(a->spawnCompletion.operation=0);BAD_DEATH(a->spawnCompletion.serial++);
+   BAD_DEATH(a->placedTargetApplied=1);BAD_DEATH(a->dynamicTargetApplied=0);
+   BAD_DEATH(a->mapPath.deathSelection=UINT64_MAX);BAD_DEATH(a->positionAssignment=0);
+  }
   BAD_DEATH(s->defaults.team=4);BAD_DEATH(s->rawGoal.node0040=1);
   BAD_DEATH(s->followSerial=13);BAD_DEATH(s->rawGoal.entityGoal.epoch=71);
   BAD_DEATH(f->suppressed=1);f->suppressed=0;
@@ -779,7 +798,7 @@ static void deathNode(void){
   for(int bad=1;bad<=12;bad++){fault=bad;BAD_DEATH((void)0);}
 #undef BAD_DEATH
  }
- puts("PASS delayed death node writes keep the first MAIN, 140 rejected owners and callbacks");
+ puts("PASS delayed node orders keep the first death MAIN after INIT and scripted playback");
 }
 int main(void){
  cod1Nodes[731].type=1;
