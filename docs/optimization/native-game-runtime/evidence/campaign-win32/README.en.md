@@ -72,6 +72,14 @@ Build [3e210494](https://github.com/QuistBit/CODPORT-SP/commit/3e2104948cf2cfc54
 - **Pathfinder** (`m875r`, `spmap`) recorded 13 shots, 13 surface impacts and a reload.
 - **Railyard** (`m891h`, `spdevmap`) recorded a hit on enemy 189 at 10,800 ms. His death animation started at 10,850 ms. The next shot hit a wall at 12,650 ms. The player survived.
 
+### Repeated rifle fire in Railyard
+
+The first series completed 12 runs. In 10 of them the player killed the mounted gunner on the first shot and fired twice more. A fifth run on `f851f10d` stopped at 5,250 ms, before the first shot, when another soldier lost his target during a search.
+
+With the fix in [8e9ded7d](https://github.com/QuistBit/CODPORT-SP/commit/8e9ded7d8a2b7ad557f9d43593304ddb128335c0) all 16 fresh processes completed three shots without errors. In every run the first shot killed the mounted gunner. The player fired twice more after his death animation began.
+
+Each run used `spdevmap railyard`, a 50 ms step and no invulnerability. A private menu module pressed Start and issued player input. The first run of each series used software OpenGL and OpenAL. Later runs skipped frame output and sound. [Module and log hashes and shot timings](railyard-win32.json) describe this short test. The next map transition was tested separately.
+
 ## Reading the data
 
 [routes.json](routes.json) records the SHA-256 hashes of the four runtime modules and log, launch settings, GSC timestamps, map transitions, deaths, save refusals and frame counts. The `objectives_done` entries are logged events. The same objective can occur repeatedly and some older builds logged only a subset. The counts above use map transitions.

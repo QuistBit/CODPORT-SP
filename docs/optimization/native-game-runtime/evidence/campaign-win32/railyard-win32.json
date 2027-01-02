@@ -1,0 +1,582 @@
+{
+  "scope": "Repeated Win32 rifle input on Railyard. One fresh process per trial. Each test ends after the third shot. This does not certify the full map or a normal playthrough.",
+  "before": {
+    "revision": "7e645e04273cd8f63845ffd0c1ccb57272deb7f0",
+    "launch": "+spdevmap railyard",
+    "god": false,
+    "controls": "Private UI clicks the start button. Ordinary client movement and weapon input. Each trial is a fresh process with a 50 ms step.",
+    "release_modules_sha256": {
+      "cgamex86.dll": "e178880ddb3c395d0bde85a540c7805e9b8d254f5ce4602d90eb5415d3718034",
+      "qagamex86.dll": "1ba6d23abb2bcb997cde6930afd7834c644b76f5ce3cdbf78a08b1728a62e1b9",
+      "soft_oal.dll": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0",
+      "WolfSP.exe": "24420fc835d7c8e07e21fd1351c77a3a5e1006e1334bb58977c88214bbb76d70"
+    },
+    "trials": 12,
+    "completed": 12,
+    "lethal_then_two_more": 10,
+    "cases": [
+      {
+        "run": "m912r0-railyard",
+        "rendered": true,
+        "openal": true,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "64ae09411ea6dc5b4f82156bab099ee53264c842eb571d5d4c5f8aa235cef3c7",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r1-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "633578972310f4f5a0db866f2e17a09ab8a64e7ca4f45683c0251fd29745263e",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r2-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "31f7180412d0e6e8882aba11d5f93d912bc506fd95918c560f77b420e934931c",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r3-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 14550,
+        "death_entry_ms": 14600,
+        "two_followup_shots": false,
+        "log_sha256": "9f20e26aaea93cb545d1f0da1f0c9c57d1f920a3b7bb1234efe796b15e36cda6",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r4-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "eb5a3d7d8f309dab55eaff069a1093a6f2a023e055b0eaaf17e2799c08728519",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r5-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "045b3acfc40ca9f93e0f5f6660e04ab91d33d58c06ded690e94623ae62379b25",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r6-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "7ee6d280be498b99a715fdf5b296f9e40a98d4d17bda6bb7d6bbca99531301f2",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r7-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "124e506cd0ab26a0ed42504c14d8a227885729770f77868a7841fba4a068580f",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r8-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "507359a5d667ddaa37e30605645186ef04fc010ca7c79b3424536f2c806feed5",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r9-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "94171c15c4d41e1c3448c3632022498ec618100c38b60b4286a5b3f5e3d26713",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r10-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": null,
+        "death_entry_ms": null,
+        "two_followup_shots": false,
+        "log_sha256": "5725f5188e8e5d3bbd3c3e318424f486baac4056a411151102ea21ff20dc282b",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      },
+      {
+        "run": "m912r11-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "26bd9c9d0b64d0a07297bbf4e9aa4252e4736dba43935ea9cdde8fcea06e3603",
+        "ui_sha256": "c64af9dd349468e56ab1516f5bf1f8d1063827e95178cf09e8e2780cd9f87271"
+      }
+    ]
+  },
+  "intermediate_failure": {
+    "revision": "f851f10dc817353ecc26a7cb8a52e5d0bf3b53d3",
+    "run": "m923r4-railyard",
+    "prior_completed_trials": 4,
+    "shot_ms": [],
+    "log_sha256": "c5abb5fe087c7be2b7a8a2c44d6205b5f3cf6dbe7e7e13b42c27d5fc265f8399",
+    "issue": "Frame failed before first shot during pathless target reacquisition.",
+    "errors": [
+      "[map step] refused owner=257 tick=5250 stage=1 lease=1 source=6 class=0 category=2 mode=0 orient=4/0 peer=2047 until=0 slot=0 ms=0 mask=0 life=0 same=0 ground=0/0 hit=2047 root=0.000000 0.000000 stride=0.0000 length=48.659",
+      "[map pose] refused slot=257 tick=5250",
+      "ERROR: Campaign Actor controller failed at 5250 (entity 257) - actor 257/1 movement 1: movement owner"
+    ]
+  },
+  "after": {
+    "revision": "8e9ded7d8a2b7ad557f9d43593304ddb128335c0",
+    "launch": "+spdevmap railyard",
+    "god": false,
+    "controls": "Private UI clicks the start button. Ordinary client movement and weapon input. Each trial is a fresh process with a 50 ms step.",
+    "release_modules_sha256": {
+      "cgamex86.dll": "09f4b0a6c12fe7be5dc8f611c316a0007129ba3c17d49f6d13483ff9225a4e86",
+      "qagamex86.dll": "2308c90decd5b73dd90027b5e69af877bd335c86f6e3bb55bde4eb064f5b1e02",
+      "soft_oal.dll": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0",
+      "WolfSP.exe": "2e1f912861a106ef9004160c69d84cd2780c01f501f36c3e955ce4f363713d6e"
+    },
+    "trials": 16,
+    "completed": 16,
+    "lethal_then_two_more": 16,
+    "cases": [
+      {
+        "run": "m925r0-railyard",
+        "rendered": true,
+        "openal": true,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "ee29a4d785d29b409c21316d2dba0e4468e2b1c892428264359e7d47e6676b24",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r1-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "eb92151185f245eb309c294fb3319f491cac5c3d5b9a4fbc6d1c9fc76627676e",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r2-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "40c098fd2d0aa3946765d70d4c2c318dd1c30c8daa097286c73f1244f6eb605c",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r3-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "5c31c3183a127f1f99e89d949863c44eba8b19a83d52b8b36ebffbe43535ab1f",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r4-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "4f4579966244e025d6efb294d65ee76e9c33f0b9aa43d837a3a53981a7172b75",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r5-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "0da055140306db01497f5f77086c9813890289cae0d343e6d2aa73b8d3410117",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r6-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "8dfc852b415ec6c17ee536670f13fed39ec7dd43b7aee347e760c60566f69c6a",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r7-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "c1fa0a7f947bedc8aea34030fd43eb16e3d3c471d9e795c9c9560fa30b53b64e",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r8-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "d183809b378974ebf1d30fb0823113be506ae74ba50f24f9b2712d139fc9e0f6",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r9-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "85a028f8800f54aa22499323d6d08e3fc30a36c823a70cad2c03f847d40c0a7d",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r10-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "0da8bc664425c210c16cc2fa7f0acf3ee92ebd0d3761bed889ac4a06d8795b3a",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r11-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "38df109435aa633e44b62bf20e13e0dc00aa39a97894748852b7303dcca62093",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r12-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "3c9782c575377e15a33cf385e9b71f71296a1bbe12862385c0743ff4a55441a8",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r13-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "c6e2e55443df14d4eccb33148ccabcddf7598fe5bbcfcc862536509981bc25cb",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r14-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "e2e8d0dafff151ca36574a6c368ac05a32bd3e1d226a6deb98d42480f432376b",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      },
+      {
+        "run": "m925r15-railyard",
+        "rendered": false,
+        "openal": false,
+        "exit": 0,
+        "check_done": true,
+        "script_errors": false,
+        "shot_ms": [
+          10800,
+          12650,
+          14550
+        ],
+        "first_hit_gunner": true,
+        "lethal_ms": 10800,
+        "death_entry_ms": 10850,
+        "two_followup_shots": true,
+        "log_sha256": "62640ec06a47557148e7c42c3522646457ea67ee372f28047fe5cc6ca73f3625",
+        "ui_sha256": "78485eecf29b4559c64102ad3ed21c3f8f72b514d515c481612baa29f24dd1ac"
+      }
+    ]
+  }
+}

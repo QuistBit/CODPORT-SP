@@ -62,7 +62,7 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Berlin → Credits | Invulnerability enabled. After the charges and the climb to the roof, objectives 1, 3 and 2 were complete. The final film began at 399,250 ms. Game time stayed there for 5,209 frames. At the end of the film the engine queued `spmap credits` exactly once and the credits started automatically. |
 | Credits | In the standalone run the script requested Training at 344,500 ms. The exit button executed `disconnect`. The local server stopped and the main menu received focus. The normal `ERROR: Disconnected from server` message tripped the generic error check. The log then reached `CHECK_DONE` and the process exited with code 0. |
 | Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
-| Pathfinder and Railyard rifle fire | On `3e210494` the player fired 13 shots and reloaded in Pathfinder. In Railyard the player hit an enemy and fired again. Rendering and OpenAL were active, with automated input and no invulnerability |
+| Pathfinder and Railyard rifle fire | On `3e210494` the player fired 13 shots and reloaded in Pathfinder. On `8e9ded7d` [all 16 Railyard runs](docs/optimization/native-game-runtime/evidence/campaign-win32/railyard-win32.json) completed three shots without errors. Invulnerability was off |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
 | Rifle butt | A head strike in Burnville killed an enemy. A subsequent miss dealt no damage |
 | Audio | Gameplay audio waits for the click on the loading screen. Pausing freezes playback and resuming continues from the same position |
