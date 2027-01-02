@@ -964,7 +964,18 @@ int main(void){
     case 19:if(leaf)cod1GenericDefinitions[13].parent=5;else cod1GenericDefinitions[14].parent=2;break;
     case 20:a->alive=1;break;
     }
-    assert(ActorMapPendingCommand(a,&pick)==((base==2||leaf)&&change<=2));
+    assert(ActorMapPendingCommand(a,&pick)==(change<=2));
+    if(!leaf&&!change){
+     const int old=a->mapPath.source;
+     /* A cover MAIN can resume SetAnimKnobAll on the outgoing aim
+      * group after damage. A search or mismatched cover cannot. */
+     pick.scalar_bits[1]=0x3e4ccccdu;
+     for(int src=GSC_MAP_REACQUIRE;src<=GSC_MAP_COVER_LAST;src++){
+      m->currentSource=a->mapPath.source=src;
+      assert(ActorMapPendingCommand(a,&pick)==(base==1&&src>=GSC_MAP_COVER_FIRST));
+     }
+     m->currentSource=a->mapPath.source=old;
+    }
     if(change==16)++m->lastSelectionFrame;
     if(change==20)a->alive=0;
    }

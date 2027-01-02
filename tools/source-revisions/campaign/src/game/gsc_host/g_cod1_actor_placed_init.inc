@@ -988,10 +988,14 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
    * For a named leaf, keep the same positive playback domain as gait
    * and the upper limit of C1XAC_Execute. MapSessionPathCommand still
    * checks the exact task family before staging and before commit. */
+  const int cover=base==1&&source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST;
   const int leaf=q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
-    ((base==1&&source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST)||
-     (base==2&&source==GSC_MAP_COMBAT));
-  if((source!=GSC_MAP_COMBAT&&!leaf)||q->scalar_bits[0]!=0x3f800000u||
+     (cover||(base==2&&source==GSC_MAP_COMBAT));
+  /* A crouched cover task can select its aim group under the body
+   * after the hit but before the outgoing MAIN is cancelled. Only the
+   * ordinary unnamed group and a real ancestor qualify below. */
+  const int group=cover&&q->method==GSC_ACTOR_ANIMATION_KNOB_ALL;
+  if((source!=GSC_MAP_COMBAT&&!leaf&&!group)||q->scalar_bits[0]!=0x3f800000u||
      q->scalar_bits[1]>=0x7f800000u||
      (leaf?(q->scalar_bits[2]<0x00800000u||q->scalar_bits[2]>0x42c80000u):q->scalar_bits[2]!=0x3f800000u)||
      (row&&row->flag.token))return 0;
