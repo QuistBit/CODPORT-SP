@@ -423,7 +423,17 @@ static int TurretAnimationValidate(void *user,const GscEntityRef *input,uint64_t
      !memcmp(g_entities+r->owner.slot,&gunBody,sizeof(gunBody));
   goto done;
  }
- if(index<0||!TurretMountOwnerCurrent(r,now,&actor)||!TurretMountLease(&actor,&lease)||!TurretAnimationMapCurrent(cod1TurretAnimationReceipt))goto done;before=*r;
+ /* The gun's last state-change notification can run after a lethal
+  * hit but before the mount exits. Only an existing live gun tree may
+  * use the outgoing occupant. Initializing a mount still needs life. */
+ if(index<0||!TurretMountOwnerCurrent(r,now,&actor)||!TurretAnimationMapCurrent(cod1TurretAnimationReceipt))goto done;
+ if(!TurretMountLease(&actor,&lease)){
+  const C1TARecord*row=cod1TurretAnimations+index;
+  if(isActor||!TurretMountOccupantLease(&actor,&lease)||!row->gunActive||!row->treeSerial||
+     row->runtime!=runtime||!TurretAnimationLive(row,r,now)||
+     row->lease.serial!=lease.serial||row->lease.actorIndex!=lease.actorIndex)goto done;
+ }
+ before=*r;
  gunBody=g_entities[r->owner.slot];actorBody=g_entities[actor.slot];mount=cod1Actors[lease.actorIndex].turretMount;
  if(current(context)!=1||!TurretAnimationOpCurrent(epoch,op,now)||!ActorLeaseValid(&lease)||
     !TurretAnimationBuffers(input,sizeof(*input),error,cap)||memcmp(input,&copy,sizeof(copy))||

@@ -24,7 +24,7 @@ static GscSession bridge,*gscTestSession=&bridge;
 static uint64_t gscTestMapEpoch=51,gscTestId=23,cod1EntityEpoch=51;
 static GscRuntime *rt;
 static GscEntityRef ref={51,17,6},owner={51,4,11};
-static int gscTestStopRequested,live,bad,steps,mutation,liveCalls;
+static int gscTestStopRequested,live,bad,steps,mutation,liveCalls,dying;
 static int cert(uint64_t e){return e==51&&live;}
 static GscMapExecutionCertificate map={51,cert};
 static struct {int time,framenum;} level;
@@ -55,9 +55,12 @@ static int TurretMountOwnerCurrent(C1TRecord*r,int now,GscEntityRef*out){
  if(!r||!live||now!=level.time||!cod1Actors->turretMount||!ActorRefEqual(&r->actor,&owner))return 0;
  *out=r->actor;return 1;
 }
+static int TurretMountOccupantLease(const GscEntityRef*a,cod1ActorLease_t*l){
+ if(!ActorRefEqual(a,&owner)||!live||dying==2)return 0;
+ l->entity=*a;l->actorIndex=0;l->serial=dying==3?20:19;return 1;
+}
 static int TurretMountLease(const GscEntityRef*a,cod1ActorLease_t*l){
- if(!ActorRefEqual(a,&owner)||!live)return 0;
- l->entity=*a;l->actorIndex=0;l->serial=19;return 1;
+ return !dying&&TurretMountOccupantLease(a,l);
 }
 static int TurretMapGunSelected(void){return live;}
 static int ActorLeaseValid(cod1ActorLease_t*l){return l->actorIndex==0&&ActorRefEqual(&l->entity,&owner);}
@@ -136,7 +139,7 @@ static void run(int stack,int fault){
  C1TARecord *row=cod1TurretAnimations,old;
  int ok;
  #define MUST(x) do{if(!(x)){fprintf(stderr,"%d stack=%d bad=%d steps=%d %s %s\n",__LINE__,stack,bad,steps,error,rt?gsc_runtime_error(rt):"");abort();}}while(0)
- live=1;bad=fault;gscTestId=23;
+ live=1;dying=0;bad=fault>=65?0:fault;gscTestId=23;
  steps=gscTestStopRequested=liveCalls=mutation=0;
  memset(&bridge,0,sizeof(bridge));memset(g_entities,0,sizeof(g_entities));
  memset(row,0,sizeof(*row));cod1TurretAnimationSerial=0;
@@ -213,6 +216,18 @@ static void run(int stack,int fault){
    level.time+=50;level.framenum++;
    bridge.view.logical_ms+=50;bridge.view.last_host_ms=level.time;
    if(i==2){
+    if(fault>=65){
+     /* The hit is visible, but EXIT has not released the physical
+      * occupant or tree. The gun thread may still switch its clip. */
+     dying=fault-64;
+     if(dying==4)row->treeSerial=0;
+     if(dying==5)row->runtime++;
+     if(dying==6)row->lease.actorIndex++;
+     if(dying==7)row->gunActive=0;
+     if(dying==8)row->actor.generation++;
+     if(dying==9)row->catalog++;
+     if(dying==10)cod1Actors->turretMount=0;
+    }
     if(bad==13)row->catalog++;
     if(bad==14)row->runtime++;
     if(bad==15)cod1TurretAnimationDeclarations[1][1].ordinal++;
@@ -257,6 +272,17 @@ static void run(int stack,int fault){
     old=*row;
    }
    ok=gsc_advance(rt,i*50);
+   if(i==2&&dying){
+    if(dying!=1){MUST(!ok&&steps==2&&!memcmp(&old,row,sizeof(old)));break;}
+    MUST(ok&&steps==3&&row->used&&row->gunActive&&row->treeSerial==old.treeSerial&&
+         row->lease.serial==old.lease.serial&&row->gunTick==850&&
+         row->gunNode[1].goalWeight==.75f&&row->gunNode[1].rate==1.5f);
+    TurretAnimationRetire(&owner);
+    memset(&cod1Turrets->actor,0,sizeof(owner));cod1Actors->turretMount=0;
+    MUST(TurretGunOnly(row,cod1Turrets,level.time)&&row->gunActive);
+    continue;
+   }
+   if(i==3&&dying){MUST(ok&&!row->used&&!row->gunActive&&!row->treeSerial&&!gsc_active_threads(rt));break;}
    if((bad>=19&&bad<=21&&i==1)||(((bad>0&&bad<=17)||bad>=27)&&i==2)){
     MUST(!ok&&steps==2&&!memcmp(&old,row,sizeof(old)));break;
    }
@@ -279,8 +305,8 @@ static void run(int stack,int fault){
 }
 int main(void){
  for(int s=0;s<2;s++){
-  for(int b=0;b<=64;b++)run(s,b);
-  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, standing and prone, new mount transfer, 62 refusals\n",s);
+  for(int b=0;b<=74;b++)run(s,b);
+  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, standing and prone, new mount transfer, pending death and 71 refusals\n",s);
  }
  return 0;
 }
