@@ -144,6 +144,33 @@ static int StanceStoppedCustom(R243StanceGameFrame*f,R243CustomStanceOwner*out){
  out->tree=a->mapPath.push.tree;out->registration=a->mapPath.push.registration;
  return 1;
 }
+typedef struct {
+ uint64_t graph,assignment,selection,frame,clock,dispatch,tree,revision;
+} R243PushStanceOwner;
+/* LinkTo and a queued PUSH 9 can precede the final stance query of
+ * exposed combat. The outgoing MAIN still owns the stationary pose.
+ * Verify the same link, queued action and dispatch as its last blend. */
+static int StanceLinkedPush(R243StanceGameFrame*f,R243PushStanceOwner*out){
+ const unsigned i=f->lease.actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1SentientRecord_t*s=cod1Sentients+f->lease.sentientIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const C1FaceFrame*clock=cod1FaceFrames+i;
+ if(!a->alive||!f->source||a->scriptedAux.link!=FRESH_LINK_ATTACHED||
+    a->motion.active||a->motion.busy||a->pathPlanning||a->pathGraphReceipt||
+    a->turretMount.claimedNode40||a->combat.coverRoot||s->rawGoal.node0040||s->claimGraph||
+    a->turretMount.currentTop||!a->goal.assigned||a->mapPath.goal!=a->goal.assignment||
+    !a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
+    !m->selectionSerial||m->lastSelectionFrame!=a->mapPath.frame||
+    m->runtime!=f->source->runtime||m->currentSource!=GSC_MAP_COMBAT||
+    !ActorMapCombatStationary(a)||!ActorMapRouteGoal(&f->lease,a)||!ActorMapFaceBound(i))return 0;
+ out->dispatch=ActorMapPrefixFrame(clock);
+ if(!out->dispatch||!ActorMapMovementBeforePush(&f->lease,a,out->dispatch,clock->identity,f->source->program))return 0;
+ out->graph=a->goalGraphReceipt;out->assignment=a->goal.assignment;
+ out->selection=m->selectionSerial;out->frame=m->lastSelectionFrame;
+ out->clock=clock->frame;out->tree=clock->identity;out->revision=a->scriptedAux.revision;
+ return 1;
+}
 static int StancePathMask(R243StanceGameFrame*f){
  const cod1ActorRecord_t*a=cod1Actors+f->lease.actorIndex;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
@@ -166,6 +193,13 @@ static int StancePathMask(R243StanceGameFrame*f){
   f->reading=2;
   result=G_Cod1NodeGraphStance(f->source,f->receipt,f->physical);
   f->reading=0;return result;
+ }
+ if(a->scriptedAux.link==FRESH_LINK_ATTACHED&&a->scriptedController.currentSource==GSC_MAP_COMBAT&&
+    a->critical.top==1&&a->critical.stack[1]==9&&a->critical.command_count==1){
+  R243PushStanceOwner before={0},after={0};
+  if(!StanceLinkedPush(f,&before)||!StanceCurrent(f)||!StanceLinkedPush(f,&after)||
+     memcmp(&before,&after,sizeof(before)))return -1;
+  return 7;
  }
  /* PUSH 10 can inherit the spawn node from STOP without acquiring
   * a path or a claim. Pin that same ground MAIN across the Session

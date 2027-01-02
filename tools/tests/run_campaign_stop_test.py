@@ -227,7 +227,7 @@ typedef struct {
  int criticalEnteredMs,base_entered_ms,painEnteredMs,force250,timer28,entered,invalid,currentSource,nativeClass268;
  int requestedClass269,requestedCategory260,lastCategory258;
  uint16_t painHeldNode;
- uint64_t lastSelectionFrame,selectionSerial,actorSerial;
+ uint64_t lastSelectionFrame,selectionSerial,actorSerial,runtime;
 } cod1ActorScriptedController_t;
 enum { FRESH_LINK_UNATTACHED=1,FRESH_LINK_ATTACHED=2 };
 typedef struct {uint64_t program,runtime;int module,function;} GscActorCallable;
@@ -289,6 +289,21 @@ static int ActorCoverBinding(const cod1ActorRecord_t*a){
 typedef struct {unsigned actorIndex,sentientIndex;struct {unsigned slot;}entity;} cod1ActorLease_t;
 typedef struct {int reading,physical;uint64_t receipt;cod1ActorLease_t lease;const R243StanceRequest*source;} R243StanceGameFrame;
 typedef struct {uint64_t selection;} C1MapGoalOwner;
+typedef struct {uint64_t frame,identity,dispatch;int valid;} C1FaceFrame;
+static C1FaceFrame cod1FaceFrames[1];
+static int ActorMapFaceBound(unsigned i){return !i&&cod1FaceFrames[0].valid;}
+static uint64_t ActorMapPrefixFrame(const C1FaceFrame*f){return f->dispatch;}
+static int ActorMapMovementBeforePush(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ uint64_t frame,uint64_t tree,uint64_t program){
+ return !l->actorIndex&&a==cod1Actors&&tree==29&&program==7&&
+     frame==a->scriptedController.lastSelectionFrame+1&&a->alive&&
+     a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
+     a->critical.stack[0]==2&&a->critical.top==1&&a->critical.stack[1]==9&&
+     a->critical.command_count==1&&a->critical.commands[0].operation==2&&
+     a->critical.commands[0].state==9&&!a->pathPlanning&&
+     a->scriptedController.timer28==200&&a->scriptedController.currentSource==5&&
+     !a->mapPath.push.selection&&!a->mapPath.contact.serial;
+}
 static int change,local,selection=37;
 static int StanceCurrent(R243StanceGameFrame*f){
  cod1ActorRecord_t*a=cod1Actors;
@@ -329,6 +344,11 @@ static int StanceCurrent(R243StanceGameFrame*f){
  case 34:a->scriptedAux.link=FRESH_LINK_ATTACHED;break;
  case 35:a->mapPath.push.selection++;break;
  case 36:a->mapPath.push.frame++;break;
+ case 37:++cod1FaceFrames[0].identity;break;
+ case 38:++cod1FaceFrames[0].dispatch;break;
+ case 39:cod1FaceFrames[0].valid=0;break;
+ case 40:++cod1FaceFrames[0].frame;break;
+ case 41:a->scriptedAux.link=FRESH_LINK_UNATTACHED;break;
  }
  return f->lease.actorIndex==0;
 }
@@ -1469,6 +1489,48 @@ static void validateStop(void){
  puts("PASS state 8 across walking and running, retained and replaced routes, PUSH and POP");
  puts("PASS 4 replaced travel overlays, 192 command pairs and 120 stale state refusals");
  assert(ActorMapStopped(&src)&&ActorMapSelectedPath(&src));
+ {
+  R243StanceRequest request={7,9};
+  cod1ActorRecord_t pending=src;
+  const C1FaceFrame prepared={412,29,413,1};
+  pending.serial=pending.scriptedController.actorSerial=17;
+  pending.goal.assigned=pending.goal.assignment=pending.mapPath.goal=1;
+  pending.combat.active=1;pending.combat.receipt=pending.goalGraphReceipt=11;
+  pending.combat.coverRoot=0;pending.turretMount.claimedNode40=0;
+  pending.turretMount.currentTop=0;pending.turretMount.currentStack[0]=2;
+  pending.critical.stack[0]=2;pending.critical.stack[1]=9;pending.critical.top=1;
+  pending.critical.command_count=1;pending.critical.commands[0].operation=2;pending.critical.commands[0].state=9;
+  pending.mapPath.source=pending.scriptedController.currentSource=GSC_MAP_COMBAT;
+  pending.scriptedController.timer28=200;pending.mapPath.kind=0;pending.mapPath.category=4;
+  pending.scriptedController.lastSelectionFrame=pending.mapPath.frame=412;
+  pending.scriptedController.selectionSerial=3;pending.scriptedController.runtime=9;
+  pending.scriptedAux.link=FRESH_LINK_ATTACHED;pending.scriptedAux.revision=15;
+  pending.defaults.allocation.cell0120=3;
+  f.source=&request;cod1Actors[0]=pending;cod1FaceFrames[0]=prepared;
+  assert(!ActorMapSelectedPath(&pending)&&ActorMapCombatStationary(&pending));
+  for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
+   int path=StancePathMask(&f);
+   assert(path==7&&!local&&!f.receipt&&!f.reading&&C1APS14_Allowed(mask,path,bit,&allowed));
+   assert(allowed==!!(mask&bit)&&!memcmp(cod1Actors,&pending,sizeof(pending)));
+  }
+  const int edits[]={1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,20,21,22,24,25,26,27,31,32,33,35,37,38,39,40,41};
+  for(i=0;i<sizeof(edits)/sizeof(*edits);i++){
+   change=edits[i];assert(StancePathMask(&f)<0&&!local);change=0;
+   cod1Sentients[0].rawGoal.node0040=0;cod1Sentients[0].claimGraph=0;
+   cod1Actors[0]=pending;cod1FaceFrames[0]=prepared;
+  }
+#define BAD_LINKED_PUSH(field) do{++(field);assert(StancePathMask(&f)<0);--(field);}while(0)
+  BAD_LINKED_PUSH(cod1Actors[0].critical.commands[0].state);
+  BAD_LINKED_PUSH(cod1Actors[0].critical.stack[1]);
+  BAD_LINKED_PUSH(cod1Actors[0].scriptedController.runtime);
+  BAD_LINKED_PUSH(cod1Actors[0].turretMount.claimedNode40);
+  BAD_LINKED_PUSH(cod1Actors[0].combat.coverRoot);
+  BAD_LINKED_PUSH(request.program);
+#undef BAD_LINKED_PUSH
+  cod1Actors[0].scriptedController.selectionSerial=0;assert(StancePathMask(&f)<0);
+  cod1Actors[0]=src;f.source=NULL;local=0;memset(cod1FaceFrames,0,sizeof(cod1FaceFrames));
+  puts("PASS stance on the last stationary combat pose before a linked PUSH, held frame and stale callbacks");
+ }
  {
   R243StanceRequest request={7,9};
   cod1ActorRecord_t custom=src;
