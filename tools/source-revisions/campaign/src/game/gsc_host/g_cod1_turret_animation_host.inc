@@ -472,9 +472,9 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
  index=TurretAnimationRow(&q.entity,&r,&isActor);if(index<0||!q.catalog_identity||!q.animation.runtime_identity||q.now_ms!=level.time||q.precision_bits!=53||q.rounding!=0||!TurretAnimationMapCurrent(cod1TurretAnimationReceipt))goto done;
  before=*r;saved=next=cod1TurretAnimations[index];
  if(!isActor&&!r->actor.epoch){
-  /* A queued end-of-burst task can run between StopUseTurret and the
-   * gun's killanimscript cleanup. The prone gun plays recovery. The
-   * standing gun returns from fire to aim on the retained tree. */
+  /* A queued turretstatechange can run between StopUseTurret and
+   * the gun's killanimscript cleanup. The prone gun plays recovery.
+   * The standing gun can switch between aim and fire on its own tree. */
   gunBody=g_entities[r->owner.slot];
   if(!TurretGunOnly(&saved,r,q.now_ms)||(saved.gunActive&&
      (saved.runtime!=q.animation.runtime_identity||saved.catalog!=q.catalog_identity)))goto done;
@@ -487,10 +487,12 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
    if(!saved.gunActive||q.method!=GSC_ANIMATION_SET_KNOB_RESTART)goto done;
    which=TurretAnimationClip(&q,r,0,epoch);
    if(which!=2){
-    /* Only the default restart from the firing leaf, once. This
-     * never grants an actor lease, another shot or a new tree. */
-    if(which!=0||!TurretRecordModule(r,module,sizeof(module))||strcmp(module,"animscripts/mg42/stand")||
-       saved.gunNode[0].goalWeight||saved.gunNode[1].goalWeight!=1||saved.gunNode[2].goalWeight||
+    /* Require the full opposite goal and the default restart. A
+     * repeated request, a mixture or a stale occupant is invalid.
+     * ShootTurret still checks its own event and vacant weapon. */
+    if((unsigned)which>1||r->actor.slot||r->actor.generation||
+       !TurretRecordModule(r,module,sizeof(module))||strcmp(module,"animscripts/mg42/stand")||
+       saved.gunNode[which].goalWeight||saved.gunNode[1-which].goalWeight!=1||saved.gunNode[2].goalWeight||
        q.weight_bits!=UINT32_C(0x3f800000)||q.blend_bits!=UINT32_C(0x3e4ccccd)||
        q.rate_bits!=UINT32_C(0x3f800000))goto done;
    }

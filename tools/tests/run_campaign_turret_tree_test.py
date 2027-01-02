@@ -170,8 +170,8 @@ static void run(int stack,int fault){
     "self %s(%%aim); wait .05; self useanimtree(#animtree); wait .05;"
     "self setanimknobrestart(%%%s%s); wait .05; self stopuseanimtree(); self stopuseanimtree();}",
     names.names[1],bad==3?"":"self useanimtree(#animtree);",bad==4?"setanim":"setanimknobrestart",
-    bad>=38?(bad==39?"fire":"aim"):bad==28?"aim":bad>=29?"recover":"fire",
-    bad<38?",.75,0,1.5":bad==40?",.75":bad==41?",1,0":bad==42?",1,.2,1.5":"");
+    bad>=38?(bad==39||bad>=53?"fire":"aim"):bad==28?"aim":bad>=29?"recover":"fire",
+    bad<38?",.75,0,1.5":bad==40||bad==53?",.75":bad==41||bad==54?",1,0":bad==42||bad==55?",1,.2,1.5":"");
  MUST(gsc_module_compile(g,"shared/gun",script,error,sizeof(error))&&
       gsc_program_link_with_dynamic_randomfloat(g,"caller",error,sizeof(error)));
  rt=gsc_runtime_new_with_dynamic_randomfloat(g,onfog,NULL,&entities,&access,&controls,
@@ -232,9 +232,9 @@ static void run(int stack,int fault){
      if(bad==35)cod1TurretAnimationDeclarations[2][2].flags++;
      if(bad==36)cod1TurretRecoverRoot=NULL;
      if(bad==37)memset(row,0,sizeof(*row));
-      /* Detached standing guns may only return from an existing burst
-       * to the default aim. Preserve the retained clock on every refusal. */
-      if(bad>=39)MUST(TurretAnimationGunRestart(row->gunNode,1,1,.2f,1));
+      /* A standing gun must switch from the full opposite goal.
+       * Keep its retained clock unchanged on every refusal. */
+      if(bad>=39&&bad<=52)MUST(TurretAnimationGunRestart(row->gunNode,1,1,.2f,1));
       if(bad==43)row->catalog++;
       if(bad==44)row->runtime++;
       if(bad==45)row->gun.generation++;
@@ -244,7 +244,15 @@ static void run(int stack,int fault){
       if(bad==49)row->gunNode[0].goalWeight=1;
       if(bad==50)row->gunNode[2].goalWeight=1;
       if(bad==51)row->gunNode[1].goalWeight=.5f;
-      if(bad==52)cod1Turrets->placed.index=2;
+      if(bad==52||bad==56)cod1Turrets->placed.index=2;
+      if(bad==57)cod1TurretAnimationDeclarations[1][1].flags++;
+      if(bad==58)row->gunNode[1].goalWeight=1;
+      if(bad==59)row->gunNode[2].goalWeight=1;
+      if(bad==60)row->gunNode[0].goalWeight=.5f;
+      if(bad==61)row->gunNode[0].goalWeight=0;
+      if(bad==62)cod1Turrets->actor.slot=1;
+      if(bad==63)cod1Turrets->actor.generation=1;
+      if(bad==64)row->gun.generation++;
     }
     old=*row;
    }
@@ -271,8 +279,8 @@ static void run(int stack,int fault){
 }
 int main(void){
  for(int s=0;s<2;s++){
-  for(int b=0;b<=52;b++)run(s,b);
-  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, standing and prone, new mount transfer, 50 refusals\n",s);
+  for(int b=0;b<=64;b++)run(s,b);
+  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, standing and prone, new mount transfer, 62 refusals\n",s);
  }
  return 0;
 }
