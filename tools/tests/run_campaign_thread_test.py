@@ -1876,6 +1876,7 @@ static void custom_endon_test(Task root,Task child){
  puts("PASS custom cancellation: 78 event, 78 timed, 10 stale queue or waiter cases");
 }
 static void scripted_endon_test(Task root){
+ for(int direct=0;direct<=1;direct++)
  for(int i=0;i<42;++i){
   GscRuntime r={0};Task t=root;R243ControllerLease lease={0};R243MainReplacement x={0};
   R243ControllerMainOwner*o=r.r243_controller_main;
@@ -1935,18 +1936,38 @@ static void scripted_endon_test(Task root){
    case 33:r.endon_enabled=0;break;
   }
   assert(r243_scripted_sequence_ended(&lease,o,0)==(i==0||i>=34));
-  if(i>=19&&i<=33)continue;
-  assert(!r243_scripted_sequence_ended(&lease,o,1));
-  o->resumed_generation=o->last_frame=239;lease.q.locomotion_source=1;
-  switch(i){
-   case 34:lease.q.locomotion_source=GSC_MAP_DEATH;break;
-   case 35:o->resumed_generation--;break;
-   case 36:lease.q.locomotion_source=GSC_MAP_PAIN;break;
-   case 37:lease.q.frame_generation++;break;
-   case 38:endingFault=24;break;
-   case 39:endingFault=4;break;
-   case 40:endingFault=5;break;
-   case 41:endingFault=22;break;
+  if(direct){
+   /* end_sequence cancels the waiter before a SET 10 in the same
+    * wave. The outgoing script never returned through POP 9. */
+   r.r237_frame_generation=239;lease.q.locomotion_source=GSC_MAP_CUSTOM;
+   lease.q.custom=(GscActorCallable){71,63,5,14};
+   assert(r243_sequence_release(&lease,o,NULL)==(i==0||i>=34));
+   if(i>=19&&i<=33)continue;
+   assert(!r243_scripted_sequence_ended(&lease,o,0));
+   switch(i){
+    case 34:lease.q.locomotion_source=1;break;
+    case 35:o->resumed_generation=239;break;
+    case 36:lease.q.custom.function++;break;
+    case 37:r.r237_frame_generation++;break;
+    case 38:endingFault=24;break;
+    case 39:endingFault=4;break;
+    case 40:endingFault=5;break;
+    case 41:endingFault=22;break;
+   }
+  }else{
+   if(i>=19&&i<=33)continue;
+   assert(!r243_scripted_sequence_ended(&lease,o,1));
+   o->resumed_generation=o->last_frame=239;lease.q.locomotion_source=1;
+   switch(i){
+    case 34:lease.q.locomotion_source=GSC_MAP_DEATH;break;
+    case 35:o->resumed_generation--;break;
+    case 36:lease.q.locomotion_source=GSC_MAP_PAIN;break;
+    case 37:lease.q.frame_generation++;break;
+    case 38:endingFault=24;break;
+    case 39:endingFault=4;break;
+    case 40:endingFault=5;break;
+    case 41:endingFault=22;break;
+   }
   }
   x.lease=&lease;x.owner=o;x.seal=*o;
   assert(!r243_scripted_sequence_ended(&lease,o,0));
@@ -1958,7 +1979,7 @@ static void scripted_endon_test(Task root){
   }
  }
  endingFault=notified=0;
- puts("PASS 42 scripted sequence cancellation, stale owner, POP and release cases");
+ puts("PASS 84 scripted sequence cancellations, stale owners, POP and direct SET 10 release cases");
 }
 static void death_replacement_test(Task root,Task child){
  for(unsigned scenario=0;scenario<65;scenario++){

@@ -425,10 +425,13 @@ static int r243_sequence_retired(const GscRuntime*r,const R243ControllerMainOwne
     !memcmp(&o->certificate,&t->certificate,sizeof(o->certificate))&&
     !memcmp(&o->map,&t->map_certificate,sizeof(o->map));
 }
-static int r243_scripted_sequence_ended(const R243ControllerLease*l,const R243ControllerMainOwner*o,int resumed){
+static int r243_scripted_retired(const R243ControllerLease*l,const R243ControllerMainOwner*o,int resumed){
  return !o->ordinary_source&&r243_sequence_retired(l->r,o,l->q.frame_generation,resumed)&&
     !o->task->map_path_main&&o->actor_serial==l->q.actor_serial&&state_ref_equal(&o->entity,&l->q.entity)&&
-    o->runtime==l->q.runtime_identity&&!memcmp(&l->map,&o->map,sizeof(o->map))&&
+    o->runtime==l->q.runtime_identity&&!memcmp(&l->map,&o->map,sizeof(o->map));
+}
+static int r243_scripted_sequence_ended(const R243ControllerLease*l,const R243ControllerMainOwner*o,int resumed){
+ return r243_scripted_retired(l,o,resumed)&&
     (resumed?(GscMapOrdinarySource(l->q.locomotion_source)&&l->q.locomotion_source!=GSC_MAP_DEATH&&
               l->q.locomotion_source!=GSC_MAP_PAIN):!l->q.locomotion_source);
 }
@@ -453,6 +456,13 @@ static int r243_custom_sequence_ended(const GscRuntime*r,const R243ControllerMai
  return 1;
 }
 static int r243_sequence_release(const R243ControllerLease*l,const R243ControllerMainOwner*o,int*pending){
+ /* A SET 10 may follow end_sequence in the same script wave. EXIT9
+  * then replaces the cancelled waiter directly, without a POP or a
+  * resumed base. Require the exact retired task and current callable
+  * on both sides of killanimscript delivery. */
+ if(!o->ordinary_source&&!o->resumed_generation&&l->q.locomotion_source==GSC_MAP_CUSTOM)
+  return l->q.frame_generation==l->r->r237_frame_generation&&
+    function_identity_valid(l->r,&l->q.custom)&&r243_scripted_retired(l,o,0);
  if(!o->ordinary_source)return r243_scripted_sequence_ended(l,o,1);
  return r243_custom_sequence_ended(l->r,o,l->q.frame_generation,1,pending)&&
     GscMapOrdinarySource(l->q.locomotion_source)&&l->q.locomotion_source!=GSC_MAP_DEATH&&
