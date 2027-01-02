@@ -2,6 +2,7 @@
  * frame. No player state is published from a collision callback. */
 #include "../bg_cod1_vehicle_move14.h"
 #include "../bg_cod1_lean.h"
+#include "../g_cod1_mesh_contact.h"
 
 typedef struct {
     cod1PlayerLifetime_t life;
@@ -89,6 +90,16 @@ static int GscVehicleCapsule(void *user,const float *start,const float *end,
     if(trap_Cod1SpatialCapsuleTrace(&sent,&t)!=COD1_SPATIAL_OK||memcmp(&q,&sent,sizeof(q))||
        !GscVehicleDriveCurrent(l)||(unsigned)t.entityNum>=MAX_GENTITIES||
        (unsigned)t.allsolid>1||(unsigned)t.startsolid>1)return 0;
+    /* A V59 edge may return an inset just behind the start of the
+     * sweep. Keep its endpoint and plane, as in Actor movement. No
+     * time elapses on this contact. A solid overlap is not an inset. */
+    if(t.fraction<0){
+        if((t.entityNum!=ENTITYNUM_WORLD&&!G_Cod1InlineMeshContact(&t,mask))||
+           t.allsolid||!(t.contents&mask)||!isfinite(t.plane.dist)||
+           !C1WorldMeshInset(t.fraction,t.plane.normal)||!C1APVec(t.endpos)||
+           !C1APVec(t.plane.normal))return 0;
+        t.fraction=0;
+    }
     out->fraction=t.fraction;
     memcpy(out->end,t.endpos,12);memcpy(out->normal,t.plane.normal,12);
     out->startsolid=(uint8_t)t.startsolid;out->allsolid=(uint8_t)t.allsolid;

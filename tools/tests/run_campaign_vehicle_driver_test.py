@@ -54,6 +54,26 @@ int trap_Cod1SpatialCapsuleTrace(const cod1SpatialTraceQuery_t*q,trace_t*r){
  case 15:cod1PlayerBinding[0]++;break;
  case 16:cod1LinkTags[0].name[0]='x';break;
  case 17:gscVehicleCancelled=1;break;
+ default:
+  /* V59 can back an edge hit up by one mesh epsilon. */
+  r->fraction=-6.60936848e-6f;r->contents=1;r->entityNum=ENTITYNUM_WORLD;
+  r->plane.normal[0]=-.283865809f;r->plane.normal[1]=.210100949f;r->plane.normal[2]=.935562849f;
+  r->endpos[2]=270.235291f;
+  switch(fault){
+  case 18:break;
+  case 19:r->fraction=nextafterf(-.00001f,-1.f);break;
+  case 20:r->fraction=-INFINITY;break;
+  case 21:r->contents=0;break;
+  case 22:r->allsolid=1;break;
+  case 23:r->entityNum=ENTITYNUM_NONE;break;
+  case 24:r->entityNum=CAR;break;
+  case 25:r->entityNum=0;break;
+  case 26:memset(r->plane.normal,0,12);break;
+  case 27:r->plane.dist=NAN;break;
+  case 28:r->endpos[1]=NAN;break;
+  case 29:r->plane.normal[0]=INFINITY;break;
+  default:abort();
+  }
  }
  return COD1_SPATIAL_OK;
 }
@@ -245,7 +265,14 @@ int main(void){
   prepare();before=row.record;
   assert(!tick()&&probes==cut&&!memcmp(&before,&row.record,sizeof(before)));
  }
- puts("PASS 17 driver frames, artillery, command lock and 34 interrupted movement traces");
+ cut=1;fault=18;prepare();
+ assert(tick()&&probes==2&&row.record.origin[0]>0);
+ for(cut=1;cut<=2;cut++)for(fault=19;fault<=29;fault++){
+  C1V14Record before;
+  prepare();before=row.record;
+  assert(!tick()&&probes==cut&&!memcmp(&before,&row.record,sizeof(before)));
+ }
+ puts("PASS driver movement, signed terrain contacts and 56 interrupted movement traces");
  return 0;
 }
 """
