@@ -344,6 +344,42 @@ static void physicalRounds(int filtered){
   assert(eyes==(!filtered&&k!=0)&&probes[0]==eyes*2&&probes[2]==(k==1?0:2));
   assert(heads==(k!=2)&&probes[ACTOR_SLOT]==heads*2);
  }
+ /* A second round can arrive during the death fade. The player
+  * health and eye no longer participate, but surviving receivers do. */
+ {
+  gentity_t old=g_entities[0];
+  playerState_t saved=client.ps;
+  receiver=2;
+  g_entities[0].health=-50;g_entities[0].r.contents=CONTENTS_CORPSE;
+  client.ps.pm_type=PM_DEAD;
+  for(int hidden=0;hidden<=1;hidden++){
+   g_entities[0].s.eType=hidden?ET_INVISIBLE:ET_PLAYER;
+   memset(hits,0,sizeof(hits));memset(probes,0,sizeof(probes));eyes=heads=0;
+   assert(G_Cod1VehicleDirectImpact(&launcher,&missile,candidates,origin,velocity,96));
+   assert(G_Cod1VehicleExplosion(&launcher,NULL,origin,128,84,20,roundCurrent,&launcher));
+   assert(!hits[0]&&!eyes&&!probes[0]&&hits[2]==1&&hits[ACTOR_SLOT]==1);
+  }
+  for(int faultIndex=0;faultIndex<8;faultIndex++){
+   gentity_t *p=g_entities;
+   gentity_t corpse=*p;
+   switch(faultIndex){
+   case 0:p->health=1;break;
+   case 1:p->r.contents=CONTENTS_BODY;break;
+   case 2:p->r.bmodel=qtrue;break;
+   case 3:p->r.svFlags|=SVF_BOT;break;
+   case 4:client.ps.pm_type=PM_NORMAL;break;
+   case 5:client.ps.clientNum=1;break;
+   case 6:p->s.eType=ET_ITEM;break;
+   case 7:p->r.linked=qfalse;break;
+   }
+   memset(hits,0,sizeof(hits));
+   assert(!G_Cod1VehicleDirectImpact(&launcher,&missile,candidates,origin,velocity,96));
+   assert(!G_Cod1VehicleExplosion(&launcher,NULL,origin,128,84,20,roundCurrent,&launcher));
+   assert(!hits[0]&&!hits[2]&&!hits[ACTOR_SLOT]);
+   *p=corpse;client.ps.pm_type=PM_DEAD;client.ps.clientNum=0;
+  }
+  g_entities[0]=old;client.ps=saved;
+ }
  for(receiver=3;receiver<=4;receiver++){
   memset(hits,0,sizeof(hits));
   assert(!G_Cod1VehicleDirectImpact(&launcher,&missile,candidates+1,origin,velocity,96));

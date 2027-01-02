@@ -31,14 +31,27 @@ typedef struct {
 /* A real local player has an existing stance/lean eye provider. This does not
  * classify an actor reservation or a model as a human client. Slot zero is the
  * selected SP player, with the same concrete client ownership as player hosts. */
-static int Cod1ScriptBlastPlayer(const gentity_t *entity) {
+static int Cod1ScriptBlastClient(const gentity_t *entity) {
     return entity==&g_entities[0] && entity->s.number==0 &&
         level.clients && level.maxclients>0 && level.maxclients<=MAX_CLIENTS &&
-        entity->client==&level.clients[0] && entity->s.eType==ET_PLAYER &&
+        entity->client==&level.clients[0] &&
         !(entity->r.svFlags&(SVF_CASTAI|SVF_BOT)) && !entity->aiCharacter &&
         !entity->aiAttributes && !entity->AIScript_AlertEntity && !entity->aiInactive &&
         entity->client->pers.connected==CON_CONNECTED && !entity->client->ps.aiChar &&
         (!entity->aiName || !strcmp(entity->aiName,"player"));
+}
+static int Cod1ScriptBlastPlayer(const gentity_t *entity) {
+    return entity->s.eType==ET_PLAYER && Cod1ScriptBlastClient(entity);
+}
+/* A projectile can outlive the driver. Death keeps the client and
+ * takedamage but publishes a corpse, then ET_INVISIBLE during the
+ * fade. Match the no-op in G_Cod1VehiclePlayerImpact before asking
+ * for a live eye or dispatching an impact to the same player again. */
+static int Cod1VehicleDeadClient(const gentity_t *entity) {
+    return Cod1ScriptBlastClient(entity) && entity->inuse && entity->health<=0 &&
+        entity->client->ps.pm_type==PM_DEAD && !entity->client->ps.clientNum &&
+        (entity->s.eType==ET_PLAYER || entity->s.eType==ET_INVISIBLE) &&
+        entity->r.linked && !entity->r.bmodel && entity->r.contents==CONTENTS_CORPSE;
 }
 
 static void Cod1ScriptBlastError(char *error,size_t capacity,const char *message) {
@@ -227,6 +240,7 @@ int G_Cod1VehicleDirectImpact(const GscEntityRef *owner,const GscEntityRef *miss
     typed=target->slot>=MAX_CLIENTS?G_Cod1ActorBlastTarget(target->slot,&actor):0;
     if(typed<0||(typed&&(!actor.serial||memcmp(&actor.entity,target,sizeof(*target)))))return 0;
     if(typed?!actor.damageable:!entity->takedamage)return 1;
+    if(!target->slot && Cod1VehicleDeadClient(entity))return 1;
     if(!typed&&!(target->slot?G_Cod1ScriptBlastNonActor(entity):Cod1ScriptBlastPlayer(entity)))return 0;
     VectorCopy(origin,point);VectorCopy(velocity,direction);
     if(!direction[0]&&!direction[1]&&!direction[2])direction[2]=1;
@@ -277,6 +291,7 @@ static int Cod1MapRadiusDamage(const GscEntityRef *launcher,const GscEntityRef *
         native=slots[i]>=MAX_CLIENTS?G_Cod1ActorBlastTarget(slots[i],&actor):0;
         if (native<0) goto stale;
         if (native?!actor.damageable:!entity->takedamage) continue;
+        if (launcher && !slots[i] && Cod1VehicleDeadClient(entity)) continue;
         target=&targets[used];
         if (!entity->r.linked) goto stale;
         if (native) {
