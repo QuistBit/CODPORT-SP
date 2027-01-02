@@ -202,13 +202,16 @@ static int ActorMapCoverClaimQueued(const cod1ActorRecord_t*a){
  * both counts and the path receipt when the actor is already on the
  * node. ENTER 1 must verify that claim and choose arrival in this case.
  * The outgoing combat MAIN keeps its selected root until POP. Both
- * open combat actions can yield to a critical stance transition here. */
-static int ActorMapCoverCritical(const cod1ActorRecord_t*a){
+ * open combat actions can yield to a critical stance transition or
+ * take damage before the next visit. PUSH 7 suspends and releases the
+ * claim, whereas PUSH 8 retains it. Only their queued proofs coincide. */
+static int ActorMapCoverOverlay(const cod1ActorRecord_t*a,int overlay){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const int heading=a->defaults.allocation.cell0120;
  int count,total;
- if(a->critical.stack[0]!=1||a->mapPath.source!=GSC_MAP_COMBAT)return 0;
+ if((overlay!=7&&overlay!=COD1_CRITICAL_STATE)||a->critical.stack[0]!=1||
+    a->mapPath.source!=GSC_MAP_COMBAT)return 0;
  count=C1PFShort(p,0x380);total=C1PFShort(p,0x382);
  if(!a->alive||!a->combat.active||a->turretMount.mounted||a->motion.active||
     !a->serial||m->actorSerial!=a->serial||
@@ -224,16 +227,19 @@ static int ActorMapCoverCritical(const cod1ActorRecord_t*a){
  if(!a->turretMount.currentTop)
   return a->turretMount.currentStack[0]==2&&(m->timer28==200||m->timer28==202)&&heading==3&&
     m->lastSelectionFrame==a->mapPath.frame&&
-    a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+    a->critical.top==1&&a->critical.stack[1]==overlay&&
     a->critical.command_count==2&&a->critical.commands[0].operation==1&&
     a->critical.commands[0].state==1&&a->critical.commands[1].operation==2&&
-    a->critical.commands[1].state==COD1_CRITICAL_STATE;
+    a->critical.commands[1].state==overlay;
  /* The regular stack validator still checks pending POP or REPLACE 8.
   * Between the critical visit and SELECT, the path is one frame ahead. */
- return a->turretMount.currentTop==1&&a->turretMount.currentStack[0]==1&&
-    a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+ return overlay==COD1_CRITICAL_STATE&&a->turretMount.currentTop==1&&
+    a->turretMount.currentStack[0]==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
     ((count&&m->timer28==100&&heading==3)||(m->timer28==101&&heading==1))&&
     a->mapPath.frame>=m->lastSelectionFrame&&a->mapPath.frame-m->lastSelectionFrame<=1;
+}
+static int ActorMapCoverCritical(const cod1ActorRecord_t*a){
+ return ActorMapCoverOverlay(a,COD1_CRITICAL_STATE);
 }
 static int ActorMapCoverQueued(const cod1ActorRecord_t*a){
  return ActorMapCoverClaimQueued(a)||(!a->turretMount.currentTop&&ActorMapCoverCritical(a));
@@ -457,7 +463,7 @@ static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
    a->mapPath.source==GSC_MAP_COMBAT&&a->mapPath.category==4&&!a->mapPath.kind&&
    a->defaults.allocation.cell0120==3&&
    ((!a->pathGraphReceipt&&!C1PFWord((const unsigned char*)a->defaults.pathWords,0x380))||
-    (ActorMapCoverQueued(a)&&a->pathGraphReceipt==a->goalGraphReceipt&&
+    ((ActorMapCoverQueued(a)||ActorMapCoverOverlay(a,7))&&a->pathGraphReceipt==a->goalGraphReceipt&&
      C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
 }
 static int ActorMapCombatGaitSelection(const cod1ActorRecord_t*a){
@@ -768,7 +774,7 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
  const int base=a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4;
- if(ActorMapCoverQueued(a)||ActorMapCoverExitQueued(a))return 1;
+ if(ActorMapCoverQueued(a)||ActorMapCoverExitQueued(a)||ActorMapCoverOverlay(a,7))return 1;
  if(current==2||planned==2)return ActorMapPainCritical(a);
  /* PUSH suspends the base and drops its claim. REPLACE does neither.
   * Only the recorded old node on the same live graph may survive. */

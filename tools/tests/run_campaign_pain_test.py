@@ -46,7 +46,7 @@ typedef struct {
  uint64_t serial;
  struct {cod1NegotiationPair_t edge;uint64_t serial,goal,frame,ending;int replacedCritical;}mapTraverse;
  struct {struct {float origin[3];unsigned nativeEntityFlags;} entity;
-  struct {float lookPitch,lookYaw;} orientation;struct {unsigned zeroCells[6];}actor;} nativeData;
+  struct {float lookPitch,lookYaw,pitch,yaw,yawCopy;} orientation;struct {unsigned zeroCells[6];}actor;} nativeData;
  struct {int active;struct {int turnNext,turnCount;float turnDirections[10][2];}route;}motion;
  unsigned orientWord130,orientAngles138[3];
  uint64_t pathGraphReceipt,goalGraphReceipt,positionAssignment,damageWorldEpoch,damageReportedEpoch;
@@ -66,7 +66,9 @@ typedef struct {C1MapPoseCall frame;cod1ActorRecord_t actor;cod1SentientRecord_t
 typedef struct {int state;}GscSession;
 typedef struct {int ok;char error[80];}GscLocomotionMainResult;
 typedef struct {GscEntityRef owner;uint64_t serial;void(*current)(void);}GscEntityExecutionCertificate;
-typedef struct {int kind;}C1AC14Node;
+typedef struct {int kind;float position[3],yaw;}C1AC14Node;
+static int C1AC14Valid(const C1AC14Node*n){return n->kind==1;}
+static int ActorQuantizeAngle(float angle,float*out){*out=angle;return 1;}
 typedef struct {unsigned count;}C1ImpactNotice;
 static cod1ActorRecord_t cod1Actors[1];
 static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
@@ -92,7 +94,8 @@ static int ActorImpactAudience(const cod1ActorLease_t*l,int n,int value,C1Impact
 }
 static void ActorImpactRelay(const C1ImpactNotice*p){assert(p->count==1);++notice;}
 static int ActorClaimRead(const cod1ActorLease_t*l,int n,C1AC14Node*out){
- assert(ActorLeaseValid(l)&&cod1Sentients->rawGoal.node0040==142&&n==level.time);return fail!=5;
+ assert(ActorLeaseValid(l)&&cod1Sentients->rawGoal.node0040==142&&n==level.time);
+ memset(out,0,sizeof(*out));out->kind=1;out->yaw=90;return fail!=5;
 }
 static int ActorClaimChange(const cod1ActorLease_t*l,int n,const C1AC14Node*node){
  assert(node==NULL&&cod1Sentients->rawGoal.node0040==142);
@@ -128,7 +131,6 @@ static int ActorMapCombatTarget(C1MapEngagement*c,int latency,cod1ActorLease_t*l
  assert(!a->critical.command_count&&!a->critical.top&&!a->turretMount.claimedNode40);
  *f=(float)visible;return SentientLeaseForEntity(&c->member->enemy,l);
 }
-static int ActorMapCoverEnter(void*c,int p,int s,int r,int*out){assert(0);return 0;}
 static int ActorMapTakeCover(C1MapEngagement*c,int change){assert(0);return 0;}
 static int coverResult;
 static int ActorMapCoverReplace(void*c,int p,int s,int r,int*out){
@@ -494,6 +496,44 @@ static void traverseTest(void){
  }
  printf("PASS %d traversal entries, two movement checks each, live mode updates and replans before POP, 9 stale owners\n",n);
 }
+static void queuedCoverPain(void){
+ cod1ActorRecord_t*a=cod1Actors,bad,before;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ float*origin=g_entities[0].r.currentOrigin;
+ unsigned char*p=(unsigned char*)a->defaults.pathWords;
+ for(int action=200;action<=202;action+=2){
+  setup(2,0);memset(origin,0,12);
+  m->actorSerial=a->serial=43;m->entered=1;m->lastSelectionFrame=a->mapPath.frame;
+  m->timer28=action;a->defaults.allocation.cell025c=4;
+  a->turretMount.claimedNode40=1;cod1Sentients->rawGoal.node0040=142;
+  cod1Sentients->claimGraph=a->goalGraphReceipt;a->combat.coverRoot=3;
+  assert(Cod1ActorCriticalAppend(&a->critical,1,1));a->critical.stack[0]=1;
+  assert(ActorMapCoverClaimQueued(a)&&Cod1ActorPlanPush(&a->critical,7)==1);
+  assert(!ActorMapCoverQueued(a)&&!ActorMapCoverCritical(a)&&ActorMapCoverOverlay(a,7));
+  assert(ActorMapCombatStationary(a)&&ActorMapOrdinaryStack(a));
+#define BAD_PUSH(change) do{bad=*a;change;assert(!ActorMapOrdinaryStack(&bad));}while(0)
+  BAD_PUSH(bad.turretMount.claimedNode40=0);BAD_PUSH(bad.combat.receipt++);
+  BAD_PUSH(bad.critical.commands[0].operation=2);BAD_PUSH(bad.critical.commands[0].state=2);
+  BAD_PUSH(bad.critical.commands[1].operation=1);BAD_PUSH(bad.critical.commands[1].state=8);
+  BAD_PUSH(bad.critical.stack[1]=8);BAD_PUSH(bad.critical.command_count=1);
+  BAD_PUSH(bad.scriptedController.lastSelectionFrame--);BAD_PUSH(bad.scriptedController.actorSerial++);
+  BAD_PUSH(bad.scriptedController.timer28=201);BAD_PUSH(bad.goal.assignment++);
+  BAD_PUSH(bad.scriptedController.painHeldNode=142);BAD_PUSH(bad.turretMount.currentTop=1);
+  BAD_PUSH(bad.pathGraphReceipt=50);BAD_PUSH(bad.defaults.cell0774=1);
+#undef BAD_PUSH
+  before=*a;origin[2]=3;
+  assert(step(17000)==-1&&!claim&&!memcmp(a,&before,sizeof(before)));origin[2]=0;
+  a->pathGraphReceipt=a->goalGraphReceipt;C1PFSetShort(p,0x380,2);C1PFSetShort(p,0x382,2);
+  C1PFSetFloat(p,0x38c,1);bad=*a;
+  assert(ActorMapCombatStationary(a)&&step(17000)==-1&&!claim&&!memcmp(a,&bad,sizeof(bad)));
+  *a=before;fail=5;assert(step(17000)==-1&&!claim&&!memcmp(a,&before,sizeof(before)));fail=0;
+  assert(step(17000)==1&&claim==1&&!cod1Sentients->claimGraph&&!a->turretMount.claimedNode40);
+  assert(a->turretMount.currentTop==1&&a->turretMount.currentStack[0]==1&&a->turretMount.currentStack[1]==7);
+  assert(!a->critical.command_count&&!m->painHeldNode&&m->timer28==101&&a->nativeData.orientation.yaw==90);
+  assert(step(17050)==1&&claim==1);
+ }
+ puts("PASS injury after queued cover SET, validated claim and endpoint, single release on SUSPEND");
+}
 static void redirectedCoverPain(void){
  cod1ActorRecord_t*a=cod1Actors,bad;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -656,7 +696,7 @@ static void nestedCritical(void){
  puts("PASS PUSH or REPLACE pain before stance, explicit release, timeout, second hit, held node and single release");
 }
 int main(void){
- redirectedCoverPain();
+ queuedCoverPain();redirectedCoverPain();
  nestedCritical();
  heldTravelMovement();traverseTest();replaceCritical();
  coverResult=dispatches=0;
@@ -749,6 +789,8 @@ def main():
     actual = "\n".join((function(controller, "ActorControllerActualRead"),
                        function(controller, "ActorControllerActualCommit"),
                        function(combat, "ActorMapCombatTimer"), function(combat, "ActorMapOpenCombat"),
+                       function(combat, "ActorMapAtCover"), function(combat, "ActorMapCoverPath"),
+                       function(combat, "ActorMapCoverArrive"), function(combat, "ActorMapCoverEnter"),
                        function(death, "ActorPainRelay"),
                        selector[selector.index("static int ActorMapCriticalStopOwner("):selector.index("static int ActorMapSelectedPath(const cod1ActorRecord_t*a){")],
                        function((HOST / "g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8"),

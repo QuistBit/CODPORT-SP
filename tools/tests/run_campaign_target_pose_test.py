@@ -106,6 +106,7 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
 }
 static int FreshBootstrapTarget(const cod1ActorLease_t*l){return 0;}
 static int ActorMapCoverQueued(const cod1ActorRecord_t*a){return 0;}
+static int ActorMapCoverOverlay(const cod1ActorRecord_t*a,int overlay){return 0;}
 static int ActorLookFence(void*p){assert(0);return 0;}
 static unsigned C1PFWord(const unsigned char*p,unsigned off){
     unsigned v;memcpy(&v,p+off,sizeof(v));return v;

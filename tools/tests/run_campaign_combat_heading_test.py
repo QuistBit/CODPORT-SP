@@ -103,6 +103,7 @@ static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
         a->combat.receipt==a->goalGraphReceipt&&a->mapPath.goal==a->goal.assignment;
 }
 static int ActorMapCoverQueued(const cod1ActorRecord_t*a){return 0;}
+static int ActorMapCoverOverlay(const cod1ActorRecord_t*a,int overlay){return 0;}
 /* The source-selector gates are independent of target lifetime.
  * Use the real path and action predicates for moving state 2. */
 static int claim;

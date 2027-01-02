@@ -512,7 +512,12 @@ static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){
  if(!out||!a->combat.active||!ActorClaimRead(c->owner,c->now,&n)||!C1AC14Valid(&n)||
     !ActorRefEqual(&c->member->enemy,&a->combat.enemy))return 0;
  *out=0;
- if(phase==COD1_ACTOR_STATE_EXIT&&state==2&&related==1)return 1;
+ /* Both a critical PUSH and an injury PUSH can follow SET 1 in the
+  * same queue. Validate the retained endpoint before either ENTER can
+  * mutate the controller, including when already within arrival range. */
+ if(phase==COD1_ACTOR_STATE_EXIT&&state==2&&related==1)
+  return !a->critical.top||(c->now==level.time&&
+    (a->pathGraphReceipt?ActorMapCoverPath(a,origin,&n):ActorMapAtCover(origin,&n)));
  if(phase!=COD1_ACTOR_STATE_ENTER||state!=1||(related!=1&&related!=2)||c->now>INT_MAX-550)return 0;
  if(ActorMapAtCover(origin,&n))return ActorMapCoverArrive(a,&n,c->now);
  if(!ActorMapCoverPath(a,origin,&n))return 0;
@@ -540,15 +545,7 @@ static int ActorMapConsumeCover(const cod1ActorLease_t*l,int now){
  cod1ActorStateCallbacks_t callbacks={&c,ActorMapCoverEnter};
  const int push=queue.top==1;
  if(!ActorMapCoverQueued(a)||a->scriptedController.revision==UINT64_MAX)return 0;
- if(push){
-  C1AC14Node n;
-  const float*origin=g_entities[l->entity.slot].r.currentOrigin;
-  /* Verify the endpoint of every retained route, even at the node.
-   * Without a route the physical claim must already be in reach. */
-  if(now!=level.time||!ActorClaimRead(l,now,&n)||!C1AC14Valid(&n)||
-     !(a->pathGraphReceipt?ActorMapCoverPath(a,origin,&n):ActorMapAtCover(origin,&n)))return 0;
-  callbacks.invoke=ActorMapCoverCriticalEnter;
- }
+ if(push)callbacks.invoke=ActorMapCoverCriticalEnter;
  ActorControllerActualRead(a,&actual);
  if(!Cod1ActorStateConsume(&actual,&queue,now,&callbacks)||actual.top!=push||actual.stack[0]!=1||
     queue.top!=push||queue.command_count||queue.stack[0]!=1||

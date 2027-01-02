@@ -224,6 +224,7 @@ static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
 
 static int ActorMapCoverQueued(const cod1ActorRecord_t*a){return 0;}
+static int ActorMapCoverOverlay(const cod1ActorRecord_t*a,int overlay){return 0;}
 static int ActorMapRetainedStop(const cod1ActorRecord_t*);
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){
