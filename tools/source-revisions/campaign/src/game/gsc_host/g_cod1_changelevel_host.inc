@@ -62,6 +62,12 @@ static int GscChangeMovie(GscChangeLevel p,int now){
   if(!GscChangeOwned(&p))return 0;
   trap_Cvar_VariableStringBuffer("nextmap",check,sizeof(check));
   if(strcmp(command,check)||!GscChangeOwned(&p))return 0;
+  /* The movie replaces the victory menu. SV_Map_f accepts the
+   * deferred spmap only in RELOAD_NEXTMAP, just like a direct change.
+   * RoQShutdown still owns when that command actually runs. */
+  trap_Cvar_Set("g_reloading","2");
+  if(!GscChangeOwned(&p)||trap_Cvar_VariableIntegerValue("g_reloading")!=RELOAD_NEXTMAP||
+     !GscChangeOwned(&p))return 0;
  }
  snprintf(command,sizeof(command),"cinematic %s 0 force\n",p.target);
  p.phase=3;p.last=now;gscChangeLevel=p;

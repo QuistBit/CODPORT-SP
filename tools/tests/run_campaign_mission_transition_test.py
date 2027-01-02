@@ -153,7 +153,7 @@ static void trial(int stack,int bad){
     level.time=1750;MUST(GscChangeFrame()&&!numCommands&&serverCommands==2);
     if(bad==12)GscChangeCancel();
     level.time=1800;ok=GscChangeFrame();
-    if(bad==9||bad==10)MUST(!ok&&!numCommands);
+    if(bad==9||bad==10)MUST(!ok&&!numCommands&&g_reloading.integer==4);
     else if(bad==12)MUST(ok&&!numCommands&&!g_reloading.integer&&serverCommands==4);
     else{
      MUST(ok);
@@ -169,7 +169,8 @@ static void trial(int stack,int bad){
       MUST(gscTestMission.success==(bad==1));
      }else{
       MUST(!gscTestMission.success&&serverCommands==2&&!strcmp(queued,"cinematic finale.roq 0 force\n"));
-      if(bad!=15)MUST(cvars==2&&!strcmp(nextmap,"spmap titles"));
+      if(bad!=15)MUST(cvars==2&&!strcmp(nextmap,"spmap titles")&&g_reloading.integer==RELOAD_NEXTMAP);
+      else MUST(!*nextmap&&g_reloading.integer==4);
      }
     }
    }

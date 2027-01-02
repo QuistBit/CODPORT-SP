@@ -990,6 +990,28 @@ static void SV_PublishFrame( qboolean advanced ) {
 }
 
 
+/* A level-ending RoQ runs in real time. CA_CINEMATIC sends no
+ * player commands, so even a short movie can outlast the loopback
+ * timeout when the simulation is accelerated. Keep the outgoing GAME
+ * clock settled until RoQShutdown consumes nextmap. */
+static int SV_LocalMoviePending(void) {
+	int i;
+	if ( com_dedicated->integer || !CL_LocalClockCinematic() ||
+		 sv.state != SS_GAME || sv.restarting || sv_gametype->integer != GT_SINGLE_PLAYER ||
+		 !svs.clients || sv_maxclients->integer < 1 || svs.clients[0].state != CS_ACTIVE ||
+		 svs.clients[0].netchan.remoteAddress.type != NA_LOOPBACK || !CM_HasV59() ||
+		 Cvar_VariableIntegerValue( "g_reloading" ) != RELOAD_NEXTMAP ) {
+		return 0;
+	}
+	for ( i = 1; i < sv_maxclients->integer; ++i ) {
+		const client_t *other = svs.clients + i;
+		if ( other->state >= CS_CONNECTED && other->netchan.remoteAddress.type != NA_BOT ) {
+			return 0;
+		}
+	}
+	return 1;
+}
+
 void SV_Frame( int msec ) {
 	SV_FrameWithBudget( msec, 0, qfalse );
 }
@@ -1017,7 +1039,8 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec, qboolean allowPartial ) 
 	}
 
 	// allow pause if only the local client is connected
-	if ( SV_CheckPaused() && !(SV_LocalClockLive() && SV_FrameSlicePending()) ) {
+	if ( ( SV_CheckPaused() && !(SV_LocalClockLive() && SV_FrameSlicePending()) ) ||
+		 ( SV_LocalMoviePending() && !SV_FrameSlicePending() ) ) {
 		svC1DrawAllowed = qfalse;
 		return;
 	}

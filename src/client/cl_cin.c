@@ -45,6 +45,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "client.h"
+#include "../server/sv_cod1_local_clock_api.h"
 //#include "snd_local.h"
 
 #define MAXSIZE             8
@@ -152,6 +153,19 @@ static cinematics_t cin;
 static cin_cache cinTable[MAX_VIDEO_HANDLES];
 static int currentHandle = -1;
 static int CL_handle = -1;
+
+/* The system movie keeps running on the client clock. A shader movie
+ * and a held or looping menu video do not own a level transition. */
+int CL_LocalClockCinematic(void) {
+	const cin_cache *movie;
+	if ( cls.state != CA_CINEMATIC || CL_handle < 0 || CL_handle >= MAX_VIDEO_HANDLES ||
+		 !CL_LocalClockHost() ) {
+		return 0;
+	}
+	movie = &cinTable[CL_handle];
+	return movie->iFile && movie->status == FMV_PLAY && movie->alterGameState &&
+		!movie->shader && !movie->looping && !movie->holdAtEnd;
+}
 
 void CIN_CloseAllVideos( void ) {
 	int i;
@@ -1562,6 +1576,8 @@ e_status CIN_RunCinematic( int handle ) {
 			RoQReset();
 		} else {
 			RoQShutdown();
+			/* The movie no longer has a current handle. */
+			return FMV_EOF;
 		}
 	}
 
@@ -1828,7 +1844,8 @@ void CL_PlayCinematic_f( void ) {
 	if ( CL_handle >= 0 ) {
 		do {
 			SCR_RunCinematic();
-		} while ( cinTable[currentHandle].buf == NULL && cinTable[currentHandle].status == FMV_PLAY );        // wait for first frame (load codebook and sound)
+		} while ( CL_handle >= 0 && currentHandle == CL_handle &&
+				  cinTable[CL_handle].buf == NULL && cinTable[CL_handle].status == FMV_PLAY );        // wait for first frame (load codebook and sound)
 	}
 }
 

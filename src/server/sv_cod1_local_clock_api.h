@@ -19,6 +19,7 @@ void SV_LocalClockSigned(int message, int commandTime);
 uint64_t SV_LocalClockStamp(const cod1ClockSnap_t *parsed);
 int SV_LocalClockRead(const cod1ClockSnap_t *parsed, int *time);
 int CL_LocalClockHost(void);
+int CL_LocalClockCinematic(void);
 void CL_LocalClockParsed(void);
 void CL_LocalClockClear(void);
 
