@@ -110,7 +110,7 @@ static void playerImpact(int marked){
  if(!marked)trace->surfaceFlags|=SURF_NOMARKS;
  @IMPACT@
 }
-static char mounted[16384];
+static char inputProfile[16384];
 static void player(void){
  const char *profile="WEAPONFILE\\weaponType\\projectile\\projectileSpeed\\2800\\damage\\1000"
  "\\projExplosionType\\rocket\\projImpactExplode\\1\\explosionRadius\\256"
@@ -129,7 +129,7 @@ static void player(void){
   h->r.linked=qtrue;h->r.contents=CONTENTS_SOLID;
  }
  g_clients->pers.connected=CON_CONNECTED;
- if(mounted[0])profile=mounted;
+ if(inputProfile[0])profile=inputProfile;
  CW_ResetRegistry();assert(CW_Parse(cwDefs,"panzerfaust",profile,(int)strlen(profile))>=0);
  cwCount=1;cwFamilyRoot[0]=0;d=CW_Get(0);
  @SPEED@
@@ -258,8 +258,8 @@ static void check(const char *label,int expected){
 }
 int main(int argc,char **argv){
  if(argc==2){
-  size_t n=fread(mounted,1,sizeof(mounted),stdin);
-  assert(n>0&&n<sizeof(mounted));mounted[n]=0;
+  size_t n=fread(inputProfile,1,sizeof(inputProfile),stdin);
+  assert(n>0&&n<sizeof(inputProfile));inputProfile[n]=0;
  }
  @CANNON@
  setup(MISS,0);check("vehicle spawn",@VEHICLE@);

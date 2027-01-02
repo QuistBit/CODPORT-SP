@@ -73,6 +73,12 @@ static int ActorMapCommandOwned(C1ActorMapCommand*m,const GscActorAnimationReque
  const GscActorLookRequest*n,const cod1ActorLease_t*l,int(*fn)(void*),void*c){
  return m->q==q&&!n&&ActorLeaseValid(l)&&m->current==fn&&m->ctx==c&&m->now==level.time;}
 #define ActorMapFacialPose(q) 0
+/* Active prone transitions are live, never an outgoing death blend.
+ * The full death group and pose are exercised in death_entry. */
+static int ActorMapDeathAimEnd(const cod1ActorLease_t*l,const GscActorAnimationRequest*q){
+ assert(!"death blend on a live prone trigger");
+ return 0;
+}
 #define ActorMapTriggerAim(m) 0
 #define ActorMapTriggerFaceEdit(m,r) 0
 #define ActorMapTriggerInterrupt(m) 0
