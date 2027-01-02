@@ -295,16 +295,36 @@ static int ActorCustomScriptedNode(const cod1ActorRecord_t*a){
     !a->turretMount.claimedNode40&&!a->combat.coverRoot&&
     !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch;
 }
+/* A SET from STOP retains its own PUSH. Only the direct handoff from
+ * a playing clip loses that PUSH at EXIT9. */
+static int ActorCustomLoopNode(const cod1ActorRecord_t*a){
+ const int source=a->scriptedController.currentSource;
+ return ActorCustomScriptedNode(a)&&(source==4||(source==GSC_MAP_CUSTOM&&!a->mapPath.nodeStop));
+}
 static int ActorCustomStoppedNode(const cod1ActorRecord_t*a){
  if(ActorCustomScriptedNode(a)){
   const cod1ActorScriptedController_t*m=&a->scriptedController;
   const uint64_t selection=m->currentSource==GSC_MAP_CUSTOM?m->selectionSerial:a->customReturn.selection;
-  return a->mapPath.goal==a->goal.assignment&&a->mapPath.releasedSerial&&
-    a->mapPath.releasedTree&&a->mapPath.releasedLeaf&&a->mapPath.releasedSlot&&
-    a->mapPath.releasedSelection&&selection>a->mapPath.releasedSelection&&
-    selection-a->mapPath.releasedSelection-1==a->mapPath.nodeResumes&&
-    a->mapPath.releasedFrame&&a->mapPath.releasedFrame<m->lastSelectionFrame&&
-    !a->mapPath.push.selection&&!a->mapPath.push.frame&&!a->mapPath.push.tree&&
+  const uint64_t prior=a->mapPath.nodeStop?a->mapPath.nodeStop:a->mapPath.releasedSelection;
+  if(a->mapPath.goal!=a->goal.assignment||!a->mapPath.releasedSerial||
+     !a->mapPath.releasedTree||!a->mapPath.releasedLeaf||!a->mapPath.releasedSlot||
+     !a->mapPath.releasedSelection||!a->mapPath.releasedFrame||
+     a->mapPath.releasedFrame>=m->lastSelectionFrame)return 0;
+  if(m->currentSource==1&&m->timer28==500&&a->critical.top==1&&a->critical.stack[1]==10&&
+     a->turretMount.currentTop==1&&
+     (a->turretMount.currentStack[1]==COD1_CRITICAL_STATE||a->turretMount.currentStack[1]==10))
+   return m->selectionSerial>a->mapPath.releasedSelection&&
+     (!a->mapPath.push.selection||a->mapPath.push.selection==m->selectionSerial);
+  if(selection<=prior||selection-prior-1!=a->mapPath.nodeResumes)return 0;
+  if(a->mapPath.nodeStop){
+   if(prior<=a->mapPath.releasedSelection)return 0;
+   if(a->turretMount.currentTop)return m->currentSource==GSC_MAP_CUSTOM&&
+     a->mapPath.push.selection==prior&&a->mapPath.push.tree==a->mapPath.releasedTree&&
+     a->mapPath.push.registration>=a->mapPath.releasedSerial&&
+     a->mapPath.push.frame>a->mapPath.releasedFrame&&a->mapPath.push.frame<=m->lastSelectionFrame&&
+     !a->mapPath.push.heldNode&&!a->mapPath.push.lower;
+  }
+  return !a->mapPath.push.selection&&!a->mapPath.push.frame&&!a->mapPath.push.tree&&
     !a->mapPath.push.registration&&!a->mapPath.push.heldNode&&!a->mapPath.push.lower;
  }
  return a->turretMount.currentStack[0]==4&&a->spawnCompletion.operation&&
@@ -319,7 +339,9 @@ static int ActorCustomStoppedNode(const cod1ActorRecord_t*a){
 static int ActorCustomNodeSelected(cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(!ActorCustomScriptedNode(a))return 1;
- if(m->currentSource==4){
+ if(m->currentSource==4||m->currentSource==1){
+  if(m->currentSource==1&&(!ActorCustomStoppedNode(a)||a->mapPath.push.selection!=m->selectionSerial))return 0;
+  a->mapPath.nodeStop=m->currentSource==1?m->selectionSerial:0;
   a->mapPath.nodeResumes=0;
   return 1;
  }
@@ -362,7 +384,7 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
  const int arrival=a->mapPath.directInit||a->mapPath.directTree;
- if(ActorCustomScriptedNode(a))return ActorCustomGroundLoop(a,replacing);
+ if(ActorCustomLoopNode(a))return ActorCustomGroundLoop(a,replacing);
  if(!a->alive||!a->serial||!a->goalGraphReceipt||!a->goal.assignment||
     a->scriptedAux.actorSerial!=a->serial||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     a->scriptedAux.prefix!=(replacing?FRESH_PREFIX_QUEUE_COMMITTED:FRESH_PREFIX_UNUSED)||
@@ -628,7 +650,7 @@ static int ActorCustomDomain(const C1ControllerOperation*o,const cod1ActorRecord
  const cod1ActorLease_t*l=&o->lease;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const C1NormalRecord*n;
- const int loop=ActorCustomScriptedNode(a);
+ const int loop=ActorCustomLoopNode(a);
  const int ground=a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!loop;
  const int entering=ground&&m->currentSource!=GSC_MAP_CUSTOM;
  if(o->kind!=C1CTRL_SELECT||!o->before||!o->map.bank.program||o->map.bank.epoch!=l->entity.epoch||
@@ -722,7 +744,7 @@ static int ActorCustomGroundFacing(const cod1ActorRecord_t*a){
       * MAIN. Motion checks the producer of the fixed angle. */
      (mode==1&&a->turretMount.currentStack[0]==4&&
       (base==2?(ActorCustomArrival(a)||ActorCustomPositionStop(a)||
-                (ActorCustomScriptedNode(a)&&ActorCustomGroundLoop(a,0))):
+                (ActorCustomLoopNode(a)&&ActorCustomGroundLoop(a,0))):
        base==5&&a->scriptedController.timer28==500&&
         (ActorCustomStoppedNode(a)||ActorCustomArrival(a)))&&ActorCustomCurrent(a)));
 }

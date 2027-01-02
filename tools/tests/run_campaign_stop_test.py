@@ -249,7 +249,7 @@ typedef struct {
  struct {struct {uint64_t serial;}contact;uint64_t frame,goal,replacement,deathSelection,deathGoal;
   int deathFrom,kind,category,source,timeout,singleWait;
   uint64_t directInit,directTree,releasedSelection,releasedFrame,releasedTree,releasedSerial,releasedLeaf,releasedSlot;
-  uint64_t releasedAux,releasedQueueFrame,nodeResumes;
+  uint64_t releasedAux,releasedQueueFrame,nodeStop,nodeResumes;
   struct {uint64_t selection,frame,tree,registration,leftFrame;unsigned heldNode,lower;} push;
  } mapPath;
  struct {uint64_t selection,frame,leftFrame,arrivalTree,arrivalGoal;} customReturn;

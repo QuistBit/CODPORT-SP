@@ -45,7 +45,7 @@ typedef struct {
  struct {int busy,model;}motion;
  struct {int assigned,changed;uint64_t assignment;}goal;
  struct {int kind,source,category;uint64_t goal,replacement,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
-         uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux,releasedQueueFrame,nodeResumes;
+         uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux,releasedQueueFrame,nodeStop,nodeResumes;
          int singleWait,timeout;GscEntityRef releasedParent;
           struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration,leftFrame;unsigned lower,heldNode;}push;}mapPath;
  struct {uint64_t serial;}mapTraverse;
@@ -203,6 +203,58 @@ int main(void){
   b=x;b.mapPath.releasedSelection--;assert(!ActorCustomReturned(&b,4433));
   cod1EntityLinks[1].parent=parent;
   puts("PASS unlinked SET 9 to 10 on a later node, retained leaf, release and resume");
+ }
+ /* A move to a later node can finish with STOP in critical state 8.
+  * The outgoing selection is newer than the last scripted clip. */
+ {
+  cod1ActorRecord_t x=a,b;
+  cod1ActorScriptedController_t*c=&x.scriptedController;
+  cod1ActorActualState_t actual;
+  cod1ActorStateCallbacks_t cb={&x,ActorCustomGroundTransition};
+  const GscEntityRef parent=cod1EntityLinks[1].parent;
+  cod1EntityLinks[1].parent=(GscEntityRef){0};
+  x.scriptedAux.link=FRESH_LINK_UNATTACHED;
+  x.turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+  x.critical.command_count=1;x.critical.commands[0].operation=1;x.critical.commands[0].state=10;
+  x.goalGraphReceipt=8;x.goal.assigned=x.rawGoalCell078f=x.dynamicTargetApplied=1;
+  x.goal.assignment=x.mapPath.goal=6;x.spawnCompletion.operation=17;x.spawnCompletion.serial=x.serial;
+  c->timer28=500;c->currentSource=1;c->lastSelectionFrame=31;c->selectionSerial=40;
+  c->criticalEnteredMs=1400;
+  x.defaults.allocation.cell0120=4;x.defaults.allocation.cell025c=7;
+  x.mapPath.releasedFrame=21;x.mapPath.releasedSlot=12;x.mapPath.releasedLeaf=7;
+  assert(ActorCustomGroundPush(&x)&&ActorCustomStoppedNode(&x)&&!ActorCustomLoopNode(&x));
+  x.mapPath.push.frame=32;x.mapPath.push.selection=c->selectionSerial;
+  x.mapPath.push.tree=x.mapPath.releasedTree;x.mapPath.push.registration=15;
+  assert(ActorCustomGroundOwner(&x)&&!ActorCustomCurrent(&x));
+#define STALE_STOP(v) do{b=x;v;assert(!ActorCustomGroundOwner(&b));}while(0)
+  STALE_STOP(b.mapPath.releasedSelection=40);STALE_STOP(b.mapPath.releasedFrame=31);
+  STALE_STOP(b.mapPath.releasedTree++);STALE_STOP(b.mapPath.releasedSlot=0);
+  STALE_STOP(b.mapPath.push.selection--);STALE_STOP(b.mapPath.push.registration=10);
+  STALE_STOP(b.mapPath.goal--);STALE_STOP(b.mapPath.push.lower++);
+  STALE_STOP(b.initialGoalAssignment++);STALE_STOP(b.positionAssignment++);
+  STALE_STOP(b.mapPath.contact.serial++);STALE_STOP(b.mapPath.timeout++);
+  STALE_STOP(b.mapPath.replacement++);STALE_STOP(b.mapPath.singleWait=1);
+  STALE_STOP(b.pathGraphReceipt=8);STALE_STOP(b.rawGoalCell078f=0);
+  STALE_STOP(b.critical.commands[0].operation=2);STALE_STOP(b.critical.commands[0].state=9);
+  STALE_STOP(b.spawnCompletion.serial++);STALE_STOP(b.scriptedController.timer28=215);
+  ActorControllerActualRead(&x,&actual);
+  assert(Cod1ActorStateConsume(&actual,&x.critical,1500,&cb)&&actual.top==1&&actual.stack[1]==10);
+  ActorControllerActualCommit(&x,&actual);
+  assert(ActorCustomGroundOwner(&x)&&ActorCustomNodeSelected(&x));
+  c->force250=0;c->currentSource=GSC_MAP_CUSTOM;c->lastSelectionFrame=32;++c->selectionSerial;
+  assert(ActorCustomCurrent(&x)&&x.mapPath.nodeStop==40&&!x.mapPath.nodeResumes);
+  STALE_STOP(b.mapPath.nodeStop--);STALE_STOP(b.mapPath.nodeStop=0);
+  STALE_STOP(b.mapPath.push.selection--);STALE_STOP(b.mapPath.nodeResumes++);
+  STALE_STOP(b.mapPath.releasedSelection=40);STALE_STOP(b.mapPath.push.tree++);
+  STALE_STOP(memset(&b.mapPath.push,0,sizeof(b.mapPath.push)));
+  assert(ActorCustomNodeSelected(&x));++c->selectionSerial;
+  assert(ActorCustomCurrent(&x)&&x.mapPath.nodeResumes==1);
+  assert(ActorCustomPop(&x,1550)&&ActorCustomReturned(&x,32));--resumes;
+  b=x;b.mapPath.nodeStop++;assert(!ActorCustomReturned(&b,32));
+  b=x;b.mapPath.nodeResumes=0;assert(!ActorCustomReturned(&b,32));
+  cod1EntityLinks[1].parent=parent;
+#undef STALE_STOP
+  puts("PASS stopped later node, SET 8 to 10, retained tree, reselection and POP");
  }
  /* A rooted, unlinked custom MAIN has a different predecessor from
   * the passenger branch. Check both bases and a spawned Actor keeping
@@ -2498,6 +2550,7 @@ def main():
                     read_function(select, "static int ActorCustomArrivalEntry("),
                     read_function(select, "static int ActorCustomArrivalPath("),
                     read_function(select, "static int ActorCustomScriptedNode("),
+                    read_function(select, "static int ActorCustomLoopNode("),
                     read_function(select, "static int ActorCustomStoppedNode("),
                     read_function(select, "static int ActorCustomNodeSelected("),
                     read_function(select, "static int ActorCustomInitialPosition("),

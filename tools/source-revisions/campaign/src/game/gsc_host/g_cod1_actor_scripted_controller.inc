@@ -521,9 +521,15 @@ static int ActorCustomGroundPush(const cod1ActorRecord_t*a){
       a->goal.assigned||a->positionAssignment!=a->goal.assignment||
       a->mapPath.goal!=a->goal.assignment||a->mapPath.timeout<=0||a->mapPath.contact.serial)return 0;
   }else if(a->defaults.allocation.cell0120!=4||a->defaults.pathWords[(0x6f4-0x374)/4]||
-     a->rawGoalCell078f!=1||a->goal.assigned!=1||
-     a->initialGoalAssignment!=a->goal.assignment||a->positionAssignment||
-     !m->initTask||m->initTask!=a->mapPath.directInit||!a->mapPath.directTree)return 0;
+     a->rawGoalCell078f!=1||a->goal.assigned!=1||a->positionAssignment)return 0;
+  else if(a->mapPath.directInit||a->mapPath.directTree){
+   if(a->initialGoalAssignment!=a->goal.assignment||!m->initTask||
+      m->initTask!=a->mapPath.directInit||!a->mapPath.directTree)return 0;
+  }else if(a->initialGoalAssignment||a->goal.assignment<=1||a->mapPath.goal!=a->goal.assignment||
+     a->mapPath.contact.serial||a->mapPath.timeout||a->mapPath.singleWait||
+     !a->mapPath.releasedSerial||!a->mapPath.releasedSelection||
+     a->mapPath.releasedSelection>=m->selectionSerial||!a->mapPath.releasedFrame||
+     a->mapPath.releasedFrame>=m->lastSelectionFrame)return 0;
  }
  return a->critical.stack[0]==base&&
    a->critical.top==1&&a->critical.stack[1]==10&&
