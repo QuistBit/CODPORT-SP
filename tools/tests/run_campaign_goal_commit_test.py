@@ -261,6 +261,54 @@ static int vectorInvoke(void){
  if(!ok)assert(strstr(why,"actor 21/3: ")==why);
  return ok;
 }
+static void firstTravelNode(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ C1PostinitPosition prior;
+ cod1ActorLease_t enemy;
+ cod1ActorGoalSnapshot_t next;
+ const int faults[]={0,1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,30};
+ for(unsigned k=0;k<sizeof(faults)/sizeof(*faults);++k){
+  preset(2,0,0,0);
+  request.positional=0;request.node=(GscNodeRef){770,731,6};
+  a->mapPath.goal=a->goal.assignment=1;
+  memcpy(a->goal.position,source.position,12);
+  memcpy(cod1Sentients->rawGoal.position,source.position,12);
+  a->mapPath.source=a->scriptedController.currentSource=2;
+  a->mapPath.frame=a->scriptedController.lastSelectionFrame=27;
+  a->scriptedController.selectionSerial=1;
+  a->mapPath.category=1;a->turretMount.currentStack[0]=4;
+  assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+  assert(ActorGoalReadPosition(&lease,&prior,&enemy,0));
+  next=a->goal;next.node=request.node;next.assigned=next.changed=1;++next.assignment;
+  assert(ActorMapRepeatTravelNode(a,&next,&prior,source.receipt));
+#define NO_FIRST(change) do{cod1ActorRecord_t b=*a;cod1ActorGoalSnapshot_t n=next; \
+ C1PostinitPosition p=prior;change;assert(!ActorMapRepeatTravelNode(&b,&n,&p,source.receipt));}while(0)
+  NO_FIRST(b.goal.assigned=1);NO_FIRST(b.goal.node.index=1);NO_FIRST(b.positionAssignment=1);
+  NO_FIRST(++b.goal.assignment);NO_FIRST(b.initialGoalAssignment=1);
+  NO_FIRST(n.assigned=0);NO_FIRST(n.changed=0);NO_FIRST(n.position[0]++);
+  NO_FIRST(p.goal[0]++);NO_FIRST(b.goal.position[0]++);NO_FIRST(++n.assignment);
+  NO_FIRST(++b.goalGraphReceipt);NO_FIRST(++b.pathGraphReceipt);NO_FIRST(b.pathPlanning=1);
+  NO_FIRST(b.alive=0);NO_FIRST(b.combat.active=1);NO_FIRST(p.node8=1);NO_FIRST(p.node40=1);
+  NO_FIRST(b.turretMount.mounted=1);NO_FIRST(b.mapPath.contact.serial=1);
+  NO_FIRST(b.mapPath.timeout=3);NO_FIRST(b.mapPath.singleWait=1);NO_FIRST(b.avoidance77c.pair=1);
+  NO_FIRST(b.mapPath.category=7);NO_FIRST(b.mapPath.kind=1);NO_FIRST(b.mapPath.source=1);
+  NO_FIRST(++b.mapPath.frame);NO_FIRST(++b.scriptedController.selectionSerial);
+  NO_FIRST(b.critical.commands[0].operation=3);NO_FIRST(b.critical.commands[0].state=7);
+  NO_FIRST(b.critical.top=0);NO_FIRST(b.turretMount.currentTop=1);
+#undef NO_FIRST
+  fault=faults[k];
+  if(fault){
+   assert(!invoke()&&a->mapPath.goal==1&&a->goal.assignment==1&&!a->goal.assigned);
+   continue;
+  }
+  assert(invoke()&&a->mapPath.goal==2&&a->goal.assignment==2&&a->goal.assigned&&a->goal.changed);
+  assert(!memcmp(&request.node,&a->goal.node,sizeof(request.node))&&
+         cod1Sentients->defaults.cell0020==source.yaw&&a->pathGraphReceipt==source.receipt&&
+         a->defaults.pathWords[0x380/4]==prior.path6f4&&a->defaults.pathWords[0x384/4]==2u<<16&&
+         a->critical.command_count==1&&!a->turretMount.currentTop);
+ }
+ puts("PASS first node keeps an identical spawn path through a queued critical push");
+}
 static void repeatedTravel(void){
  cod1ActorRecord_t*a=cod1Actors;
  const int faults[]={1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,30};
@@ -803,7 +851,7 @@ static void deathNode(void){
 int main(void){
  cod1Nodes[731].type=1;
  deathNode();
- repeatedTravel();repeatedCover();repeatedCoverStop();pushedGoals();
+ firstTravelNode();repeatedTravel();repeatedCover();repeatedCoverStop();pushedGoals();
  vectorGoals();nodeFromFollow();currentPosition();
  int count=0,rejected=0;
  {

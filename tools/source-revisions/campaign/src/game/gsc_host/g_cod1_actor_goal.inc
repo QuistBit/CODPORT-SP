@@ -361,7 +361,24 @@ static int ActorMapRepeatCoverGoal(const cod1ActorRecord_t*a,const cod1ActorGoal
  * while the ordinary controller owns state 8 or a live travel delay. */
 static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
                                     const C1PostinitPosition*prior,uint64_t graph){
- if(!ActorMapSameTravelNode(a,next,prior,graph)||a->mapPath.goal!=a->goal.assignment||
+ /* A spawn position has no node identity. Its first explicit node
+  * can confirm that same destination after RUN queued PUSH 8. The
+  * position writer kept the path. Only change its assignment serial,
+  * leaving the new node, yaw and changed flag to the normal commit. */
+ const cod1ActorScriptedController_t*ctrl=&a->scriptedController;
+ const int firstNode=!a->goal.assigned&&a->goal.assignment==1&&
+    !a->goal.node.epoch&&!a->goal.node.generation&&!a->goal.node.index&&
+    !a->positionAssignment&&!a->initialGoalAssignment&&a->positionPostinit&&
+    next->assigned==1&&next->changed==1&&next->assignment==a->goal.assignment+1&&
+    !memcmp(a->goal.position,next->position,12)&&!memcmp(prior->goal,next->position,12)&&
+    graph&&graph==a->goalGraphReceipt&&!prior->node8&&!prior->node4c&&!prior->node40&&
+    a->alive&&!a->combat.active&&!a->turretMount.claimedNode40&&!a->turretMount.mounted&&
+    !a->pathPlanning&&!a->mapPath.kind&&!a->mapPath.replacement&&!a->mapPath.contact.serial&&
+    !a->mapPath.timeout&&!a->mapPath.singleWait&&!ActorMapYieldState(a)&&
+    ctrl->selectionSerial==1&&ctrl->currentSource==2&&a->mapPath.source==2&&
+    ctrl->lastSelectionFrame==a->mapPath.frame&&a->mapPath.frame&&
+    a->mapPath.category==1&&!a->turretMount.currentTop;
+ if((!firstNode&&!ActorMapSameTravelNode(a,next,prior,graph))||a->mapPath.goal!=a->goal.assignment||
     a->pathGraphReceipt!=graph||(int16_t)prior->path6f4<=0||
     prior->path6f4!=a->defaults.pathWords[0x380/4])return 0;
  /* A cover approach can receive the same script order while state 8
