@@ -78,8 +78,9 @@ static int TurretBlob(const char *path,void *text,int capacity){
    "\\stance\\%s\\script\\%s\\animHorRotateInc\\%d\\damage\\%d\\fireTime\\0.050"
    "\\leftArc\\65\\rightArc\\66\\topArc\\%d\\bottomArc\\55\\horTurnSpeed\\%d"
    "\\vertTurnSpeed\\60\\convergenceTime\\1.5\\maxRange\\0\\accuracy\\0.5"
+   "\\playerPositionDist\\%d"
    "\\loopFireSound\\loop\\stopFireSound\\stop\\worldFlashEffect\\fx/light.efx\\rifleBullet\\1",
-   c1trBipod[index].stance,c1trBipod[index].script,index==3?0:15+index,30+index,40-index,20+index);
+   c1trBipod[index].stance,c1trBipod[index].script,index==3?0:15+index,30+index,40-index,20+index,42+index);
 }
 static gentity_t *entity(int i,int def,int turret){
  gentity_t *e=pool+i;
@@ -114,6 +115,7 @@ int main(void){
   assert(G_Cod1TurretSpawn(e)&&links==i+1);
   assert(!G_Cod1TurretSpawn(e)&&links==i+1);
   assert(cod1TurretMasks[i].valid&&cod1TurretShots[i].used);
+  assert(cod1TurretPlayer.distance[j]==42+j);
   assert(cod1Turrets[i].placed.index==j&&cod1Turrets[i].turretClass==(i&1));
   assert(cod1Turrets[i].config.minPitch==j-40&&cod1Turrets[i].config.yawRate==20+j);
   assert(cod1Turrets[i].config.maxYaw==(i?65:89));
