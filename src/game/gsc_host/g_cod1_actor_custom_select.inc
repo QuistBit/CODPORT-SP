@@ -236,6 +236,31 @@ static int ActorCustomArrivalPath(const cod1ActorRecord_t*a){
   return ActorCustomArrivalEntry(a)&&ActorCustomGroundPush(a);
  return !a->pathGraphReceipt&&ActorControllerUnrouted(a);
 }
+/* STOP can be waiting on another Actor with a live route to a script
+ * position. PUSH 10 suspends the wait. Keep the assigned destination
+ * and the previous scripted registration separate from INIT arrivals. */
+static int ActorCustomPositionStop(const cod1ActorRecord_t*a){
+ return a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
+    a->scriptedController.timer28==500&&a->defaults.allocation.cell0120==2&&
+    !a->goal.assigned&&a->goal.assignment&&a->positionAssignment==a->goal.assignment&&
+    a->mapPath.goal==a->goal.assignment&&!a->initialGoalAssignment&&
+    !a->mapPath.directInit&&!a->mapPath.directTree&&a->mapPath.releasedSerial&&
+    a->mapPath.timeout>0&&!a->mapPath.contact.serial&&!a->mapPath.push.leftFrame;
+}
+/* Visit has validated the outgoing STOP and assigned the PUSH. Only
+ * ENTER may retire the path. The path lower index survives that write. */
+static int ActorCustomPositionPath(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return ActorCustomPositionStop(a)&&m->currentSource==1&&
+    !a->turretMount.currentTop&&ActorCustomGroundPush(a)&&
+    a->pathGraphReceipt==a->goalGraphReceipt&&a->pathGraphReceipt&&
+    a->mapPath.push.selection==m->selectionSerial&&a->mapPath.push.frame&&
+    a->mapPath.push.frame-1==m->lastSelectionFrame&&a->mapPath.frame==a->mapPath.push.frame&&
+    a->mapPath.push.tree==a->mapPath.releasedTree&&
+    a->mapPath.push.registration>=a->mapPath.releasedSerial&&
+    a->mapPath.push.lower==a->defaults.pathWords[(0x6f8-0x374)/4]>>16&&
+    C1PFData((const unsigned char*)a->defaults.pathWords,g_entities[a->owner.slot].r.currentOrigin);
+}
 /* STOP after a scripted clip can still own the spawned Actor's first
  * target node. It has no path to retire. ActorMapRouteGoal verifies the
  * raw goal, graph and node coordinates before and after the MAIN. */
@@ -310,13 +335,15 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
     a->stationaryGoal||a->pathPlanning||a->motion.busy||a->motion.model||
     a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
     (arrival?(replacing||!ActorCustomArrivalPath(a)):
-      ((a->goal.assigned&&!ActorCustomStoppedNode(a))||!ActorControllerUnrouted(a)||a->pathGraphReceipt||
+      ((a->goal.assigned&&!ActorCustomStoppedNode(a))||
+       (a->pathGraphReceipt?!ActorCustomPositionPath(a):!ActorControllerUnrouted(a))||
        !a->mapPath.releasedSerial||!a->mapPath.releasedLeaf||!a->mapPath.releasedSlot||
        !a->mapPath.releasedTree||!a->mapPath.releasedFrame||!a->mapPath.releasedSelection||
        a->mapPath.push.selection<=a->mapPath.releasedSelection||
        a->mapPath.push.frame<=a->mapPath.releasedFrame||
        a->mapPath.push.tree!=a->mapPath.releasedTree||
-       a->mapPath.push.registration<a->mapPath.releasedSerial||a->mapPath.push.lower))||
+       a->mapPath.push.registration<a->mapPath.releasedSerial||
+       (a->mapPath.push.lower&&!ActorCustomPositionStop(a))))||
     (!!a->mapPath.push.heldNode!=(base==1&&!a->turretMount.currentTop))||
     a->mapPath.source!=GSC_MAP_CUSTOM||a->mapPath.kind!=1||
     a->mapPath.goal!=a->goal.assignment||a->mapPath.frame<a->mapPath.push.frame||
@@ -418,6 +445,14 @@ static int ActorCustomSelectionOwner(const cod1ActorRecord_t*a,int visiting){
 }
 static int ActorCustomCurrent(const cod1ActorRecord_t*a){
  return ActorCustomSelectionOwner(a,0);
+}
+/* Clearing the route on ENTER10 does not extend the obstacle timer.
+ * Between selection and expiry require the same live yield pair. */
+static int ActorCustomPositionWait(const cod1ActorRecord_t*a,int now){
+ if(a->mapPath.source!=GSC_MAP_CUSTOM||now<0||a->mapPath.timeout<=now||
+    a->mapPath.timeout-now>500||!ActorCustomPositionStop(a)||!ActorCustomCurrent(a))return 0;
+ const int pair=ActorMapYieldState(a);
+ return pair>=0&&(pair?!a->mapPath.singleWait:a->mapPath.singleWait==1);
 }
 /* Match the callable and the attachment revision that completed EXIT10.
  * A passenger keeps that parent for later updates. The ground actor
@@ -616,6 +651,9 @@ static int ActorCustomGroundTransition(void*ctx,int phase,int state,int related,
   if(!ActorCustomArrivalPath(a)||
      !ActorMapClearPath(a,g_entities[a->owner.slot].r.currentOrigin))return 0;
   memset(&a->customReturn,0,sizeof(a->customReturn));
+ }else if(a->pathGraphReceipt){
+  if(!ActorCustomPositionPath(a)||
+     !ActorMapClearPath(a,g_entities[a->owner.slot].r.currentOrigin))return 0;
  }
  ActorControllerRouteEmptyEnter(a);
  a->scriptedController.force250=1;
@@ -633,7 +671,8 @@ static int ActorCustomGroundFacing(const cod1ActorRecord_t*a){
       * On a later node require the actual released loop and selected
       * MAIN. Motion checks the producer of the fixed angle. */
      (mode==1&&a->turretMount.currentStack[0]==4&&
-      (base==2?(ActorCustomArrival(a)||(ActorCustomScriptedNode(a)&&ActorCustomGroundLoop(a,0))):
+      (base==2?(ActorCustomArrival(a)||ActorCustomPositionStop(a)||
+                (ActorCustomScriptedNode(a)&&ActorCustomGroundLoop(a,0))):
        base==5&&a->scriptedController.timer28==500&&
         (ActorCustomStoppedNode(a)||ActorCustomArrival(a)))&&ActorCustomCurrent(a)));
 }

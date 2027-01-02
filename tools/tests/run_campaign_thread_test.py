@@ -68,6 +68,8 @@ static struct {GscEntityRef parent;}cod1EntityLinks[2];
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static struct {struct {float currentOrigin[3];}r;}g_entities[2];
 static int ActorControllerMobileBase(const cod1ActorRecord_t*a){return !a->turretMount.mounted;}
+static int yieldPair;
+static int ActorMapYieldState(const cod1ActorRecord_t*a){return yieldPair;}
 static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->turretMount.claimedNode40&&a->combat.coverRoot;}
 static int EntityLinkScripted(const cod1ActorRecord_t*a){
  if(a->scriptedAux.link==FRESH_LINK_UNATTACHED)return !cod1EntityLinks[1].parent.epoch;
@@ -327,6 +329,68 @@ int main(void){
    b->lastSelectionFrame++;exit.mapPath.frame++;assert(!ActorCustomResumeOwner(&exit));
   }
   x.mapPath.push.registration=x.mapPath.releasedSerial-1;assert(!ActorCustomCurrent(&x));
+  cod1EntityLinks[1].parent=parent;
+ }
+ /* A recruit can yield on a position route when the script queues
+  * PUSH 10. Only ENTER retires that path. The earlier registration,
+  * destination, lower index and bounded delay remain independently checked. */
+ for(unsigned lower=0;lower<=1;++lower){
+  cod1ActorRecord_t x=a,invalid;
+  cod1ActorScriptedController_t*c=&x.scriptedController;
+  cod1ActorActualState_t actual;
+  cod1ActorStateCallbacks_t cb={&x,ActorCustomGroundTransition};
+  cod1ActorCriticalState_t queue;
+  const GscEntityRef parent=cod1EntityLinks[1].parent;
+  int count=resumes;
+  unsigned char*path=(unsigned char*)x.defaults.pathWords;
+  cod1EntityLinks[1].parent=(GscEntityRef){0};
+  x.scriptedAux.link=FRESH_LINK_UNATTACHED;
+  x.turretMount.currentTop=0;x.turretMount.currentStack[1]=0;
+  x.critical.command_count=1;x.critical.commands[0].operation=2;x.critical.commands[0].state=10;
+  x.mapPath.releasedFrame=20;x.mapPath.releasedLeaf=91;x.mapPath.releasedSlot=21;
+  x.mapPath.push.frame=32;x.mapPath.push.lower=lower;
+  x.mapPath.push.selection=c->selectionSerial=4;
+  x.mapPath.push.tree=x.mapPath.releasedTree;x.mapPath.push.registration=x.mapPath.releasedSerial;
+  x.pathGraphReceipt=x.goalGraphReceipt=280;
+  x.positionAssignment=x.goal.assignment=x.mapPath.goal=3;x.goal.changed=1;
+  x.defaults.allocation.cell0120=2;x.defaults.allocation.cell025c=7;
+  x.mapPath.timeout=2050;
+  c->currentSource=1;c->lastSelectionFrame=31;c->nativeClass268=0;c->timer28=500;
+  C1PFSetShort(path,0x380,4);C1PFSetShort(path,0x382,4);C1PFSetShort(path,0x386,lower);
+  C1PFSetFloat(path,2*28,2);C1PFSetFloat(path,2*28+16,1);C1PFSetFloat(path,2*28+20,6);
+  C1PFSetFloat(path,0x3c4,1);C1PFSetFloat(path,0x3b0,3);
+  assert(ActorCustomPositionPath(&x)&&ActorCustomGroundOwner(&x)&&!ActorCustomCurrent(&x));
+#define DENY_YIELD(edit) do{invalid=x;edit;assert(!ActorCustomGroundOwner(&invalid));}while(0)
+  DENY_YIELD(invalid.positionAssignment--);DENY_YIELD(invalid.goal.assigned=1);
+  DENY_YIELD(invalid.initialGoalAssignment=3);DENY_YIELD(invalid.pathGraphReceipt++);
+  DENY_YIELD(invalid.mapPath.push.tree++);DENY_YIELD(invalid.mapPath.push.lower++);
+  DENY_YIELD(invalid.mapPath.push.frame++);DENY_YIELD(invalid.mapPath.push.registration--);
+  DENY_YIELD(invalid.mapPath.goal++);DENY_YIELD(invalid.mapPath.contact.serial=1);
+  DENY_YIELD(invalid.mapPath.timeout=0);DENY_YIELD(invalid.mapPath.push.leftFrame=10);
+  DENY_YIELD(invalid.scriptedController.currentSource=2);DENY_YIELD(invalid.scriptedController.timer28=215);
+  DENY_YIELD(invalid.defaults.allocation.cell0120=4);
+  DENY_YIELD(invalid.defaults.pathWords[0x380/4]=0x00030004u);
+#undef DENY_YIELD
+  ActorControllerActualRead(&x,&actual);queue=x.critical;
+  assert(Cod1ActorStateConsume(&actual,&queue,1600,&cb));
+  ActorControllerActualCommit(&x,&actual);ActorStateQueueCommit(&x,&queue);
+  assert(!x.pathGraphReceipt&&!C1PFWord(path,0x380)&&C1PFShort(path,0x386)==lower);
+  assert(x.mapPath.timeout==2050&&x.positionAssignment==3&&x.goal.assignment==3&&c->force250);
+  assert(ActorCustomGroundOwner(&x)&&ActorControllerUnrouted(&x)&&!ActorCustomCurrent(&x));
+  x.defaults.allocation.cell0134=1;c->currentSource=GSC_MAP_CUSTOM;c->nativeClass268=1;
+  c->lastSelectionFrame=32;c->selectionSerial++;c->force250=0;
+  assert(ActorCustomCurrent(&x)&&ActorCustomGroundFacing(&x));
+  yieldPair=2;
+  assert(ActorCustomPositionWait(&x,1550)&&ActorCustomPositionWait(&x,2049));
+  assert(!ActorCustomPositionWait(&x,1549)&&!ActorCustomPositionWait(&x,2050));
+  invalid=x;invalid.mapPath.push.tree++;assert(!ActorCustomPositionWait(&invalid,1600));
+  yieldPair=-1;assert(!ActorCustomPositionWait(&x,1600));
+  yieldPair=0;assert(!ActorCustomPositionWait(&x,1600));
+  x.mapPath.singleWait=1;assert(ActorCustomPositionWait(&x,1600));
+  yieldPair=1;assert(!ActorCustomPositionWait(&x,1600));x.mapPath.singleWait=0;
+  assert(ActorCustomPop(&x,1700)&&resumes==count+1&&ActorCustomReturned(&x,32));
+  assert(!ActorCustomPositionWait(&x,1700)&&!x.mapPath.push.selection&&x.positionAssignment==3);
+  --resumes;yieldPair=0;
   cod1EntityLinks[1].parent=parent;
  }
  /* The arrival callback can queue custom movement on a direct INIT
@@ -2333,6 +2397,8 @@ def main():
                     read_function(select, "static int ActorCustomArrivalPath("),
                     read_function(select, "static int ActorCustomScriptedNode("),
                     read_function(select, "static int ActorCustomStoppedNode("),
+                    read_function(select, "static int ActorCustomPositionStop("),
+                    read_function(select, "static int ActorCustomPositionPath("),
                     read_function(actor / "g_cod1_actor_map_pain.inc", "static int ActorMapRetirePath("),
                     read_function(actor / "g_cod1_actor_map_pain.inc", "static void ActorMapRetireCommit("),
                     read_function(actor / "g_cod1_actor_map_pain.inc", "static int ActorMapClearPath("),
@@ -2341,7 +2407,7 @@ def main():
                     read_function(controller, "static void ActorControllerRouteEmptyEnter("),
                     read_function(select, "static int ActorCustomGroundTransition(")]
         imported += [read_function(select, "static int " + name + "(") for name in
-                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomPassengerNode", "ActorCustomBase", "ActorCustomScriptQueue", "ActorCustomGroundLoop", "ActorCustomGroundDomain", "ActorCustomScriptOwner", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomSelectionOwner", "ActorCustomCurrent", "ActorCustomGroundFacing",
+                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomPassengerNode", "ActorCustomBase", "ActorCustomScriptQueue", "ActorCustomGroundLoop", "ActorCustomGroundDomain", "ActorCustomScriptOwner", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomSelectionOwner", "ActorCustomCurrent", "ActorCustomPositionWait", "ActorCustomGroundFacing",
                       "ActorCustomResumeOwner", "ActorCustomArrivalMotion", "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
         imported.append(read_function(actor / "g_cod1_actor_path_step.inc", "static void ActorCustomGoalRange("))
         imported += [read_function(visit, "static int " + name + "(") for name in

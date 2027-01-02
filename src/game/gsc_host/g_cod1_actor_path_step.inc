@@ -322,7 +322,7 @@ static int ActorMapStepObstacles(const cod1ActorLease_t*l,const cod1ActorRecord_
  if(reacting)return now>=0&&a->mapPath.timeout>=0&&a->mapPath.timeout-now<=500&&
    (traversal||a->mapPath.source==(a->alive?GSC_MAP_PAIN:GSC_MAP_DEATH))&&
    a->scriptedController.currentSource==a->mapPath.source;
- return a->mapPath.timeout<=now||waiting||ActorMapStopDelay(a,now);
+ return a->mapPath.timeout<=now||waiting||ActorCustomPositionWait(a,now)||ActorMapStopDelay(a,now);
 }
 static int ActorMapPositionOnGraph(const cod1ActorLease_t*,const cod1ActorRecord_t*,uint64_t);
 /* A critical animation may retain the selected combat root after

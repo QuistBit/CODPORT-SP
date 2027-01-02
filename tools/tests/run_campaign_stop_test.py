@@ -1534,6 +1534,23 @@ static void validateStop(void){
   puts("PASS stance on the last stationary combat pose before a linked PUSH, held frame and stale callbacks");
  }
  {
+  cod1ActorRecord_t wait={0},before;
+  wait.alive=1;wait.turretMount.currentStack[0]=wait.critical.stack[0]=4;
+  wait.turretMount.currentStack[1]=10;wait.scriptedController.timer28=500;
+  wait.defaults.allocation.cell0120=2;
+  wait.positionAssignment=wait.goal.assignment=wait.mapPath.goal=3;
+  wait.mapPath.source=wait.scriptedController.currentSource=GSC_MAP_CUSTOM;
+  wait.mapPath.frame=wait.scriptedController.lastSelectionFrame=4433;
+  wait.mapPath.releasedSerial=51;wait.mapPath.timeout=223000;wait.pair=2;
+  before=wait;
+  assert(ActorMapStepObstacles(NULL,&wait,222550,0,0,0)&&!memcmp(&wait,&before,sizeof(wait)));
+  assert(!ActorMapStepObstacles(NULL,&wait,222499,0,0,0));
+  wait.pair=-1;assert(!ActorMapStepObstacles(NULL,&wait,222550,0,0,0));
+  wait.pair=0;assert(!ActorMapStepObstacles(NULL,&wait,222550,0,0,0));
+  wait.mapPath.singleWait=1;assert(ActorMapStepObstacles(NULL,&wait,222550,0,0,0));
+  wait.mapPath.goal++;assert(!ActorMapStepObstacles(NULL,&wait,222550,0,0,0));
+ }
+ {
   R243StanceRequest request={7,9};
   cod1ActorRecord_t custom=src;
   custom.serial=custom.spawnCompletion.serial=17;custom.spawnCompletion.operation=2;
@@ -2948,7 +2965,11 @@ def stop_guard():
     custom = (ROOT / "src/game/gsc_host/g_cod1_actor_custom_select.inc").read_text(encoding="utf-8")
     node = custom.index("static int ActorCustomStoppedNode(")
     stopped_node = custom[custom.index("static int ActorCustomScriptedNode("):custom.index("\n}", node) + 2] + "\n"
-    return STAGE + stop_owner + travel + select[a:b] + category + select[a0:b0] + pending + stopped_node + stance[c:d] + guards.replace("/* stop override */", override)
+    wait = custom.index("static int ActorCustomPositionWait(")
+    position = custom.index("static int ActorCustomPositionStop(")
+    delay = (custom[position:custom.index("\n}", position) + 2] + "\n" +
+             custom[wait:custom.index("\n}", wait) + 2] + "\n")
+    return STAGE + delay + stop_owner + travel + select[a:b] + category + select[a0:b0] + pending + stopped_node + stance[c:d] + guards.replace("/* stop override */", override)
 
 
 def main():

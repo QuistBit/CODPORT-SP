@@ -84,6 +84,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
  const int gunner=ActorCustomGunnerPush(a);
  const int push=gunner||ActorCustomGroundPush(a);
  const int arrival=push&&!gunner&&a->mapPath.directInit;
+ const int yielding=push&&!gunner&&!arrival&&a->pathGraphReceipt;
  int replace;
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult run;
@@ -110,7 +111,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
      r->notify->serial==UINT64_MAX||r->runtime!=m->runtime||r->catalog!=m->catalog||
      memcmp(&r->lease,l,sizeof(*l)))goto done;
  }else if(push){
-  gate=arrival?"arrival owner":"stationary owner";
+  gate=arrival?"arrival owner":yielding?"yielding position owner":"stationary owner";
   if(!ActorMapRouteScriptOwner(l,a,NULL,q->generation,row->identity,fn.program,0)||
      a->mapPath.push.heldNode||a->mapPath.push.lower||a->mapPath.push.selection)goto done;
   if(arrival){
@@ -119,6 +120,11 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
       a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
       a->mapPath.category!=(m->currentSource==1?7:1)||a->mapPath.kind||
       (a->defaults.pathWords[(0x6f8-0x374)/4]>>16)>32)goto done;
+  }else if(yielding){
+   if(m->currentSource!=1||a->turretMount.currentTop||a->mapPath.timeout<=q->now||
+      a->defaults.allocation.cell025c!=7||!ActorCustomPositionStop(a)||!ActorMapTravelStop(a,q->now)||
+      a->mapPath.push.frame||a->mapPath.push.tree||a->mapPath.push.registration||
+      a->mapTraverse.serial||a->mapTurret.source)goto done;
   }else if(!ActorControllerUnrouted(a)||a->pathGraphReceipt||
      (a->goal.assigned&&!ActorCustomStoppedNode(a))||
      a->mapPath.directInit||a->mapPath.directTree||!a->mapPath.releasedSerial)goto done;
@@ -153,7 +159,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
   a->mapPath.push.tree=row->identity;
   a->mapPath.push.registration=cod1GenericActors[i].notify->serial;
   a->mapPath.push.heldNode=t->rawGoal.node0040;
-  if(arrival)a->mapPath.push.lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
+  if(arrival||yielding)a->mapPath.push.lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
  }
  a->mapPath.frame=q->generation;a->mapPath.goal=a->goal.assignment;
  a->mapPath.source=GSC_MAP_CUSTOM;a->mapPath.kind=1;

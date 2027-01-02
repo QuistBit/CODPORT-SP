@@ -120,6 +120,7 @@ static int ActorMapPainCurrent(const cod1ActorRecord_t*a){
 }
 static int ActorMapPainStack(const cod1ActorRecord_t*a){return reactionOwned&&ActorMapPainCurrent(a);}
 static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){assert(0);return 0;}
+static int ActorCustomPositionWait(const cod1ActorRecord_t*a,int now){assert(0);return 0;}
 /* actual code */
 
 static cod1ActorLease_t bind(unsigned i,unsigned s,unsigned slot,float x){
