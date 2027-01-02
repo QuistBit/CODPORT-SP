@@ -246,9 +246,11 @@ typedef struct {
  struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120,cell0134,cell025c;} allocation;} defaults;
  struct {struct {uint64_t serial;}contact;uint64_t frame,goal,replacement,deathSelection,deathGoal;
   int deathFrom,kind,category,source,timeout,singleWait;
-  uint64_t directInit,directTree;
-  struct {uint64_t selection,frame,tree,registration,leftFrame;} push;
+  uint64_t directInit,directTree,releasedSelection,releasedFrame,releasedTree,releasedSerial,releasedLeaf,releasedSlot;
+  struct {uint64_t selection,frame,tree,registration,leftFrame;unsigned heldNode,lower;} push;
  } mapPath;
+ struct {uint64_t selection;} customReturn;
+ int stationaryGoal;
  struct {uint64_t operation,serial;} spawnCompletion;
  struct {uint64_t revision;int link;} scriptedAux;
  uint64_t initialGoalAssignment;
@@ -2923,7 +2925,7 @@ def stop_guard():
     category = registry[registry.index("static void ActorSelectCategory("):registry.index("static cod1ActorCriticalState_t ActorStateQueueKernel(")]
     custom = (ROOT / "src/game/gsc_host/g_cod1_actor_custom_select.inc").read_text(encoding="utf-8")
     node = custom.index("static int ActorCustomStoppedNode(")
-    stopped_node = custom[node:custom.index("\n}", node) + 2] + "\n"
+    stopped_node = custom[custom.index("static int ActorCustomScriptedNode("):custom.index("\n}", node) + 2] + "\n"
     return STAGE + stop_owner + travel + select[a:b] + category + select[a0:b0] + pending + stopped_node + stance[c:d] + guards.replace("/* stop override */", override)
 
 

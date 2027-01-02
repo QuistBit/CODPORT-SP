@@ -239,12 +239,59 @@ static int ActorCustomArrivalPath(const cod1ActorRecord_t*a){
 /* STOP after a scripted clip can still own the spawned Actor's first
  * target node. It has no path to retire. ActorMapRouteGoal verifies the
  * raw goal, graph and node coordinates before and after the MAIN. */
+static int ActorCustomScriptedNode(const cod1ActorRecord_t*a){
+ return a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
+    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->spawnCompletion.operation&&
+    a->spawnCompletion.serial==a->serial&&a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
+    a->goal.assigned==1&&a->goal.assignment>1&&!a->initialGoalAssignment&&
+    !a->positionAssignment&&!a->mapPath.replacement&&!a->pathGraphReceipt&&
+    !a->mapPath.directInit&&!a->mapPath.directTree&&!a->stationaryGoal&&
+    !a->turretMount.claimedNode40&&!a->combat.coverRoot&&
+    !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch;
+}
 static int ActorCustomStoppedNode(const cod1ActorRecord_t*a){
+ if(ActorCustomScriptedNode(a)){
+  const cod1ActorScriptedController_t*m=&a->scriptedController;
+  const uint64_t selection=m->currentSource==GSC_MAP_CUSTOM?m->selectionSerial:a->customReturn.selection;
+  return a->mapPath.goal==a->goal.assignment&&a->mapPath.releasedSerial&&
+    a->mapPath.releasedTree&&a->mapPath.releasedLeaf&&a->mapPath.releasedSlot&&
+    a->mapPath.releasedSelection&&selection>1&&a->mapPath.releasedSelection==selection-1&&
+    a->mapPath.releasedFrame&&a->mapPath.releasedFrame<m->lastSelectionFrame&&
+    !a->mapPath.push.selection&&!a->mapPath.push.frame&&!a->mapPath.push.tree&&
+    !a->mapPath.push.registration&&!a->mapPath.push.heldNode&&!a->mapPath.push.lower;
+ }
  return a->turretMount.currentStack[0]==4&&a->spawnCompletion.operation&&
     a->spawnCompletion.serial==a->serial&&a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
     a->goal.assigned==1&&a->goal.assignment==1&&a->initialGoalAssignment==a->goal.assignment&&
     !a->positionAssignment&&!a->mapPath.replacement&&a->mapPath.goal==a->goal.assignment&&
     !a->mapPath.directInit&&!a->mapPath.directTree&&!a->pathGraphReceipt;
+}
+/* SET 10 can directly replace a scripted loop on a later node. Until
+ * EXIT9 it owns the recorded PUSH and the live clip. SELECT releases
+ * that PUSH, leaving only this clip's registration on the same tree. */
+static int ActorCustomGroundLoop(const cod1ActorRecord_t*a,int replacing){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!a->alive||!a->serial||m->actorSerial!=a->serial||!a->goalGraphReceipt||
+    a->scriptedAux.actorSerial!=a->serial||m->timer28!=500||!EntityLinkScripted(a)||
+    a->scriptedAux.prefix!=(replacing?FRESH_PREFIX_QUEUE_COMMITTED:FRESH_PREFIX_UNUSED)||
+    a->pathPlanning||a->motion.busy||a->motion.model||a->mapPath.contact.serial||
+    a->mapTraverse.serial||a->mapTurret.source||a->mapPath.push.lower||a->mapPath.push.heldNode||
+    !ActorControllerUnrouted(a)||!(replacing?ActorCustomScriptQueue(a):ActorCustomShape(a)))return 0;
+ if(m->currentSource==4){
+  if(replacing||!a->mapPath.push.registration||!ActorMapScriptedPush(a,a->mapPath.push.tree,0))return 0;
+  if(a->turretMount.currentStack[1]==9)
+   return a->scriptedAux.record==FRESH_AUX_OWNED&&!m->force250&&!a->mapPath.releasedSerial&&
+     (a->mapPath.frame?(a->mapPath.frame>m->lastSelectionFrame&&a->mapPath.goal==a->goal.assignment&&
+       a->mapPath.source==GSC_MAP_CUSTOM&&a->mapPath.kind==1):
+       (!a->mapPath.source&&!a->mapPath.goal&&!a->mapPath.kind));
+  return a->scriptedAux.record==FRESH_AUX_EMPTY&&!a->critical.command_count&&
+    a->mapPath.releasedSelection==m->selectionSerial&&a->mapPath.releasedFrame==m->lastSelectionFrame&&
+    a->mapPath.releasedLeaf&&a->mapPath.releasedSlot&&a->mapPath.releasedSerial&&
+    ActorMapScriptedPush(a,a->mapPath.releasedTree,a->mapPath.releasedSerial);
+ }
+ return m->currentSource==GSC_MAP_CUSTOM&&a->turretMount.currentStack[1]==10&&
+    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->mapPath.source==GSC_MAP_CUSTOM&&
+    a->mapPath.kind==1&&ActorCustomStoppedNode(a);
 }
 /* PUSH 10 from a stationary MAIN retains that MAIN's tree. There is
  * no EXIT9 and no passenger link. The prior released clip remains the
@@ -253,6 +300,7 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
  const int arrival=a->mapPath.directInit||a->mapPath.directTree;
+ if(ActorCustomScriptedNode(a))return ActorCustomGroundLoop(a,replacing);
  if(!a->alive||!a->serial||!a->goalGraphReceipt||!a->goal.assignment||
     a->scriptedAux.actorSerial!=a->serial||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     a->scriptedAux.prefix!=(replacing?FRESH_PREFIX_QUEUE_COMMITTED:FRESH_PREFIX_UNUSED)||
@@ -495,7 +543,8 @@ static int ActorCustomDomain(const C1ControllerOperation*o,const cod1ActorRecord
  const cod1ActorLease_t*l=&o->lease;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const C1NormalRecord*n;
- const int ground=a->scriptedAux.link==FRESH_LINK_UNATTACHED;
+ const int loop=ActorCustomScriptedNode(a);
+ const int ground=a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!loop;
  const int entering=ground&&m->currentSource!=GSC_MAP_CUSTOM;
  if(o->kind!=C1CTRL_SELECT||!o->before||!o->map.bank.program||o->map.bank.epoch!=l->entity.epoch||
     o->map.queued.selection||o->replacing9||q->locomotion_source!=GSC_MAP_CUSTOM||
@@ -524,7 +573,7 @@ static int ActorCustomDomain(const C1ControllerOperation*o,const cod1ActorRecord
     /* Visit already validated the empty restart path. The current
      * request now owns mapPath, so check the same incoming record and
      * combat owner against this selection without expecting it empty. */
-    (!a->combat.active||(ActorMapScriptedBase(l,a)&&n->mapIdentity==o->treeOwnerIdentity&&
+     ((!loop&&!a->combat.active)||(ActorMapScriptedBase(l,a)&&n->mapIdentity==o->treeOwnerIdentity&&
       n->mapSelection==m->selectionSerial&&n->mapRegistration&&!memcmp(&n->lease,l,sizeof(*l))&&
       ActorMapScriptedPush(a,n->mapIdentity,n->mapRegistration)));
  if(n||a->scriptedAux.record!=FRESH_AUX_EMPTY||!a->mapPath.releasedSerial||
