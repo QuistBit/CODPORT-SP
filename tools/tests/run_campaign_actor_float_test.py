@@ -82,7 +82,7 @@ typedef struct {
 } cod1SentientRecord_t;
 typedef struct {
  float delay;
- int client,neverFree,health,clipmask,physicsObject,spawnflags;
+ int client,neverFree,health,clipmask,physicsObject,spawnflags,radius;
  char *targetname;
  struct { int linked,svFlags,contents,bmodel; } r;
  struct { int solid; } s;
@@ -256,8 +256,29 @@ static void flags(void){
   #undef READ_FLAGS
  }
 }
+static void entityRadius(void){
+ const int32_t values[]={8,0,-1,INT32_MIN,INT32_MAX};
+ GscEntityRef stale=owner;char error[128]={0};
+ ++stale.generation;
+ cod1Sentients->defaults.goalradius=16;
+ cod1Sentients->defaults.goalradiusSquared=256;
+ g_entities[0].radius=71;
+ for(unsigned i=0;i<sizeof(values)/sizeof(values[0]);i++){
+  GscStringCastValue v=integer_value(values[i]),out={0};
+  assert(write_field(&owner,"RaDius",&v));
+  for(int mode=0;mode<=1;++mode){
+   assert(ActorScriptFieldReadSelected(mode,NULL,&owner,"radius",&out,error,sizeof(error)));
+   assert(out.type==5&&out.integer==values[i]);
+   assert(!ActorScriptFieldReadSelected(mode,NULL,&stale,"radius",&out,error,sizeof(error)));
+  }
+  v.integer=17;assert(!write_field(&stale,"radius",&v));
+  v.type=4;v.number=1.5f;assert(!write_field(&owner,"radius",&v));
+  assert(g_entities[owner.slot].radius==values[i]&&g_entities[0].radius==71);
+  assert(cod1Sentients->defaults.goalradius==16&&cod1Sentients->defaults.goalradiusSquared==256);
+ }
+}
 static void controls(void){
- flags();
+ flags();entityRadius();
  const uint32_t fp[]={0,0x80000000u,0x3e800000u,0x4f000000u,0xff7fffffu,0x7f800000u,0xff800000u,0x7fc00000u};
  GscStringCastValue v={0};
  for(unsigned i=0;i<sizeof(fields)/sizeof(fields[0]);i++){

@@ -88,6 +88,9 @@ static void *ActorScriptFlagCell(const cod1ActorLease_t *lease,const char *name)
     return NULL;
 }
 static void *ActorScriptInt32Cell(const cod1ActorLease_t *lease,const char *name) {
+    /* Shared entity F_INT. The sentient goal radius and its square belong
+     * only to the separate goalradius setter. */
+    if(!Q_stricmp(name,"radius"))return &g_entities[lease->entity.slot].radius;
     if(!Q_stricmp(name,"allowdeath"))return &cod1Actors[lease->actorIndex].allowDeathCC;
     if(!Q_stricmp(name,"followmin"))return &cod1Actors[lease->actorIndex].defaults.allocation.followmin;
     if(!Q_stricmp(name,"followmax"))return &cod1Actors[lease->actorIndex].defaults.allocation.followmax;
@@ -587,7 +590,7 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
     }
     cell=ActorScriptInt32Cell(&lease,name);
     if(cell) {
-        if(copy.type!=5){EntityError(error,size,"follow range requires an admitted INT32 field value");return 0;}
+        if(copy.type!=5){EntityError(error,size,"native integer field requires an admitted INT32 field value");return 0;}
         memcpy(cell,&copy.integer,sizeof(copy.integer));return 1;
     }
     if(!Q_stricmp(name,"team")) {
