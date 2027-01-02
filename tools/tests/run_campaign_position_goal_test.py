@@ -2311,7 +2311,7 @@ def main():
         "ActorMapScriptedBase", "ActorMapScriptedStack", "ActorMapSpawnGoalCurrent", "ActorMapUnlinkedPassenger", "ActorMapScriptedClockOwner",
         "ActorControllerFreshDomain", "ActorMapRevisedCrewNode", "ActorMapScriptedGoal", "ActorMapSearchPeerState", "ActorMapScriptPeer", "ActorMapScriptedStartDomain",
         "ActorMapFirstRecordGoal", "ActorMapInitialRecordGoal", "ActorMapRecordGoal", "ActorCustomGroundPush", "ActorCustomCoverPush", "ActorMapTravelPushNode", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
-        "ActorMapRouteEnter", "ActorMapStoppedPassengerGoal", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
+        "ActorMapRouteEnter", "ActorMapStoppedScriptGoal", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback", "ActorControllerScriptStart")) + "\n" +
         function(ready, "ActorMapRunningGoalSnapshot") + "\n" + function(ready, "ActorMapNodeGoalCapture") + "\n" +
         function(ready, "ActorMapFollowCapture") + "\n" +

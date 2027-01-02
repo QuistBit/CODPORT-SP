@@ -22,7 +22,7 @@ typedef struct {U epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {U epoch;unsigned index,generation;} GscNodeRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex;U serial;int kind;} cod1ActorLease_t;
 typedef struct {int record,admitted,link,prefix;U actorSerial,revision;} cod1ActorScriptedAux_t;
-typedef struct {int initialized,entered,invalid,resumed4,force250,currentSource;
+typedef struct {int initialized,entered,invalid,resumed4,force250,currentSource,timer28;
  U actorSerial,runtime,catalog,initTask,selectionSerial,lastSelectionFrame,revision;int base_entered_ms;} cod1ActorScriptedController_t;
 typedef struct {int assigned,changed;U assignment;GscNodeRef node;float position[3];} cod1ActorGoalSnapshot_t;
 typedef struct {
@@ -202,7 +202,8 @@ int main(int argc,char**argv){
  const int follow=chain||(argc==2&&!strcmp(argv[1],"cover-follow"));
  const int stopped=stopPosition||(argc==2&&!strcmp(argv[1],"stopped-passenger"));
  const int crew=argc==2&&!strcmp(argv[1],"crew-node");
- const int walked=argc==2&&!strcmp(argv[1],"walk-node");
+ const int later=argc==2&&!strcmp(argv[1],"walk-later-node");
+ const int walked=later||(argc==2&&!strcmp(argv[1],"walk-node"));
  const int spawned=walked||crew||stopped||(argc==2&&!strcmp(argv[1],"spawn-node"));
  const int passenger=argc==2&&!strcmp(argv[1],"passenger-node");
  const U initial=argc==2&&!strcmp(argv[1],"combat-initial")?1:
@@ -563,22 +564,35 @@ int main(int argc,char**argv){
   /* The first walk reached the authored INIT node. PUSH 9 suspended
    * base 4 and still owns the selected tree on the second loop. */
   a->alive=1;a->initialGoalAssignment=a->goal.assignment=2;
+  if(later){
+   /* A new node after INIT was reached on foot, then the script
+    * pushed a clip over the ordinary stop and replaced that clip. */
+   a->initialGoalAssignment=0;a->goal.assignment=3;m->timer28=500;
+  }
   a->mapPath.push.tree=f->identity;a->mapPath.push.frame=m->lastSelectionFrame;
   a->mapPath.push.selection=1;rec.mapSelection=m->selectionSerial=2;
   a->mapPath.push.registration=17;
   rec.mapRegistration=notes.serial=notes.generation[n]=row->registrationGeneration=18;
   assert(ActorMapRestartPosition(&lease,a)&&ActorMapScriptedPush(a,1,18));
   BAD_POS(a->goal.node.generation);BAD_POS(a->goalGraphReceipt);BAD_POS(a->goal.position[1]);
-  BAD_POS(a->goal.assigned);BAD_POS(a->goal.assignment);BAD_POS(a->positionAssignment);
+  BAD_POS(a->goal.assigned);BAD_POS(a->positionAssignment);
+  if(later){
+   BAD_POS(m->timer28);BAD_POS(a->critical.top);BAD_POS(a->turretMount.currentTop);
+   a->mapPath.push.registration=0;assert(!ActorMapRestartPosition(&lease,a));a->mapPath.push.registration=17;
+   a->goal.assignment=1;assert(!ActorMapRestartPosition(&lease,a));a->goal.assignment=3;
+   a->alive=0;assert(!ActorMapRestartPosition(&lease,a));a->alive=1;
+  }else BAD_POS(a->goal.assignment);
   BAD_POS(a->initialGoalAssignment);BAD_POS(a->placedTargetApplied);BAD_POS(a->dynamicTargetApplied);
   BAD_POS(a->spawnCompletion.serial);BAD_POS(a->mapPath.push.selection);BAD_POS(a->mapPath.push.frame);
   BAD_POS(a->mapPath.push.tree);BAD_POS(a->mapPath.push.lower);BAD_POS(a->mapPath.push.heldNode);
   BAD_POS(a->combat.active);BAD_POS(a->combat.receipt);BAD_POS(a->turretMount.claimedNode40);
   BAD_POS(a->mapPath.frame);BAD_POS(a->pathGraphReceipt);BAD_POS(a->pathPlanning);BAD_POS(expiredLink);
   BAD_POS(s->rawGoal.node0040);BAD_POS(s->rawGoal.node004c);BAD_POS(s->claimGraph);BAD_POS(s->followPending);
-  a->scriptedAux.link=FRESH_LINK_ATTACHED;assert(!ActorMapRestartPosition(&lease,a));
-  a->scriptedAux.link=FRESH_LINK_UNATTACHED;
-  a->initialGoalAssignment=0;assert(!ActorMapRestartPosition(&lease,a));a->initialGoalAssignment=2;
+  if(!later){
+   a->scriptedAux.link=FRESH_LINK_ATTACHED;assert(!ActorMapRestartPosition(&lease,a));
+   a->scriptedAux.link=FRESH_LINK_UNATTACHED;
+   a->initialGoalAssignment=0;assert(!ActorMapRestartPosition(&lease,a));a->initialGoalAssignment=2;
+  }
  }
  if(crew){
   /* The crew received setgoalpos during the first clip and a node
@@ -968,7 +982,7 @@ int main(int argc,char**argv){
   if(follow)assert(ActorFollowTarget(s)==cod1Sentients+1&&s->followPending&&
       !s->claimGraph&&!s->rawGoal.node0040&&!a->mapPath.push.heldNode&&!a->turretMount.claimedNode40);
  }else if(walked){
-  assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==2&&a->initialGoalAssignment==2);
+  assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==(later?3:2)&&a->initialGoalAssignment==(later?0:2));
   assert(a->goal.assigned&&!a->positionAssignment&&ActorMapScriptedPush(a,1,19)&&!ActorMapScriptedPush(a,1,18));
  }else if(crew){
   assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==2&&!a->initialGoalAssignment);
@@ -984,7 +998,7 @@ int main(int argc,char**argv){
          stopPosition?"stopped passenger position":seated?"placed passenger position":
          initial==2?"spawn combat revised INIT":initial?"spawn combat INIT":vector?"spawn combat position":
          stopped?"linked stopped passenger node":passenger?"linked combat passenger node":moving?"placed combat node":
-         walked?"walked INIT node":crew?"revised crew node":spawned?"spawn node":"INIT position",negative);
+         later?"walked later node":walked?"walked INIT node":crew?"revised crew node":spawned?"spawn node":"INIT position",negative);
  return 0;
 }
 """
@@ -1002,7 +1016,7 @@ def source():
     parts = []
     for name, functions in (
         ("entity_goal", "ActorFollowTarget"),
-        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapRevisedCrewNode ActorMapScriptedGoal ActorMapStoppedPassengerGoal ActorMapRenewPush ActorMapRestartPosition ActorMapRestartSelection ActorMapScriptedPredecessor ActorControllerRecordDomain"),
+        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapRevisedCrewNode ActorMapScriptedGoal ActorMapStoppedScriptGoal ActorMapRenewPush ActorMapRestartPosition ActorMapRestartSelection ActorMapScriptedPredecessor ActorControllerRecordDomain"),
         ("map_route", "ActorMapPositionFields ActorMapPositionOnGraph ActorMapPositionBound ActorMapStoredGoal"),
         ("map_update", "ActorMapRecordTracks ActorMapRegisteredLeaf ActorMapLiveRecord"),
         ("path_step", "ActorMapScriptedPositionOwner ActorMapScriptedPositionFrame"),
@@ -1032,7 +1046,7 @@ def main():
                         "/I" + str(ROOT / "src/game"), *flags, "work.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "work.exe"], cwd=path, check=True)
-        for mode in ("spawn-node", "crew-node", "walk-node", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node", "stopped-passenger", "stopped-position", "placed-position", "cover-follow", "cover-chain"):
+        for mode in ("spawn-node", "crew-node", "walk-node", "walk-later-node", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node", "stopped-passenger", "stopped-position", "placed-position", "cover-follow", "cover-chain"):
             subprocess.run([path / "work.exe", mode], cwd=path, check=True)
 
 if __name__ == "__main__":
