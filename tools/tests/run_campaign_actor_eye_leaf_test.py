@@ -82,7 +82,8 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "callbacks.c").write_text(unit, encoding="utf-8")
-        subprocess.run(["cl", "/nologo", "/std:c11", "/W3", *flags, "callbacks.c"], cwd=path, check=True)
+        subprocess.run(["cl", "/nologo", "/std:c11", "/W3", "/I", args.root.resolve() / "src/game",
+                        *flags, "callbacks.c"], cwd=path, check=True)
         subprocess.run([str(path / "callbacks.exe")], cwd=path, check=True)
 
 
