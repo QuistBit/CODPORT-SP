@@ -3011,6 +3011,66 @@ static int BodyReleaseDeferred(const C1BodyRelease*input,
 }
 
 #include "g_cod1_actor_map_body.inc"
+/* A body has no live Actor or Sentient. Check the original body row,
+ * model, pose, clock and drained registrations before and after the
+ * explicit script delete notification. G_FreeEntity unlinks the entity
+ * before its first guard, but keeps the body model until both guards. */
+static int DeleteBodyCurrent(const GscEntityRef*ref,const Cod1DeleteBody*b,int linked){
+ C1BodyPoseKey k;
+ const C1GARecord*r;
+ const C1BodyPose*p;
+ const gentity_t*e;
+ unsigned j=b->slot;
+ if(j>=C1MAP_BODY_COUNT||!ActorRefEqual(ref,&b->lease.entity)||
+    !ActorMapOutsideClock()||cod1MapTrees.poseBusy||!G_Cod1BspBodyOwner(&b->lease)||
+    !BodyMemberAt(j,ref)||b->generation!=cod1MapTrees.generation)return 0;
+ r=cod1MapTrees.body+j;p=cod1MapTrees.pose+j;e=g_entities+ref->slot;
+ if(e->neverFree||!!e->r.linked!=linked||p->open||p->frame!=b->frame||p->gameFrame!=b->gameFrame||
+    r->tick!=b->tick||r->notify->serial!=b->registration||r->notify->nameCount!=b->names||
+    !BodyRegistrationsIdle(r)||b->placed!=(PlacedFind(ref)!=NULL)||
+    (b->placed&&cod1MapTrees.evicted[b->lease.actorIndex].serial))return 0;
+ memset(&k,0,sizeof(k));
+ k.bank=cod1GenericMapOwner;k.entity=*ref;k.slot=j;k.now=level.time;
+ k.generation=b->generation;k.identity=b->identity;k.tree=b->tree;k.record=b->record;
+ k.model=b->model;k.topology=b->topology;
+ return BodyPoseOwner(&k,C1BODY_POSE_READY)&&(!linked||G_Cod1MapBodyPhysical(ref)==b->model);
+}
+static int DeleteBodyCapture(const GscEntityRef*ref,Cod1DeleteBody*out){
+ Cod1DeleteBody b={0};
+ const C1GARecord*r;
+ const C1BodyPose*p;
+ unsigned j;
+ if(!ref||!out||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL||
+    (j=cod1MapTrees.bodyByEntity[ref->slot]-1)>=C1MAP_BODY_COUNT||!BodyMemberAt(j,ref))return 0;
+ r=cod1MapTrees.body+j;p=cod1MapTrees.pose+j;
+ if(!r->notify)return 0;
+ b.lease=r->lease;b.slot=j;b.generation=cod1MapTrees.generation;
+ b.identity=r->notify->ownerIdentity;b.tree=cod1MapTrees.other[j+1].revision;b.record=r->revision;
+ b.model=p->model;b.topology=p->topology;b.frame=p->frame;b.gameFrame=p->gameFrame;
+ b.tick=r->tick;b.registration=r->notify->serial;b.names=r->notify->nameCount;
+ b.placed=PlacedFind(ref)!=NULL;
+ if(!DeleteBodyCurrent(ref,&b,1))return 0;
+ *out=b;return 1;
+}
+/* Retain the closed animation tree for the same deferred release as
+ * ordinary body replacement. Only a placed declaration needs a receipt. */
+static int DeleteBodyRetired(const GscEntityRef*ref,const Cod1DeleteBody*b){
+ const unsigned j=b->slot;
+ const C1GARecord*r;
+ if(j>=C1MAP_BODY_COUNT||b->generation!=cod1MapTrees.generation||
+    !G_Cod1EntityDeleteRetiredIdentity(ref,&b->lease)||BodyAllocationHeld(ref)||
+    !cod1MapTrees.closed[j]||!cod1MapTrees.detached[j]||cod1MapTrees.models[j].key.lease||
+    cod1MapTrees.models[j].busy||cod1MapTrees.other[j+1].revision!=b->tree)return 0;
+ r=cod1MapTrees.body+j;
+ if(!r->used||!r->notify||memcmp(&r->lease,&b->lease,sizeof(b->lease))||
+    r->notify->ownerIdentity!=b->identity||r->revision!=b->record||
+    r->notify->serial!=b->registration||r->notify->nameCount!=b->names||!BodyRegistrationsIdle(r))return 0;
+ if(b->placed){
+  if(cod1MapTrees.evicted[b->lease.actorIndex].serial)return 0;
+  cod1MapTrees.evicted[b->lease.actorIndex]=b->lease;
+ }
+ return 1;
+}
 #include "g_cod1_entity_delete_runtime_actor.inc"
 #include "g_cod1_dropped_item.inc"
 #include "g_cod1_actor_spawn_factory.inc"

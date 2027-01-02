@@ -1,6 +1,17 @@
 /* Death notification precedes the production G_FreeEntity. Placed actors
  * and dynamic actors retain distinct lifetime receipts. */
 typedef struct { GscEntityRef entity;int attempted,notified,retired; } Cod1DeleteAttempt;
+/* Script delete may follow conversion to a body during a wait. The
+ * retired actor index may have been reassigned. Pin the body itself. */
+typedef struct {
+    cod1ActorLease_t lease;
+    uint64_t generation,identity,tree,record,model,topology,registration,frame;
+    unsigned slot,names;
+    int tick,gameFrame,placed;
+} Cod1DeleteBody;
+static int DeleteBodyCapture(const GscEntityRef*,Cod1DeleteBody*);
+static int DeleteBodyCurrent(const GscEntityRef*,const Cod1DeleteBody*,int);
+static int DeleteBodyRetired(const GscEntityRef*,const Cod1DeleteBody*);
 static Cod1DeleteAttempt cod1DeleteAttempts[MAX_GENTITIES];
 static cod1ActorDeleteOwnerHooks_t cod1DeleteOwnerHooks;
 static uint64_t cod1DeleteOwnerEpoch;
@@ -104,6 +115,7 @@ static struct {
     int active,checking,isActor,hostTime,runtimeActor,stage;
     int scriptItem,trigger,scriptHealth,placedWeapon;
     Cod1DeleteTriggerLink triggerLink;
+    Cod1DeleteBody body;
     uint64_t spawnerIntake,factoryGun;
     Cod1DeleteItem item;GscEntityRef entity;cod1ActorLease_t lease;
     gentity_t runtimeBody;cod1ActorRecord_t runtimeOwner;
@@ -173,6 +185,11 @@ static int DeleteFreeTopology(const cod1ActorDeleteOwnerHooks_t *owner,
     return owner->candidate==factoryRetireHooks.candidate?
         FactoryRetireTopology(ref,lease):DeleteTransactionTopology(ref,lease);
 }
+static int DeleteBodyGuard(const GscEntityRef*entity){
+    return cod1DeleteFreeFence.stage>=0&&cod1DeleteFreeFence.stage<2&&
+        DeleteBodyCurrent(entity,&cod1DeleteFreeFence.body,0)&&
+        !memcmp(&cod1DeleteFreeFence.runtimeBody,&g_entities[entity->slot],sizeof(gentity_t));
+}
 static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
     gentity_t before;cod1ActorRecord_t actor,expected;int live,result;
     if(!cod1DeleteFreeFence.active||!ActorRefEqual(entity,&cod1DeleteFreeFence.entity))return 1;
@@ -193,6 +210,8 @@ static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
                memcmp(&expected,&cod1Actors[cod1DeleteFreeFence.lease.actorIndex],sizeof(expected)))return 0;
         }
         actor=cod1Actors[cod1DeleteFreeFence.lease.actorIndex];
+    } else if(cod1DeleteFreeFence.body.generation) {
+        if(!DeleteBodyGuard(entity))return 0;
     } else if(cod1DeleteFreeFence.scriptItem) {
         if(cod1DeleteFreeFence.stage<0||cod1DeleteFreeFence.stage>1||
            !DeleteItemAfter(entity,&cod1DeleteFreeFence.item,&cod1DeleteFreeFence.runtimeBody))return 0;
@@ -214,6 +233,11 @@ static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
             !memcmp(&actor,&cod1Actors[cod1DeleteFreeFence.lease.actorIndex],sizeof(actor));
         if(result&&cod1DeleteFreeFence.runtimeActor)cod1DeleteFreeFence.stage++;
         return result;
+    }
+    if(cod1DeleteFreeFence.body.generation){
+        if(!DeleteBodyGuard(entity))return 0;
+        ++cod1DeleteFreeFence.stage;
+        return 1;
     }
     if(cod1DeleteFreeFence.scriptItem){
         if(!DeleteItemAfter(entity,&cod1DeleteFreeFence.item,&cod1DeleteFreeFence.runtimeBody))return 0;
@@ -330,7 +354,8 @@ static int DeleteRuntimeCurrent(void*opaque){Cod1RuntimeDeleteCall*c=opaque;
 static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest *input,
     const GscDeleteTransactionServices *services,char *error,size_t size) {
     GscDeleteTransactionRequest request;GscDeleteTransactionServices api;
-    cod1ActorLease_t actor;cod1ActorDeleteReceipt_t receipt;
+    cod1ActorLease_t actor={0};cod1ActorDeleteReceipt_t receipt;
+    Cod1DeleteBody body={0};
     cod1ActorRecord_t beforeActor;gentity_t before;Cod1DeleteAttempt *attempt;
     Cod1DeleteItem item;int scriptItem=0,scriptHealth=0,placedWeapon=0;
     Cod1DeleteTriggerLink triggerLink;int trigger=0,factoryGun=0;
@@ -358,6 +383,8 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         if(G_Cod1ItemLifecycleOwns(&request.entity)||!DeleteTriggerCapture(&request.entity,&triggerLink)||
            !triggerLink.factoryGun){failure="factory gun owner";goto refuse;}
         factoryGun=trigger=1;
+    }else if(BodyAllocationHeld(&request.entity)){
+        if(!DeleteBodyCapture(&request.entity,&body)){failure="body owner";goto refuse;}
     }else if(!EntityDeleteEligible(&request.entity)) {
         if(jumperRetireHooks.candidate(&request.entity,&actor))owner=jumperRetireHooks;
         else if(factoryRetireHooks.candidate(&request.entity,&actor))owner=factoryRetireHooks;
@@ -367,15 +394,15 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         if(!DeleteActorEntry(&owner,&request.entity,&actor,&runtimeActor,&failure))goto refuse;
         isActor=1;beforeActor=cod1Actors[actor.actorIndex];
     }
-    if(!isActor&&!factoryGun&&!spawnerIntake&&G_Cod1ItemLifecycleOwns(&request.entity)){
+    if(!isActor&&!body.generation&&!factoryGun&&!spawnerIntake&&G_Cod1ItemLifecycleOwns(&request.entity)){
         if(!DeleteItemCapture(&request.entity,&item))goto refuse;
         scriptItem=1;
-    }else if(!isActor&&!factoryGun&&!spawnerIntake){
+    }else if(!isActor&&!body.generation&&!factoryGun&&!spawnerIntake){
         if(G_Cod1ScriptHealthOwner(&request.entity))scriptHealth=1;
         else if(g_entities[request.entity.slot].s.eType==ET_ITEM&&G_Cod1PathWeaponPickupCurrent(&request.entity))placedWeapon=1;
     }
     before=g_entities[request.entity.slot];hostTime=level.time;
-    if(!isActor&&!factoryGun&&!scriptItem&&!spawnerIntake&&EntityDeleteTriggerEligible(&request.entity,&before)){
+    if(!isActor&&!body.generation&&!factoryGun&&!scriptItem&&!spawnerIntake&&EntityDeleteTriggerEligible(&request.entity,&before)){
         if(!DeleteTriggerCapture(&request.entity,&triggerLink)){failure="trigger link owner";goto refuse;}
         trigger=1;
     }
@@ -390,6 +417,8 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         admitted=1;
     }else if(spawnerIntake){
         if(!DeleteSpawnerCurrent(&request.entity,spawnerIntake)){failure="spawner before death";goto done;}
+    }else if(body.generation){
+        if(!DeleteBodyCurrent(&request.entity,&body,1)){failure="body changed";goto done;}
     }else if(!factoryGun&&!EntityDeleteEligible(&request.entity))goto done;
     if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;
     if(trigger&&!DeleteTriggerBefore(&request.entity,&triggerLink)){failure="trigger link changed";goto done;}
@@ -405,6 +434,8 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
            memcmp(&beforeActor,&cod1Actors[actor.actorIndex],sizeof(beforeActor)))goto done;
     }else if(spawnerIntake){
         if(!DeleteSpawnerCurrent(&request.entity,spawnerIntake)){failure="spawner after death";goto done;}
+    }else if(body.generation){
+        if(!DeleteBodyCurrent(&request.entity,&body,1)){failure="body changed";goto done;}
     }else if(!factoryGun&&!EntityDeleteEligible(&request.entity))goto done;
     if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;
     if(trigger&&!DeleteTriggerBefore(&request.entity,&triggerLink)){failure="trigger link changed";goto done;}
@@ -434,7 +465,11 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     cod1DeleteFreeFence.input=input;cod1DeleteFreeFence.services=services;
     cod1DeleteFreeFence.request=request;cod1DeleteFreeFence.api=api;
     cod1DeleteFreeFence.owner=owner;
-    if(spawnerIntake){
+    if(body.generation){
+        cod1DeleteFreeFence.body=body;
+        memcpy(&cod1DeleteFreeFence.runtimeBody,&before,sizeof(before));
+        cod1DeleteFreeFence.runtimeBody.r.linked=qfalse;
+    }else if(spawnerIntake){
         cod1DeleteFreeFence.spawnerIntake=spawnerIntake;
         memcpy(&cod1DeleteFreeFence.runtimeBody,&before,sizeof(before));
     }else if(trigger)DeleteTriggerFence(&before,&triggerLink);
@@ -457,6 +492,8 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         expected->r.linked=qfalse;
     }
     G_FreeEntity(&g_entities[request.entity.slot]);
+    if(body.generation&&(cod1EntityDeleteCancelled||cod1DeleteFreeFence.stage!=2||level.time!=hostTime||
+        !DeleteBodyRetired(&request.entity,&body))){failure="body free";goto done;}
     if(spawnerIntake&&!G_Cod1AiDomainCommitSpawnerDelete(&request.entity,spawnerIntake)){
         failure="spawner free";goto done;
     }
@@ -483,6 +520,8 @@ done:
     if(admitted&&!ok)owner.fail(&receipt);
     cod1EntityDeleteBusy=0;
     if(ok){
+        if(body.generation&&g_debugMove.integer)G_Printf("[body retired] owner=%u/%u tick=%d body=%u model=%llu\n",
+            request.entity.slot,request.entity.generation,hostTime,body.slot,(unsigned long long)body.model);
         if(spawnerIntake&&g_debugMove.integer)G_Printf("[spawner retired] owner=%u/%u tick=%d intake=%llu\n",
             request.entity.slot,request.entity.generation,hostTime,(unsigned long long)spawnerIntake);
         if(runtimeActor>=2 && g_debugMove.integer)G_Printf("[actor retired] owner=%u/%u tick=%d goal=%llu motion=%llu\n",

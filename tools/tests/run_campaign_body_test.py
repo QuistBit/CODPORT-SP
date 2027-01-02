@@ -33,7 +33,8 @@ typedef struct {
  uint64_t generation[C1GA_COUNT],pending[C1GA_COUNT];
  int pendingTick[C1GA_COUNT];
  c1afl14State_t flags[C1GA_COUNT];
- uint64_t ownerIdentity;
+ uint64_t ownerIdentity,serial;
+ unsigned nameCount;
 } Notify;
 typedef struct {Notify*notify; c1atl14Node_t*nodes;uint64_t revision;int tick;
  int used;cod1ActorLease_t lease;const char*names;} C1GARecord;
@@ -51,7 +52,7 @@ typedef struct {
  struct {int number,solid,cod1TurretActorGeneration,cod1TurretEpochLo,cod1TurretEpochHi,cod1TurretActorTick;
  struct {float trBase[3];} pos,apos;} s;
  struct {int linked,contents,bmodel,svFlags;float currentOrigin[3],currentAngles[3];} r;
- int client,clipmask;
+ int client,clipmask,neverFree;
 } gentity_t;
 static struct {int time,previousTime,framenum,spawning,restarted;} level={200,150,4};
 static gentity_t g_entities[4];
@@ -129,6 +130,12 @@ static int G_Cod1ActorCollectReservations(cod1ActorReservationView_t*out,unsigne
  if(liveRecord)out[(*count)++]=(cod1ActorReservationView_t){cod1ActorPrefix.rows[0].lease,2};
  out[(*count)++]=(cod1ActorReservationView_t){{{UINT64_C(0x700000001),3,52},96,COD1_ACTOR_LEASE_ACTOR,2},1};
  return 1;
+}
+static int placedBody,insideClock;
+#define ActorMapOutsideClock() (!insideClock)
+#define PlacedFind(r) (placedBody ? (r) : NULL)
+static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef*r,const cod1ActorLease_t*l){
+ return !allocated&&l->serial&&l->actorIndex<COD1_ACTOR_CAPACITY&&ActorRefEqual(r,&l->entity);
 }
 /* production */
 
@@ -276,6 +283,61 @@ static void provenance(void){
  }
 }
 
+static void body_delete(const GscEntityRef*ref,C1GARecord*r,C1BodyPose*p,gentity_t*e){
+ Cod1DeleteBody b={0};
+ C1BodyModel*m=cod1MapTrees.models+1;
+ r->lease.kind=COD1_ACTOR_LEASE_ACTOR;r->lease.serial=37;r->lease.actorIndex=1;
+ r->notify->nameCount=1;r->notify->serial=14;
+ for(int k=0;k<2;k++){
+  placedBody=k;
+  assert(DeleteBodyCapture(ref,&b)&&b.placed==k&&b.model==18&&b.slot==1);
+  assert(DeleteBodyCurrent(ref,&b,1)&&!DeleteBodyCurrent(ref,&b,0));
+  {
+   Notify*saved=r->notify;
+   Cod1DeleteBody untouched={0};
+   r->notify=NULL;
+   assert(!DeleteBodyCurrent(ref,&b,1)&&!DeleteBodyCapture(ref,&untouched));
+   assert(!untouched.generation);
+   r->notify=saved;
+  }
+#define BAD_BODY(x) do{++(x);assert(!DeleteBodyCurrent(ref,&b,1));--(x);}while(0)
+  BAD_BODY(b.slot);BAD_BODY(b.lease.serial);BAD_BODY(b.lease.entity.generation);
+  BAD_BODY(b.model);BAD_BODY(b.tree);BAD_BODY(b.identity);BAD_BODY(b.record);
+  BAD_BODY(b.registration);BAD_BODY(b.frame);BAD_BODY(b.gameFrame);BAD_BODY(b.topology);
+  BAD_BODY(b.placed);BAD_BODY(b.tick);BAD_BODY(b.names);BAD_BODY(b.generation);
+  BAD_BODY(insideClock);BAD_BODY(cod1MapTrees.poseBusy);BAD_BODY(e->neverFree);
+  BAD_BODY(r->notify->pending[1]);BAD_BODY(r->notify->pendingTick[1]);BAD_BODY(p->open);
+  if(k){BAD_BODY(cod1MapTrees.evicted[1].serial);}
+  memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
+  cod1DeleteFreeFence.body=b;cod1DeleteFreeFence.runtimeBody=*e;
+  cod1DeleteFreeFence.runtimeBody.r.linked=0;
+  assert(!DeleteBodyGuard(ref));e->r.linked=0;
+  assert(!DeleteBodyCurrent(ref,&b,1)&&DeleteBodyGuard(ref));
+  cod1DeleteFreeFence.stage=1;assert(DeleteBodyGuard(ref));
+  ++e->clipmask;assert(!DeleteBodyGuard(ref));--e->clipmask;
+  ++r->revision;assert(!DeleteBodyGuard(ref));--r->revision;
+  ++r->notify->ownerIdentity;assert(!DeleteBodyGuard(ref));--r->notify->ownerIdentity;
+  ++cod1MapTrees.generation;assert(!DeleteBodyGuard(ref));--cod1MapTrees.generation;
+  ++r->lease.entity.generation;assert(!DeleteBodyGuard(ref));--r->lease.entity.generation;
+  ++m->key.lease;assert(!DeleteBodyGuard(ref));--m->key.lease;
+  assert(DeleteBodyGuard(ref));
+  cod1DeleteFreeFence.stage=2;assert(!DeleteBodyGuard(ref));
+  assert(!DeleteBodyRetired(ref,&b));
+  allocated=0;assert(!DeleteBodyRetired(ref,&b));
+  cod1MapTrees.bodyByEntity[2]=0;cod1MapTrees.detached[1]=cod1MapTrees.closed[1]=1;
+  assert(!DeleteBodyRetired(ref,&b));m->key.lease=0;
+  ++r->notify->serial;assert(!DeleteBodyRetired(ref,&b));--r->notify->serial;
+  ++r->lease.serial;assert(!DeleteBodyRetired(ref,&b));--r->lease.serial;
+  assert(DeleteBodyRetired(ref,&b));
+  assert(G_Cod1BspBodyEvicted(&b.lease)==k);
+  if(k)assert(!DeleteBodyRetired(ref,&b));
+  memset(&cod1MapTrees.evicted[1],0,sizeof(cod1MapTrees.evicted[1]));
+  allocated=1;cod1MapTrees.bodyByEntity[2]=2;cod1MapTrees.detached[1]=cod1MapTrees.closed[1]=0;
+  m->key.lease=18;e->r.linked=1;
+#undef BAD_BODY
+ }
+ placedBody=0;
+}
 static void physical(void){
  int i;
  for(i=0;i<39;i++){
@@ -342,6 +404,9 @@ static void physical(void){
    case 38:m->cancelled=1;break;
   }
   assert(G_Cod1MapBodyPhysical(&ref)==(i<3?18:0));
+  r->lease.kind=COD1_ACTOR_LEASE_ACTOR;r->lease.serial=37;r->lease.actorIndex=1;
+  {Cod1DeleteBody b;assert(DeleteBodyCapture(&ref,&b)==(i<3));}
+  if(i<3)body_delete(&ref,r,p,e);
   reserveBusy=1;
   assert(!G_Cod1MapBodyPhysical(&ref));
   predicting=1;
@@ -500,6 +565,9 @@ def main():
     bootstrap = (host / "g_cod1_actor_bootstrap_host.inc").read_text(encoding="utf-8")
     ai = (host / "g_cod1_ai_array_host.inc").read_text(encoding="utf-8")
     owner = body.index("int G_Cod1BspBodyOwner(")
+    tx = (host / "g_cod1_entity_delete_transaction.inc").read_text(encoding="utf-8")
+    end = tx.index("} Cod1DeleteBody;") + len("} Cod1DeleteBody;")
+    receipt = tx[tx.rindex("typedef struct {", 0, end):end]
     code = FIXTURE.replace("/* membership */", function(game, "int BodyMemberAt"))
     code = code.replace("/* production */", "\n".join((
         body[owner:body.index("\n}", owner) + 2], body[evicted:body.index("\n}", evicted) + 2],
@@ -509,7 +577,12 @@ def main():
         function(game, "int BodyTreeLayout"), function(game, "void BodyTreeReissue"),
         function(server, "int CS_FreshBodyModel"), function(frame, "void ActorXAnimFrameMirror"),
         function(body, "int BodyClockApply"), function(game, "int BodyPoseOwnerRead"),
-        function(game, "int BodyPoseOwner"), body[read:body.index("\n}", read) + 2])))
+        function(game, "int BodyPoseOwner"), body[read:body.index("\n}", read) + 2],
+        receipt, function(game, "int BodyRegistrationsIdle"), function(game[game.rindex("static int BodyAllocationHeld("):], "int BodyAllocationHeld"),
+        function(game, "int DeleteBodyCurrent"), function(game, "int DeleteBodyCapture"),
+        function(game, "int DeleteBodyRetired"),
+        "static struct { int stage; Cod1DeleteBody body; gentity_t runtimeBody; } cod1DeleteFreeFence;",
+        function(tx, "int DeleteBodyGuard"))))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
