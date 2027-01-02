@@ -69,7 +69,7 @@ typedef struct {
  struct {struct {struct {cod1ActorLease_t lease;}owner;}clock;
   struct {struct {struct {int program;}bank;}binding;uint64_t generation;}request;}frame;
  uint64_t traverseSelection;int traverseSource;
- struct {uint64_t selection,goal,graph;int until;unsigned counts;Cod1ObservationTarget peer;} approachPop;
+ struct {uint64_t selection,goal,graph;int until,source;unsigned counts;Cod1ObservationTarget peer;} approachPop;
  cod1ActorRecord_t actor;cod1SentientRecord_t sentient;
  int firstInit,returned,interrupt,cover;
 } C1MapPathOperation;
@@ -381,9 +381,9 @@ static void arriveAfterBend(int besideAtStop){
 }
 static void arriveDuringStop(void){
  cod1ActorRecord_t*a=cod1Actors;
- for(int dt=0;dt<=500;dt+=50){
+ for(int gait=1;gait<=3;gait+=2)for(int dt=0;dt<=1000;dt+=50){
   enter(215,0);
-  a->mapPath.source=a->scriptedController.currentSource=1;
+  a->mapPath.source=a->scriptedController.currentSource=gait;
   a->scriptedController.selectionSerial=17;
   a->scriptedController.lastSelectionFrame=a->mapPath.frame;
   op.frame.request.generation=a->mapPath.frame+1;
@@ -403,6 +403,8 @@ static void arriveDuringStop(void){
   BAD_POP(a->defaults.allocation.cell025c);BAD_POP(a->defaults.allocation.cell0120);
   BAD_POP(a->scriptedController.timer28);BAD_POP(a->mapPath.category);
   BAD_POP(a->rawGoalCell078f);BAD_POP(a->combat.receipt);
+  BAD_POP(a->mapPath.source);BAD_POP(a->scriptedController.currentSource);
+  if(gait==3){BAD_POP(a->mapPath.contact.serial);}
 #undef BAD_POP
   assert(!op.approachPop.selection);
   cod1ActorRecord_t saved=*a;
@@ -419,11 +421,16 @@ static void arriveDuringStop(void){
   BAD_RESUME(op.approachPop.selection);BAD_RESUME(op.approachPop.graph);
   BAD_RESUME(op.approachPop.until);BAD_RESUME(op.approachPop.counts);BAD_RESUME(op.approachPop.goal);
   BAD_RESUME(op.approachPop.peer.serial);BAD_RESUME(op.approachPop.peer.owner.generation);
+  BAD_RESUME(op.approachPop.source);BAD_RESUME(a->scriptedController.currentSource);
+  if(gait==3){BAD_RESUME(a->mapPath.contact.serial);}
+  a->mapPath.source=a->scriptedController.currentSource=4-gait;
+  assert(!ActorMapApproachPop(&op,a,level.time,1));
+  a->mapPath.source=a->scriptedController.currentSource=gait;
 #undef BAD_RESUME
   C1PFSetShort(a->defaults.pathWords,0x38a,2047);
   assert(!ActorMapApproachPop(&op,a,level.time,1));
  }
- puts("PASS arrival during STOP with an expired direct yield, actual POP and same-visit peer checks");
+ puts("PASS arrival during STOP or retained WALK, expired direct yield, actual POP and same-visit peer checks");
 }
 static void waitDuringSearch(void){
  const int categories[]={1,2,3,4,7},waits[]={1,50,100,150,200,250,300,350,400,450,499,500};

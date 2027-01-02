@@ -8,7 +8,7 @@
 typedef struct {
  C1MapPoseCall frame;
  uint64_t firstInit,releasedTurret,traverseSelection,customSelection;
- struct {uint64_t selection,goal,graph;int until;unsigned counts;Cod1ObservationTarget peer;} approachPop;
+ struct {uint64_t selection,goal,graph;int until,source;unsigned counts;Cod1ObservationTarget peer;} approachPop;
  int traverseSource;
  struct {uint64_t selection;int key,previous;} mount;
  const GscActorControllerPrefixRun*returned;
