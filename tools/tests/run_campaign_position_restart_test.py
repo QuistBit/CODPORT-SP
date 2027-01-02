@@ -202,7 +202,8 @@ int main(int argc,char**argv){
  const int follow=chain||(argc==2&&!strcmp(argv[1],"cover-follow"));
  const int stopped=stopPosition||(argc==2&&!strcmp(argv[1],"stopped-passenger"));
  const int crew=argc==2&&!strcmp(argv[1],"crew-node");
- const int later=argc==2&&!strcmp(argv[1],"walk-later-node");
+ const int retarget=argc==2&&!strcmp(argv[1],"walk-later-position");
+ const int later=retarget||(argc==2&&!strcmp(argv[1],"walk-later-node"));
  const int walked=later||(argc==2&&!strcmp(argv[1],"walk-node"));
  const int spawned=walked||crew||stopped||(argc==2&&!strcmp(argv[1],"spawn-node"));
  const int passenger=argc==2&&!strcmp(argv[1],"passenger-node");
@@ -568,6 +569,11 @@ int main(int argc,char**argv){
    /* A new node after INIT was reached on foot, then the script
     * pushed a clip over the ordinary stop and replaced that clip. */
    a->initialGoalAssignment=0;a->goal.assignment=3;m->timer28=500;
+   if(retarget){
+    /* A live setgoalpos between clips supersedes the walked node. */
+    a->goal.assigned=expectNode=0;memset(&a->goal.node,0,sizeof(a->goal.node));
+    a->positionAssignment=a->goal.assignment;
+   }
   }
   a->mapPath.push.tree=f->identity;a->mapPath.push.frame=m->lastSelectionFrame;
   a->mapPath.push.selection=1;rec.mapSelection=m->selectionSerial=2;
@@ -983,7 +989,8 @@ int main(int argc,char**argv){
       !s->claimGraph&&!s->rawGoal.node0040&&!a->mapPath.push.heldNode&&!a->turretMount.claimedNode40);
  }else if(walked){
   assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==(later?3:2)&&a->initialGoalAssignment==(later?0:2));
-  assert(a->goal.assigned&&!a->positionAssignment&&ActorMapScriptedPush(a,1,19)&&!ActorMapScriptedPush(a,1,18));
+  assert(a->goal.assigned==!retarget&&a->positionAssignment==(retarget?3:0));
+  assert(ActorMapScriptedPush(a,1,19)&&!ActorMapScriptedPush(a,1,18));
  }else if(crew){
   assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==2&&!a->initialGoalAssignment);
   assert(a->goal.assigned&&!a->positionAssignment&&!a->mapPath.push.selection);
@@ -998,7 +1005,7 @@ int main(int argc,char**argv){
          stopPosition?"stopped passenger position":seated?"placed passenger position":
          initial==2?"spawn combat revised INIT":initial?"spawn combat INIT":vector?"spawn combat position":
          stopped?"linked stopped passenger node":passenger?"linked combat passenger node":moving?"placed combat node":
-         later?"walked later node":walked?"walked INIT node":crew?"revised crew node":spawned?"spawn node":"INIT position",negative);
+         retarget?"revised walked position":later?"walked later node":walked?"walked INIT node":crew?"revised crew node":spawned?"spawn node":"INIT position",negative);
  return 0;
 }
 """
@@ -1046,7 +1053,7 @@ def main():
                         "/I" + str(ROOT / "src/game"), *flags, "work.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "work.exe"], cwd=path, check=True)
-        for mode in ("spawn-node", "crew-node", "walk-node", "walk-later-node", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node", "stopped-passenger", "stopped-position", "placed-position", "cover-follow", "cover-chain"):
+        for mode in ("spawn-node", "crew-node", "walk-node", "walk-later-node", "walk-later-position", "combat-node", "combat-position", "combat-initial", "combat-initial-revised", "passenger-node", "stopped-passenger", "stopped-position", "placed-position", "cover-follow", "cover-chain"):
             subprocess.run([path / "work.exe", mode], cwd=path, check=True)
 
 if __name__ == "__main__":

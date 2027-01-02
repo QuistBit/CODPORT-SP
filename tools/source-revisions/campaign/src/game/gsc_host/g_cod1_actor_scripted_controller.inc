@@ -1211,14 +1211,16 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
  a->mapPath.releasedAux=0;
  return ActorControllerUnrouted(a);
 }
-/* A spawned actor may reach a later script node before PUSH 9. On
- * foot the suspended base must still own its stop action and node.
- * A linked passenger may also retain a position while on board. */
+/* A spawned actor may reach a later script node before PUSH 9 or
+ * receive setgoalpos between clips. On foot the suspended stop
+ * must still be under the same scripted state on both stacks. */
 static int ActorMapStoppedScriptGoal(const cod1ActorRecord_t*a){
  return a->turretMount.currentStack[0]==4&&
     (a->scriptedAux.link==FRESH_LINK_ATTACHED||
      (a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->alive&&
-      a->scriptedController.timer28==500&&a->goal.assigned==1))&&
+      a->scriptedController.timer28==500&&
+      a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9&&
+      a->critical.top==1&&a->critical.stack[1]==9))&&
     a->spawnCompletion.operation&&a->spawnCompletion.serial==a->serial&&
     a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
     a->goal.assignment>1&&!a->initialGoalAssignment&&
@@ -1302,16 +1304,16 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
         !a->mapPath.push.frame||a->mapPath.push.frame!=a->scriptedController.lastSelectionFrame):
        (a->mapPath.push.frame||a->mapPath.push.tree||a->mapPath.push.registration)))return 0;
  }else if(a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->mapPath.push.selection){
-  /* The preceding ordinary walk may have reached either the INIT
-   * node or a later node. Both require the PUSH on the live tree. */
+  /* The walk and subsequent goal writes retain the live PUSH. */
   const int initial=a->initialGoalAssignment==a->goal.assignment;
+  const int stopped=base==4&&ActorMapStoppedScriptGoal(a);
   const int combat=base==2&&a->combat.active&&a->dynamicTargetApplied==1&&
       (initial||(!a->initialGoalAssignment&&a->goal.assignment>1));
-  const int node=base==4&&(initial||ActorMapStoppedScriptGoal(a))&&a->alive&&a->dynamicTargetApplied==1&&
+  const int node=base==4&&(initial||stopped)&&a->alive&&a->dynamicTargetApplied==1&&
       a->goal.assigned==1&&!a->positionAssignment&&!a->turretMount.claimedNode40&&
       a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9&&
       a->critical.top==1&&a->critical.stack[1]==9;
-  if(!(base==4?(initial||node):combat)||!spawned||
+  if(!(base==4?(initial||stopped):combat)||!spawned||
      (!node&&(a->goal.assigned||a->positionAssignment!=a->goal.assignment))||
      !EntityLinkScripted(a)||a->mapPath.push.lower||a->mapPath.push.heldNode||
      !ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0))return 0;
