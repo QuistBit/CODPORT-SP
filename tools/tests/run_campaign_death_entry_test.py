@@ -79,7 +79,7 @@ typedef struct {
  GscEntityRef owner;uint64_t serial;
  struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
  cod1ActorCriticalState_t critical;
- struct { struct { int cell025c,cell0120,cell0134; } allocation; uint32_t pathWords[246]; } defaults;
+ struct { struct { int cell025c,cell0120,cell0134; } allocation; uint32_t pathWords[246],cell0774; } defaults;
  struct { int active,coverRoot;uint64_t receipt;GscEntityRef enemy; } combat;
  struct { uint64_t frame,goal,deathSelection,deathGoal;int source,category,kind,deathFrom;
   uint64_t directInit,directTree,releasedSerial,releasedTree,releasedSlot,releasedLeaf,releasedFrame;
@@ -97,7 +97,8 @@ typedef struct {
  int rawGoalCell078f,stationaryGoal;
  struct { uint64_t assignment;int assigned,changed;float position[3]; } goal;
  struct { struct { unsigned nativeContents,nativeEntityFlags; int cell01b4; float origin[3]; } entity; } nativeData;
- int alive,pathPlanning;
+ int alive,pathPlanning,dynamicTargetApplied,placedTargetApplied,yieldPair;
+ struct {uint64_t serial,operation;} spawnCompletion;
  uint32_t nativeMode264;
  struct { uint64_t frame; } towerTouch;
  struct { int present; } dobj;
@@ -112,6 +113,7 @@ static struct { int integer; } g_debugMove;
 #define G_Printf printf
 static struct { struct { unsigned node0040; float position[3]; } rawGoal;struct {unsigned team;}defaults; } cod1Sentients[1];
 static cod1ActorRecord_t cod1Actors[1];
+static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->yieldPair;}
 static int cod1EntityReady=1;
 static uint64_t cod1ActorEngineSceneBusyEpoch;
 #define Q_stricmp _stricmp
@@ -292,6 +294,60 @@ static void pendingCoverAngle(cod1ActorRecord_t*a){
   }
  }
  failure=0;*a=saved;cod1FaceFrames[0]=savedFrame;
+}
+static void pendingSearchAim(cod1ActorRecord_t*a){
+ const cod1ActorRecord_t saved=*a;
+ C1GARecord*r=cod1GenericActors,prior=*r;
+ c1XAnimRow_t*old=shoot;
+ Registration note={0};
+ cod1GenericDefinitions[5]=(c1agt14Definition_t){2,0,2};
+ for(int k=0;k<29;k++){
+  GscActorAnimationRequest q={0};
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  *a=saved;r->notify=&note;memset(&note,0,sizeof(note));
+  a->mapPath.source=m->currentSource=GSC_MAP_REACQUIRE;
+  a->mapPath.kind=m->nativeClass268=0;
+  a->mapPath.category=2;m->timer28=203;
+  cod1GenericDefinitions[13]=(c1agt14Definition_t){7,0,5};
+  cod1GenericDefinitions[39]=cod1GenericDefinitions[50]=(c1agt14Definition_t){4,0,13};
+  weighted=(c1XAnimRow_t){{1,.75f,1},{0}};shoot=&weighted;
+  q.method=GSC_ACTOR_ANIMATION_KNOB;q.animation[0].ordinal=13;
+  q.scalar_bits[0]=q.scalar_bits[2]=0x3f800000u;q.scalar_bits[1]=0x3e4ccccdu;
+  switch(k){
+   case 1:q.animation[0].ordinal=50;break;
+   case 2:q.animation[0].ordinal=39;break;
+   case 3:shoot=NULL;break;
+   case 4:a->alive=1;break;
+   case 5:failure=2;break;
+   case 6:q.animation[0].ordinal=5;break;
+   case 7:q.animation[0].ordinal=50;cod1GenericDefinitions[50].parent=5;break;
+   case 8:cod1GenericDefinitions[13].children=0;break;
+   case 9:cod1GenericDefinitions[13].flags=1;break;
+   case 10:weighted.flag.token=14;break;
+   case 11:weighted.registrationGeneration=14;break;
+   case 12:note.generation[13]=2;break;
+   case 13:note.pending[13]=3;break;
+   case 14:note.pendingTick[13]=1;break;
+   case 15:note.flags[13].token=14;break;
+   case 16:q.notify[0]='x';break;
+   case 17:q.animation[1].ordinal=5;break;
+   case 18:--q.scalar_bits[0];break;
+   case 19:q.scalar_bits[1]=0x7f800000u;break;
+   case 20:q.scalar_bits[2]=0;break;
+   case 21:++a->combat.receipt;break;
+   case 22:++m->lastSelectionFrame;break;
+   case 23:++a->goal.assignment;break;
+   case 24:m->force250=1;break;
+   case 25:a->pathPlanning=1;break;
+   case 26:a->turretMount.mounted=1;break;
+   case 27:weighted.server.currentWeight=NAN;break;
+   case 28:q.method=GSC_ACTOR_ANIMATION_KNOB_RESTART;break;
+  }
+  const cod1ActorRecord_t before=*a;
+  assert(ActorMapPendingCommand(a,&q)==(k<4&&a->turretMount.currentStack[0]==2));
+  assert(!memcmp(a,&before,sizeof(before)));failure=0;
+ }
+ *a=saved;shoot=old;*r=prior;
 }
 static void pendingSearchIdle(cod1ActorRecord_t*a){
  const cod1ActorRecord_t saved=*a;
@@ -970,7 +1026,7 @@ int main(void){
     }
     m->currentSource=a->mapPath.source=previous;
    }
-   if(!claim&&!i&&!j&&!k&&category==1){pendingSearchIdle(a);sameMovementLeaf(a);repeatRegistration(a);automaticRegistration(a);}
+   if(!claim&&!i&&!j&&!k&&category==1){pendingSearchAim(a);pendingSearchIdle(a);sameMovementLeaf(a);repeatRegistration(a);automaticRegistration(a);}
    for(int change=0;change<=16;change++){
     GscActorAnimationRequest shot={0};
     shot.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
@@ -1502,9 +1558,9 @@ def main():
               function(selection, "ActorMapBaseDeath"),
               function(ready, "ActorMapPendingSearchStop"),
               function(placed, "ActorMapPendingGait"), function(placed, "ActorMapPendingRegistration"),
+              *(next(line for line in (overlay / "g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8").splitlines()
+                     if line.startswith("static int " + name + "(")) for name in ("ActorAimLeaf", "ActorAimTarget")),
               function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
-              next(line for line in (overlay / "g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8").splitlines()
-                   if line.startswith("static int ActorAimLeaf(")),
               function((overlay / "g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8"), "ActorMapAimNodes"),
               placed[placed.index("static int ActorMapPendingAim("):placed.index("\n}", placed.index("static int ActorMapPendingAim("))+2],
               function(stance, "ActorStanceAccess"),

@@ -955,6 +955,24 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
  if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT)return 0;
  if(a->mapPath.source>=1&&a->mapPath.source<=3)return ActorMapPendingGait(index,q);
  if(a->mapPath.source==GSC_MAP_REACQUIRE){
+  /* The outgoing aim waiter can select the shoot group and its
+   * stance before SET 6 consumes this search. Only an unnamed,
+   * unit-rate blend on the aim tree is valid here. Do not steal a
+   * reload, shot or pending event. The normal VM and tree transaction
+   * still checks the instruction and all affected descendants. */
+  if(q->method==GSC_ACTOR_ANIMATION_KNOB){
+   const C1GARecord*r=cod1GenericActors+index;
+   const cod1ActorScriptedController_t*m=&a->scriptedController;
+   if(a->alive||a->turretMount.currentStack[0]!=2||a->turretMount.mounted||
+      a->pathPlanning||a->stationaryGoal||m->force250||m->resumed4||
+      q->scalar_bits[0]!=0x3f800000u||q->scalar_bits[2]!=0x3f800000u||
+      !ActorAimTarget(n)||!cod1GenericDefinitions[n].children||(cod1GenericDefinitions[n].flags&3u)||
+      (n!=13&&cod1GenericDefinitions[n].parent!=13)||
+      !r->notify||r->notify->flags[n].token||r->notify->generation[n]||
+      r->notify->pending[n]||r->notify->pendingTick[n]||!ActorMapPendingGait(index,q))return 0;
+   row=C1XAnimGet(&cod1ActorXAnim[index].tree,n);
+   return !row||!row->registrationGeneration;
+  }
   /* A named stop leaf may be new, but must never take another
    * notification. The normal gait checks enforce a real ancestor. */
   if(q->method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||
