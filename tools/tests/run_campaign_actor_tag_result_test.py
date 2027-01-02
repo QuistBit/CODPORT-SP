@@ -185,5 +185,6 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as work:
         folder = Path(work)
         (folder / "test.c").write_text(fixture(lambda p: p.read_text(encoding="utf-8")), encoding="utf-8")
-        subprocess.run(["cl", "/nologo", "/std:c11", "/W3", *flags, "test.c"], cwd=folder, check=True)
+        subprocess.run(["cl", "/nologo", "/std:c11", "/W3", "/I", ROOT / "src/game",
+                        *flags, "test.c"], cwd=folder, check=True)
         subprocess.run([folder / "test.exe"], cwd=folder, check=True)
