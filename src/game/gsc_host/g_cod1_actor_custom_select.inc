@@ -546,17 +546,29 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
 /* POP10 already pins the outgoing function, tree, goal and selection.
  * On the very next selection 570D0 can choose mode 3 before +264 is
  * cleared. This rotation-only frame can resume travel or STOP at the
- * original node after combat releases its last opponent. */
+ * original node after combat releases its last opponent. A position
+ * route interrupted by a custom action can already have a new path
+ * when the same base resumes. Retain the rotation for that visit only. */
 static int ActorCustomArrivalMotion(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- return a->customReturn.arrivalTree&&a->goal.assigned&&a->defaults.allocation.cell025c==3&&
-   m->lastCategory258==3&&!m->requestedCategory260&&!a->nativeMode264&&
+ const int position=!a->goal.assigned;
+ if(!a->customReturn.selection||a->defaults.allocation.cell025c!=3)return 0;
+ if(position){
+  if(!ActorCustomPositionStop(a)||a->combat.receipt||a->combat.enemy.epoch||
+     a->turretMount.claimedNode40||a->combat.coverRoot||a->rawGoalCell078f||
+     !a->goalGraphReceipt)return 0;
+  if(a->pathGraphReceipt){
+   if(a->pathGraphReceipt!=a->goalGraphReceipt||
+      !C1PFData((const unsigned char*)a->defaults.pathWords,g_entities[a->owner.slot].r.currentOrigin))return 0;
+  }else if(m->currentSource!=1||!ActorControllerUnrouted(a))return 0;
+ }else if(!a->customReturn.arrivalTree)return 0;
+ return m->lastCategory258==3&&!m->requestedCategory260&&!a->nativeMode264&&
    !m->nativeClass268&&!m->force250&&m->timer28==500&&
    m->currentSource==a->mapPath.source&&!a->mapPath.kind&&!a->turretMount.currentTop&&
    !a->critical.top&&!a->critical.command_count&&a->critical.stack[0]==4&&
    a->turretMount.currentStack[0]==4&&!a->combat.active&&
    (m->currentSource==1?
-     (a->mapPath.category==7&&!a->pathGraphReceipt&&!a->defaults.pathWords[(0x6f4-0x374)/4]):
+     (a->mapPath.category==7&&(position||(!a->pathGraphReceipt&&!a->defaults.pathWords[(0x6f4-0x374)/4]))):
      ((m->currentSource==2||m->currentSource==3)&&a->mapPath.category==1&&
       a->pathGraphReceipt==a->goalGraphReceipt))&&ActorCustomResumeOwner(a);
 }

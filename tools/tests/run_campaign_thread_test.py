@@ -438,6 +438,42 @@ int main(void){
    invalid=x;invalid.positionAssignment=0;assert(!ActorCustomResumeOwner(&invalid));
    invalid=x;invalid.mapPath.releasedTree++;assert(!ActorCustomResumeOwner(&invalid));
   }
+  /* The cancelled custom action yields to a new path on this
+   * position. Only the first replacement frame inherits mode 3. */
+  for(int source=1;source<=3;source++){
+   cod1ActorRecord_t r=x;
+   cod1ActorScriptedController_t*m=&r.scriptedController;
+   unsigned char*f=(unsigned char*)r.defaults.pathWords;
+   r.pathGraphReceipt=r.goalGraphReceipt;
+   C1PFSetShort(f,0x380,4);C1PFSetShort(f,0x382,4);
+   C1PFSetFloat(f,2*28,2);C1PFSetFloat(f,2*28+16,1);C1PFSetFloat(f,2*28+20,6);
+   C1PFSetFloat(f,0x3c4,1);C1PFSetFloat(f,0x3b0,3);
+   r.mapPath.source=m->currentSource=source;r.mapPath.kind=m->nativeClass268=0;
+   r.mapPath.category=source==1?7:1;
+   m->selectionSerial++;m->resumed4=0;
+   r.nativeMode264=3;r.defaults.allocation.cell0134=0;
+   ActorSelectCategory(&r,r.mapPath.category,0,0);
+   assert(!ActorCustomArrivalMotion(&r));
+   r.nativeMode264=0;ActorFinishCategory(&r);
+   assert(ActorCustomArrivalMotion(&r));
+#define INVALID_RESUME(field) do{invalid=r;++invalid.field;assert(!ActorCustomArrivalMotion(&invalid));}while(0)
+   INVALID_RESUME(positionAssignment);INVALID_RESUME(mapPath.goal);
+   INVALID_RESUME(customReturn.frame);INVALID_RESUME(scriptedController.selectionSerial);
+   INVALID_RESUME(pathGraphReceipt);INVALID_RESUME(mapPath.contact.serial);
+   INVALID_RESUME(mapPath.category);INVALID_RESUME(combat.receipt);INVALID_RESUME(combat.enemy.epoch);
+   INVALID_RESUME(turretMount.claimedNode40);INVALID_RESUME(rawGoalCell078f);
+#undef INVALID_RESUME
+   invalid=r;invalid.defaults.pathWords[0x380/4]=0;assert(!ActorCustomArrivalMotion(&invalid));
+   /* An actor still yielding after POP may have no path yet. A
+    * cleared count pair cannot belong to WALK or RUN. */
+   invalid.pathGraphReceipt=0;
+   invalid.defaults.pathWords[0x384/4]=0;
+   assert(ActorCustomArrivalMotion(&invalid)==(source==1));
+   invalid.defaults.pathWords[0x380/4]=0x10000;assert(!ActorCustomArrivalMotion(&invalid));
+   invalid=r;invalid.pathGraphReceipt=0;assert(!ActorCustomArrivalMotion(&invalid));
+   ActorSelectCategory(&r,r.mapPath.category,0,0);ActorFinishCategory(&r);
+   assert(r.defaults.allocation.cell025c==r.mapPath.category&&!ActorCustomArrivalMotion(&r));
+  }
   --resumes;yieldPair=0;
   cod1EntityLinks[1].parent=parent;
  }
