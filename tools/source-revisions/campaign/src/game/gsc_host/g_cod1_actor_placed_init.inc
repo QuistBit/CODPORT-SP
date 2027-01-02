@@ -995,9 +995,13 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
    * after the hit but before the outgoing MAIN is cancelled. Only the
    * ordinary unnamed group and a real ancestor qualify below. */
   const int group=cover&&q->method==GSC_ACTOR_ANIMATION_KNOB_ALL;
+  /* Automatic fire can stage its named leaf at rest, then wait
+   * before raising the rate. Keep the parent and flag checks below. */
+  const int paused=base==2&&source==GSC_MAP_COMBAT&&
+     q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB&&!q->scalar_bits[2];
   if((source!=GSC_MAP_COMBAT&&!leaf&&!group)||q->scalar_bits[0]!=0x3f800000u||
      q->scalar_bits[1]>=0x7f800000u||
-     (leaf?(q->scalar_bits[2]<0x00800000u||q->scalar_bits[2]>0x42c80000u):q->scalar_bits[2]!=0x3f800000u)||
+     (leaf?(q->scalar_bits[2]<0x00800000u||q->scalar_bits[2]>0x42c80000u):(!paused&&q->scalar_bits[2]!=0x3f800000u))||
      (row&&row->flag.token))return 0;
   if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL){
    if(q->notify[0]||!cod1GenericDefinitions[n].children||(cod1GenericDefinitions[n].flags&3u))return 0;

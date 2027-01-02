@@ -964,7 +964,21 @@ int main(void){
     case 19:if(leaf)cod1GenericDefinitions[13].parent=5;else cod1GenericDefinitions[14].parent=2;break;
     case 20:a->alive=1;break;
     }
-    assert(ActorMapPendingCommand(a,&pick)==(change<=2));
+    /* Automatic fire can stage a named leaf paused before its
+     * rate change. Only combat, on an active parent, can do so. */
+    if(leaf&&base==2&&change==15){
+     strcpy(pick.notify,"animdone");
+     assert(ActorMapPendingCommand(a,&pick));
+     weighted.server.goalWeight=0;assert(!ActorMapPendingCommand(a,&pick));weighted.server.goalWeight=1;
+     pick.scalar_bits[2]=0x80000000u;assert(!ActorMapPendingCommand(a,&pick));
+     pick.scalar_bits[2]=0x3f000000u;assert(!ActorMapPendingCommand(a,&pick));
+     pick.scalar_bits[2]=0;
+     m->currentSource=a->mapPath.source=GSC_MAP_REACQUIRE;assert(!ActorMapPendingCommand(a,&pick));
+     m->currentSource=a->mapPath.source=GSC_MAP_COMBAT;
+     pick.notify[0]=0;assert(!ActorMapPendingCommand(a,&pick));
+     strcpy(pick.notify,"animdone");
+    }
+    assert(ActorMapPendingCommand(a,&pick)==(change<=2||(leaf&&base==2&&change==15)));
     if(!leaf&&!change){
      const int old=a->mapPath.source;
      /* A cover MAIN can resume SetAnimKnobAll on the outgoing aim
