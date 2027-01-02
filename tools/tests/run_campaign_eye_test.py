@@ -48,8 +48,10 @@ static int ActorMapOutsideClock(void){return !insideClock;}
 static int ActorMapFaceBound(unsigned i){return i==1&&!invalid;}
 static int inBucket;
 static int inController;
-static int ActorMapLookWake(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame,int shot,uint64_t serial){
- return inController==(shot?2:1)&&l->actorIndex==1&&l->serial==19&&identity==8&&frame==9;
+#include "cod1_gsc/gsc_map_ordinary_source.h"
+static int ActorMapLookWake(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame,int kind,uint64_t serial){
+ return inController&&GscMapWakeSource(inController==2?0:GSC_MAP_COMBAT,kind)&&
+    l->actorIndex==1&&l->serial==19&&identity==8&&frame==9;
 }
 int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
  return inBucket&&l->actorIndex==1&&l->serial==19&&identity==8&&frame==9;
@@ -100,7 +102,7 @@ static int SessionShot(void*ctx){return ctx==&pending;}
 static GscEntityRef muzzleOwner={5,11,3};
 static GscActorLookRequest stepRequest;
 static int receiverMethod=GSC_ACTOR_LOOK_MAY_MOVE;
-enum {GSC_MAP_DEATH=9};
+
 static int cod1EntityReady=1;
 static uint64_t cod1ActorEngineSceneBusyEpoch=99;
 static int ActorClockLease(const GscEntityRef*e,cod1ActorLease_t*l){
@@ -681,7 +683,15 @@ static void sessionQueries(int note){
  assert(!BEGIN_EYE());issuedEye=&eye;
  eye.other=ref;snapshot=eye;assert(!BEGIN_EYE());
  memset(&eye.other,0,sizeof(eye.other));snapshot=eye;
- if(note){inController=2;assert(!BEGIN_EYE());inController=1;}
+ if(note){
+  inController=2;assert(BEGIN_EYE()&&ActorLookFence(&c));
+  assert(c.eye.partial==C1_EYE_NOTE_SCRIPT_ORIGIN);
+  inController=1;assert(!ActorLookFence(&c));inController=2;
+  issuedEye=&snapshot;assert(!ActorLookFence(&c));issuedEye=&eye;
+  ++eye.receiver.generation;assert(!ActorLookFence(&c));--eye.receiver.generation;
+  assert(ActorLookFence(&c));
+  cod1ActorLookOperation.busy=0;inController=1;
+ }
  assert(BEGIN_EYE()&&ActorLookFence(&c)&&c.eye.tick==(note?750:700));
  assert(c.eye.partial==(note?C1_EYE_NOTE_ORIGIN:0));
  c.poseRead=&prior;

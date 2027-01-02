@@ -40,7 +40,7 @@ typedef struct C1MapEyeRead {
  const void *initInstance;
  uint64_t initGeneration,initSession,shotSelection,shotRevision;
 } C1MapEyeRead;
-enum { C1_EYE_NATIVE=1, C1_EYE_NOTE_LOOK, C1_EYE_NOTE_SHOT, C1_EYE_NOTE_ORIGIN, C1_EYE_NOTE_TAG };
+enum { C1_EYE_NATIVE=1, C1_EYE_NOTE_LOOK, C1_EYE_NOTE_SHOT, C1_EYE_NOTE_ORIGIN, C1_EYE_NOTE_TAG, C1_EYE_NOTE_SCRIPT_ORIGIN };
 /* The first trigger wave of the next frame can address INIT before the
  * Actor clock runs. Preserve both times and the actual owner across calls.
  * Pose queries still acquire their own physical read before sampling. */
@@ -477,6 +477,13 @@ static int ActorLookCommandRead(C1ALCall*c,int verify){
    allowed=c->mapEye==1?C1_EYE_NOTE_ORIGIN:shot?C1_EYE_NOTE_SHOT:
        (c->mapEye==3||method==GSC_ACTOR_LOOK_TAG_ORIGIN||method==GSC_ACTOR_LOOK_TAG_ANGLES)?
        C1_EYE_NOTE_TAG:C1_EYE_NOTE_LOOK;
+  /* A scripted animation note can resume a look task on the same
+   * actor. Bind only its GetEye read to that open record. A combat
+   * wake, tag request or state edit cannot refresh this sample. */
+  else if(c->mapEye==1&&
+     ActorMapLookWake(&c->lease,f->identity,f->frame,GSC_MAP_WAKE_SCRIPT_EYE,verify?c->serial:0)&&
+     ActorSessionLookRequest(c,f,1))
+   allowed=C1_EYE_NOTE_SCRIPT_ORIGIN;
  }
  return ActorMapEyeReadScoped(&c->lease,c->now,&c->eye,verify,allowed,NULL);
 }

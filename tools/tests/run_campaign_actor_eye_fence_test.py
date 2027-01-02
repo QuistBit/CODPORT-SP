@@ -344,7 +344,8 @@ enum {GSC_SPATIAL_GET_EYE=2};
 def run(path, read, asan, expected=0):
     (path / "fence.c").write_text(fixture(read), encoding="utf-8")
     flags = ["/Zi", "/Od", "/fsanitize=address"] if asan else ["/O2"]
-    subprocess.run(["cl", "/nologo", "/W3", *flags, "fence.c"], cwd=path, check=True)
+    subprocess.run(["cl", "/nologo", "/W3", "/I" + str(ROOT / "src/game"),
+                    *flags, "fence.c"], cwd=path, check=True)
     rc = subprocess.run([str(path / "fence.exe")], cwd=path).returncode
     if rc != expected:
         raise RuntimeError(f"fence fixture returned {rc}, expected {expected}")
