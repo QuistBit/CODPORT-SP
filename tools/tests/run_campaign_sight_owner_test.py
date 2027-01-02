@@ -40,6 +40,7 @@ typedef struct {
  int now,target;
  C1ActorEyeCache cache;
  int*script;
+ void*prior;
 } C1ActorSight;
 static C1ActorSight*cod1Sight;
 static struct {int base;} cod1TurretWatches[2];

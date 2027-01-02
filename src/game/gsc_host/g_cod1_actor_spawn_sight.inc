@@ -201,6 +201,7 @@ typedef struct {
  cod1ActorLease_t observer,target;
  const C1MapPerception*update;
  C1ALCall*script;
+ const C1ActorPoseRead*prior;
  cod1ActorBankOwner_t bank;
  int now,frame,cancelled,checking,queryIssued;
  uint64_t generation,peer,loco,look,face,scripted,identity;
@@ -230,7 +231,8 @@ static int ActorSightPrivate(const void*p,size_t n){
   (cod1TargetScan&&ActorOverlap(p,n,cod1TargetScan,sizeof(*cod1TargetScan)))||
   ActorOverlap(p,n,&cod1Sight,sizeof(cod1Sight))||
   ActorOverlap(p,n,&cod1SightStorage,sizeof(cod1SightStorage))||
-  (cod1Sight&&((cod1Sight->script&&ActorOverlap(p,n,cod1Sight->script,sizeof(*cod1Sight->script)))||
+  (cod1Sight&&((cod1Sight->prior&&ActorOverlap(p,n,cod1Sight->prior,sizeof(*cod1Sight->prior)))||
+    (cod1Sight->script&&ActorOverlap(p,n,cod1Sight->script,sizeof(*cod1Sight->script)))||
     (cod1Sight->update&&ActorOverlap(p,n,cod1Sight->update,sizeof(*cod1Sight->update)))));
 }
 static void ActorSightCancel(void){if(cod1Sight)cod1Sight->cancelled=1;}
@@ -329,6 +331,16 @@ static int ActorSightObserverClock(const C1ActorSight*o,const C1FaceFrame*c,int 
  }
  return ActorSightClockSame(c,&o->clock,&o->notes);
 }
+/* Script CanSee may run before this frame's observer STEP. Keep the
+ * actual query time and the committed graph time distinct. Recheck
+ * the read phase and both clocks after every external call, also for
+ * a cache hit. Neither INIT nor periodic perception borrows this pose. */
+static int ActorSightObserverPose(const C1ActorSight*o,const C1FaceFrame*c,const C1GARecord*r){
+ if(!o->prior)return c->tick==o->now&&c->gameFrame==o->frame&&r->tick==o->now;
+ return o->script&&!o->update&&!o->initial&&!o->prior->pendingMuzzle&&
+   c->frame&&c->tick<o->now&&c->tick==r->tick&&o->frame>0&&c->gameFrame==o->frame-1&&
+   ActorPoseReadAllowed(r,o->now,o->prior)&&ActorMapPoseCommitted(&o->observer,c);
+}
 static int ActorSightSame(const C1ActorSight*o,int returned){
  const C1SpawnControllerScope*f=&cod1SpawnControllerScope;
  const cod1ActorLease_t*l=&o->observer,*t=&o->target;
@@ -373,9 +385,9 @@ static int ActorSightSame(const C1ActorSight*o,int returned){
     !m->initTask||(!o->update&&!o->script&&(m->initTask!=f->run.task_serial||m->entered_ms!=o->now))||
     m->runtime!=r->runtime||m->catalog!=r->catalog||
     !c->selected||!c->scripted||(c->open&&(!o->script||!o->script->eye.partial))||
-    c->tick!=o->now||c->gameFrame!=o->frame||
+    !ActorSightObserverPose(o,c,r)||
     c->identity!=o->identity||memcmp(&c->lease,l,sizeof(*l))||!ActorSightObserverClock(o,c,returned)||
-    !r->used||r->detachedMG||r->tick!=o->now||memcmp(&r->lease,l,sizeof(*l))||
+    !r->used||r->detachedMG||memcmp(&r->lease,l,sizeof(*l))||
     !ActorGenericReadOwnerCurrent(r,&o->graph,o->identity)||o->identity!=cod1ActorXAnim[i].identity||
     !r->revision||r->revision!=cod1MapTrees.projection[i].record||!ActorReserveProjection(r)||
     !(tree=ActorMapTreeForLease(l))||!tree->revision||tree->revision!=cod1MapTrees.projection[i].tree||
@@ -482,7 +494,7 @@ static int ActorSightTagOwned(const C1FActorTagCall*c,uint64_t*bind){
  }
  if(!(o&&c->current==ActorSightCurrent&&c->context==o&&o->ref&&c->borrowed==o->ref&&
   (o->initial?(!c->scripted&&!c->genericBefore.used&&ActorTargetPoseCurrent(o)):c->scripted)&&
-  !c->jumper&&!c->poseRead&&c->now==o->now&&!strcmp(c->copiedName,"BIP01 HEAD")&&
+  !c->jumper&&c->poseRead==o->prior&&c->now==o->now&&!strcmp(c->copiedName,"BIP01 HEAD")&&
   !memcmp(&c->lease,&o->observer,sizeof(c->lease))&&c->treeOwnerIdentity==o->identity&&
   !o->cancelled&&o->loco==cod1LocoResources.revision))return 0;
  if(bind){*bind=o->loco;return 1;}
@@ -551,7 +563,7 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  const cod1ActorAllocatorDefaults_t*d;
  const playerState_t*ps;
  C1ActorEyeCache eye,other={0};
- C1ActorPoseRead prior;
+ C1ActorPoseRead prior,observerPrior;
  GscEntityRef targetRef=t->entity;
  const int isPeer=t->kind==COD1_ACTOR_LEASE_ACTOR;
  c1per14Observation_t sample={0};
@@ -593,6 +605,10 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  o->from=cod1Sentients[l->sentientIndex];o->to=cod1Sentients[j];
  o->body=g_entities[ref.slot];o->targetBody=g_entities[t->entity.slot];
  o->cache=cod1ActorEyes[i];o->ref=&ref;cod1Sight=o;
+ if(script&&script->eye.tick<o->now){
+  if(!ActorPoseReadBegin(&ref,o->now,&observerPrior))goto done;
+  o->prior=&observerPrior;
+ }
  if(isPeer){
   unsigned k=t->actorIndex;
   C1SightPeer*peer=o->pair=&cod1SightStorage.peer;
@@ -632,7 +648,7 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  if(!eye.valid||!eye.direction||eye.tick!=o->now||memcmp(&eye.lease,l,sizeof(*l))){
   held=0;
   char headTag[]="BIP01 HEAD";
-  if(!o->now||!ActorFaceTagMatrixRead(&ref,headTag,o->now,matrix,ActorSightCurrent,o,NULL)||
+  if(!o->now||!ActorFaceTagMatrixRead(&ref,headTag,o->now,matrix,ActorSightCurrent,o,o->prior)||
      !ActorEyeMatrixOrigin(matrix,eye.origin)||!ActorEyeHeading(matrix,eye.forward))goto done;
   eye.tick=o->now;eye.valid=eye.direction=1;eye.lease=*l;
  }

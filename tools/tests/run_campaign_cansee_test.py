@@ -28,7 +28,7 @@ static int ActorRefEqual(const Ref*x,const Ref*y){return !memcmp(x,y,sizeof(*x))
 typedef Row c1per14Row_t;
 enum {GSC_ACTOR_LOOK_CAN_SEE=6,COD1_ACTOR_LEASE_ACTOR=1};
 typedef struct {int now_ms,method;Ref entity,argument;uint64_t runtime_identity,catalog_identity;} GscActorLookRequest;
-typedef struct {uint64_t runtime,catalog;} C1GARecord;
+typedef struct {uint64_t runtime,catalog;int tick;} C1GARecord;
 typedef struct {cod1ActorLease_t observer;int frame,now,queries;} C1VisibilityPlan;
 typedef struct {
  cod1ActorLease_t lease;int now,mapEye,mapCommand,poseRead,sourceOwned,current,eye;
@@ -90,8 +90,48 @@ static int unpack(Reply reply,int r,int l,float*out){
 invalid:
  return 0;
 }
+typedef struct {int frame,gameFrame,tick,done,open;} C1FaceFrame;
+typedef struct {int pendingMuzzle,phase;} C1ActorPoseRead;
+typedef struct {
+ const C1ALCall*script;const C1ActorPoseRead*prior;int update,initial,now,frame;
+ cod1ActorLease_t observer;
+} C1ActorSight;
+static int phase;
+static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*p){
+ return p&&p->phase==phase&&r->tick==now-50;
+}
+static int ActorMapPoseCommitted(const cod1ActorLease_t*l,const C1FaceFrame*f){
+ return l->serial==42&&f->done&&!f->open;
+}
+/* observer pose */
+static void observer(void){
+ C1ALCall c={0};
+ C1ActorPoseRead read={0,77};
+ C1ActorSight s={&c,&read,0,0,272000,5436};
+ C1GARecord r={15,16,271950};
+ C1FaceFrame f={5422,5435,271950,1,0};
+ phase=77;s.observer.serial=42;
+ assert(ActorSightObserverPose(&s,&f,&r));
+#define NO_PRIOR(op) do{C1ActorSight a=s;C1GARecord b=r;C1FaceFrame h=f;op;assert(!ActorSightObserverPose(&a,&h,&b));}while(0)
+ NO_PRIOR(a.script=NULL);NO_PRIOR(a.initial=1);NO_PRIOR(a.update=1);
+ NO_PRIOR(a.observer.serial++);NO_PRIOR(a.prior=NULL);NO_PRIOR(h.frame=0);
+ NO_PRIOR(h.gameFrame++);NO_PRIOR(h.gameFrame--);NO_PRIOR(h.tick--);
+ NO_PRIOR(b.tick--);NO_PRIOR(b.tick=h.tick-=50);
+ NO_PRIOR(h.done=0);NO_PRIOR(h.open=1);NO_PRIOR(a.now--);
+ NO_PRIOR(read.pendingMuzzle=1);read.pendingMuzzle=0;
+ NO_PRIOR(phase++);phase--;
+ assert(ActorSightObserverPose(&s,&f,&r));
+ f.tick=r.tick=s.now;f.gameFrame=s.frame;
+ assert(!ActorSightObserverPose(&s,&f,&r));
+ s.prior=NULL;s.script=NULL;s.update=1;
+ assert(ActorSightObserverPose(&s,&f,&r));
+ NO_PRIOR(h.gameFrame--);NO_PRIOR(h.tick--);NO_PRIOR(b.tick--);
+#undef NO_PRIOR
+ puts("PASS CanSee pre-STEP observer, changed owner and phase, independent same-frame perception");
+}
 static void refresh(void){
  int count=0;
+ observer();
  for(unsigned j=0;j<4;j++)for(mode=0;mode<=30;mode++){
   cod1ActorLease_t l={{7,557,3},33,1,1,1},t={{7,j?598:0,9},92,j,0,j?1:2};
   GscActorLookRequest q={level.time,GSC_ACTOR_LOOK_CAN_SEE,l.entity,t.entity,15,16},copy=q;
@@ -202,6 +242,12 @@ def main():
     code = code.replace("/* live sight owner */", function(binding, "ActorVisibilityBinding") + "\n" +
                         function(sight, "ActorScriptSightOwner"))
     code = code.replace("/* live sight refresh */", function(sight, "ActorMapScriptSight"))
+    code = code.replace("/* observer pose */", function(sight, "ActorSightObserverPose"))
+    sampled = function(sight, "ActorSightSample")
+    assert "ActorPoseReadBegin(&ref,o->now,&observerPrior)" in sampled
+    assert "ActorSightCurrent,o,o->prior)" in sampled
+    assert "c->poseRead==o->prior" in function(sight, "ActorSightTagOwned")
+    assert "!ActorSightObserverPose(o,c,r)" in function(sight, "ActorSightSame")
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")

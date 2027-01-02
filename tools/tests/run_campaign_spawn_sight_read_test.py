@@ -135,6 +135,7 @@ typedef struct {
  struct {GscEntityRef enemy;int enemyKnown;struct{GscEntityRef entityGoal;}rawGoal;}from;
  struct {struct {float currentOrigin[3];}r;}targetBody;
  struct {unsigned high;} tree;
+ void*prior;
 } C1ActorSight;
 typedef struct {int local[4];} C1MapSetReview;
 typedef struct {int squared;} Fog;
