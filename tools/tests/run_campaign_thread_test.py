@@ -344,8 +344,9 @@ int main(void){
   cod1EntityLinks[1].parent=parent;
  }
  /* A recruit can yield on a position route when the script queues
-  * PUSH 10. Only ENTER retires that path. The earlier registration,
+  * PUSH 10 or replaces critical state 8. Only ENTER retires the path. The earlier registration,
   * destination, lower index and bounded delay remain independently checked. */
+ for(int critical=0;critical<=1;critical++)
  for(int initial=0;initial<=1;initial++)for(unsigned lower=0;lower<=1;++lower){
   cod1ActorRecord_t x=a,invalid;
   cod1ActorScriptedController_t*c=&x.scriptedController;
@@ -375,6 +376,11 @@ int main(void){
   }
   x.defaults.allocation.cell0120=2;x.defaults.allocation.cell025c=7;
   x.mapPath.timeout=2050;
+  if(critical){
+   x.turretMount.currentTop=1;x.turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+   x.critical.commands[0].operation=1;
+   c->base_entered_ms=1050;c->criticalEnteredMs=1400;
+  }
   c->currentSource=1;c->lastSelectionFrame=31;c->nativeClass268=0;c->timer28=500;
   C1PFSetShort(path,0x380,4);C1PFSetShort(path,0x382,4);C1PFSetShort(path,0x386,lower);
   C1PFSetFloat(path,2*28,2);C1PFSetFloat(path,2*28+16,1);C1PFSetFloat(path,2*28+20,6);
@@ -398,6 +404,13 @@ int main(void){
   DENY_YIELD(invalid.scriptedController.currentSource=2);DENY_YIELD(invalid.scriptedController.timer28=215);
   DENY_YIELD(invalid.defaults.allocation.cell0120=4);
   DENY_YIELD(invalid.defaults.pathWords[0x380/4]=0x00030004u);
+  if(critical){
+   DENY_YIELD(invalid.critical.commands[0].operation=2);
+   DENY_YIELD(invalid.turretMount.currentStack[1]=7);
+   DENY_YIELD(invalid.scriptedController.criticalEnteredMs=1049);
+   DENY_YIELD(invalid.defaults.allocation.cell025c=1);
+   DENY_YIELD(invalid.mapPath.replacement=3);
+  }
 #undef DENY_YIELD
   ActorControllerActualRead(&x,&actual);queue=x.critical;
   assert(Cod1ActorStateConsume(&actual,&queue,1600,&cb));
@@ -2440,7 +2453,7 @@ def main():
                     read_function(select, "static int ActorCustomArrivalPath("),
                     read_function(select, "static int ActorCustomScriptedNode("),
                     read_function(select, "static int ActorCustomStoppedNode("),
-        read_function(select, "static int ActorCustomNodeSelected("),
+                    read_function(select, "static int ActorCustomNodeSelected("),
                     read_function(select, "static int ActorCustomInitialPosition("),
                     read_function(select, "static int ActorCustomPositionStop("),
                     read_function(select, "static int ActorCustomPositionPath("),

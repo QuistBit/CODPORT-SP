@@ -509,14 +509,22 @@ static int ActorCustomGroundPush(const cod1ActorRecord_t*a){
  const int search=base==2&&m->currentSource==GSC_MAP_REACQUIRE&&m->timer28==210&&
     !a->pathGraphReceipt&&!a->defaults.pathWords[(0x6f4-0x374)/4]&&
     !a->mapPath.replacement&&!a->mapPath.timeout&&!a->mapPath.singleWait;
- if(a->turretMount.currentTop&&
-    (a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
+ if(a->turretMount.currentTop){
+  if(a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
      base!=4||m->criticalEnteredMs<m->base_entered_ms||m->currentSource!=1||m->timer28!=500||
-     a->defaults.allocation.cell0120!=4||a->defaults.allocation.cell025c!=7||
-     a->pathGraphReceipt||a->defaults.pathWords[(0x6f4-0x374)/4]||
-     a->rawGoalCell078f!=1||a->goal.assigned!=1||!a->goal.assignment||
-     a->initialGoalAssignment!=a->goal.assignment||a->positionAssignment||a->mapPath.replacement||
-     !m->initTask||m->initTask!=a->mapPath.directInit||!a->mapPath.directTree))return 0;
+     a->defaults.allocation.cell025c!=7||a->mapPath.replacement||!a->goal.assignment)return 0;
+  /* SET 10 can replace state 8 while STOP is yielding to a neighbour.
+   * Keep the path until ENTER. The visit checks the live wait and the
+   * selected tree, then ActorCustomPositionPath checks the staged path. */
+  if(a->pathGraphReceipt){
+   if(a->pathGraphReceipt!=a->goalGraphReceipt||a->defaults.allocation.cell0120!=2||
+      a->goal.assigned||a->positionAssignment!=a->goal.assignment||
+      a->mapPath.goal!=a->goal.assignment||a->mapPath.timeout<=0||a->mapPath.contact.serial)return 0;
+  }else if(a->defaults.allocation.cell0120!=4||a->defaults.pathWords[(0x6f4-0x374)/4]||
+     a->rawGoalCell078f!=1||a->goal.assigned!=1||
+     a->initialGoalAssignment!=a->goal.assignment||a->positionAssignment||
+     !m->initTask||m->initTask!=a->mapPath.directInit||!a->mapPath.directTree)return 0;
+ }
  return a->critical.stack[0]==base&&
    a->critical.top==1&&a->critical.stack[1]==10&&
    a->critical.command_count==1&&a->critical.commands[0].operation==(a->turretMount.currentTop?1:2)&&

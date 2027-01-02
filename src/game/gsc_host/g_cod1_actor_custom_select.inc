@@ -264,8 +264,7 @@ static int ActorCustomPositionStop(const cod1ActorRecord_t*a){
  * ENTER may retire the path. The path lower index survives that write. */
 static int ActorCustomPositionPath(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- return ActorCustomPositionStop(a)&&m->currentSource==1&&
-    !a->turretMount.currentTop&&ActorCustomGroundPush(a)&&
+ return ActorCustomPositionStop(a)&&m->currentSource==1&&ActorCustomGroundPush(a)&&
     a->pathGraphReceipt==a->goalGraphReceipt&&a->pathGraphReceipt&&
     a->mapPath.push.selection==m->selectionSerial&&a->mapPath.push.frame&&
     a->mapPath.push.frame-1==m->lastSelectionFrame&&a->mapPath.frame==a->mapPath.push.frame&&
