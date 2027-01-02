@@ -521,7 +521,14 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
     if(!Q_stricmp(name,"health")||!Q_stricmp(name,"maxhealth")){
         if(!ActorPoseLease(input,&lease)){EntityError(error,size,"health write requires a current owned actor");return 0;}
     } else if(!Q_stricmp(name,"useable")) {
-        if(!ActorPoseLease(input,&lease)){EntityError(error,size,"useable write requires a current owned actor field lease");return 0;}
+        /* A cleanup thread can clear the interaction byte after detaching
+         * from a gun and before the queued death is consumed. This store
+         * cannot enable use, change ownership or revive a pose lease. */
+        if(!ActorPoseLease(input,&lease)&&
+           (copy.type!=5||copy.integer!=0||!ActorRetainedFieldOwner(input,name,&lease)||
+            cod1Actors[lease.actorIndex].critical.command_count!=1||cod1Actors[lease.actorIndex].turretMount.mounted)){
+            EntityError(error,size,"useable write requires a current owned actor field lease");return 0;
+        }
     } else if(!Q_stricmp(name,"chainfallback")) {
         if(!ActorPoseLease(input,&lease)){EntityError(error,size,"chainfallback write requires a current owned actor field lease");return 0;}
     } else if(!Q_stricmp(name,"dontavoidplayer")||!Q_stricmp(name,"dropweapon")||!Q_stricmp(name,"pacifist")||!Q_stricmp(name,"drawoncompass")) {

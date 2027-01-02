@@ -61,6 +61,7 @@ typedef struct {
  struct { int linked,busy; } spatial;
  struct { int busy,active,model; } motion;
  struct { int mounted,currentStack[2]; } turretMount;
+ struct { unsigned command_count; } critical;
  struct { uint64_t frame; } mapPath;
  struct { int timer28,currentSource,entered,invalid;uint64_t lastSelectionFrame,selectionSerial,actorSerial; } scriptedController;
  int pathPlanning;
@@ -135,7 +136,6 @@ static int deathLifetime,deathSource,faceBound;
 #define ActorMapScriptedDeathPose(...) 0
 #define ActorMapGunnerDeath(...) 0
 #define GSC_MAP_DEATH 17
-#define ActorRetainedFieldOwner(...) 0
 static const void *protectedCell;
 #define ScriptSentientProtected(p,n) (protectedCell&&(const void*)(p)==protectedCell)
 #define ActorOverlap(...) 0
@@ -350,6 +350,35 @@ static void controls(void){
  assert(!write_field(&owner,"health",&v)&&g_entities[1].health==INT32_MAX);
  v.number=4.75f;assert(write_field(&owner,"health",&v)&&g_entities[1].health==4);
 }
+static void pending_useable(void){
+ cod1ActorRecord_t*a=cod1Actors,expected;
+ GscEntityRef stale=owner;
+ GscStringCastValue v=integer_value(0);
+ memset(a,0,sizeof(*a));a->nativeDataInitialized=a->spatial.linked=1;
+ a->serial=42;a->turretMount.currentStack[0]=2;
+ a->critical.command_count=1;a->nativeData.actor.useable=1;
+ deathLifetime=1;expected=*a;
+ ++stale.generation;
+ assert(!write_field(&stale,"useable",&v));
+ assert(!write_field(&owner,"chainfallback",&v)&&!write_field(&owner,"health",&v));
+#define REJECT(field,bad) do{unsigned char save[sizeof(field)];memcpy(save,&(field),sizeof(field)); \
+ (field)=(bad);assert(!write_field(&owner,"useable",&v));memcpy(&(field),save,sizeof(field)); \
+ assert(!memcmp(&expected,a,sizeof(expected)));}while(0)
+ REJECT(deathLifetime,0);REJECT(a->critical.command_count,0);
+ REJECT(a->turretMount.mounted,1);REJECT(a->spatial.linked,0);REJECT(a->motion.busy,1);
+ REJECT(a->dobj.busy,1);REJECT(a->modelBusy,1);REJECT(a->serial,43);REJECT(cod1ActorByEntity[1],0);
+ REJECT(cod1ActorEngineSceneBusyEpoch,owner.epoch);REJECT(level.restarted,1);REJECT(level.spawning,1);
+ REJECT(v.integer,1);REJECT(v.integer,256);REJECT(v.integer,-1);REJECT(v.type,4);
+#undef REJECT
+ expected.nativeData.actor.useable=0;
+ assert(write_field(&owner,"UseAble",&v)&&!memcmp(&expected,a,sizeof(expected)));
+ assert(write_field(&owner,"useable",&v)&&!memcmp(&expected,a,sizeof(expected)));
+ v=integer_value(32);
+ assert(write_field(&owner,"goalradius",&v)&&cod1Sentients->defaults.goalradius==32.f&&
+        cod1Sentients->defaults.goalradiusSquared==1024.f&&!memcmp(&expected,a,sizeof(expected)));
+ deathLifetime=0;
+ puts("PASS clear detached useable byte before queued death, unchanged actor and separate radius store");
+}
 static void falling_interval(void){
  cod1ActorRecord_t*a=cod1Actors,expected;
  GscEntityRef stale=owner;
@@ -423,6 +452,7 @@ int main(void){
  }
  assert(fesetround(saved)==0);
  controls();
+ pending_useable();
  falling_interval();
  printf("PASS exact Actor floats: %u exact, %u inexact, 8 fields, 4 rounding modes and owner checks\n",accepted,refused);
  return 0;
@@ -455,7 +485,7 @@ def source():
     host.extend(function(fields, name) for name in (
         "ActorScriptLease", "ActorPoseLease", "ActorScriptExactFloat", "ActorScriptFloat",
         "ActorScriptFlagCell", "ActorScriptInt32Cell", "ActorScriptShort16Cell", "ActorScriptByteCell",
-        "ActorScriptInteger", "ActorScriptHealthWrite", "ActorScriptFlagWrite", "ScriptModelAngleRate", "ActorScriptFieldReadSelected", "ActorScriptFieldWrite"))
+        "ActorScriptInteger", "ActorScriptHealthWrite", "ActorRetainedFieldOwner", "ActorScriptFlagWrite", "ScriptModelAngleRate", "ActorScriptFieldReadSelected", "ActorScriptFieldWrite"))
     host.append(function(weapons, "ActorTrainingWrite"))
     return code.replace("@HOST@", "\n".join(host))
 
