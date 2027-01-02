@@ -169,6 +169,14 @@ int main(void){
   c->force250=0;c->currentSource=GSC_MAP_CUSTOM;c->lastSelectionFrame=4432;
   ++c->selectionSerial;memset(&x.mapPath.push,0,sizeof(x.mapPath.push));
   assert(ActorCustomCurrent(&x)&&ActorCustomStoppedNode(&x));
+  x.defaults.allocation.cell0120=2;x.defaults.allocation.cell0134=1;
+  assert(ActorCustomGroundFacing(&x));
+  b=x;b.defaults.allocation.cell0134=0;assert(!ActorCustomGroundFacing(&b));
+  b=x;b.defaults.allocation.cell0134=3;assert(!ActorCustomGroundFacing(&b));
+  b=x;b.mapPath.releasedSelection--;assert(!ActorCustomGroundFacing(&b));
+  b=x;b.mapPath.releasedLeaf=0;assert(!ActorCustomGroundFacing(&b));
+  b=x;b.mapPath.push.registration=274;assert(!ActorCustomGroundFacing(&b));
+  b=x;b.goal.assignment++;assert(!ActorCustomGroundFacing(&b));
   BAD_LOOP(b.mapPath.releasedSelection--);BAD_LOOP(b.mapPath.releasedSlot=0);
   BAD_LOOP(b.mapPath.releasedFrame=4432);BAD_LOOP(b.mapPath.push.selection=14);
   BAD_LOOP(b.mapPath.goal--);BAD_LOOP(b.goal.assignment++);

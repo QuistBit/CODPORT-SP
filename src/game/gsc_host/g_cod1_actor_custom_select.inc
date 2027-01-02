@@ -629,11 +629,11 @@ static int ActorCustomGroundFacing(const cod1ActorRecord_t*a){
  const unsigned base=a->defaults.allocation.cell0120,mode=a->defaults.allocation.cell0134;
  return a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
     (base==1||((base==3||base==4)&&(mode==1||mode==3))||
-     /* ENTER10 can retain a path heading or the STOP heading at
-      * the original node after a clip or direct arrival. Only the
-      * selected MAIN can supply a fixed angle. Motion checks its producer. */
+     /* ENTER10 can retain a path heading after arrival or EXIT9.
+      * On a later node require the actual released loop and selected
+      * MAIN. Motion checks the producer of the fixed angle. */
      (mode==1&&a->turretMount.currentStack[0]==4&&
-      (base==2?ActorCustomArrival(a):
+      (base==2?(ActorCustomArrival(a)||(ActorCustomScriptedNode(a)&&ActorCustomGroundLoop(a,0))):
        base==5&&a->scriptedController.timer28==500&&
         (ActorCustomStoppedNode(a)||ActorCustomArrival(a)))&&ActorCustomCurrent(a)));
 }
