@@ -27,7 +27,7 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 
 ## Current development status
 
-**2 January 2027.** The game reached the next map after **23 of 26 playable missions** and **6 of 6 briefings**. Of the successful gameplay routes, 5 ran without invulnerability and 18 used it to test the script under fire. [Full map report](docs/optimization/native-game-runtime/evidence/campaign-win32/README.en.md) · [Technical registry in Russian](docs/optimization/native-game-runtime/CAMPAIGN_STATUS.md).
+**2 January 2027.** The game reached the next map after **24 of 26 playable missions** and **6 of 6 briefings**. Of the successful gameplay routes, 5 ran without invulnerability and 19 used it to test the script under fire. [Full map report](docs/optimization/native-game-runtime/evidence/campaign-win32/README.en.md) · [Technical registry in Russian](docs/optimization/native-game-runtime/CAMPAIGN_STATUS.md).
 
 | Area | Status |
 | --- | --- |
@@ -37,7 +37,7 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Briefings | All six transitions into playable missions verified with both full and skipped briefings |
 | Pathfinder → Burnville | All five objectives completed in a Windows test build. Inventory and health carried into Burnville and survived a mission restart |
 | Burnville → Dawnville | With invulnerability enabled, the player destroyed all three flak guns, completed both objectives and entered Dawnville with player and script state carried over |
-| Dawnville | Invulnerability enabled. The church defense and mortar crews are complete. Objective 7 closed and objective 8 opened at 673,050 ms. Boarding the car and reaching CarRide remain unverified. |
+| Dawnville | Invulnerability enabled. Objective 7 closed after the church defense and the mortar crews. Objective 8 opened at 673,050 ms. Boarding the car and reaching CarRide remain unverified. |
 | CarRide → Brecourt | A separate run without invulnerability completed all four objectives. Brecourt started after the victory screen |
 | Brecourt → Chateau | With invulnerability enabled, the player completed all five objectives, including covering the evacuation, destroying three flak guns and recovering the documents. Chateau started after the victory screen |
 | Chateau → POW Camp | With invulnerability enabled, the player opened the secret passage, destroyed the radios and completed all seven objectives. POW Camp loaded |
@@ -48,7 +48,7 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Truckride → Airfield | With invulnerability enabled, the truck reached the end of the route and Airfield loaded |
 | Airfield → Ship | With invulnerability enabled, the player destroyed the dive bombers. Price boarded the plane, and the game recorded both objectives as complete |
 | Ship → ru_stalingrad | With invulnerability enabled, the player completed all seven objectives and reached the Soviet campaign briefing |
-| Stalingrad | Invulnerability enabled. Objective 1 completed. The second marker advanced inland. Actors 1503 and 1270 started their cover routines. At 223,200 ms the engine refused a scripted action while actor 1587 was yielding. |
+| Stalingrad | Invulnerability enabled. Objective 1 completed. The second marker led inland to the sniper. Actors 1587, 1266 and 1270 changed their cover actions. At 231,550 ms the game stopped while actor 1591 resumed his route. |
 | Red Square → Trainstation | Invulnerability enabled. Objectives 2, 3 and 1 completed. The station loaded. |
 | Trainstation → Sewer | With invulnerability enabled, the player cleared the station and reached the first autosave in Sewer |
 | Sewer → Pavlov | With invulnerability enabled, the player completed objective 1 and reached the next mission |
@@ -59,10 +59,10 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Tank Drive Town → allied_start | No invulnerability. Thirteen Pz IV tanks were destroyed. The player landed 12 final hits and an ally landed one. Tank health fell from 7,500 to 3,500. The Allied briefing started. |
 | Hurtgen → Rocket | Invulnerability enabled. Objectives 1 and 2 completed. Rocket loaded. |
 | Rocket → Berlin | Invulnerability enabled. Six objectives completed. The Berlin assault started. |
-| Berlin | Invulnerability enabled. The player planted four charges. Objectives 1, 3 and 2 completed, the last on the roof at 377,100 ms. The final film started at 399,250 ms. Credits did not load. The game reported a lost map change at 519,550 ms. |
-| Credits | A standalone run requested Training at 344,500 ms. The game remained paused after the victory click. Automatic entry from Berlin and exit from the credits remain unverified. |
+| Berlin → Credits | Invulnerability enabled. After the charges and the climb to the roof, objectives 1, 3 and 2 were complete. The final film began at 399,250 ms. Game time stayed there for 5,209 frames. At the end of the film the engine queued `spmap credits` exactly once and the credits started automatically. |
+| Credits | In the standalone run the script requested Training at 344,500 ms. The exit button executed `disconnect`. The local server stopped and the main menu received focus. The normal `ERROR: Disconnected from server` message tripped the generic error check. The log then reached `CHECK_DONE` and the process exited with code 0. |
 | Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
-| Pathfinder rifle fire | On `2615a20d` the game continued after 13 shots with a reload and two aimed shots in a separate run. Rendering was enabled and the initial menu click automated |
+| Pathfinder and Railyard rifle fire | On `3e210494` the player fired 13 shots and reloaded in Pathfinder. In Railyard the player hit an enemy and fired again. Rendering and OpenAL were active, with automated input and no invulnerability |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
 | Rifle butt | A head strike in Burnville killed an enemy. A subsequent miss dealt no damage |
 | Audio | Gameplay audio waits for the click on the loading screen. Pausing freezes playback and resuming continues from the same position |

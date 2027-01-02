@@ -2,7 +2,7 @@
 
 [Русский](README.md) · [Map registry in Russian](../../CAMPAIGN_STATUS.md) · [Data for all 33 runs](routes.json)
 
-**2 January 2027.** The game reached the next map after **23 of 26 playable missions** and **all six briefings**. Of the successful gameplay runs, 5 used no invulnerability and 18 used it to test the script under fire. Another 3 missions have partial coverage. Credits ran separately.
+**2 January 2027.** The game reached the next map after **24 of 26 playable missions** and **all six briefings**. Of the successful gameplay runs, 5 used no invulnerability and 19 used it to test the script under fire. A separate credits run confirmed the return to the main menu.
 
 These are individual runs across several development builds. Each test started on the named map. A continuous run from Training to the finale on a single build remains unverified.
 
@@ -10,13 +10,12 @@ These are individual runs across several development builds. Each test started o
 
 | Mission | Last confirmed checkpoint |
 | --- | --- |
-| Dawnville | The church defense and mortar crews are complete. Objective 7 closed and objective 8 opened at 673,050 ms. Boarding the car and reaching CarRide remain unverified. Run `m866d` passed the previous failure involving actor 649. At 536,650 ms during objective 7, actor 650 stopped while moving past a squad member. |
-| Stalingrad | Objective 1 completed. The second marker advanced inland. Actors 1503 and 1270 started their cover routines. At 223,200 ms the engine refused a scripted action while actor 1587 was yielding. |
-| Berlin | The player planted four charges. Objectives 1, 3 and 2 completed, the last on the roof at 377,100 ms. The final film started at 399,250 ms. Credits did not load. The game reported a lost map change at 519,550 ms. |
+| Dawnville | Objective 7 closed after the church defense and the mortar crews. Objective 8 opened at 673,050 ms. Boarding the car and reaching CarRide remain unverified. Run `m880d` cleared the earlier stops. At 543,200 ms the engine refused actor 650’s new route near actor 18. |
+| Stalingrad | Objective 1 completed. The second marker led inland to the sniper. Actors 1587, 1266 and 1270 changed their cover actions. At 231,550 ms the game stopped while actor 1591 resumed his route. |
 
 ## Observed transitions
 
-A gameplay run counts after the victory screen, a map change and the start of the destination GSC. Briefings require the map change and script start. Every listed run also recorded frames on the new map, reached the test finish marker and exited with code 0. None recorded a player death.
+A gameplay run counts after a map change and the start of the destination GSC. Gameplay uses the victory button except for Berlin, which switches maps at the end of the film. Briefings require the map change and script start. Every listed run also recorded frames on the new map, reached the test finish marker and exited with code 0. None recorded a player death.
 
 The frame count is the number of frames observed on the next map. Times are game-clock milliseconds. The run ID links each row to the launch data.
 
@@ -51,6 +50,7 @@ The frame count is the number of frames observed on the next map. Times are game
 | 29 | allied_start → Hurtgen | — | 81150 | 163 | `m150` |
 | 30 | Hurtgen → Rocket | Yes | 235650 | 162 | `m738` |
 | 31 | Rocket → Berlin | Yes | 325900 | 160 | `m731` |
+| 32 | Berlin → Credits | Yes | 399850 | 163 | `m878b` |
 
 The observed **Brecourt → Chateau** route skipped the briefing. **us_mid → Chateau** started independently. The Brecourt → us_mid transition remains unverified.
 
@@ -62,11 +62,15 @@ The observed **Brecourt → Chateau** route skipped the briefing. **us_mid → C
 - **Pavlov.** All ten objectives completed, including the four-minute defense, clearing the area and rallying the squad. Factory started after the victory screen.
 - **Tank Drive Country.** The tank reached the exit with 3,500 of 7,500 health. The objective completed at 321,850 ms and Tank Drive Town loaded. Invulnerability was disabled.
 - **Tank Drive Town.** The player finished without invulnerability. Tank health fell from 7,500 to 3,500. Of the 13 Pz IV tanks destroyed, the player landed 12 final hits and an ally landed one.
-- **Credits.** A standalone run requested Training at 344,500 ms. The game remained paused after the victory click. Automatic entry from Berlin and exit from the credits remain unverified.
+- **Berlin.** After the charges and the climb to the roof, objectives 1, 3 and 2 were complete. The final film began at 399,250 ms. Game time stayed there for 5,209 frames. At the end of the film the engine queued `spmap credits` exactly once and the credits started automatically.
+- **Credits.** In the standalone run the script requested Training at 344,500 ms. The exit button executed `disconnect`. The local server stopped and the main menu received focus. The normal `ERROR: Disconnected from server` message tripped the generic error check. The log then reached `CHECK_DONE` and the process exited with code 0.
 
 ## Separate rifle checks
 
-Pathfinder ran on [2615a20d](https://github.com/QuistBit/CODPORT-SP/commit/2615a20d063e8696295fa54eb67fcb33011cda85) with software OpenGL rendering. The `m855r` run used regular `spmap` and OpenAL and recorded 13 shots, a reload and 13 surface impacts. In `m855a`, `spdevmap` recorded two aimed shots at 16,100 and 16,650 ms. Both processes exited with code 0. The UI module automated the menu. The EXE, both gameplay DLLs and OpenAL matched the archive hashes. Coverage excludes other graphics drivers and shots hitting enemies.
+Build [3e210494](https://github.com/QuistBit/CODPORT-SP/commit/3e2104948cf2cfc5432f4c75178bc2610244953e) ran with software OpenGL rendering and OpenAL enabled. Neither run used invulnerability. The SHA-256 hashes for `WolfSP.exe`, both gameplay DLLs and `soft_oal.dll` match the archive. A test menu module clicked start and ran an input sequence. Both processes exited with code 0. Other graphics drivers require separate testing.
+
+- **Pathfinder** (`m875r`, `spmap`) recorded 13 shots, 13 surface impacts and a reload.
+- **Railyard** (`m891h`, `spdevmap`) recorded a hit on enemy 189 at 10,800 ms. His death animation started at 10,850 ms. The next shot hit a wall at 12,650 ms. The player survived.
 
 ## Reading the data
 

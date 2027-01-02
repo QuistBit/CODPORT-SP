@@ -1,14 +1,14 @@
 {
   "as_of": "2027-01-02",
   "scope": "Separate Win32 development runs on different revisions. No continuous campaign or parity claim.",
-  "criteria": "Observed nextmap, prepared and started target script, target frames, no player death, exit zero and CHECK_DONE. Playable missions also require victory click.",
+  "criteria": "Observed nextmap, prepared and started target script, target frames, no player death, exit zero and CHECK_DONE. Gameplay uses the victory button except for Berlin, which ends with a movie that queues spmap credits. The standalone credits exit returns to the main menu and is counted separately.",
   "counts": {
     "playable": 26,
-    "playable_with_nextmap": 23,
+    "playable_with_nextmap": 24,
     "without_god": 5,
-    "with_god": 18,
+    "with_god": 19,
     "briefings_with_nextmap": 6,
-    "partial": 3
+    "partial": 2
   },
   "runs": [
     {
@@ -1548,7 +1548,7 @@
       "next": "stalingrad"
     },
     {
-      "run": "m869s-stalingrad",
+      "run": "m883s-stalingrad",
       "map": "stalingrad",
       "kind": "playable",
       "launch": "+spdevmap",
@@ -1572,12 +1572,12 @@
       "check_done": false,
       "script_errors": true,
       "modules_sha256": {
-        "WolfSP.exe": "9b2d183213a11cd77bfa554044fe7eb8d2a1509c86e6d0e36faa47310ff572e1",
-        "qagamex86.dll": "4f6fb08c67eac0b62f09f1b720af31f1200b4f24371aac3c5c4bf0b6834cb7e9",
+        "WolfSP.exe": "cc88d196f45e9772f02bbdd0ff63900d34d93fd7b145299c69103a892364b5be",
+        "qagamex86.dll": "410420650e0d925532ecad23fef6a9124eaa488ef78d93aa3615e8bdb88a5747",
         "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
         "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
       },
-      "log_sha256": "403c172622bd857713745c9cf9008d9ec4fe6291838591a7db43baabf5c2e9d1",
+      "log_sha256": "53e5d46775ff1cc5eb25bbe19508f1dc882c93a5b9dedabdb5d28241d133fd98",
       "pilot_sha256": "bdfba8865a6c3cc91f8d884527ae9ceedb59f51d4540e14f7dc09b648db66504",
       "config_sha256": "0a6b5a82b71b2918827957079df5546becdcf2bd7b43bba647c5e81c315cb97b",
       "prepared": [
@@ -1591,8 +1591,8 @@
       "frames": {
         "stalingrad": {
           "first_ms": 950,
-          "count": 4445,
-          "last_ms": 223150
+          "count": 4612,
+          "last_ms": 231500
         }
       },
       "player_deaths_ms": [],
@@ -2510,7 +2510,7 @@
       "next": "berlin"
     },
     {
-      "run": "m866b-berlin",
+      "run": "m878b-berlin",
       "map": "berlin",
       "kind": "playable",
       "launch": "+spdevmap",
@@ -2530,35 +2530,47 @@
         "s_e0331Pcm": "1",
         "r_smp": "1"
       },
-      "exit": 1,
-      "check_done": false,
-      "script_errors": true,
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
       "modules_sha256": {
-        "WolfSP.exe": "9b2d183213a11cd77bfa554044fe7eb8d2a1509c86e6d0e36faa47310ff572e1",
-        "qagamex86.dll": "74cdec0867f2d55e54813d455a22a09bbacdf622084c3652634913508c514065",
+        "WolfSP.exe": "c483042bf780ad84e1d5e6fe95699960bce696128a3cb6cc360b8a3d52642a1d",
+        "qagamex86.dll": "885d75ea346ca6a4369fff4e1fcd4e9967133d8b7bf1f232335744531777702c",
         "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
         "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
       },
-      "log_sha256": "2bc1edba9e238fb5c1d75bbfe51b3dc1e1357fe51bb3c9deda436dae6929a0db",
+      "log_sha256": "0cadcef6c18e33da445335273a05c8bd7b03f918640d64a595e14d05cad9811e",
       "pilot_sha256": "e421bffd41de2b5f1d07f12a23b8241df74afea6166b4f98eba9a7adab66b90c",
-      "config_sha256": "656a217c59c0f204d6b1aaac04fb67a7ea9231aa0e6e32ba40b2016b682b0d4d",
+      "config_sha256": "143303e3b01eed3b6f580bedd0e9cfb83fcb6f165ca91a547eebc8e220ce8f81",
       "prepared": [
-        "berlin"
+        "berlin",
+        "credits"
       ],
       "script_start_ms": [
-        700
+        700,
+        399850
       ],
       "victory_clicks": [],
-      "nextmap": [],
+      "nextmap": [
+        {
+          "source": "berlin",
+          "destination": "credits"
+        }
+      ],
       "frames": {
         "berlin": {
           "first_ms": 750,
-          "count": 11954,
-          "last_ms": 519450
+          "count": 13187,
+          "last_ms": 399250
+        },
+        "credits": {
+          "first_ms": 400200,
+          "count": 163,
+          "last_ms": 403000
         }
       },
       "player_deaths_ms": [],
-      "save_refusals": 7,
+      "save_refusals": 9,
       "objectives_done": [
         {
           "id": 1,
@@ -2581,10 +2593,19 @@
         2,
         294450
       ],
-      "next": null
+      "cinematic": {
+        "file": "cod_end.roq",
+        "queued_ms": 399250,
+        "command": "spmap credits",
+        "command_append_count": 1,
+        "frames_at_held_game_time": 5209,
+        "film_end_logged": true,
+        "first_frame_after_script_ms": 350
+      },
+      "next": "credits"
     },
     {
-      "run": "m867cr-credits",
+      "run": "m879cr-credits",
       "map": "credits",
       "kind": "credits",
       "launch": "+spdevmap",
@@ -2606,14 +2627,14 @@
       "check_done": true,
       "script_errors": false,
       "modules_sha256": {
-        "WolfSP.exe": "9b2d183213a11cd77bfa554044fe7eb8d2a1509c86e6d0e36faa47310ff572e1",
-        "qagamex86.dll": "74cdec0867f2d55e54813d455a22a09bbacdf622084c3652634913508c514065",
+        "WolfSP.exe": "98a75655396ed91c4a5bd7e0f2fd9009fc3e02dd679360941c4d872a1e914710",
+        "qagamex86.dll": "885d75ea346ca6a4369fff4e1fcd4e9967133d8b7bf1f232335744531777702c",
         "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
-        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+        "uix86.dll": "b6a2ca50a5222ff1a4d600d72954a2e793549f5b1ce0ae635ef2058b363bd43d"
       },
-      "log_sha256": "e7974d23fde5025d265e271f984b4c330a57845e2bc9ea6499da71aebf9bab96",
+      "log_sha256": "448e4d1605f71ce7a33cb6337d245942981d4cef48db85186a609d6aedbf0d0d",
       "pilot_sha256": "69d259758ade2966a3f9b328ee8ba82e1a3f60ad341c21e5d72e951bf360b420",
-      "config_sha256": "621a104303bdd98ddb7c1331e4b7ee4734de70b89005dd02420b38fbbe31385f",
+      "config_sha256": "3368b38b69a842b7d877333bf9a0ca82eb105b4061e89cd46421f988f821c2a9",
       "prepared": [
         "credits"
       ],
@@ -2627,7 +2648,7 @@
       "frames": {
         "credits": {
           "first_ms": 650,
-          "count": 14998,
+          "count": 6913,
           "last_ms": 345550
         }
       },
@@ -2635,7 +2656,71 @@
       "save_refusals": 2,
       "objectives_done": [],
       "last_current": null,
+      "return_to_menu": {
+        "fade_ms": 344500,
+        "script_target": "training",
+        "menu_action": "disconnect",
+        "observed_error": "ERROR: Disconnected from server",
+        "harness_ok": false,
+        "server_shutdown": true,
+        "paused": false,
+        "main_menu_focused": true,
+        "detail": "The normal disconnect command logs ERR_DISCONNECT. The generic runner marks ERROR as failure. The server stopped, the main menu received focus, and CHECK_DONE followed."
+      },
       "next": null
     }
-  ]
+  ],
+  "shooting": {
+    "revision": "3e2104948cf2cfc5432f4c75178bc2610244953e",
+    "conditions": "Separate shooting checks with rendering and OpenAL enabled. A private menu module pressed the start button and ran the input sequence. The executable, game and client modules and OpenAL match the Win32 build.",
+    "cases": [
+      {
+        "run": "m875r-pathfinder",
+        "map": "pathfinder",
+        "launch": "spmap",
+        "god": false,
+        "exit": 0,
+        "check_done": true,
+        "errors": [],
+        "release_modules_sha256": {
+          "WolfSP.exe": "1dd2d0761b65bcd943022cafd913737bc82d2f536deddb5eb4076cfa68fc9471",
+          "qagamex86.dll": "60e97fbf5d3b610b7e9a85194bef580783d5498aa83b4c460d20498bb84171a0",
+          "cgamex86.dll": "d5a1ed99b47a14834a9108b1844775ff2b9d45a5359fb341ee96b76aa69df308",
+          "soft_oal.dll": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0"
+        },
+        "automated_ui_sha256": "63cd9ab59e15502e9c48178158be043856ec8971d65ab43408bb80e71f210f48",
+        "log_sha256": "bcb830f4dbf7a180398f98fbea7c9b280b3453f82d73acfe821481ccd9f1e18d",
+        "config_sha256": "979854ef36616118d398ba80297f5f248c3e93dc25a5e5de61608511c305b2c6",
+        "shots": 13,
+        "first_contact_world": 13,
+        "clip_fills": 1
+      },
+      {
+        "run": "m891h-railyard",
+        "map": "railyard",
+        "launch": "spdevmap",
+        "god": false,
+        "exit": 0,
+        "check_done": true,
+        "errors": [],
+        "release_modules_sha256": {
+          "WolfSP.exe": "1dd2d0761b65bcd943022cafd913737bc82d2f536deddb5eb4076cfa68fc9471",
+          "qagamex86.dll": "60e97fbf5d3b610b7e9a85194bef580783d5498aa83b4c460d20498bb84171a0",
+          "cgamex86.dll": "d5a1ed99b47a14834a9108b1844775ff2b9d45a5359fb341ee96b76aa69df308",
+          "soft_oal.dll": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0"
+        },
+        "automated_ui_sha256": "63cd9ab59e15502e9c48178158be043856ec8971d65ab43408bb80e71f210f48",
+        "log_sha256": "dec03dba5aec9db9bb15b6bcfc99bf38c2ed130b679eaaa25390c5b944e07574",
+        "config_sha256": "365f44454afe27e8f2efe9bf6a8f95efe2243440b39467e46c9dafd9d232423f",
+        "shots": 2,
+        "first_contact_world": 1,
+        "hit_ms": 10800,
+        "actor": 189,
+        "bone": 20,
+        "location": 4,
+        "actor_death_ms": 10850,
+        "second_shot_ms": 12650
+      }
+    ]
+  }
 }
