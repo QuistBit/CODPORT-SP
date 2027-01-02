@@ -1034,7 +1034,15 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
   }
   if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL){
    if(q->notify[0]||!cod1GenericDefinitions[n].children||(cod1GenericDefinitions[n].flags&3u))return 0;
-  }else if(!q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))||cod1GenericDefinitions[n].children)return 0;
+  }else if(!q->notify[0]||!memchr(q->notify,0,sizeof(q->notify)))return 0;
+  else if(cod1GenericDefinitions[n].children){
+   /* Automatic fire can pause an idle loopsync branch before the
+    * first volley, then restart it with its own registration. Do not
+    * take a running group or an event owned by an earlier selection. */
+   if(!paused||(cod1GenericDefinitions[n].flags&3u)!=1u||!row||
+      row->flag.token||row->registrationGeneration||row->server.goalWeight!=0||
+      row->server.currentWeight!=0||row->server.rate!=1)return 0;
+  }
   if(q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB){
    const unsigned p=cod1GenericDefinitions[n].parent;
    const c1XAnimRow_t*group;

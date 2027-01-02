@@ -1175,6 +1175,33 @@ int main(void){
      m->currentSource=a->mapPath.source=GSC_MAP_COMBAT;
      pick.notify[0]=0;assert(!ActorMapPendingCommand(a,&pick));
      strcpy(pick.notify,"animdone");
+     {
+      c1XAnimRow_t idle={{0,0,1},{0},0};
+      cod1GenericDefinitions[13].children=3;cod1GenericDefinitions[13].flags=5;
+      assert(!shoot&&!ActorMapPendingCommand(a,&pick));
+      shoot=&idle;assert(ActorMapPendingCommand(a,&pick));
+      for(int fault=0;fault<12;fault++){
+       c1XAnimRow_t saved=idle;
+       switch(fault){
+       case 0:idle.server.currentWeight=.1f;break;
+       case 1:idle.server.goalWeight=1;break;
+       case 2:idle.server.rate=0;break;
+       case 3:idle.flag.token=14;break;
+       case 4:idle.registrationGeneration=9;break;
+       case 5:cod1GenericDefinitions[13].flags=6;break;
+       case 6:pick.scalar_bits[2]=0x3f800000u;break;
+       case 7:pick.animation[1].ordinal=5;break;
+       case 8:weighted.flag.token=15;break;
+       case 9:weighted.server.goalWeight=0;break;
+       case 10:cod1GenericDefinitions[13].flags=0;break;
+       case 11:idle.server.currentWeight=NAN;break;
+       }
+       assert(!ActorMapPendingCommand(a,&pick));idle=saved;
+       cod1GenericDefinitions[13].flags=5;pick.scalar_bits[2]=0;pick.animation[1].ordinal=0;
+       weighted.flag.token=0;weighted.server.goalWeight=1;
+      }
+      shoot=NULL;cod1GenericDefinitions[13]=(c1agt14Definition_t){0,0,14};
+     }
     }
     assert(ActorMapPendingCommand(a,&pick)==(change<=2||(leaf&&base==2&&change==15)));
     if(!leaf&&!change){
