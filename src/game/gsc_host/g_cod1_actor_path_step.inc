@@ -367,11 +367,19 @@ static int ActorMapReleasedFacing(const cod1ActorRecord_t*a,const cod1SentientRe
   * The selected search still owns the combat root, but with no path
   * or enemy the heading comes from the interest scan until the MAIN
   * installs fixed angles. The immediate record owns that override. */
+ const int action=a->scriptedController.timer28;
+ /* The search MAIN can also hold category 2 across a critical turn.
+  * Only its pathless phases use the same point query as STOP. A
+  * retained route or an acquired cover point still needs its owner. */
  const int search=mode<=1&&orientation==4&&a->turretMount.currentStack[0]==2&&
-   !a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->scriptedController.timer28==200&&
+   !a->turretMount.claimedNode40&&!a->combat.coverRoot&&
    a->scriptedController.currentSource==GSC_MAP_REACQUIRE&&a->scriptedController.selectionSerial&&
    a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
-   a->defaults.allocation.cell025c==7&&ActorMapSearchStop(a);
+   (action==200?(a->defaults.allocation.cell025c==7&&ActorMapSearchStop(a)):
+     (((action>=203&&action<=206)||action==208||action==210)&&
+      a->defaults.allocation.cell025c==2&&a->mapPath.category==2&&!a->mapPath.kind&&
+      a->mapPath.source==GSC_MAP_REACQUIRE&&!a->pathGraphReceipt&&
+      !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)));
  return (fixed||search||mode==3||(!mode&&orientation==3))&&
    (orientation==1||orientation==3||orientation==4)&&
    a->defaults.allocation.cell0120==orientation&&a->defaults.allocation.cell0134==mode&&

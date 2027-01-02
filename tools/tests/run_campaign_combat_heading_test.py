@@ -207,8 +207,8 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  a->mapPath.frame=5;a->mapPath.goal=a->goal.assignment=8;
  a->turretMount.currentStack[0]=2;
  claim=0;
- if(action==200&&(category==4||category==7)){
-  a->mapPath.source=a->scriptedController.currentSource=category==7?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT;
+ if((action==200&&(category==4||category==7))||(category==2&&action>=203&&action<=210)){
+  a->mapPath.source=a->scriptedController.currentSource=category==4?GSC_MAP_COMBAT:GSC_MAP_REACQUIRE;
   a->scriptedController.lastSelectionFrame=a->mapPath.frame;
   a->scriptedController.selectionSerial=41;a->defaults.allocation.cell025c=category;
   if(!remaining)a->pathGraphReceipt=0;
@@ -440,6 +440,29 @@ int main(void){
   assert(!exercise(team,200,0,0,7,0,0,4,0,12)&&!requests);
  }
  puts("PASS stopped reacquisition after target retirement, interest scan, fixed heading and stale selections");
+ for(int team=1;team<=2;team++)for(int action=203;action<=210;action++){
+  if(action==207||action==209){
+   assert(!exercise(team,action,0,0,2,0,1,4,0,12));continue;
+  }
+  assert(exercise(team,action,0,0,2,0,1,4,0,12)&&same()&&requests==1&&invariant());
+  assert(bound.releasedFacing==4&&!bound.releasedGait&&!bound.target.serial&&result.physics==2);
+  STALE(++actor.turretMount.claimedNode40,--actor.turretMount.claimedNode40);
+  STALE(++actor.combat.coverRoot,--actor.combat.coverRoot);
+  STALE(++actor.mapPath.frame,--actor.mapPath.frame);
+  STALE(++actor.mapPath.kind,--actor.mapPath.kind);
+  STALE(++actor.mapPath.source,--actor.mapPath.source);
+  STALE(++actor.mapPath.category,--actor.mapPath.category);
+  STALE(++actor.defaults.allocation.cell025c,--actor.defaults.allocation.cell025c);
+  STALE(++actor.pathGraphReceipt,--actor.pathGraphReceipt);
+  STALE(++actor.defaults.pathWords[0x382],--actor.defaults.pathWords[0x382]);
+  STALE(++actor.combat.enemy.generation,--actor.combat.enemy.generation);
+  assert(exercise(team,action,0,0,2,0,1,4,0,13)&&same()&&requests==1&&fabsf(result.desired-90.f)<.01f);
+  assert(exercise(team,action,0,0,2,0,1,4,1,13)&&same()&&!requests&&result.desired==171);
+  for(int fault=14;fault<=21;fault++)assert(!exercise(team,action,0,0,2,0,1,4,0,fault));
+  assert(!exercise(team,action,0,0,2,2,1,4,0,12)&&!requests);
+  assert(!exercise(team,action,0,0,2,0,1,4,2,12)&&!requests);
+ }
+ puts("PASS pathless critical search after target retirement, both teams and stale references");
  /* A critical stationary MAIN can retain +134=1 after both enemy refs
   * retire. The fixed script angles require neither a target nor a point. */
  for(int team=1;team<=2;team++){
