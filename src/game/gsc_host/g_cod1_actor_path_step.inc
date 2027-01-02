@@ -48,8 +48,7 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
  memset(&v,0,sizeof(v));
  v.team=s->defaults.team;v.action=a->scriptedController.timer28;
  if(!a->alive||a->combat.active||
-    (a->mapPath.source!=1&&((v.team!=2&&v.team!=3)||
-     (a->mapPath.source!=2&&a->mapPath.source!=3)||
+    (a->mapPath.source!=1&&((a->mapPath.source!=2&&a->mapPath.source!=3)||
      (a->mapPath.category!=1&&a->mapPath.category!=7)))||
     a->defaults.allocation.cell0120!=4||a->defaults.allocation.cell0134||
     (v.team!=1&&v.team!=2&&v.team!=3)||!s->enemyKnown||!s->enemy.epoch||
@@ -74,13 +73,13 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
  memcpy(v.enemy,g_entities[v.target.entity.slot].r.currentOrigin,12);
  if(!C1MMP14_Vec(v.enemy))return 0;
  /* 55700 in mode 4. A sight update can reach a travelling Actor
-  * before the next combat SELECT. Defer the approach decision until
-  * the step has advanced its route. A hidden target keeps 552C0. */
+  * before the next combat SELECT. Team one skips the visibility
+  * gate and still checks the approach after advancing the route. */
  v.face=v.team!=3&&(v.team==1||v.action==211||v.visibility>0);
  /* 55700 checks a hidden enemy on a one-second interval before
   * following 552C0. Direct facing still needs a recent sample here
   * because this call has no node lookup for 55560. */
- if(v.face&&((a->mapPath.source!=1&&!v.visibility)||(uint32_t)now-v.stamp>500u))return 0;
+ if(v.face&&((v.team==2&&a->mapPath.source!=1&&!v.visibility)||(uint32_t)now-v.stamp>500u))return 0;
  memcpy(out,&v,sizeof(v));return 1;
 }
 

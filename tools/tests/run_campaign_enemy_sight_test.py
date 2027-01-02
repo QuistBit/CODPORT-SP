@@ -515,6 +515,38 @@ static void hiddenHeading(void){
  }
  puts("PASS 2008 visible walk/run observations with expiry and target changes");
 }
+static void firstTeamTravel(void){
+ int count=0;
+ for(int source=2;source<=3;++source)for(int category=1;category<=7;category+=6)
+ for(unsigned age=0;age<=501;++age)for(int visible=0;visible<=1;++visible){
+  C1MapNotice v={0},before;
+  cod1ActorRecord_t*a=reset(1,1,250050-age).actor;
+  const float sight=visible?.75f:0;
+  a->alive=1;a->mapPath.source=source;a->mapPath.category=category;
+  a->defaults.allocation.cell0120=4;a->scriptedController.timer28=500;
+  a->observations.row[1].word[0]=visible;
+  memcpy(a->observations.row[1].word+1,&sight,4);
+  assert(ActorMapNoticeRead(&owner,a,level.time,&v)==(age<=500));
+  if(age>500)continue;
+  assert(v.face&&v.team==1&&v.visibility==sight&&v.stamp==250050-age);
+  assert(v.target.serial==target.serial&&v.action==500);
+  before=v;
+#define BAD_TRAVEL(edit,restore) do{edit;assert(!ActorMapNoticeRead(&owner,a,level.time,&v)); \
+  assert(!memcmp(&v,&before,sizeof(v)));restore;}while(0)
+  BAD_TRAVEL(a->mapPath.category=2,a->mapPath.category=category);
+  BAD_TRAVEL(a->mapPath.source=4,a->mapPath.source=source);
+  BAD_TRAVEL(a->combat.active=1,a->combat.active=0);
+  BAD_TRAVEL(a->defaults.allocation.cell0134=1,a->defaults.allocation.cell0134=0);
+  BAD_TRAVEL(++a->observationTargets[1].serial,--a->observationTargets[1].serial);
+  BAD_TRAVEL(++cod1Sentients[0].enemy.generation,--cod1Sentients[0].enemy.generation);
+  BAD_TRAVEL(cod1Sentients[1].defaults.team=1,cod1Sentients[1].defaults.team=2);
+  BAD_TRAVEL(a->observations.row[1].word[2]=level.time+1,a->observations.row[1].word[2]=v.stamp);
+#undef BAD_TRAVEL
+  assert(ActorMapNoticeRead(&owner,a,level.time,&v)&&!memcmp(&v,&before,sizeof(v)));
+  assert(!queries&&!cod1Sight);++count;
+ }
+ assert(count==4008);puts("PASS 4008 recent team-one travel observations, including zero visibility");
+}
 static void goalCombat(void){
  const int age[]={0,1,249,250,251,500,700,4000};
  const float values[]={0,.01f,.75f,1};
@@ -679,7 +711,7 @@ int main(void){
  emptyHands();
  goalCombat();
  deadline();
- noticed();hiddenHeading();
+ noticed();hiddenHeading();firstTeamTravel();
  peerShot();
  shootBeforeTarget();
  refreshEyes();
