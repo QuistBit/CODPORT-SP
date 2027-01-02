@@ -142,7 +142,10 @@ static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t s
 /* The route controller has its own travel tests. Keep the actual pending
  * movement gate and scripted base here, with a controlled route peer. */
 static int ActorMapScriptedBase(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+/* This fixture supplies only PUSH 9. PUSH 10 and its actual route
+ * owner are exercised together in run_campaign_position_goal_test. */
 #define ActorCustomCoverPush(a) 0
+#define ActorCustomGroundPush(a) 0
 static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  const cod1ActorRecord_t*before,uint64_t frame,uint64_t tree,uint64_t program,int writing){
  return !before&&!writing&&frame==11&&tree==notes.ownerIdentity&&program==cod1GenericMapOwner.program&&

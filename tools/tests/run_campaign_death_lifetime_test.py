@@ -173,12 +173,12 @@ static void check_heading(void){
 #define Q_stricmp _stricmp
 typedef struct { int type; int32_t integer;char string[32]; } GscStringCastValue;
 static int ActorPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){return ActorGoalLease(r,l);}
-@FIELDS@
 typedef struct {
  struct {int linked,contents,bmodel,svFlags;} r;
- int clipmask,client,physicsObject,neverFree;
+ int clipmask,client,physicsObject,neverFree,radius;
 } gentity_t;
 static gentity_t g_entities[MAX_GENTITIES];
+@FIELDS@
 enum{SVF_CASTAI=2,SVF_BOT=4};
 static int poseOwned;
 static int ActorArguments(const void*p,size_t n,void*d,size_t m,char*e,size_t z){return p&&n&&!d&&!m&&!e&&!z;}
@@ -695,6 +695,8 @@ int main(void){
   a->serial++;assert(!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
   flags(&ref,a);
   assert(ActorRetainedFieldOwner(&ref,"health",&k)&&ActorRetainedFieldOwner(&ref,"dropweapon",&k));
+  assert(ActorRetainedFieldOwner(&ref,"radius",&k)&&ActorScriptInt32Cell(&k,"radius")==&g_entities[ref.slot].radius);
+  assert(!ActorRetainedFieldOwner(&ref,"goalradius",&k));
   assert(ActorRetainedFieldOwner(&ref,"accuracy",&k)==!j);
   assert(ActorRetainedFieldOwner(&ref,"accuracyStationaryMod",&k)==!j);
   assert(ActorRetainedFieldOwner(&ref,"favoriteenemy",&k)==!j);
