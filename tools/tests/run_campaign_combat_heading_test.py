@@ -188,7 +188,7 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
   a->owner=cod1Sentients[0].owner=owner.entity;
   a->serial=cod1Sentients[0].serial=owner.serial;
   a->observationTargets[1]=(Cod1ObservationTarget){0};
-  a->turretMount.currentTop=1;a->turretMount.currentStack[1]=8;
+  if(action!=100){a->turretMount.currentTop=1;a->turretMount.currentStack[1]=8;}
   a->mapPath.source=1;
   h->observerSerial=owner.serial;h->releasedSerial=opponent.serial-1;h->epoch=owner.entity.epoch;
   row[9]=0x44700000;memcpy(h->tail,row+1,sizeof(h->tail));
@@ -578,6 +578,19 @@ int main(void){
    assert(exercise(2,100,age,visible,1,3,0,4,0,0)&&result.desired==120&&bound.sight.path);
   }
  }
+ /* A cover RUN acquires an enemy in a reused slot. Travel continues
+  * on the existing path without borrowing the dead target's sight. */
+ assert(exercise(2,100,66950,0,1,4,0,4,0,-5)&&result.desired==120&&bound.sight.path&&same());
+ assert(bound.sight.retired==opponent.serial-1&&!bound.sight.seen&&!bound.sight.fraction);
+ STALE(--cod1History[0][1].releasedSerial,++cod1History[0][1].releasedSerial);
+ STALE(++actor.observations.row[1].word[9];++cod1History[0][1].tail[8],
+       --actor.observations.row[1].word[9];--cod1History[0][1].tail[8]);
+ STALE(++actor.pathGraphReceipt,--actor.pathGraphReceipt);
+ STALE(actor.observationTargets[1].serial++,actor.observationTargets[1].serial--);
+ assert(!exercise(2,100,66950,0,1,0,0,4,0,-5));
+ assert(!exercise(2,100,279650,0,1,4,0,4,0,-5));
+ assert(!exercise(2,100,-50,0,1,4,0,4,0,-5));
+ for(int fault=-12;fault>=-18;fault--)assert(!exercise(2,100,66950,0,1,4,0,4,0,fault));
  assert(exercise(2,100,1000,1,1,3,0,4,0,0)&&!bound.sight.path);
  assert(exercise(2,100,1050,1,1,3,0,4,0,0)&&bound.sight.path&&same());
  STALE(claim=0,claim=1);

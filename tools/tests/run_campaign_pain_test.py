@@ -15,6 +15,7 @@ CHECK = r"""
 #include <stdio.h>
 #include <string.h>
 #include "bg_cod1_actor_stop14.h"
+#include "cod1_actor_perception14.h"
 typedef struct {unsigned next;float direction[10][2];} C1PathHeading;
 #include "g_cod1_actor_critical_core.h"
 #include "g_cod1_actor_state_consumer_core.h"
@@ -49,7 +50,7 @@ typedef struct {
   struct {float lookPitch,lookYaw,pitch,yaw,yawCopy;} orientation;struct {unsigned zeroCells[6];}actor;} nativeData;
  struct {int active;struct {int turnNext,turnCount;float turnDirections[10][2];}route;}motion;
  unsigned orientWord130,orientAngles138[3];
- uint64_t pathGraphReceipt,goalGraphReceipt,positionAssignment,damageWorldEpoch,damageReportedEpoch;
+ uint64_t pathGraphReceipt,goalGraphReceipt,positionAssignment,positionRunSelection,damageWorldEpoch,damageReportedEpoch;
  struct {uint64_t serial;GscEntityRef owner;}damageAttacker,avoidance77c;
  cod1ActorScriptedController_t scriptedController;
 }cod1ActorRecord_t;

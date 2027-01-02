@@ -38,8 +38,10 @@ typedef struct C1MapNotice {
  * the ownership of the observation across movement and contact calls. */
 typedef struct {
  unsigned stamp,seen;
+ uint64_t retired;
  int action,path;
  float fraction;
+ uint32_t previous[C1PER14_WORDS];
 } C1MapHeadingSight;
 static int ActorMapSightFraction(const cod1ActorRecord_t*,const cod1ActorLease_t*,int,int,float*);
 static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,int now,C1MapNotice*out){
@@ -95,6 +97,20 @@ static int ActorMapHeadingSight(const cod1ActorLease_t*l,const cod1ActorRecord_t
     a->scriptedController.timer28==211||now<0||
     cod1Sentients[target->sentientIndex].defaults.team!=1)return 0;
  v.stamp=a->observations.row[target->sentientIndex].word[2];
+ if(!a->observationTargets[target->sentientIndex].serial){
+  /* The new enemy may have inherited the index of a retired Sentient
+   * before this observer has sampled it. A moving actor still owns
+   * its path. Pin the released row across the second read, but never
+   * use its fraction or last known position for the new target. */
+  if(!v.stamp||v.stamp>(unsigned)now||!ActorMapCombatMoving(a)||
+     !ActorObservationReused(a,target))return 0;
+  v.retired=ActorHistoryRead(a,target->sentientIndex);
+  memcpy(v.previous,a->observations.row[target->sentientIndex].word,sizeof(v.previous));
+  v.action=a->scriptedController.timer28;
+  v.path=1;
+  *out=v;
+  return 1;
+ }
  /* A traveller can keep walking to cover after losing sight. Keep
   * the original fraction for the second read, but use the path for
   * facing once the one-second observation window has elapsed. */
