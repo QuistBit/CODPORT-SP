@@ -871,6 +871,7 @@ typedef struct {
  struct {int scope;Ref owner;char event[32];} endon[3];
  int event_scope;Ref event_owner;char event[32];
  struct {uint64_t serial;Ref owner;int(*current)(void);} certificate;
+ struct {uint64_t serial;} returned_body;
  struct {uint64_t receipt;int(*current)(void);} map_certificate;
  Frame frames[MAX_FRAMES];
 } Task;
@@ -1155,6 +1156,27 @@ static void resumed(Task parent,Task child){
   assert(!r243_map_path_resume_owner(&r,&q.entity,23800,7,9,9,4,476,2,475,map,0,&exit));
   parent.status=TASK_DEAD;parent.depth=0;assert(LEVEL_EXIT);STALE(child.context_retired,1);
   assert(!ext.map_path_main&&!ext.retained_owner_refs&&parent.retained_owner_refs==1);
+  /* A spawner's thread can call ExitProne on another actor. Its
+   * original self still owns the caller and the gait owns the target. */
+  parent.status=TASK_SLEEP;parent.depth=1;
+  ext.initial_self.kind=V_ENTITY;ext.initial_self.entity=(Ref){8,24,2};
+  ext.certificate.owner=ext.initial_self.entity;ext.certificate.serial=45;ext.certificate.current=valid;
+  ext.frames[0].self.kind=V_ENTITY;ext.frames[0].self.entity=ext.initial_self.entity;
+  ext.frames[0].allocation=21;
+  assert(LEVEL_EXIT);
+  STALE(ext.certificate.current,NULL);STALE(ext.certificate.serial,0);
+  STALE(ext.certificate.owner.generation,3);STALE(ext.certificate.owner.slot,11);
+  STALE(ext.initial_self.entity.epoch,9);STALE(ext.initial_self.kind,V_LEVEL);
+  STALE(ext.frames[0].self.kind,V_LEVEL);STALE(ext.frames[0].self.entity.slot,14);
+  STALE(ext.frames[0].allocation,0);STALE(ext.returned_body.serial,45);
+  STALE(ext.map_certificate.receipt,6);STALE(ext.map_path_main,child.serial);
+  STALE(pin.serial,45);STALE(f->self.entity.slot,24);STALE(parent.initial_self.entity.slot,24);
+  STALE(o->last_frame,474);STALE(o->selection,3);STALE(o->actor_serial,45);
+  ext.frames[0].self.entity=ext.certificate.owner=ext.initial_self.entity=q.entity;
+  assert(!LEVEL_EXIT);
+  ext.frames[0].self.entity=ext.certificate.owner=ext.initial_self.entity=(Ref){7,24,2};
+  assert(!LEVEL_EXIT);
+  puts("PASS independent entity thread calling ExitProne on the selected movement actor");
   parent.status=TASK_SLEEP;parent.depth=1;o->last_frame=472;
   r.executing_task=&child;r.actors[2]=NULL;mapValidationInput=&m;assert(CALL);
 #undef STALE
@@ -2169,7 +2191,7 @@ def main():
     resumed = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "int R243MapPathResume(")
     source = (ROOT / "src/game/cod1_gsc/gsc_map_ordinary_source.h").read_text(encoding="utf-8")
     path = ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc"
-    resume_owner = (read_function(path, "static int r243_map_level_exit(") + "\n" +
+    resume_owner = (read_function(path, "static int r243_map_nested_exit(") + "\n" +
                     read_function(path, "static int r243_map_path_resume_owner("))
     pose = read_function(path, "int R243MapPoseWrite(")
     field = (CAMPAIGN / "gsc_vm_entity_fields.inc").read_text(encoding="utf-8")

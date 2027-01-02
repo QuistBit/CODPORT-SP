@@ -168,10 +168,10 @@ static int r243_map_overlay_finished(const GscRuntime*r,const Task*root,int sour
  }
  return 1;
 }
-/* A level thread can invoke UpdateAnimPose on a moving actor before
- * assigning a scripted clip. Its nested ExitProne belongs to the method
- * receiver. It does not own the gait MAIN or any of its descendants. */
-static int r243_map_level_exit(const GscRuntime*r,const Task*t,const GscActorAnimationRequest*q,
+/* A level or entity thread can invoke UpdateAnimPose on a moving actor.
+ * The outer task keeps its own execution certificate. Only the nested
+ * receiver may exit prone on its selected gait. */
+static int r243_map_nested_exit(const GscRuntime*r,const Task*t,const GscActorAnimationRequest*q,
  uint64_t serial,uint64_t frame,int source,uint64_t selected,GscMapExecutionCertificate map){
  const MapValidationInput*m=mapValidationInput;
  const Frame*f;
@@ -181,10 +181,22 @@ static int r243_map_level_exit(const GscRuntime*r,const Task*t,const GscActorAni
     !m->program||m->program!=gsc_runtime_program_identity(r)||m->serial!=serial||
     !m->lease||m->context!=m->lease||m->current!=actor_animation_current||
     m->lease->task!=t||m->lease->serial!=t->serial||m->lease->faceStep||m->lease->flagged_all||
-    !state_ref_equal(&q->entity,&m->lease->entity)||t->initial_self.kind!=V_LEVEL||
-    t->certificate.current||t->certificate.serial||t->map_path_main||t->retained_owner_refs||
+    !state_ref_equal(&q->entity,&m->lease->entity)||t->map_path_main||t->retained_owner_refs||
     t->host_entry_pins||t->r237_enqueued||memcmp(&t->map_certificate,&map,sizeof(map))||
     t->depth<=1||t->depth>MAX_FRAMES||t->depth!=m->depth)return 0;
+ if(t->initial_self.kind==V_LEVEL){
+  if(t->certificate.current||t->certificate.serial)return 0;
+ }else{
+  /* actor_animation_current rechecks the caller and the borrowed
+   * receiver separately. A returning body cannot issue this command. */
+  const GscEntityRef*caller=&t->initial_self.entity;
+  const Frame*outer=t->frames+t->depth-2;
+  if(t->initial_self.kind!=V_ENTITY||t->returned_body.serial||
+     !t->certificate.current||!t->certificate.serial||
+     caller->epoch!=q->entity.epoch||!caller->generation||caller->slot==q->entity.slot||
+     !state_ref_equal(caller,&t->certificate.owner)||
+     !outer->allocation||outer->self.kind!=V_ENTITY||!state_ref_equal(caller,&outer->self.entity))return 0;
+ }
  f=t->frames+t->depth-1;
  return f->allocation&&f->fn==m->fn&&f->pc==m->pc&&f->self.kind==V_ENTITY&&
         state_ref_equal(&f->self.entity,&q->entity);
@@ -194,7 +206,7 @@ static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int
  int source,uint64_t selected,GscMapExecutionCertificate map,int field,const GscActorAnimationRequest*command){
  const R243ControllerMainOwner*owner=NULL;
  const Task*t=NULL,*root;
- int levelExit;
+ int nestedExit;
  const char*reason;
  unsigned i;
  if(!r||!entity||!serial||!selection||!selected||selected>=frame||!GscMapControllerSource(source)||
@@ -207,12 +219,12 @@ static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int
     r237_bucket(r)<r->r243_previous_host_ms||r237_bucket(r)>r->now_ms)return 0;
  if(!(t=r->executing_task)||!task_member(r,t))return 0;
  reason="task";
- levelExit=!t->map_path_main;
+ nestedExit=!t->map_path_main;
  if(!t->serial||t->status!=TASK_READY||t->context_retired||now!=r->now_ms||
     runtime!=r->array_token||catalog!=r->animation_namespace.identity)goto refused;
- if(levelExit){
+ if(nestedExit){
   if(field||!command||entity!=&command->entity||
-     !r243_map_level_exit(r,t,command,serial,frame,source,selected,map))goto refused;
+     !r243_map_nested_exit(r,t,command,serial,frame,source,selected,map))goto refused;
  }else if(t->initial_self.kind!=V_ENTITY||!state_ref_equal(entity,&t->initial_self.entity))goto refused;
  reason="duplicate";
  for(i=0;i<32;++i){
@@ -225,7 +237,7 @@ static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int
  if(!owner||owner->initial_stop||owner->ordinary_source!=source||owner->actor_serial!=serial||
     owner->selection!=selection||owner->runtime!=runtime||!owner->receipt||
     owner->last_frame!=selected||!owner->task_serial||
-    (!levelExit&&owner->task_serial!=t->map_path_main))goto refused;
+    (!nestedExit&&owner->task_serial!=t->map_path_main))goto refused;
  reason="certificate";
  if(!map.receipt||!map.current||memcmp(&map,&owner->map,sizeof(map))||
     !owner->certificate.current||owner->certificate.serial!=serial||
@@ -237,7 +249,7 @@ static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int
  reason="family";
  if(memcmp(&owner->map,&root->map_certificate,sizeof(map))||
     memcmp(&owner->certificate,&root->certificate,sizeof(root->certificate)))goto refused;
- if(levelExit){
+ if(nestedExit){
   if(t==root||t->serial==root->serial||root->host_entry_pins||owner->resumed_generation||
      owner->sequence_end_receipt||owner->death_endon_receipt||root->initial_self.kind!=V_ENTITY||
      !state_ref_equal(entity,&root->initial_self.entity))goto refused;
