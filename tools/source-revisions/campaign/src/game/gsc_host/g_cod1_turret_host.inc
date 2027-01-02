@@ -344,6 +344,7 @@ static int ActorDismountThink(cod1ActorRecord_t *actor,int now){
                                    lease.entity.slot,lease.entity.generation,now);
     return 1;
 }
+static int ActorMapPendingCommand(const cod1ActorRecord_t*,const GscActorAnimationRequest*);
 static int TurretActorStop(const cod1ActorLease_t *lease,int now,GscTurretReply *reply){
  cod1ActorTurretMount_t *mount=&cod1Actors[lease->actorIndex].turretMount;
  C1TRecord *gun;
@@ -374,12 +375,44 @@ static int TurretActorStop(const cod1ActorLease_t *lease,int now,GscTurretReply 
  memset(&mount->requestedGun,0,sizeof(mount->requestedGun));
  return 1;
 }
+/* A server thread may call StopUsingTurret after lethal damage in the
+ * last ordinary MAIN. Only an already detached actor can acknowledge
+ * this call. It cannot change a gun, release a new owner or mount. */
+static int TurretDetachedStopLease(const GscTurretRequest*q,cod1ActorLease_t*l){
+ static const GscEntityRef empty={0};
+ const cod1ActorRecord_t*a;
+ const cod1ActorTurretMount_t*t;
+ unsigned i;
+ if(q->kind!=GSC_TURRET_STOP_USE||q->now_ms!=level.time||!cod1EntityReady||
+    level.spawning||level.restarted||cod1TurretMountBusyEpoch||
+    !ActorClockLease(&q->entity,l))return 0;
+ a=cod1Actors+l->actorIndex;t=&a->turretMount;
+ if(a->alive||a->criticalBusy||!t->initialized||t->serial!=l->serial||
+    t->mounted||t->pendingOwnerNotify||t->pendingStateNotify||t->pendingStand||
+    !ActorRefEqual(&t->requestedGun,&empty)||!ActorRefEqual(&t->occupiedGun,&empty)||
+    !ActorMapPendingCommand(a,NULL))return 0;
+ for(i=0;i<C1T_CAPACITY;i++)
+  if(cod1Turrets[i].used&&ActorRefEqual(&cod1Turrets[i].actor,&l->entity))return 0;
+ return 1;
+}
 static int TurretActorControl(const GscTurretRequest*input,GscTurretReply*out,char*error,size_t size,int(*current)(void*),void*context){
  C1TActorCall call;GscTurretReply reply;cod1ActorTurretMount_t mount;C1TRecord*r;GscEntityRef owner;int accepted;
  if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,size))return 0;
  memset(&call,0,sizeof(call));call.input=input;call.saved=*input;call.out=out;call.error=error;call.size=size;call.current=current;call.context=context;
- if(!TurretMountLease(&call.saved.entity,&call.lease)||!TurretActorCallCurrent(&call))return 0;
  memset(&reply,0,sizeof(reply));
+ if(!TurretMountLease(&call.saved.entity,&call.lease)){
+  cod1ActorLease_t after;
+  const cod1ActorScriptedController_t*m;
+  uint64_t selection,frame;
+  if(!TurretDetachedStopLease(&call.saved,&call.lease))return 0;
+  m=&cod1Actors[call.lease.actorIndex].scriptedController;
+  selection=m->selectionSerial;frame=m->lastSelectionFrame;
+  if(!TurretActorCallCurrent(&call)||!TurretDetachedStopLease(&call.saved,&after)||
+     memcmp(&after,&call.lease,sizeof(after))||m->selectionSerial!=selection||m->lastSelectionFrame!=frame)return 0;
+  reply.kind=GSC_TURRET_RESULT_VOID;
+  *out=reply;return 1;
+ }
+ if(!TurretActorCallCurrent(&call))return 0;
  if(call.saved.kind==GSC_TURRET_USE){
   if(!G_Cod1TurretMountRequest(&call.saved.entity,&call.saved.argument,call.saved.now_ms,TurretActorCallCurrent,&call,&accepted))return 0;
   reply.kind=GSC_TURRET_RESULT_BOOL;reply.boolean=accepted;

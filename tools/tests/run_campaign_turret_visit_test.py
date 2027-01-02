@@ -48,8 +48,11 @@ typedef struct {
 } cod1ActorRecord_t;
 typedef struct { struct { unsigned team; } defaults; struct { unsigned node0040; } rawGoal; uint64_t claimGraph;
  int enemyKnown;GscEntityRef enemy; } cod1SentientRecord_t;
-enum {GSC_TURRET_RESULT_VOID=1,GSC_TURRET_RESULT_OWNER_RELEASED=2};
-typedef struct {int kind;GscEntityRef entity;}GscTurretReply;
+enum {C1T_CAPACITY=1,GSC_TURRET_USE=1,GSC_TURRET_STOP_USE=10,GSC_TURRET_GET=2};
+enum {GSC_TURRET_RESULT_VOID=0,GSC_TURRET_RESULT_BOOL,GSC_TURRET_RESULT_ENTITY,
+ GSC_TURRET_RESULT_UNDEFINED,GSC_TURRET_RESULT_OWNER_RELEASED};
+typedef struct {int kind,boolean;GscEntityRef entity;}GscTurretReply;
+typedef struct {int kind,now_ms;GscEntityRef entity,argument;char mode[32];}GscTurretRequest;
 typedef struct { int state; } GscSession;
 typedef struct { GscEntityRef entity; uint64_t selection_serial,actor_serial,task_serial,main_receipt;
  int frontier,record_present; } GscActorControllerPrefixRun;
@@ -245,6 +248,15 @@ static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){
  assert(c->member->rawGoal.node0040==165&&c->actor->turretMount.claimedNode40);
  *out=0;return 1;
 }
+static int pendingStop,stopCalls;
+static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const void*q){
+ return !q&&a==cod1Actors&&pendingStop&&!a->alive&&a->mapPath.frame==a->scriptedController.lastSelectionFrame;
+}
+static int ActorGoalBuffers(const void*i,size_t a,void*o,size_t b,char*e,size_t c){
+ return i&&o&&a==sizeof(GscTurretRequest)&&b==sizeof(GscTurretReply)&&!e&&!c;
+}
+#define G_Cod1TurretMountRequest(a,b,c,d,e,f) 0
+#define G_Cod1TurretMountRead(a,b) 0
 @CODE@
 static int ActorMapPathObserve(C1MapPathOperation*p,char*err,size_t cap){
  const cod1ActorLease_t*l=&p->frame.clock.owner.lease;
@@ -664,7 +676,56 @@ static void scripted_resume(int kind,int custom){
  else if(next==1)assert(a->combat.active&&a->turretMount.claimedNode40&&cod1Sentients->rawGoal.node0040==165);
  else assert(a->combat.active&&a->combat.receipt==17&&m->timer28==(kind==2?202:200));
 }
+static int stop_current(void*context){
+ int k=*(int*)context;
+ ++stopCalls;
+ if(k==16)cod1Actors->turretMount.requestedGun=gun.owner;
+ if(k==17)++cod1Actors->scriptedController.selectionSerial;
+ if(k==18)cod1Actors->alive=1;
+ if(k==19)gun.actor=actors->entity;
+ if(k==20)pendingStop=0;
+ if(k==21)++cod1Actors->turretMount.serial;
+ return k!=15;
+}
+static void pending_stop(void){
+ for(int k=0;k<=21;k++){
+  GscTurretRequest q={0};
+  GscTurretReply out={0},before;
+  cod1ActorRecord_t*a=cod1Actors;
+  cod1ActorTurretMount_t*t=&a->turretMount;
+  cod1ActorRecord_t saved;
+  C1TRecord snapshot;
+  start(2,2,0,0);a->alive=0;pendingStop=1;stopCalls=0;
+  memset(&t->requestedGun,0,sizeof(t->requestedGun));
+  q.entity=actors->entity;q.kind=GSC_TURRET_STOP_USE;q.now_ms=level.time;
+  out.kind=-1;before=out;
+  switch(k){
+   case 1:gun.actor=actors[1].entity;break;
+   case 2:t->requestedGun=gun.owner;break;
+   case 3:t->occupiedGun=gun.owner;break;
+   case 4:t->mounted=1;break;
+   case 5:gun.actor=actors->entity;break;
+   case 6:pendingStop=0;break;
+   case 7:t->serial++;break;
+   case 8:t->pendingOwnerNotify=1;break;
+   case 9:q.kind=GSC_TURRET_GET;break;
+   case 10:q.kind=GSC_TURRET_USE;break;
+   case 11:q.entity.generation++;break;
+   case 12:q.now_ms++;break;
+   case 13:cod1TurretMountBusyEpoch=72;break;
+   case 14:t->requestedGun.slot=1;break;
+  }
+  saved=*a;snapshot=gun;
+  assert(TurretActorControl(&q,&out,NULL,0,stop_current,&k)==(k<2));
+  if(k<2)assert(out.kind==GSC_TURRET_RESULT_VOID&&stopCalls==1);
+  else assert(!memcmp(&out,&before,sizeof(out)));
+  if(k>=15)assert(stopCalls==1);
+  if(k<16)assert(!memcmp(a,&saved,sizeof(saved))&&!memcmp(&gun,&snapshot,sizeof(gun)));
+  cod1TurretMountBusyEpoch=0;
+ }
+}
 int main(void){
+ pending_stop();
  trainingHits();
  int count=0;
  for(int k=0;k<5;k++){scripted_resume(k,0);scripted_resume(k,1);}
@@ -723,6 +784,10 @@ def production():
     engagement = combat[combat.index("typedef struct {"):combat.index("} C1MapEngagement;")+len("} C1MapEngagement;")]
     finish = read("actor_damage_finish")
     gun = finish[finish.index("typedef struct { GscEntityRef gun; int stop;"):finish.index("static int ActorDamageProjection(")]
+    turret = read("turret_host")
+    calls = turret[turret.index("typedef struct {const GscTurretRequest *input;"):
+                   turret.index("/* 68AC0")]
+    stop = turret[turret.index("static int TurretActorStop("):turret.index('#include "../cod1_gsc/gsc_session.h"', turret.index("static int TurretActorStop("))]
     code = [function(controller, "ActorControllerActualRead"), function(controller, "ActorControllerActualCommit"),
             function(read("turret_host"), "TurretRecordModule"), function(mount, "TurretMountLease"),
             function(read("actor_locomotion_select"), "ActorMapGunnerDeath"),
@@ -740,7 +805,7 @@ def production():
             function(combat, "ActorMapCombatTimer"), function(combat, "ActorMapOpenCombat"),
             function(pain, "ActorMapResumeGoal"),
         function(combat, "ActorMapEnterCombat"),
-            function(read("turret_host"), "TurretActorStop"), gun,
+            calls, stop, gun,
             pain[pain.index("typedef struct {"):pain.index("static int ActorMapReleaseClaim")],
             function(pain, "ActorMapOverlayTransition"), function(pain, "ActorPainConsume"),
             function(pain, "ActorMapResumeScriptedCombat"),
