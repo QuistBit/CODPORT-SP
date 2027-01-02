@@ -1118,6 +1118,8 @@ def main():
     turn = (ROOT / "src/game/gsc_host/g_cod1_turret_map_think.inc").read_text(encoding="utf-8")
     pos = turn.index("} C1TTargetRead;")
     receiver = "typedef struct {int now;} C1TMapTurn;\n"
+    # No mount request is active in this fixture. turret_use exercises the live request.
+    receiver += "#define TurretUseEyeReceiver(...) 0\n"
     receiver += turn[turn.rindex("typedef struct {", 0, pos):turn.index("static int TurretTurnTargetCurrent(", pos)]
     # Choosing the read mode must never reenter the surrounding turn.
     receiver += "static int TurretTurnTargetCurrent(void*p){assert(0);return 0;}\n"

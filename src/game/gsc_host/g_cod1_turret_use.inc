@@ -11,11 +11,12 @@ typedef struct {
  unsigned flags;
  uint64_t gunTree,gunOperation;
  int gunTick;
- int state,model;
+ int state,model,falling;
  float actor[3],base[3],angles[3],enemy[3],controls[3],limit;
 } C1TUseFacts;
 typedef struct {
  C1TUseFacts saved;
+ GscSpatialNativeRequest eye;
  const GscEntityRef *actor,*gun;
  int *out;
  int now,frame;
@@ -60,6 +61,15 @@ static int TurretUseRead(const C1TUseCall*c,C1TUseFacts*v){
     !(index=cod1SentientByEntity[s->enemy.slot])||index>COD1_SENTIENT_CAPACITY||
     !ActorPerceptionMemberLease(cod1Sentients+index-1,&v->target)||
     !ActorRefEqual(&v->target.entity,&s->enemy)||!ActorVisibilityBinding(a,&v->target))return 0;
+ if(v->target.kind==COD1_ACTOR_LEASE_ACTOR){
+  if(v->target.actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+  if(!cod1Actors[v->target.actorIndex].alive){
+   cod1ActorLease_t attached;
+   if(!ActorMapDeathSightLease(&v->target.entity,&attached)||
+      memcmp(&attached,&v->target,sizeof(attached)))return 0;
+   v->falling=1;
+  }
+ }
  v->flags=r->tracking.flags;v->config=r->config;v->state=r->tracking.trackingState;
  v->limit=r->placed.rangeSquared;
  {
@@ -104,7 +114,28 @@ static int TurretTargetEyeCurrent(const cod1ActorLease_t*t,int now,const float e
  cache=cod1ActorEyes+t->actorIndex;
  return cache->valid&&cache->tick==now&&!memcmp(&cache->lease,t,sizeof(*t))&&!memcmp(cache->origin,eye,12);
 }
+/* A gunner can request its weapon again while its last opponent is
+ * falling. Only the current mount decision can read that opponent's
+ * attached HEAD. The turn and script queries have separate owners. */
+static int TurretUseEyeReceiver(const GscSpatialNativeRequest*q,int now,
+ int(*current)(void*),void*ctx,cod1ActorLease_t*l){
+ const C1TUseCall*c=ctx;
+ return current==TurretUseCurrent&&c&&c->saved.falling&&q==&c->eye&&
+   c->epoch&&c->epoch==cod1TurretMountBusyEpoch&&c->now==now&&c->frame==level.framenum&&
+   q->now_ms==now&&q->kind==GSC_SPATIAL_GET_EYE&&
+   ActorRefEqual(&q->receiver,&c->saved.target.entity)&&
+   ActorMapDeathSightLease(&q->receiver,l)&&!memcmp(l,&c->saved.target,sizeof(*l));
+}
 static int TurretUseEye(C1TUseCall*c,float eye[3]){
+ if(c->saved.falling){
+  GscSpatialNativeResult v={0};
+  int ok;
+  c->eye.kind=GSC_SPATIAL_GET_EYE;c->eye.receiver=c->saved.target.entity;c->eye.now_ms=c->now;
+  ok=ActorEyeInvoke(NULL,&c->eye,&v,NULL,0,TurretUseCurrent,c);
+  c->eye.kind=0;
+  if(!ok||v.kind!=GSC_SPATIAL_RESULT_VECTOR||!TurretUseScope(c))return 0;
+  memcpy(eye,v.vector,12);return 1;
+ }
  return TurretTargetEye(&c->saved.target,c->now,TurretUseCurrent,c,eye)&&TurretUseScope(c);
 }
 static int TurretUseEyeCurrent(const C1TUseCall*c,const float eye[3]){

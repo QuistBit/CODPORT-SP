@@ -14,7 +14,7 @@ ENV = r"""
 #include "bg_cod1_turret_bipod.h"
 #include "bg_cod1_turret_pose.h"
 #include "bg_cod1_turret_target.h"
-enum {COD1_SENTIENT_CAPACITY=2,COD1_ACTOR_LEASE_PLAYER=2,COD1_ACTOR_LEASE_ACTOR,
+enum {COD1_SENTIENT_CAPACITY=2,COD1_ACTOR_CAPACITY=2,COD1_ACTOR_LEASE_PLAYER=2,COD1_ACTOR_LEASE_ACTOR,
       GSC_SPATIAL_GET_EYE,GSC_SPATIAL_RESULT_VECTOR,COD1_SPATIAL_VERSION,COD1_SPATIAL_OK};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex,kind;} cod1ActorLease_t;
@@ -22,7 +22,7 @@ typedef struct {GscEntityRef requestedGun;int mounted;} cod1ActorTurretMount_t;
 typedef struct {uint32_t word[16];} c1per14Row_t;
 typedef struct {uint64_t serial;} Cod1ObservationTarget;
 typedef struct {cod1ActorTurretMount_t turretMount;struct {c1per14Row_t row[2];} observations;
- Cod1ObservationTarget observationTargets[2];} cod1ActorRecord_t;
+ Cod1ObservationTarget observationTargets[2];int alive;} cod1ActorRecord_t;
 typedef struct {int enemyKnown;GscEntityRef enemy;} cod1SentientRecord_t;
 typedef struct {int client;const char *classname;struct {int modelindex;} s;
  struct {float currentOrigin[3],currentAngles[3];} r;} gentity_t;
@@ -72,10 +72,29 @@ static int ActorVisibilityBinding(const cod1ActorRecord_t*a,const cod1ActorLease
 }
 static int32_t ActorThreatSigned(uint32_t w){return (int32_t)w;}
 static int ActorMapReacquireEye(const cod1ActorLease_t*t,float*out){memcpy(out,endPoint,12);return !invalid;}
+static int detached,fallingReads;
+static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ if(detached||cod1Actors[1].alive||!ActorRefEqual(e,&target))return 0;
+ *l=peer;if(change==18)++l->serial;return 1;
+}
+static int TurretUseEyeReceiver(const GscSpatialNativeRequest*,int,int(*)(void*),void*,cod1ActorLease_t*);
 static int ActorEyeInvoke(void*u,const GscSpatialNativeRequest*q,GscSpatialNativeResult*v,
  char*e,size_t n,int(*f)(void*),void*c){
  C1ActorEyeCache *cache=cod1ActorEyes+1;
  assert(q->kind==GSC_SPATIAL_GET_EYE&&q->now_ms==level.time&&ActorRefEqual(&q->receiver,&target)&&f(c));
+ if(!cod1Actors[1].alive){
+  GscSpatialNativeRequest copy=*q;cod1ActorLease_t checked;
+  assert(TurretUseEyeReceiver(q,level.time,f,c,&checked)&&!memcmp(&checked,&peer,sizeof(peer)));
+  assert(!TurretUseEyeReceiver(&copy,level.time,f,c,&checked));
+  assert(!TurretUseEyeReceiver(q,level.time+1,f,c,&checked));
+  assert(!TurretUseEyeReceiver(q,level.time,NULL,c,&checked));
+  assert(!TurretUseEyeReceiver(q,level.time,f,NULL,&checked));
+  fallingReads++;
+  if(change==17)detached=1;
+ }else{
+  cod1ActorLease_t checked;
+  assert(!TurretUseEyeReceiver(q,level.time,f,c,&checked));
+ }
  eyes++;if(invalid)return 0;
  v->kind=GSC_SPATIAL_RESULT_VECTOR;memcpy(v->vector,endPoint,12);
  cache->valid=1;cache->tick=level.time;cache->lease=peer;memcpy(cache->origin,endPoint,12);
@@ -101,6 +120,8 @@ static int trap_Cod1SpatialPointSight(cod1SpatialTraceQuery_t*q,int previous,int
   case 12:*out=-2;break;
   case 13:weapon.actor=target;break;
   case 14:cod1Sentients->enemy=none;break;
+  case 19:detached=1;break;
+  case 20:cod1Actors[1].alive=1;break;
  }
  return COD1_SPATIAL_OK;
 }
@@ -117,6 +138,7 @@ static void setup(int player,float x,int visible){
  memset(g_entities,0,sizeof(g_entities));memset(cod1Actors,0,sizeof(cod1Actors));
  memset(cod1ActorEyes,0,sizeof(cod1ActorEyes));memset(&weapon,0,sizeof(weapon));
  traces=eyes=calls=change=invalid=hit=0;
+ detached=fallingReads=0;cod1Actors[0].alive=cod1Actors[1].alive=1;
  self=(cod1ActorLease_t){actor,19,0,0,COD1_ACTOR_LEASE_ACTOR};
  peer=(cod1ActorLease_t){target,20,1,1,player?COD1_ACTOR_LEASE_PLAYER:COD1_ACTOR_LEASE_ACTOR};
  cod1Sentients[0]=(cod1SentientRecord_t){1,target};cod1Actors->observationTargets[1].serial=20;
@@ -164,6 +186,15 @@ int main(void){
  }
  cod1TurretModel.skeleton.local[2].p[2]=16;cod1TurretModel.skeleton.local[5].p[0]=4;
  aim();
+ /* A gunner can request the MG again while the soldier hit by its
+  * last burst is still falling. Test both direct and obstructed aim. */
+ setup(0,90,1);cod1Actors[1].alive=0;run(1,0);assert(fallingReads==1);
+ setup(0,-90,1);cod1Actors[1].alive=0;run(0,1);assert(fallingReads==1);
+ setup(0,-90,1);cod1Actors[1].alive=0;hit=31;run(1,1);assert(fallingReads==1);
+ setup(0,-90,1);cod1Actors[1].alive=0;detached=1;run(-1,0);
+ for(int m=1;m<=20;m++){
+  setup(0,-90,1);cod1Actors[1].alive=0;change=m;run(-1,m<=14||m>=19);
+ }
  for(int p=0;p<2;p++){
   setup(p,90,1);cod1Sentients->enemy=none;run(1,0);assert(!eyes);
   setup(p,90,1);weapon.actor=target;run(0,0);

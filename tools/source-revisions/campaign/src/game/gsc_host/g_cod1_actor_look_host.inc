@@ -154,6 +154,7 @@ extern int MapSessionOwnEyeReceiver(const GscSpatialNativeRequest*,int,uint64_t,
  * reader. No script eye query can borrow a detached body or a blast. */
 static int ActorBlastEyeCurrent(void*);
 static int TurretTurnEyeReceiver(const GscSpatialNativeRequest*,int,int(*)(void*),void*,cod1ActorLease_t*);
+static int TurretUseEyeReceiver(const GscSpatialNativeRequest*,int,int(*)(void*),void*,cod1ActorLease_t*);
 static int ActorMapPendingEye(const GscSpatialNativeRequest*q,int now,int(*current)(void*),
  void*ctx,cod1ActorLease_t*l){
  if(!q||q->kind!=GSC_SPATIAL_GET_EYE||q->now_ms!=now||
@@ -164,7 +165,8 @@ static int ActorMapPendingEye(const GscSpatialNativeRequest*q,int now,int(*curre
   if(ActorMapPendingTagLease(&q->receiver,l)||ActorMapDeathPoseLease(&q->receiver,l))return 1;
   return ActorMapDeathSightLease(&q->receiver,l)?C1_POSE_DEATH_SIGHT:0;
  }
- if(TurretTurnEyeReceiver(q,now,current,ctx,l))return C1_POSE_DEATH_SIGHT;
+ if(TurretTurnEyeReceiver(q,now,current,ctx,l)||TurretUseEyeReceiver(q,now,current,ctx,l))
+  return C1_POSE_DEATH_SIGHT;
  if(!MapSessionEyeReceiver(q,now,current,ctx))return 0;
  if(ActorMapPendingTagLease(&q->receiver,l))return 1;
  if(ActorMapDeathSightLease(&q->receiver,l))return C1_POSE_DEATH_SIGHT;
