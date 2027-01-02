@@ -48,8 +48,14 @@ static int ActorTagFxObserve(C1ActorTagFxPin *out,const GscTagFxQuery *q,uint64_
     memset(&p,0,sizeof(p));
     if(deathMode){
         const cod1ActorScriptedController_t *m=&actor->scriptedController;
+        /* A script clip retains its original SELECT while its pose
+         * advances. After lethal EXIT 9 the released clip must still
+         * match that selection and tree. The eye read above checks
+         * the pose clock independently of the clip's start frame. */
         if(!m->selectionSerial||!m->revision||m->actorSerial!=owner.lease.serial||
-           !m->lastSelectionFrame||m->lastSelectionFrame>pose.frame||pose.frame-m->lastSelectionFrame>1)return 0;
+           !m->lastSelectionFrame||m->lastSelectionFrame>pose.frame||
+           (pose.frame-m->lastSelectionFrame>1&&
+            (deathMode!=1||!ActorMapScriptedDeathReady(&owner.lease,actor,pose.frame))))return 0;
         p.deathMode=deathMode;p.deathSelection=m->selectionSerial;p.deathRevision=m->revision;
     }
     p.logical=logical;p.session=session;p.early=cod1GenericMapOwner.early;p.program=cod1GenericMapOwner.program;
