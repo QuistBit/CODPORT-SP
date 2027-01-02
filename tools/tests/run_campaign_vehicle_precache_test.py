@@ -22,6 +22,7 @@ CHECK = r"""
 #include <stdint.h>
 #include "gsc_session.h"
 #include "q_shared.h"
+#include "bg_public.h"
 #define Q_stricmp _stricmp
 #define Q_stricmpn _strnicmp
 #define COD1_WEAPONDEF_IMPLEMENTATION
