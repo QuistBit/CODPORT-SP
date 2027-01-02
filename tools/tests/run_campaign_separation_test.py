@@ -21,20 +21,20 @@ typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex,kind,seria
 typedef struct {GscEntityRef ref;} C1ContactOwner;
 typedef struct {
  int activation,travel,chain,alive,positionPostinit;
- uint64_t pathGraphReceipt,goalGraphReceipt;
- struct {int currentStack[2],currentTop;}turretMount;
+ uint64_t pathGraphReceipt,goalGraphReceipt,positionAssignment;
+ struct {int currentStack[2],currentTop;unsigned claimedNode40;}turretMount;
  int rawGoalCell078f;
- struct {uint64_t assignment;} goal;
+ struct {uint64_t assignment;int assigned;struct {unsigned index;}node;} goal;
  unsigned serial,sentientIndex;
  GscEntityRef owner;
- struct {int active;uint64_t receipt;}combat;
+ struct {int active;uint64_t receipt;int coverRoot;GscEntityRef enemy;}combat;
  struct {
   struct {unsigned cell0134,cell025c;}allocation;
   unsigned lifeWords[64];
   unsigned char pathWords[C1PF_BYTES];
  }defaults;
  struct {C1ContactOwner hit;}contacts;
- struct {cod1ActorLease_t contact;int timeout,source;}mapPath;
+ struct {cod1ActorLease_t contact;int timeout,source,singleWait,category,kind;uint64_t frame,goal;}mapPath;
  struct {int requestedCategory260,timer28,timer2c,timer34,currentSource;}scriptedController;
 } cod1ActorRecord_t;
 typedef struct {cod1ActorLease_t lease;struct {int node0040;}rawGoal;} Sentient;
@@ -253,6 +253,50 @@ int main(void){
    puts("PASS 210 search scan with fresh or retained peer and five invalid states");
    *a=ordinary;
    puts("PASS 214 contact during the first goal step and 16 rejected owners, paths or clocks");
+  }
+  {
+   cod1ActorRecord_t ordinary=*a,valid;
+   a->combat.receipt=12;a->goal.assigned=1;
+   a->mapPath.goal=a->goal.assignment=17;a->mapPath.frame=10715;
+   a->scriptedController.timer28=500;
+   for(int source=1;source<=3;source++){
+    a->scriptedController.currentSource=a->mapPath.source=source;
+    assert(ActorMapContactHeld(&self,a)&&scan(&self)==6);
+    a->mapPath.contact=(cod1ActorLease_t){0};
+    assert(scan(&self)==6);a->mapPath.contact=first;
+   }
+   valid=*a;
+#define BAD_ROUTE(field,value) do{a->field=(value);assert(!ActorMapContactState(a));*a=valid;}while(0)
+   BAD_ROUTE(combat.receipt,11);BAD_ROUTE(combat.enemy.epoch,1);
+   BAD_ROUTE(combat.coverRoot,8);BAD_ROUTE(turretMount.claimedNode40,4);
+   BAD_ROUTE(turretMount.currentTop,1);BAD_ROUTE(scriptedController.timer28,215);
+   BAD_ROUTE(scriptedController.currentSource,1);BAD_ROUTE(mapPath.source,4);
+   BAD_ROUTE(mapPath.frame,0);BAD_ROUTE(mapPath.goal,16);
+   BAD_ROUTE(goal.assigned,0);BAD_ROUTE(pathGraphReceipt,0);BAD_ROUTE(goalGraphReceipt,13);
+   BAD_ROUTE(positionAssignment,17);
+   a->goal.assigned=0;a->goal.node.index=0;
+   a->positionAssignment=a->mapPath.goal=a->goal.assignment=18;
+   a->scriptedController.currentSource=a->mapPath.source=2;
+   assert(ActorMapContactHeld(&self,a)&&scan(&self)==6);
+   valid=*a;
+   BAD_ROUTE(positionAssignment,17);BAD_ROUTE(goal.node.index,3);BAD_ROUTE(mapPath.goal,17);
+   C1PFSetWord(p,0x380,0);assert(!ActorMapContactState(a));
+   a->pathGraphReceipt=0;a->mapPath.singleWait=1;a->mapPath.timeout=544550;
+   a->mapPath.source=a->scriptedController.currentSource=3;a->mapPath.category=7;
+   assert(ActorMapContactHeld(&self,a));
+   valid=*a;
+   BAD_ROUTE(mapPath.singleWait,0);BAD_ROUTE(mapPath.contact.serial,0);BAD_ROUTE(mapPath.kind,1);
+   BAD_ROUTE(mapPath.category,1);BAD_ROUTE(mapPath.timeout,0);
+   a->turretMount.currentTop=1;a->turretMount.currentStack[1]=8;
+   assert(ActorMapContactHeld(&self,a));valid=*a;
+   BAD_ROUTE(turretMount.currentTop,2);BAD_ROUTE(turretMount.currentStack[1],7);
+   BAD_ROUTE(mapPath.contact.serial,0);BAD_ROUTE(mapPath.category,1);
+   BAD_ROUTE(mapPath.kind,1);BAD_ROUTE(mapPath.timeout,0);
+   a->mapPath.source=a->scriptedController.currentSource=2;
+   assert(!ActorMapContactHeld(&self,a));
+#undef BAD_ROUTE
+   *a=ordinary;
+   puts("PASS ordinary path contact with a previous cover query, STOP, RUN, WALK, fresh and held peers");
   }
   assert(ActorMapContactHeld(&self,a)&&ActorMapContactDispatch(&self,a,100));
   assert(a->mapPath.contact.serial==first.serial&&a->mapPath.timeout==150);

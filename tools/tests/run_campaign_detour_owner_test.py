@@ -40,20 +40,20 @@ typedef struct {
  uint64_t selectionSerial,lastSelectionFrame,actorSerial;
 } cod1ActorScriptedController_t;
 typedef struct {
- uint64_t serial,goalGraphReceipt,pathGraphReceipt;
+ uint64_t serial,goalGraphReceipt,pathGraphReceipt,positionAssignment;
  GscEntityRef owner;
  Cod1ObservationTarget avoidance778,avoidance77c;
  struct {C1ContactOwner hit;} contacts;
- struct {int active;uint64_t receipt;} combat;
+ struct {int active;uint64_t receipt;int coverRoot;GscEntityRef enemy;} combat;
  int activation,alive,positionPostinit,rawGoalCell078f;struct{int linked;}spatial;
  unsigned sentientIndex;
- struct {int currentStack[6],currentTop;} turretMount;
+ struct {int currentStack[6],currentTop;unsigned claimedNode40;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {struct {unsigned nativeServerFlags,cell01a4;}entity;} nativeData;
  cod1ActorScriptedController_t scriptedController;
  int pathPlanning;unsigned nativeMode264;
  struct {uint64_t serial;struct {struct {unsigned entry;}script;}edge;} mapTraverse;
- struct {uint64_t assignment;struct {unsigned index;}node;} goal;
+ struct {uint64_t assignment;struct {unsigned index;}node;int assigned;} goal;
  struct {uint64_t goal,frame;int source,category,kind,timeout,singleWait;cod1ActorLease_t contact;
   struct {uint64_t selection,frame;unsigned mode;int source;} motionReturn;
  } mapPath;

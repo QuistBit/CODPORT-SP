@@ -176,7 +176,32 @@ static int ActorMapContactState(const cod1ActorRecord_t*a){
    a->combat.receipt==a->goalGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
    count>0&&count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32;
  }
- return a->alive&&a->positionPostinit&&!a->combat.receipt&&
+ /* The previous cover search can still name this graph after
+  * the actor has returned to an ordinary goal. Its candidates do
+  * not supply a contact. Require the selected STOP, RUN or WALK
+  * on the same node or position route. The enclosing path visit
+  * validates the raw goal and graph for that assignment. */
+ if(a->combat.receipt&&
+    (a->combat.receipt!=a->goalGraphReceipt||
+     /* 53500 can consume the path while yielding to the peer just
+      * found by 53330. The same contact survives through 4E187.
+      * A pathless stop cannot acquire a new peer on this evidence. */
+     (!a->pathGraphReceipt&&(!a->mapPath.contact.serial||a->mapPath.singleWait!=1||
+       a->mapPath.timeout<=0||a->mapPath.source==2||a->mapPath.category!=7||a->mapPath.kind))||
+     a->combat.enemy.epoch||a->combat.coverRoot||a->turretMount.claimedNode40||
+     /* A selected stop can push state 8 between the scan and contact
+      * dispatch. Only retain its existing peer through that overlay. */
+     (a->turretMount.currentTop&&
+       (a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=8||
+        !a->mapPath.contact.serial||a->mapPath.category!=7||a->mapPath.kind||
+        a->mapPath.source==2||a->mapPath.timeout<=0))||
+     a->scriptedController.timer28!=500||
+     !a->mapPath.frame||(a->mapPath.source!=1&&a->mapPath.source!=2&&a->mapPath.source!=3)||
+     a->scriptedController.currentSource!=a->mapPath.source||
+     !a->goal.assignment||a->goal.assignment!=a->mapPath.goal||
+     (a->goal.assigned?(a->goal.assigned!=1||a->positionAssignment):
+      (a->goal.node.index||a->positionAssignment!=a->goal.assignment))))return 0;
+ return a->alive&&a->positionPostinit&&
     a->turretMount.currentStack[0]==4&&a->goalGraphReceipt&&
     (a->pathGraphReceipt?(a->pathGraphReceipt==a->goalGraphReceipt&&count>0&&
      count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32):!C1PFWord(p,0x380));
