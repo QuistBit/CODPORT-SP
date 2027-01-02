@@ -448,6 +448,41 @@ static void repeatedCover(void){
   a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
   assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
   a->critical.command_count=0;
+  /* The same order can also arrive before the approach is retired.
+   * Keep the live route and cover claim, including the path cursor. */
+  {
+   const cod1ActorRecord_t actor=*a;
+   const cod1SentientRecord_t sentient=*s;
+   a->goal.assigned=1;a->goal.node=request.node;
+   memcpy(a->goal.position,source.position,12);
+   memcpy(s->rawGoal.position,source.position,12);
+   a->defaults.pathWords[0x380/4]=2|(2u<<16);
+   a->defaults.pathWords[0x384/4]=1u<<16;
+   a->defaults.pathWords[0x388/4]=148u<<16;
+   a->defaults.cell0774=level.time+800;
+   assert(ActorGoalReadPosition(&lease,&prior,&enemy,0));
+   next=a->goal;++next.assignment;
+   assert(ActorMapRepeatTravelNode(a,&next,&prior,source.receipt));
+#define NO_LIVE_COVER(change) do{cod1ActorRecord_t bad=*a;cod1ActorGoalSnapshot_t n=next; \
+ C1PostinitPosition p=prior;change;assert(!ActorMapRepeatTravelNode(&bad,&n,&p,source.receipt));}while(0)
+   NO_LIVE_COVER(p.node40=0);NO_LIVE_COVER(p.plannedBase=2);
+   NO_LIVE_COVER(++n.node.generation);NO_LIVE_COVER(++n.node.index);
+   NO_LIVE_COVER(++n.assignment);NO_LIVE_COVER(n.changed=1);NO_LIVE_COVER(++p.goal[0]);
+   NO_LIVE_COVER(++bad.combat.receipt);NO_LIVE_COVER(bad.combat.coverRoot=0);
+   NO_LIVE_COVER(bad.scriptedController.timer28=215);NO_LIVE_COVER(bad.critical.command_count=1);
+   NO_LIVE_COVER(bad.turretMount.claimedNode40=0);NO_LIVE_COVER(bad.turretMount.mounted=1);
+   NO_LIVE_COVER(bad.pathPlanning=1);NO_LIVE_COVER(bad.pathGraphReceipt=0);
+   NO_LIVE_COVER(++bad.scriptedController.lastSelectionFrame);NO_LIVE_COVER(bad.mapPath.contact.serial=1);
+   NO_LIVE_COVER(bad.mapPath.replacement=bad.goal.assignment);NO_LIVE_COVER(++p.path6f4);
+   NO_LIVE_COVER(bad.mapPath.timeout=level.time+1);NO_LIVE_COVER(bad.avoidance77c.pair=1);
+#undef NO_LIVE_COVER
+   assert(invoke()&&a->goal.assignment==8&&!a->goal.changed&&a->mapPath.goal==8);
+   assert(a->pathGraphReceipt==source.receipt&&ActorMapCombatMoving(a)&&!a->mapPath.replacement);
+   assert(a->defaults.pathWords[0x380/4]==(2|(2u<<16))&&a->defaults.pathWords[0x384/4]==1u<<16);
+   assert(a->defaults.pathWords[0x388/4]==148u<<16&&a->defaults.cell0774==level.time+800);
+   assert(!released&&s->rawGoal.node0040==11&&s->claimGraph==source.receipt);
+   *a=actor;*s=sentient;
+  }
   assert(ActorMapCombatMoving(a)&&invoke());
   assert(a->mapPath.goal==7&&a->goal.assignment==8&&a->mapPath.replacement==8);
   lethalTravel(a);

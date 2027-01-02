@@ -362,8 +362,24 @@ static int ActorMapRepeatCoverGoal(const cod1ActorRecord_t*a,const cod1ActorGoal
 static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
                                     const C1PostinitPosition*prior,uint64_t graph){
  if(!ActorMapSameTravelNode(a,next,prior,graph)||a->mapPath.goal!=a->goal.assignment||
-    a->pathGraphReceipt!=graph||prior->node40||(int16_t)prior->path6f4<=0||
+    a->pathGraphReceipt!=graph||(int16_t)prior->path6f4<=0||
     prior->path6f4!=a->defaults.pathWords[0x380/4])return 0;
+ /* A cover approach can receive the same script order while state 8
+  * holds its running gait. The cover point is a separate live claim.
+  * Retain the route and retry time only for the selected approach. */
+ if(prior->node40){
+  const cod1ActorScriptedController_t*m=&a->scriptedController;
+  return prior->plannedBase==1&&a->alive&&a->turretMount.claimedNode40&&
+     a->turretMount.currentStack[0]==1&&a->critical.stack[0]==1&&
+     a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+     a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count&&
+     !a->turretMount.mounted&&!a->pathPlanning&&!a->mapPath.replacement&&!a->mapPath.contact.serial&&
+     !a->mapPath.singleWait&&!a->mapPath.timeout&&!ActorMapYieldState(a)&&
+     a->serial&&m->actorSerial==a->serial&&m->entered&&!m->invalid&&!m->force250&&
+     m->selectionSerial&&m->lastSelectionFrame==a->mapPath.frame&&m->currentSource==a->mapPath.source&&
+     (m->currentSource==2||m->currentSource==3)&&a->combat.receipt==graph&&
+     GscMapCoverSource(a->combat.coverRoot)&&ActorMapCombatMoving(a);
+ }
  /* Another actor can finish first and wake the caller during this
   * actor's yield. Rebind the unchanged path, keeping its old deadline
   * and peer. Do not treat the stop as arrival at the node. */
@@ -556,7 +572,8 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     }else{
         if(mapped==2&&applyPosition){
             cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;
-            if(ActorMapRepeatTravelNode(a,&goal,&prior,node.receipt))a->mapPath.goal=goal.assignment;
+            if(applied.node40==prior.node40&&ActorMapRepeatTravelNode(a,&goal,&prior,node.receipt))
+                a->mapPath.goal=goal.assignment;
             else if(applied.node40==prior.node40&&ActorMapRepeatCoverGoal(a,&goal,&prior,node.receipt))
                 goal.changed=1;
         }
