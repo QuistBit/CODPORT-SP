@@ -46,6 +46,17 @@ static int GscBulletTraceQuery(void*user,const GscBulletTraceRequest*input,GscBu
        trace.plane.pad[0]||trace.plane.pad[1]))goto done;
   }
   memcpy(result.normal,trace.plane.normal,12);
+  /* At a terrain edge the point sweep reconstructs its contact
+   * normal from a small radius and a rounded hit time. A component
+   * may exceed one. Publish the direction through the same PC53
+   * normalization as a miss, without changing collision geometry,
+   * entity hits, or already representable world normals. */
+  if(result.entity_kind==GSC_BULLET_WORLD&&
+     (fabs(result.normal[0])>1.00001||fabs(result.normal[1])>1.00001||
+      fabs(result.normal[2])>1.00001)){
+   const float zero[3]={0};
+   if(!C1BT14_MissNormal(zero,trace.plane.normal,result.normal))goto done;
+  }
   result.surface=(bits&31)<23?(bits&31):0;
  }else{
   if(trace.entityNum!=ENTITYNUM_NONE||!C1BT14_MissNormal(q.start,q.end,result.normal))goto done;

@@ -45,6 +45,7 @@ int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*r){
  return fault!=21;
 }
 #include "gsc_host/g_cod1_bullet_trace.inc"
+static int terrain;
 int trap_Cod1SpatialPointTrace(const cod1SpatialTraceQuery_t*q,trace_t*out){
  int world=fault==2,hit=fault>=18;
  assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
@@ -58,6 +59,11 @@ int trap_Cod1SpatialPointTrace(const cod1SpatialTraceQuery_t*q,trace_t*out){
  out->fraction=world?.5f:1;
  memcpy(out->endpos,q->end,12);
  if(world){out->endpos[0]=4;out->plane.normal[0]=-1;CI_TraceSurface(out,13u<<20);}
+ if(terrain){
+  assert(world);
+  out->plane.normal[0]=-.013f;out->plane.normal[1]=.013f;
+  out->plane.normal[2]=terrain==1?1.108f:terrain==2?-1.108f:terrain==3?.998f:NAN;
+ }
  if(hit){
   out->endpos[0]=4;out->plane.normal[0]=-1;out->fraction=.5f;out->entityNum=target.slot;
   g_entities[target.slot].r.bmodel=fault==19||fault==28;
@@ -88,7 +94,12 @@ static int lookup(void*u,const char*name,const char*field,GscEntityRef*r,int*fou
 }
 static int entity_write(void*u,const GscEntityRef*r,const float*p,char*m,size_t n){
  assert(validVM&&!memcmp(r,fault>=18?&target:&owner,sizeof(owner)));
- assert(p[0]==(fault==2||fault>=18?4:7)&&p[1]==2&&p[2]==3);
+ if(terrain==1||terrain==2){
+  assert(p[0]<0&&p[0]==-p[1]&&(terrain==1?p[2]>0:p[2]<0));
+  assert(fabsf(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]-1)<.000001f);
+  assert(fabsf(p[0]*1.108f+.013f*fabsf(p[2]))<.000001f);
+ }else if(terrain==3)assert(p[0]==-.013f&&p[1]==.013f&&p[2]==.998f);
+ else assert(!terrain&&p[0]==(fault==2||fault>=18?4:7)&&p[1]==2&&p[2]==3);
  ++writes;return 1;
 }
 static int valid(void*u,const GscEntityRef*e){
@@ -125,9 +136,9 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   "target=result[\"entity\"];if(%sisdefined(target))return;"
   "if(result[\"fraction\"]!=%s)return;"
   "if(result[\"surfacetype\"]!=\"%s\")return;"
-  "%s setorigin(result[\"position\"]);}",
+  "%s setorigin(result[\"%s\"]);}",
   args,fault>=18?"!":"",fault==2||fault>=18?"0.5":"1",
-  fault==2||fault==19?"metal":fault>=18?"default":"none",fault>=18?"target":"self");
+  fault==2||fault==19?"metal":fault>=18?"default":"none",fault>=18?"target":"self",terrain?"normal":"position");
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
 }
 static void release(void*u,const GscSessionSource*s){}
@@ -159,6 +170,7 @@ static int provider(void*u,const GscBulletTraceRequest*q,GscBulletTraceReply*out
   case 41:out->entity_kind=3;break;
   case 42:out->surface=23;break;
   case 43:++targetGeneration;break;
+  case 44:out->normal[2]=1.108f;break;
  }
  return 1;
 }
@@ -208,14 +220,20 @@ static void trial(int stack,int bad){
   MUST(ok);
   if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
   ok=gsc_session_start(s,id,level.time,error,sizeof(error));
-  if(bad<3||(bad>=18&&bad<=20))MUST(ok&&queries==1&&writes==1&&captures==(bad>=18));
+  if(terrain==4)MUST(!ok&&!writes&&queries==1&&!captures&&error[0]);
+  else if(bad<3||(bad>=18&&bad<=20))MUST(ok&&queries==1&&writes==1&&captures==(bad>=18));
   else MUST(!ok&&!writes&&queries==(bad==5||(bad>=7&&bad<=13)||bad>=21)&&error[0]);
  }
  MUST(!gscBulletTraceBusy&&gsc_session_destroy(s,error,sizeof(error)));
  #undef MUST
 }
 int main(void){
- for(int stack=0;stack<2;++stack)for(int bad=0;bad<=43;bad++)trial(stack,bad);
+ for(int stack=0;stack<2;++stack){
+  for(int bad=0;bad<=44;bad++)trial(stack,bad);
+  for(terrain=1;terrain<=4;terrain++)trial(stack,2);
+  terrain=0;
+ }
+ puts("PASS terrain edge direction, original in-range vectors and refused malformed provider normals");
  puts("PASS bulletTrace Session, two VMs, both masks, world, hull, brush and miss, stale and recycled targets");
  return 0;
 }
