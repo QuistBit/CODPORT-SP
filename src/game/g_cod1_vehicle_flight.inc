@@ -34,6 +34,21 @@ static int VehicleFlightWater(void *user,const cod1NativeGrenadeWater_t *contact
         VehicleFlightCurrent(f) && NativeProjectilePublishWater(contact) && VehicleFlightCurrent(f);
 }
 
+/* CS_QueryTrace can merge startsolid from a target without shortening
+ * the clear world ray. 24AAA publishes that endpoint before zeroing
+ * the fraction. There is a blast there, but no direct target. */
+static int VehicleFlightSolidExit(const gentity_t *entity,const cod1NativeGrenadeMove_t *move,int now) {
+    const trace_t *trace=&move->contact.trace;
+    vec3_t end;
+    if (trace->entityNum!=ENTITYNUM_NONE || !trace->startsolid || trace->allsolid ||
+        trace->fraction!=0 || trace->contents || trace->surfaceFlags || CI_TraceBits(trace) ||
+        !NativeGrenadeTrajectoryPosition(&entity->s.pos,now,end)) return 0;
+    /* V59 computes even a full endpoint as start plus the float delta. */
+    VectorSubtract(end,move->start,end);
+    VectorAdd(move->start,end,end);
+    return VectorCompare(trace->endpos,end);
+}
+
 static int VehicleFlightFinish(C1VehicleFlight *f,const cod1NativeGrenadeMove_t *move) {
     const C1VehicleProjectile *p=&f->captured;
     cod1GrenadeTerminal_t *terminal=&f->terminal;
@@ -44,7 +59,8 @@ static int VehicleFlightFinish(C1VehicleFlight *f,const cod1NativeGrenadeMove_t 
         int noMarks;
         vec3_t normal;
         if (hit ? (hit->slot>=ENTITYNUM_WORLD || trace->entityNum!=(int)hit->slot ||
-                   !G_Cod1EntitySameAllocation(hit)) : trace->entityNum!=ENTITYNUM_WORLD)
+                   !G_Cod1EntitySameAllocation(hit)) :
+                  (trace->entityNum!=ENTITYNUM_WORLD && !VehicleFlightSolidExit(entity,move,terminal->now)))
             return 0;
         if (p->damage) {
             if (hit && (!G_Cod1VehicleDirectImpact(&p->owner,&p->ref,hit,move->published,

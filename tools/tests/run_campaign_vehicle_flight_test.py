@@ -33,7 +33,7 @@ static int g_frameSliceStage,g_frameSliceTime,g_frameSliceEntity;
 static int generation[MAX_GENTITIES];
 static int hits,blasts,terminals,waters,points,brushes,contacts,probes,rays,freed,failed,nested,links;
 static int problem,scene;
-enum { MISS, WALL, DIRECT, SKY, EXPIRE, WET, RETRY, BOTH, STARTSOLID, SUBMERGED, NOMARKS, AIRBURST, TILTED };
+enum { MISS, WALL, DIRECT, SKY, EXPIRE, WET, RETRY, BOTH, STARTSOLID, EXIT_SOLID, SUBMERGED, NOMARKS, AIRBURST, TILTED };
 static int valid(const GscEntityRef*r,int slot){
  return r&&r->epoch==72&&r->slot==(unsigned)slot&&g_entities[slot].inuse&&
         r->generation==generation[slot]&&generation[slot];
@@ -110,6 +110,16 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   if(scene==SKY)tr->surfaceFlags=SURF_NOIMPACT;
   if(scene==NOMARKS)tr->surfaceFlags=SURF_NOMARKS;
   if(scene==STARTSOLID)tr->startsolid=qtrue,tr->fraction=1;
+  if(scene==EXIT_SOLID){
+   /* A target can contribute just startsolid to a clear world ray. */
+   memset(tr,0,sizeof(*tr));
+   tr->fraction=1;tr->startsolid=qtrue;tr->entityNum=ENTITYNUM_NONE;
+   if(problem==18)tr->fraction=.5f;
+   if(problem==19)tr->allsolid=qtrue;
+   if(problem==20)tr->startsolid=qfalse,tr->fraction=0;
+   if(problem==21)tr->contents=CONTENTS_SOLID;
+   if(problem==22)CI_TraceSurface(tr,6u<<20);
+  }
  }
  for(int i=0;i<3;i++)tr->endpos[i]=q->start[i]+(q->end[i]-q->start[i])*tr->fraction;
  rays++;
@@ -148,7 +158,8 @@ int G_Cod1VehicleExplosion(const GscEntityRef*l,const GscEntityRef*t,const float
  snapshot.eventParm=snapshot.eventParms[0];
  assert(CR_IsEvent(&snapshot)&&CR_NoMarks(&snapshot)==noMarks&&snapshot.frame==snapshot.eventParm);
  assert(snapshot.weapon==WP_NONE&&snapshot.otherEntityNum==LAUNCHER);
- assert(CR_Material(&snapshot)==(scene==EXPIRE?4:scene==SUBMERGED?20:scene==AIRBURST?0:6));
+ assert(CR_Material(&snapshot)==(scene==EXPIRE?4:scene==SUBMERGED?20:scene==AIRBURST||scene==EXIT_SOLID?0:6));
+ if(scene==EXIT_SOLID)assert(!t&&!hits&&fabsf(p[0]-500)<.001f&&p[1]==1&&p[2]==2);
  assert(VectorCompare(p,e->r.currentOrigin));
  if(cod1VehicleRounds[SHOT].item==2)assert(radius==100&&inner==80&&outer==25);
  else assert(radius==200&&inner==800&&outer==400);
@@ -307,6 +318,11 @@ int main(void){
   assert(freed==(k==SKY)&&terminals==(k!=MISS&&k!=SKY)&&blasts==terminals&&links==2+terminals);
   assert(points==probes+waters);
  }
+ for(int i=18;i<=22;i++){
+  setup(EXIT_SOLID,i);run();
+  assert(rays==1&&failed==1&&freed==1&&!hits&&!contacts&&!blasts&&!terminals);
+ }
+ puts("PASS full startsolid exit without a direct target and five rejected trace variants");
  setup(MISS,0);run();run();
  assert(rays==1&&brushes==1&&fabsf(g_entities[SHOT].r.currentOrigin[0]-500)<.001f);
  for(int k=1;k<=600;k++){
