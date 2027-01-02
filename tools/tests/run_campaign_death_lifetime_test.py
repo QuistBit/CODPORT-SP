@@ -761,11 +761,11 @@ def main():
     start = ready.index("static int ActorMapCustomDeathPose(")
     end = ready.index("static int ActorMapDeathReady(", start)
     code = code.replace("@DEATH_READY@", ready[start:ready.index("\n}", end)+2])
-    p = ready.index("static int ActorMapResumedPoseWrite(")
+    p = ready.index("static int ActorMapPendingSearchStop(")
     death = ready[ready.index("static int ActorMapDeathClockLease("):ready.index("extern int G_Cod1GscMapPoseStore(")]
     controller = selection[selection.index("static int ActorLocomotionSourceCurrent("):
                            selection.index("static int ActorOrdinarySourceCurrent(")]
-    code = code.replace("@POSE@", controller + death + ready[p:ready.index("\n}", p)+2] + "\n" + setters)
+    code = code.replace("@POSE@", controller + death + ready[p:ready.index("\n}", ready.index("static int ActorMapResumedPoseWrite(", p))+2] + "\n" + setters)
     tags = ready[ready.index("static int ActorMapPendingTagLease("):]
     tags = tags[:tags.index("\n}") + 2]
     sight = (ROOT / "src/game/gsc_host/g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")

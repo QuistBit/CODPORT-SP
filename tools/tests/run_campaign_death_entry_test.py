@@ -93,7 +93,7 @@ typedef struct {
  uint64_t initialGoalAssignment;
  int rawGoalCell078f,stationaryGoal;
  struct { uint64_t assignment;int assigned,changed;float position[3]; } goal;
- struct { struct { unsigned nativeContents,nativeEntityFlags; int cell01b4; } entity; } nativeData;
+ struct { struct { unsigned nativeContents,nativeEntityFlags; int cell01b4; float origin[3]; } entity; } nativeData;
  int alive,pathPlanning;
  uint32_t nativeMode264;
  struct { uint64_t frame; } towerTouch;
@@ -237,6 +237,63 @@ static void pendingNamedLeaf(cod1ActorRecord_t*a){
  *a=initial;
  assert(checks==896&&accepted==77);
  printf("PASS %d pending leaf checks, %d grants for cover and combat MAIN families\n",checks,accepted);
+}
+static void pendingSearchIdle(cod1ActorRecord_t*a){
+ const cod1ActorRecord_t saved=*a;
+ for(int k=0;k<27;k++){
+  GscActorAnimationRequest q={0};
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  *a=saved;
+  a->mapPath.source=m->currentSource=GSC_MAP_REACQUIRE;
+  a->mapPath.kind=m->nativeClass268=0;
+  a->mapPath.category=2;m->timer28=203;a->defaults.allocation.cell0120=4;
+  a->pathGraphReceipt=a->goalGraphReceipt;
+  a->defaults.pathWords[0x380/4]=0x00030003u;
+  q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;
+  q.animation[0].ordinal=14;q.animation[1].ordinal=2;
+  q.scalar_bits[0]=q.scalar_bits[2]=0x3f800000u;q.scalar_bits[1]=0x3dcccccdu;
+  strcpy(q.notify,"idleanim");
+  weighted=(c1XAnimRow_t){{1,.75f},{0}};
+  cod1GenericDefinitions[13]=cod1GenericDefinitions[14]=(c1agt14Definition_t){0,0,5};
+  cod1GenericDefinitions[5]=(c1agt14Definition_t){2,0,2};
+  cod1GenericDefinitions[2]=(c1agt14Definition_t){1,0,0};
+  switch(k){
+   case 1:m->timer28=206;break;
+   case 2:q.animation[0].ordinal=13;break;
+   case 3:q.animation[1].ordinal=0;break;
+   case 4:q.animation[1].ordinal=14;break;
+   case 5:q.animation[0].ordinal=5;break;
+   case 6:q.notify[0]=0;break;
+   case 7:memset(q.notify,'x',sizeof(q.notify));break;
+   case 8:q.scalar_bits[0]--;break;
+   case 9:q.scalar_bits[2]=0;break;
+   case 10:q.scalar_bits[1]=0x7f800000u;break;
+   case 11:q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL;break;
+   case 12:weighted.flag.token=15;break;
+   case 13:weighted.server.goalWeight=NAN;break;
+   case 14:a->combat.receipt++;break;
+   case 15:a->pathGraphReceipt++;break;
+   case 16:a->goal.assignment++;break;
+   case 17:failure=2;break; /* lifetime fixture rejects this death */
+   case 18:a->mapPath.category=4;break;
+   case 19:a->defaults.allocation.cell0120=3;break;
+   case 20:a->defaults.pathWords[0x380/4]=0;break;
+   case 21:a->turretMount.claimedNode40=5;break;
+   case 22:m->timer28=207;break;
+   case 23:m->force250=1;break;
+   case 24:m->lastSelectionFrame++;break;
+   case 25:a->pathPlanning=1;break;
+   case 26:a->stationaryGoal=1;break;
+  }
+  const int accepted=ActorMapPendingCommand(a,&q);
+  if(accepted!=(k<3&&a->turretMount.currentStack[0]==2))
+   fprintf(stderr,"pending search case %d, base %d, command %d, stop %d, gait %d, accepted %d\n",
+     k,a->turretMount.currentStack[0],ActorMapPendingCommand(a,NULL),
+     ActorMapPendingSearchStop(a),ActorMapPendingGait(0,&q),accepted);
+  assert(accepted==(k<3&&a->turretMount.currentStack[0]==2));
+  failure=0;
+ }
+ *a=saved;
 }
 static unsigned restartChecks;
 /* A hit may queue death while exposed combat reuses its current
@@ -827,7 +884,7 @@ int main(void){
     }
     m->currentSource=a->mapPath.source=previous;
    }
-   if(!claim&&!i&&!j&&!k&&category==1){sameMovementLeaf(a);repeatRegistration(a);automaticRegistration(a);}
+   if(!claim&&!i&&!j&&!k&&category==1){pendingSearchIdle(a);sameMovementLeaf(a);repeatRegistration(a);automaticRegistration(a);}
    for(int change=0;change<=16;change++){
     GscActorAnimationRequest shot={0};
     shot.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
@@ -1330,6 +1387,7 @@ def main():
               function(custom, "ActorCustomArrival"), function(custom, "ActorCustomDeathPath"),
               function(selection, "ActorMapUnroutedDeath"), function(selection, "ActorMapGoalDeath"),
               function(selection, "ActorMapBaseDeath"),
+              function(ready, "ActorMapPendingSearchStop"),
               function(placed, "ActorMapPendingGait"), function(placed, "ActorMapPendingRegistration"),
               function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
               next(line for line in (overlay / "g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8").splitlines()

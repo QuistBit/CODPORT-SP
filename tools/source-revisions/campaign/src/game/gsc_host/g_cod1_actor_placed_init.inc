@@ -942,6 +942,7 @@ static int ActorMapPendingRegistration(const C1GARecord*r,const c1XAnimRow_t*row
         row->registrationGeneration<=r->notify->serial&&r->notify->serial!=UINT64_MAX&&
         !r->notify->pending[n]&&!r->notify->pendingTick[n];
 }
+static int ActorMapPendingSearchStop(const cod1ActorRecord_t*a);
 /* A wait may resume after the damage event and before killanimscript.
  * The outgoing MAIN can prepare a paused pose or restart an already
  * weighted node. A nonloopsync group owns the single shot phase shared
@@ -953,6 +954,16 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
  const unsigned index=(unsigned)(a-cod1Actors);
  if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT)return 0;
  if(a->mapPath.source>=1&&a->mapPath.source<=3)return ActorMapPendingGait(index,q);
+ if(a->mapPath.source==GSC_MAP_REACQUIRE){
+  /* A named stop leaf may be new, but must never take another
+   * notification. The normal gait checks enforce a real ancestor. */
+  if(q->method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||
+     q->scalar_bits[0]!=0x3f800000u||q->scalar_bits[2]!=0x3f800000u||
+     cod1GenericDefinitions[n].children||!ActorMapPendingSearchStop(a)||
+     !ActorMapPendingGait(index,q))return 0;
+  row=C1XAnimGet(&cod1ActorXAnim[index].tree,n);
+  return !row||!row->flag.token;
+ }
  /* A cover MAIN can still update the weights of directional groups in
   * the damage bucket. Its children can change pose or pause the next
   * shot before killanimscript. Require an existing regular blend group

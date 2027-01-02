@@ -347,6 +347,18 @@ static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  * owner row and the VM's retained root task. */
 extern int G_Cod1GscMapPoseStore(const cod1ActorLease_t*,uint64_t,const GscEntityRef*,
  const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,int);
+/* Stop completes the stance and starts a named idle on the same
+ * search route before the queued SET 6 consumes it. Both commands
+ * still need the pending death, current goal and selection. */
+static int ActorMapPendingSearchStop(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ return a->mapPath.source==GSC_MAP_REACQUIRE&&a->turretMount.currentStack[0]==2&&
+    !a->turretMount.claimedNode40&&m->timer28>=203&&m->timer28<=206&&
+    a->mapPath.category==2&&!a->mapPath.kind&&a->defaults.allocation.cell0120==4&&
+    !a->pathPlanning&&!a->stationaryGoal&&!m->force250&&!m->resumed4&&
+    a->pathGraphReceipt==a->goalGraphReceipt&&C1PFData(p,a->nativeData.entity.origin);
+}
 static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastValue*value,cod1ActorLease_t*l){
  const cod1ActorRecord_t*a;
  const cod1ActorScriptedController_t*m;
@@ -391,15 +403,7 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
       a->defaults.allocation.cell0120!=4||a->pathPlanning||a->stationaryGoal||
       m->force250||m->resumed4)return 0;
   }else if(m->currentSource==GSC_MAP_REACQUIRE){
-   /* Reacquire calls stop on its retained MAIN. A lethal hit can
-    * queue SET 6 before the last stance note on this search path.
-    * Keep the selected route intact until that same STEP returns. */
-   const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
-   if(a->turretMount.currentStack[0]!=2||a->turretMount.claimedNode40||
-      m->timer28<203||m->timer28>206||a->mapPath.category!=2||a->mapPath.kind||
-      a->defaults.allocation.cell0120!=4||a->pathPlanning||a->stationaryGoal||
-      m->force250||m->resumed4||a->pathGraphReceipt!=a->goalGraphReceipt||
-      !C1PFData(p,a->nativeData.entity.origin))return 0;
+   if(!ActorMapPendingSearchStop(a))return 0;
   }else{
    /* The combat MAIN can still own the end of a stance transition
     * when a blast has queued SET 6 on this very animation tick. Only
