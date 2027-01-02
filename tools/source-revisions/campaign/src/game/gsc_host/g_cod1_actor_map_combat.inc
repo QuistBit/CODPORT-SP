@@ -866,14 +866,17 @@ static int ActorMapApproachWait(const cod1ActorRecord_t*a,int now){
      C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)==(int)a->avoidance77c.owner.slot;
 }
 /* The goal can be reached during STOP while state 8 still owns the
- * animation. If the direct yield expires before POP, 215 must retire
- * the route on RESUME without extending the wait or changing its peer.
+ * animation. If a yield expires before POP, 215 must retire the route
+ * on RESUME without extending the wait. The immediate obstacle is
+ * the peer for a direct wait and the driver for an inherited wait.
+ * Preserve both allocations across the POP callback.
  * A contact may have selected WALK under STOP before separating.
  * Bind the actual queued transition and gait across the same visit. */
 static int ActorMapApproachPop(C1MapPathOperation*op,const cod1ActorRecord_t*a,int now,int resumed){
  const uint64_t frame=op->frame.request.generation;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ int pair;
  if(!a->alive||!a->combat.active||a->turretMount.currentStack[0]!=2||
     a->critical.stack[0]!=2||a->critical.top||a->rawGoalCell078f!=1||
     now!=level.time||now<0||a->mapPath.timeout<=0||a->mapPath.timeout>now||
@@ -883,20 +886,25 @@ static int ActorMapApproachPop(C1MapPathOperation*op,const cod1ActorRecord_t*a,i
     a->defaults.allocation.cell0120!=4||!frame||!m->selectionSerial||
     m->lastSelectionFrame!=frame-1||a->mapPath.frame!=m->lastSelectionFrame||
     a->mapPath.goal!=a->goal.assignment||a->pathGraphReceipt!=a->goalGraphReceipt||
-    a->combat.receipt!=a->goalGraphReceipt||ActorMapYieldState(a)!=1||
-    C1PFShort(p,0x38a)!=(int)a->avoidance77c.owner.slot)return 0;
+    a->combat.receipt!=a->goalGraphReceipt)return 0;
+ pair=ActorMapYieldState(a);
+ if((pair!=1&&pair!=2)||C1PFShort(p,0x38a)!=(int)(pair==1?
+    a->avoidance77c.owner.slot:a->avoidance778.owner.slot))return 0;
  if(resumed)return !a->turretMount.currentTop&&!a->critical.command_count&&
     op->approachPop.source==m->currentSource&&op->approachPop.selection==m->selectionSerial&&
     op->approachPop.goal==a->goal.assignment&&
     op->approachPop.graph==a->pathGraphReceipt&&op->approachPop.until==a->mapPath.timeout&&
     op->approachPop.counts==C1PFWord(p,0x380)&&op->approachPop.peer.serial==a->avoidance77c.serial&&
-    ActorRefEqual(&op->approachPop.peer.owner,&a->avoidance77c.owner);
+    ActorRefEqual(&op->approachPop.peer.owner,&a->avoidance77c.owner)&&
+    op->approachPop.driver.serial==a->avoidance778.serial&&
+    ActorRefEqual(&op->approachPop.driver.owner,&a->avoidance778.owner);
  if(op->approachPop.selection||a->critical.command_count!=1||a->critical.commands[0].operation!=3||
     a->critical.commands[0].state||!ActorMapCriticalStopOwner(a)||!ActorMapRetainedStop(a))return 0;
  op->approachPop.source=m->currentSource;
  op->approachPop.selection=m->selectionSerial;op->approachPop.goal=a->goal.assignment;
  op->approachPop.graph=a->pathGraphReceipt;op->approachPop.until=a->mapPath.timeout;
  op->approachPop.counts=C1PFWord(p,0x380);op->approachPop.peer=a->avoidance77c;
+ op->approachPop.driver=a->avoidance778;
  return 1;
 }
 static int ActorMapCoverThink(C1MapEngagement*c){
