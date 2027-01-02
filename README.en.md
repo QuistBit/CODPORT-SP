@@ -3,7 +3,7 @@
 </p>
 # CODPORT-SP — Call of Duty (2003) Single-Player Port
 
-[Русский](README.md) · [Releases](https://github.com/QuistBit/CODPORT-SP/releases) · [Development journal](docs/devlog/training.en.md) · [Active development](https://github.com/QuistBit/CODPORT-SP/tree/optimization/native-game-runtime)
+[Русский](README.md) · [Campaign progress](docs/optimization/native-game-runtime/evidence/campaign-win32/README.en.md) · [Releases](https://github.com/QuistBit/CODPORT-SP/releases) · [Development journal](docs/devlog/training.en.md) · [Active development](https://github.com/QuistBit/CODPORT-SP/tree/optimization/native-game-runtime)
 
 > An independent, work-in-progress engine restoration project. Not a complete campaign release.
 
@@ -27,6 +27,8 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 
 ## Current development status
 
+**2 January 2027.** The game reached the next map after **21 of 26 playable missions** and **6 of 6 briefings**. Of the successful gameplay routes, 4 ran without invulnerability and 17 used it to test the script under fire. [Full map report](docs/optimization/native-game-runtime/evidence/campaign-win32/README.en.md) · [Technical registry in Russian](docs/optimization/native-game-runtime/CAMPAIGN_STATUS.md).
+
 | Area | Status |
 | --- | --- |
 | Training (Camp Toccoa) | In an automated run from spawn, the player picked up the grenades and hit three distinct targets in three throws. The game completed objectives 9, 10 and 11. The run used no invulnerability, teleportation or weapon grants |
@@ -35,31 +37,39 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Briefings | All six transitions into playable missions verified with both full and skipped briefings |
 | Pathfinder → Burnville | All five objectives completed in a Windows test build. Inventory and health carried into Burnville and survived a mission restart |
 | Burnville → Dawnville | With invulnerability enabled, the player destroyed all three flak guns, completed both objectives and entered Dawnville with player and script state carried over |
-| Dawnville | With invulnerability enabled, the player defended the church and cleared the mortar crews. Completing objective 7 activated objective 8. Boarding the car and changing maps still need verification |
+| Dawnville | Invulnerability enabled. The church defense and mortar crews are complete. Objective 7 closed and objective 8 opened at 673,050 ms. Boarding the car and reaching CarRide remain unverified. |
 | CarRide → Brecourt | A separate run without invulnerability completed all four objectives. Brecourt started after the victory screen |
 | Brecourt → Chateau | With invulnerability enabled, the player completed all five objectives, including covering the evacuation, destroying three flak guns and recovering the documents. Chateau started after the victory screen |
 | Chateau → POW Camp | With invulnerability enabled, the player opened the secret passage, destroyed the radios and completed all seven objectives. POW Camp loaded |
 | POW Camp → uk_6ab | With invulnerability enabled, the player completed all three objectives and entered the British campaign briefing |
-| Pegasus Night | With invulnerability enabled, the squad took the bunker and reached the bridge. Mills repaired the gun on command. Destroying the tank completed objective 5 |
-| Pegasus Day | With invulnerability enabled, the player met the west bank defense requirement, completed objective 2, fell back and manned the machine gun |
+| Pegasus Night → Pegasus Day | Invulnerability enabled. The squad took the bridge, repaired the gun and destroyed the tank. The night defense ended. |
+| Pegasus Day → uk_sas | Invulnerability enabled. The player defended the west bank and fell back to the bridge. The SAS briefing started after the victory screen. |
 | Dam → Truckride | With invulnerability enabled, the player planted 13 charges and completed all four objectives |
 | Truckride → Airfield | With invulnerability enabled, the truck reached the end of the route and Airfield loaded |
 | Airfield → Ship | With invulnerability enabled, the player destroyed the dive bombers. Price boarded the plane, and the game recorded both objectives as complete |
 | Ship → ru_stalingrad | With invulnerability enabled, the player completed all seven objectives and reached the Soviet campaign briefing |
+| Stalingrad | Invulnerability enabled. Objective 1 completed. The second marker advanced inland. At 222,900 ms a soldier yielding to another actor could not start a scripted cover action. |
+| Red Square → Trainstation | Invulnerability enabled. Objectives 2, 3 and 1 completed. The station loaded. |
 | Trainstation → Sewer | With invulnerability enabled, the player cleared the station and reached the first autosave in Sewer |
 | Sewer → Pavlov | With invulnerability enabled, the player completed objective 1 and reached the next mission |
-| Pavlov | With invulnerability enabled, the player killed the first sniper. Squad movement still needs verification |
+| Pavlov | Invulnerability enabled. Objective 9 opened after the first seven objectives and a four-minute defense. Clearing the area and rallying the squad remain unverified. |
+| Factory → Railyard | Invulnerability enabled. Objective 1 completed at 173,950 ms. The next script continued after enemy contact. |
 | Railyard → Tank Drive Country | With invulnerability enabled, the squad killed all six required enemies. The captain reached the meeting point and the tank mission began after the dialogue |
-| Tank Drive Country | Without invulnerability, the player and allies destroyed all eight tanks in the first group and opened the next stretch of road |
+| Tank Drive Country | No invulnerability. The player passed two enemy groups and entered the next fight. The player tank was destroyed at 273,250 ms. The town transition remains unverified. |
+| Tank Drive Town → allied_start | No invulnerability. Thirteen Pz IV tanks were destroyed. The player landed 12 final hits and an ally landed one. Tank health fell from 7,500 to 3,500. The Allied briefing started. |
+| Hurtgen → Rocket | Invulnerability enabled. Objectives 1 and 2 completed. Rocket loaded. |
+| Rocket → Berlin | Invulnerability enabled. Six objectives completed. The Berlin assault started. |
+| Berlin | Invulnerability enabled. The player planted four charges. Objective 1 completed and objective 2 started. |
+| Credits | Launched separately. The script started at 650 ms with 621 recorded frames through 31,700 ms. Entry from Berlin and the normal exit remain unverified. |
 | Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
-| Remaining campaign | Full runs of the remaining missions still need verification |
+| Pathfinder rifle fire | On `2615a20d` the game continued after 13 shots with a reload and two aimed shots in a separate run. Rendering was enabled and the initial menu click automated |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
 | Rifle butt | A head strike in Burnville killed an enemy. A subsequent miss dealt no damage |
 | Audio | Gameplay audio waits for the click on the loading screen. Pausing freezes playback and resuming continues from the same position |
 | Performance and client timing | Optimization ongoing; parity with the original not achieved |
 | Android | Early gameplay tested on REDMAGIC 11 Pro via DroidDeck; native Android build remains a goal |
 
-The mission tests used separate Windows development runs with automated player input. Arrows mark transitions observed in the game. A continuous campaign playthrough and equivalent Android checks are still pending.
+These were individual runs with automated input across several Windows x86 development builds. Arrows mark observed map changes with the destination script running. A continuous campaign run on one build and equivalent Android checks remain unverified.
 
 The published 724A release is an older Training preview. Its verified route ends at the firing range after picking up both carbines.
 

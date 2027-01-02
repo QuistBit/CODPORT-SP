@@ -1,0 +1,2583 @@
+{
+  "as_of": "2027-01-02",
+  "scope": "Separate Win32 development runs on different revisions. No continuous campaign or parity claim.",
+  "criteria": "Observed nextmap, prepared and started target script, target frames, no player death, exit zero and CHECK_DONE. Playable missions also require victory click.",
+  "counts": {
+    "playable": 26,
+    "playable_with_nextmap": 21,
+    "without_god": 4,
+    "with_god": 17,
+    "briefings_with_nextmap": 6,
+    "partial": 5
+  },
+  "runs": [
+    {
+      "run": "m431-training",
+      "map": "training",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "ff0ae51bcc51936ba762d82ee44acce2dab777a416231b29104f3c005dc21d83",
+        "qagamex86.dll": "09b1c07bd7454aa90e9a49e6e36b99911d3f37c6208c7cab1e2039f3571c9e7b",
+        "cgamex86.dll": "0833223c1b065e2a9f0a80056ef51ac979fc204b0516168c23acb1f75d5c2914",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "9c2be221f64bb1608f992a397704724385cb46b473dcd7f04eda18793b552400",
+      "pilot_sha256": "617dc6df45b325bc2eea26a3f22421ea3db1a0f814c06aa6fef331101342868d",
+      "config_sha256": "03d871e295153f77e35af440c39130db233719a36dcb878e29f7817de4560e3b",
+      "prepared": [
+        "training",
+        "us_intro"
+      ],
+      "script_start_ms": [
+        650,
+        259500
+      ],
+      "victory_clicks": [
+        "training"
+      ],
+      "nextmap": [
+        {
+          "source": "training",
+          "destination": "us_intro"
+        }
+      ],
+      "frames": {
+        "training": {
+          "first_ms": 700,
+          "count": 5180,
+          "last_ms": 258950
+        },
+        "us_intro": {
+          "first_ms": 259550,
+          "count": 164,
+          "last_ms": 267700
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 7,
+      "objectives_done": [],
+      "last_current": null,
+      "next": "us_intro"
+    },
+    {
+      "run": "m150-us_intro",
+      "map": "us_intro",
+      "kind": "briefing",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testFollow": "1",
+        "com_maxfps": "60",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "4d26bea5f2356d7f34834c2de095cf62ce04aedbad426e58defbff78ee13778b",
+        "qagamex86.dll": "0cf99bc4f7a0a927026bf2c26919c72529d2aaccced87f7a0404bae5dde1d9c7",
+        "cgamex86.dll": "2638b94e8c2b49890cf4b475ca2a3e1f683627da473b12b796b73a498ba84c9f",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "15ee754ceee5048f70bed0c032449408218b506f1435c62ee00aa30c28044121",
+      "config_sha256": "2b10698186247a59195c778cf3a34194f14cc8fb1b9dc930a7f1ea5ea49b3306",
+      "prepared": [
+        "us_intro",
+        "pathfinder"
+      ],
+      "script_start_ms": [
+        600,
+        118250
+      ],
+      "victory_clicks": [],
+      "nextmap": [
+        {
+          "source": "us_intro",
+          "destination": "pathfinder"
+        }
+      ],
+      "frames": {
+        "us_intro": {
+          "first_ms": 650,
+          "count": 2338,
+          "last_ms": 117500
+        },
+        "pathfinder": {
+          "first_ms": 118300,
+          "count": 160,
+          "last_ms": 126250
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 5,
+      "objectives_done": [],
+      "last_current": null,
+      "next": "pathfinder"
+    },
+    {
+      "run": "m205-pathfinder",
+      "map": "pathfinder",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "fixedtime": "25",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "638b12ea3553a88099bdf53b35ab2936c571f58f0566e945b780214d5dbd025a",
+        "qagamex86.dll": "dd1ea5d1daed4ca4a3e64dd16c1b5e24cdebeef66b4e106855f0e5d4e60696d4",
+        "cgamex86.dll": "fbf767eafe9cda81fcb2b74d90cdc35ceadb12e6aac53cac713a784cfeec15e9",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "19c021d6283c221f95753ebd8a9bbe20ccdb802465f4d8bbcf85af4889b51d25",
+      "pilot_sha256": "31af6c1f893e40233697bd6776bf7e37484ea88042062ab4b472f9d22dbf705b",
+      "config_sha256": "a84fd0027f26a0a5bad1381a6e7531725758e9b20b873522a3c01c4608176c6f",
+      "prepared": [
+        "pathfinder",
+        "burnville"
+      ],
+      "script_start_ms": [
+        700,
+        325200
+      ],
+      "victory_clicks": [
+        "pathfinder"
+      ],
+      "nextmap": [
+        {
+          "source": "pathfinder",
+          "destination": "burnville"
+        }
+      ],
+      "frames": {
+        "pathfinder": {
+          "first_ms": 700,
+          "count": 12964,
+          "last_ms": 324400
+        },
+        "burnville": {
+          "first_ms": 325200,
+          "count": 153,
+          "last_ms": 329000
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 8,
+      "objectives_done": [
+        {
+          "id": 0,
+          "ms": 46500
+        },
+        {
+          "id": 1,
+          "ms": 54800
+        },
+        {
+          "id": 2,
+          "ms": 133500
+        },
+        {
+          "id": 3,
+          "ms": 241250
+        },
+        {
+          "id": 4,
+          "ms": 323300
+        }
+      ],
+      "last_current": [
+        4,
+        241250
+      ],
+      "next": "burnville"
+    },
+    {
+      "run": "m305-burnville",
+      "map": "burnville",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "43e2a07208cf1ef01031a3352933a28a9cfea9857a61e2bb696b0ab335852cb7",
+        "qagamex86.dll": "ce47e1ea0ed705aa53c4d577e6b281766a9de6ceabb04f1d4b4f05abe601bc98",
+        "cgamex86.dll": "8e5fb94b4c6189e9eea2036df36e7d2dc780d04b73a993cfb0a6bd82f0b27f40",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "f480b9418e72f276e9a1ba8c793a90cffdec2b2e5bbbe492a98e10a081f65d55",
+      "pilot_sha256": "b02a880ea52eace135da6198eb25e4177d0be0ca19d6afbaf8d885afe88ace1e",
+      "config_sha256": "43850b1d3cc6585ead53bc5c653e4865027c607fe54b8191f74588521ae8ef48",
+      "prepared": [
+        "burnville",
+        "dawnville"
+      ],
+      "script_start_ms": [
+        800,
+        291750
+      ],
+      "victory_clicks": [
+        "burnville"
+      ],
+      "nextmap": [
+        {
+          "source": "burnville",
+          "destination": "dawnville"
+        }
+      ],
+      "frames": {
+        "burnville": {
+          "first_ms": 850,
+          "count": 5811,
+          "last_ms": 290650
+        },
+        "dawnville": {
+          "first_ms": 291800,
+          "count": 153,
+          "last_ms": 299400
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 8,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 122750
+        },
+        {
+          "id": 2,
+          "ms": 289550
+        }
+      ],
+      "last_current": [
+        2,
+        122750
+      ],
+      "next": "dawnville"
+    },
+    {
+      "run": "m568-dawnville",
+      "map": "dawnville",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "e09cb989ca5f81f4279605e2b4eb9db67a6ff9d5528e126292e827bd2ef7d6dc",
+        "qagamex86.dll": "1f0b9f6d74cba85d62558caa95bdadf2a5f52293492fb4f0d5508ee64720b40c",
+        "cgamex86.dll": "9597458349993d546fd3c2626287ab207e501eb875bb72cd0109067494877020",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "8dba6fa9dd7bc025826eb6febae316e39be8aa384cb8fedf7b895ede2c5aec75",
+      "pilot_sha256": "e6b8742f42de5e0aa3bedfe051f35b900bfbcbe03142755eafd65122f8bcc7f9",
+      "config_sha256": "f10ae6303c349af75a5721b6c90604a019bb142d0bf8065be11d2cb9a87120e5",
+      "prepared": [
+        "dawnville"
+      ],
+      "script_start_ms": [
+        850
+      ],
+      "victory_clicks": [],
+      "nextmap": [],
+      "frames": {
+        "dawnville": {
+          "first_ms": 900,
+          "count": 21093,
+          "last_ms": 1055500
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 9,
+      "objectives_done": [
+        {
+          "id": 0,
+          "ms": 41950
+        },
+        {
+          "id": 2,
+          "ms": 63950
+        },
+        {
+          "id": 3,
+          "ms": 280050
+        },
+        {
+          "id": 4,
+          "ms": 354650
+        },
+        {
+          "id": 5,
+          "ms": 394250
+        },
+        {
+          "id": 6,
+          "ms": 499000
+        },
+        {
+          "id": 7,
+          "ms": 673050
+        }
+      ],
+      "last_current": [
+        8,
+        673050
+      ],
+      "next": null
+    },
+    {
+      "run": "m247-carride",
+      "map": "carride",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "17b6ee657f324b913ee1d48e75b1b63521763942fe6baa4ee8532498e385a1ff",
+        "qagamex86.dll": "a8db90fb58110010fa16488a056cc48ca7eaa9bc604a27cbaac9225114ec1d24",
+        "cgamex86.dll": "8e5fb94b4c6189e9eea2036df36e7d2dc780d04b73a993cfb0a6bd82f0b27f40",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "11b66017670c0d07681b98d0948a9c59ad215471ba9cecef769278a418f067a4",
+      "pilot_sha256": "17176377bea86afce02f12f7d76be54a161035346fd2c8374c7319a9753cb6f5",
+      "config_sha256": "6e3792182c71bbbe75a87343f338f5ab94bfa8aa71b16ea1a2532c886c623b34",
+      "prepared": [
+        "carride",
+        "brecourt"
+      ],
+      "script_start_ms": [
+        750,
+        424000
+      ],
+      "victory_clicks": [
+        "carride"
+      ],
+      "nextmap": [
+        {
+          "source": "carride",
+          "destination": "brecourt"
+        }
+      ],
+      "frames": {
+        "carride": {
+          "first_ms": 800,
+          "count": 8464,
+          "last_ms": 423250
+        },
+        "brecourt": {
+          "first_ms": 424050,
+          "count": 160,
+          "last_ms": 432000
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 10,
+      "objectives_done": [
+        {
+          "id": 2,
+          "ms": 236350
+        },
+        {
+          "id": 3,
+          "ms": 265250
+        },
+        {
+          "id": 4,
+          "ms": 344650
+        },
+        {
+          "id": 1,
+          "ms": 410150
+        }
+      ],
+      "last_current": [
+        1,
+        344650
+      ],
+      "next": "brecourt"
+    },
+    {
+      "run": "m402-brecourt",
+      "map": "brecourt",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "ff0ae51bcc51936ba762d82ee44acce2dab777a416231b29104f3c005dc21d83",
+        "qagamex86.dll": "346fd503183c1cb8fa49738a53c35ed35556e9c62452b3cf633fc961373db468",
+        "cgamex86.dll": "56915aca12cc84f690c285bc1e05d8d0d2ec03dfbd6f00cce8bd335939f86fc8",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "4bd38275d5825da9636debe0765f8ad7baa0bdd804b7a03ca886ccbbae39275e",
+      "pilot_sha256": "d407a6e8225b058ba09baa8599db610a058f29039016f288940ea8aa2bfeaf69",
+      "config_sha256": "9c7a1373edb858ff586661644d1cfa27e785733c3884cf5f2aedd9bda47333a7",
+      "prepared": [
+        "brecourt",
+        "chateau"
+      ],
+      "script_start_ms": [
+        750,
+        634400
+      ],
+      "victory_clicks": [
+        "brecourt"
+      ],
+      "nextmap": [
+        {
+          "source": "brecourt",
+          "destination": "chateau"
+        }
+      ],
+      "frames": {
+        "brecourt": {
+          "first_ms": 800,
+          "count": 12674,
+          "last_ms": 633750
+        },
+        "chateau": {
+          "first_ms": 634450,
+          "count": 162,
+          "last_ms": 642500
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 15,
+      "objectives_done": [
+        {
+          "id": 3,
+          "ms": 443050
+        },
+        {
+          "id": 4,
+          "ms": 463250
+        },
+        {
+          "id": 1,
+          "ms": 570300
+        },
+        {
+          "id": 1,
+          "ms": 570300
+        },
+        {
+          "id": 2,
+          "ms": 597650
+        },
+        {
+          "id": 1,
+          "ms": 602650
+        },
+        {
+          "id": 5,
+          "ms": 632650
+        },
+        {
+          "id": 5,
+          "ms": 632850
+        },
+        {
+          "id": 5,
+          "ms": 633050
+        },
+        {
+          "id": 5,
+          "ms": 633250
+        },
+        {
+          "id": 5,
+          "ms": 633450
+        },
+        {
+          "id": 5,
+          "ms": 633650
+        }
+      ],
+      "last_current": [
+        5,
+        632650
+      ],
+      "next": "chateau"
+    },
+    {
+      "run": "m150-us_mid",
+      "map": "us_mid",
+      "kind": "briefing",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testFollow": "1",
+        "com_maxfps": "60",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "4d26bea5f2356d7f34834c2de095cf62ce04aedbad426e58defbff78ee13778b",
+        "qagamex86.dll": "0cf99bc4f7a0a927026bf2c26919c72529d2aaccced87f7a0404bae5dde1d9c7",
+        "cgamex86.dll": "2638b94e8c2b49890cf4b475ca2a3e1f683627da473b12b796b73a498ba84c9f",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "e39e3cc13aa55733cb5c5feb60738deab466846803cfdc7901c1ac7afe951ed3",
+      "config_sha256": "2b10698186247a59195c778cf3a34194f14cc8fb1b9dc930a7f1ea5ea49b3306",
+      "prepared": [
+        "us_mid",
+        "chateau"
+      ],
+      "script_start_ms": [
+        600,
+        66750
+      ],
+      "victory_clicks": [],
+      "nextmap": [
+        {
+          "source": "us_mid",
+          "destination": "chateau"
+        }
+      ],
+      "frames": {
+        "us_mid": {
+          "first_ms": 650,
+          "count": 1310,
+          "last_ms": 66100
+        },
+        "chateau": {
+          "first_ms": 66800,
+          "count": 162,
+          "last_ms": 74850
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 5,
+      "objectives_done": [],
+      "last_current": null,
+      "next": "chateau"
+    },
+    {
+      "run": "m553-chateau",
+      "map": "chateau",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "f6f5f9a9657f7d3139f40f42ec266ae0f51c44dbe4aca0a7dcf44925d18727b3",
+        "qagamex86.dll": "21072b738268e3cbeb696204ef6cc136edff380cd2a45020f518a77d42cc1b55",
+        "cgamex86.dll": "1e14e1352dd2e6c38eea6ec39931a2d6299212ff6848e9131eaffd59a96ab85e",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "05dda731f97d491b2ad735cdaf360943132d52d04a12957f91cafa79c6b803b6",
+      "pilot_sha256": "92be0bd2bf56e8421518aeb7a9a7f1eda4a44a767bf1f191646021d1afb04972",
+      "config_sha256": "d59dc99ad92b34a9c06be97d1f692a98d7cd0d5c7c22898843cc155dbe5a75f6",
+      "prepared": [
+        "chateau",
+        "powcamp"
+      ],
+      "script_start_ms": [
+        700,
+        463050
+      ],
+      "victory_clicks": [
+        "chateau"
+      ],
+      "nextmap": [
+        {
+          "source": "chateau",
+          "destination": "powcamp"
+        }
+      ],
+      "frames": {
+        "chateau": {
+          "first_ms": 750,
+          "count": 9245,
+          "last_ms": 462250
+        },
+        "powcamp": {
+          "first_ms": 463100,
+          "count": 159,
+          "last_ms": 471000
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 13,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 41600
+        },
+        {
+          "id": 2,
+          "ms": 70500
+        },
+        {
+          "id": 3,
+          "ms": 96000
+        },
+        {
+          "id": 4,
+          "ms": 147700
+        },
+        {
+          "id": 5,
+          "ms": 165300
+        },
+        {
+          "id": 6,
+          "ms": 261650
+        },
+        {
+          "id": 7,
+          "ms": 461150
+        }
+      ],
+      "last_current": [
+        7,
+        261650
+      ],
+      "next": "powcamp"
+    },
+    {
+      "run": "m380-powcamp",
+      "map": "powcamp",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "6a27e9ac3937cdfe909e1d11be4fa493d07602d728c8f5d706b75cb2fc24d560",
+        "qagamex86.dll": "734370b6f9d0b5fd00fd0bd012cf34cda467fefec74a29539e00a21e6ca42ac3",
+        "cgamex86.dll": "7a11cc1f5daa793bad4e97de63be3da4fbb90d18412d4aaad90e9cd86c1523c8",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "3c4d8068ae5627a504e90c4740489766a09916f0ffebc8497bef6e6e240931c5",
+      "pilot_sha256": "b58ac05f042afcb50cd354bfcb461ccc9b115476c5766543bb792a0f0a808536",
+      "config_sha256": "5ce2d1546f5dc03dc99917caa1e04af11245cff4782c7ed2f3a0affa54451acb",
+      "prepared": [
+        "powcamp",
+        "uk_6ab"
+      ],
+      "script_start_ms": [
+        600,
+        364800
+      ],
+      "victory_clicks": [
+        "powcamp"
+      ],
+      "nextmap": [
+        {
+          "source": "powcamp",
+          "destination": "uk_6ab"
+        }
+      ],
+      "frames": {
+        "powcamp": {
+          "first_ms": 650,
+          "count": 7287,
+          "last_ms": 364250
+        },
+        "uk_6ab": {
+          "first_ms": 364850,
+          "count": 164,
+          "last_ms": 373000
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 11,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 195050
+        },
+        {
+          "id": 2,
+          "ms": 287950
+        },
+        {
+          "id": 3,
+          "ms": 358900
+        }
+      ],
+      "last_current": [
+        3,
+        287950
+      ],
+      "next": "uk_6ab"
+    },
+    {
+      "run": "m156-uk_6ab",
+      "map": "uk_6ab",
+      "kind": "briefing",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testMapRng": "1189145282",
+        "testFollow": "1",
+        "com_maxfps": "60",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "6ea242fc20c727dbed941dfe3ad0b633b75a56aa93afe35610a2c5a6d735b645",
+        "qagamex86.dll": "32edfe31f81457c857bac90764bb14bc34ba23770b7376760dec6061522752ec",
+        "cgamex86.dll": "2638b94e8c2b49890cf4b475ca2a3e1f683627da473b12b796b73a498ba84c9f",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "8fee515ec861816f6acc9daf2b31408671e39137b309c7920d2f1ee47c619f7e",
+      "config_sha256": "bc6135fec7fd4d7ac61892f29a8661fccda1d19f3d61f1d0a6b47c56d40c70ee",
+      "prepared": [
+        "uk_6ab",
+        "pegasusnight"
+      ],
+      "script_start_ms": [
+        600,
+        107350
+      ],
+      "victory_clicks": [],
+      "nextmap": [
+        {
+          "source": "uk_6ab",
+          "destination": "pegasusnight"
+        }
+      ],
+      "frames": {
+        "uk_6ab": {
+          "first_ms": 650,
+          "count": 2123,
+          "last_ms": 106750
+        },
+        "pegasusnight": {
+          "first_ms": 107400,
+          "count": 163,
+          "last_ms": 115500
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 5,
+      "objectives_done": [],
+      "last_current": null,
+      "next": "pegasusnight"
+    },
+    {
+      "run": "m467-pegasusnight",
+      "map": "pegasusnight",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "ce5ada34b875686214cce8ac1b56f12f8126896af03252f6b6ce63a668df354d",
+        "qagamex86.dll": "314f7fefbe189b653d1f299924b6720cee637fc1cd5178822bfa7749afb59c90",
+        "cgamex86.dll": "22215f9b12ddc897ab49c73fe96b122178b1b5526fd4bc3979c27ea8ad1892d4",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "0c8e69255161337a7b1b539d3908dee2d773d3d777c7deba10544400c0321f52",
+      "pilot_sha256": "5187dfe6e8ce578e60c80267b8526099ca45bc89b581babd4f56f6732dd264d7",
+      "config_sha256": "864d32b879a2c3a9644014ba13c2d67768d008e00def862490dbc96c289a59c0",
+      "prepared": [
+        "pegasusnight",
+        "pegasusday"
+      ],
+      "script_start_ms": [
+        650,
+        458150
+      ],
+      "victory_clicks": [
+        "pegasusnight"
+      ],
+      "nextmap": [
+        {
+          "source": "pegasusnight",
+          "destination": "pegasusday"
+        }
+      ],
+      "frames": {
+        "pegasusnight": {
+          "first_ms": 700,
+          "count": 9151,
+          "last_ms": 457500
+        },
+        "pegasusday": {
+          "first_ms": 458200,
+          "count": 162,
+          "last_ms": 466250
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 9,
+      "objectives_done": [
+        {
+          "id": 2,
+          "ms": 154850
+        },
+        {
+          "id": 3,
+          "ms": 209300
+        },
+        {
+          "id": 4,
+          "ms": 308100
+        },
+        {
+          "id": 5,
+          "ms": 328800
+        },
+        {
+          "id": 1,
+          "ms": 446050
+        }
+      ],
+      "last_current": [
+        1,
+        445900
+      ],
+      "next": "pegasusday"
+    },
+    {
+      "run": "m814-pegasusday",
+      "map": "pegasusday",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "fd8c215d509a505c6ade06c61287b6561d2e166fba936c583132254735e136ec",
+        "qagamex86.dll": "abe5703e9276679367b7eded6d5a2e6676940b8dbf685c9909535d902a501d5a",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "931dad81c6ff712b58344f3686a8393ad1c39c3a719fc4cffe93e81b152d48a9",
+      "pilot_sha256": "ca26346f4f636c117b8b300370096458831110ad71767abfa98e31b0b290afa2",
+      "config_sha256": "fabcd8469fd49f54860229df403917ede9529658f6bb918f0e3f87a71c64b096",
+      "prepared": [
+        "pegasusday",
+        "uk_sas"
+      ],
+      "script_start_ms": [
+        700,
+        783750
+      ],
+      "victory_clicks": [
+        "pegasusday"
+      ],
+      "nextmap": [
+        {
+          "source": "pegasusday",
+          "destination": "uk_sas"
+        }
+      ],
+      "frames": {
+        "pegasusday": {
+          "first_ms": 750,
+          "count": 15660,
+          "last_ms": 783000
+        },
+        "uk_sas": {
+          "first_ms": 783800,
+          "count": 129,
+          "last_ms": 790200
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 8,
+      "objectives_done": [
+        {
+          "id": 2,
+          "ms": 257250
+        },
+        {
+          "id": 3,
+          "ms": 340000
+        },
+        {
+          "id": 1,
+          "ms": 641000
+        },
+        {
+          "id": 4,
+          "ms": 642600
+        },
+        {
+          "id": 4,
+          "ms": 761050
+        },
+        {
+          "id": 5,
+          "ms": 777800
+        }
+      ],
+      "last_current": [
+        5,
+        761050
+      ],
+      "next": "uk_sas"
+    },
+    {
+      "run": "m150-uk_sas",
+      "map": "uk_sas",
+      "kind": "briefing",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testFollow": "1",
+        "com_maxfps": "60",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "4d26bea5f2356d7f34834c2de095cf62ce04aedbad426e58defbff78ee13778b",
+        "qagamex86.dll": "0cf99bc4f7a0a927026bf2c26919c72529d2aaccced87f7a0404bae5dde1d9c7",
+        "cgamex86.dll": "2638b94e8c2b49890cf4b475ca2a3e1f683627da473b12b796b73a498ba84c9f",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "ab7497815715d09b3520f111362942e50a4f6e1e80b868de4b1f6919d32f5b90",
+      "config_sha256": "2b10698186247a59195c778cf3a34194f14cc8fb1b9dc930a7f1ea5ea49b3306",
+      "prepared": [
+        "uk_sas",
+        "dam"
+      ],
+      "script_start_ms": [
+        600,
+        106450
+      ],
+      "victory_clicks": [],
+      "nextmap": [
+        {
+          "source": "uk_sas",
+          "destination": "dam"
+        }
+      ],
+      "frames": {
+        "uk_sas": {
+          "first_ms": 650,
+          "count": 2103,
+          "last_ms": 105750
+        },
+        "dam": {
+          "first_ms": 106500,
+          "count": 161,
+          "last_ms": 114500
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 5,
+      "objectives_done": [],
+      "last_current": null,
+      "next": "dam"
+    },
+    {
+      "run": "m520-dam",
+      "map": "dam",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "588ea71adcc24504fd8a341d888485b497014ec976d51bf003254d2d17049e7b",
+        "qagamex86.dll": "d9ac89d5ded5b3e703d9c29892491f3de341beab8a241fb90127051f05c2022f",
+        "cgamex86.dll": "b26890963e0a951a3b308107a76d5d5d28ff6f2c911a39d5fc528ccf6fb1ab31",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "07ff85ee20416413ed37cfceea8835064b9dd71390805afa4d72c920e1cd1f44",
+      "pilot_sha256": "5e3c225953869d53b4c91454e6b527d8eeb70dd97a9014f6ce2bba681d0989d1",
+      "config_sha256": "5c42d325724449d834fb65221fb7422b5e74f7c6024ab4dbdaa310eadfc5f0d2",
+      "prepared": [
+        "dam",
+        "truckride"
+      ],
+      "script_start_ms": [
+        750,
+        453900
+      ],
+      "victory_clicks": [
+        "dam"
+      ],
+      "nextmap": [
+        {
+          "source": "dam",
+          "destination": "truckride"
+        }
+      ],
+      "frames": {
+        "dam": {
+          "first_ms": 800,
+          "count": 9061,
+          "last_ms": 453100
+        },
+        "truckride": {
+          "first_ms": 453950,
+          "count": 159,
+          "last_ms": 461850
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 14,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 83650
+        },
+        {
+          "id": 2,
+          "ms": 228000
+        },
+        {
+          "id": 3,
+          "ms": 267400
+        },
+        {
+          "id": 4,
+          "ms": 452000
+        }
+      ],
+      "last_current": [
+        4,
+        267400
+      ],
+      "next": "truckride"
+    },
+    {
+      "run": "m643-truckride",
+      "map": "truckride",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "9e62982c5c6ceedbbe9be1b7bb86513e9bcd8add934b2314deab6efbb7dcdf36",
+        "qagamex86.dll": "4498b5747b356a6955ca5128a402b113b0b0cbe1360afa44b3bf38d4bb6273d3",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "5fcc440c6c73d32ec4fe58872bdb4778516e57087bef302269d510af71636e45",
+      "pilot_sha256": "a4c62dd25bbced799291b40566bb625413148398b3c705be2fc4ef4fd9fad4d4",
+      "config_sha256": "d96e8959332f747bfe870ec3066364885c1dd1b57490dfa247aeda003c374b62",
+      "prepared": [
+        "truckride",
+        "airfield"
+      ],
+      "script_start_ms": [
+        700,
+        235800
+      ],
+      "victory_clicks": [
+        "truckride"
+      ],
+      "nextmap": [
+        {
+          "source": "truckride",
+          "destination": "airfield"
+        }
+      ],
+      "frames": {
+        "truckride": {
+          "first_ms": 750,
+          "count": 4702,
+          "last_ms": 235100
+        },
+        "airfield": {
+          "first_ms": 235850,
+          "count": 161,
+          "last_ms": 243850
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 6,
+      "objectives_done": [
+        {
+          "id": 2,
+          "ms": 92700
+        }
+      ],
+      "last_current": [
+        1,
+        92700
+      ],
+      "next": "airfield"
+    },
+    {
+      "run": "m563-airfield",
+      "map": "airfield",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "e09cb989ca5f81f4279605e2b4eb9db67a6ff9d5528e126292e827bd2ef7d6dc",
+        "qagamex86.dll": "ef7f9c373e64004128a36ab27b5c12567b883f83c494c3b156840574e926a1ab",
+        "cgamex86.dll": "9597458349993d546fd3c2626287ab207e501eb875bb72cd0109067494877020",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "93c73b9cd235e4d40688e0057f770faa36914d4f7b8b780703f52ce3311c4ca0",
+      "pilot_sha256": "bfd1442f0af131685c00269af8a1d8e8e6c97911d8b0b0cfc7699c25b25df754",
+      "config_sha256": "ff94d7a4908579c113a6465e25564286e02c904314b93edd5d6566d3814ec9ab",
+      "prepared": [
+        "airfield",
+        "ship"
+      ],
+      "script_start_ms": [
+        700,
+        213700
+      ],
+      "victory_clicks": [
+        "airfield"
+      ],
+      "nextmap": [
+        {
+          "source": "airfield",
+          "destination": "ship"
+        }
+      ],
+      "frames": {
+        "airfield": {
+          "first_ms": 750,
+          "count": 4260,
+          "last_ms": 213000
+        },
+        "ship": {
+          "first_ms": 213750,
+          "count": 161,
+          "last_ms": 221750
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 6,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 184850
+        },
+        {
+          "id": 2,
+          "ms": 209900
+        }
+      ],
+      "last_current": [
+        2,
+        197100
+      ],
+      "next": "ship"
+    },
+    {
+      "run": "m605-ship",
+      "map": "ship",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "621a4df22457f84f64fd4782a7034703316e7369ac749333ad7058c58472b1a0",
+        "qagamex86.dll": "100cf49d4582a3b0deeae6fcb232d06904ac102ff9862f934e7c44dadce74ee1",
+        "cgamex86.dll": "9597458349993d546fd3c2626287ab207e501eb875bb72cd0109067494877020",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "4a067e900fd9775ca3bb0dcbbd5f87e9cf0a0e8fc7a3d958d7ecaaa4d9b21d48",
+      "pilot_sha256": "df84bc1ad11818c2fdd1e305c4f4f525fd351e1230c7c80d78088da1f3d4a6ad",
+      "config_sha256": "5cb7c5471ee28f64d78275bb1f8a66c562e1304cdfa095c2966f79020c1cc5d9",
+      "prepared": [
+        "ship",
+        "ru_stalingrad"
+      ],
+      "script_start_ms": [
+        650,
+        409500
+      ],
+      "victory_clicks": [
+        "ship"
+      ],
+      "nextmap": [
+        {
+          "source": "ship",
+          "destination": "ru_stalingrad"
+        }
+      ],
+      "frames": {
+        "ship": {
+          "first_ms": 700,
+          "count": 8179,
+          "last_ms": 408900
+        },
+        "ru_stalingrad": {
+          "first_ms": 409550,
+          "count": 163,
+          "last_ms": 417650
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 9,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 150200
+        },
+        {
+          "id": 2,
+          "ms": 211250
+        },
+        {
+          "id": 3,
+          "ms": 253450
+        },
+        {
+          "id": 4,
+          "ms": 301400
+        },
+        {
+          "id": 5,
+          "ms": 351700
+        },
+        {
+          "id": 6,
+          "ms": 353050
+        },
+        {
+          "id": 7,
+          "ms": 400800
+        }
+      ],
+      "last_current": [
+        7,
+        353200
+      ],
+      "next": "ru_stalingrad"
+    },
+    {
+      "run": "m150-ru_stalingrad",
+      "map": "ru_stalingrad",
+      "kind": "briefing",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testFollow": "1",
+        "com_maxfps": "60",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "4d26bea5f2356d7f34834c2de095cf62ce04aedbad426e58defbff78ee13778b",
+        "qagamex86.dll": "0cf99bc4f7a0a927026bf2c26919c72529d2aaccced87f7a0404bae5dde1d9c7",
+        "cgamex86.dll": "2638b94e8c2b49890cf4b475ca2a3e1f683627da473b12b796b73a498ba84c9f",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "ab87446d27126803af43ebf05b88bf6791c80d78b39d1f1274943a73900c0f7c",
+      "config_sha256": "2b10698186247a59195c778cf3a34194f14cc8fb1b9dc930a7f1ea5ea49b3306",
+      "prepared": [
+        "ru_stalingrad",
+        "stalingrad"
+      ],
+      "script_start_ms": [
+        600,
+        62950
+      ],
+      "victory_clicks": [],
+      "nextmap": [
+        {
+          "source": "ru_stalingrad",
+          "destination": "stalingrad"
+        }
+      ],
+      "frames": {
+        "ru_stalingrad": {
+          "first_ms": 650,
+          "count": 1230,
+          "last_ms": 62100
+        },
+        "stalingrad": {
+          "first_ms": 63000,
+          "count": 158,
+          "last_ms": 70850
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 5,
+      "objectives_done": [],
+      "last_current": null,
+      "next": "stalingrad"
+    },
+    {
+      "run": "m844s-stalingrad",
+      "map": "stalingrad",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 1,
+      "check_done": false,
+      "script_errors": true,
+      "modules_sha256": {
+        "WolfSP.exe": "fd8c215d509a505c6ade06c61287b6561d2e166fba936c583132254735e136ec",
+        "qagamex86.dll": "bddbccda8db621071fbc2a534c34fcdd1a07e79c1255a5e644e63e43a6ca9c32",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "a9cc6044856ddd6047514847db8180f9a215b1ffcbd0d8d37e8ab2d6f1eab58a",
+      "pilot_sha256": "f193fb0357b84b44cdaa61159f1a04dac241faef9558c1baf775348fddd9c0b0",
+      "config_sha256": "cc913fa03e5eaf860546468dd8a52046d5e49581827473d3895e646d0363cf65",
+      "prepared": [
+        "stalingrad"
+      ],
+      "script_start_ms": [
+        900
+      ],
+      "victory_clicks": [],
+      "nextmap": [],
+      "frames": {
+        "stalingrad": {
+          "first_ms": 950,
+          "count": 4439,
+          "last_ms": 222850
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 6,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 162300
+        }
+      ],
+      "last_current": [
+        2,
+        195550
+      ],
+      "next": null
+    },
+    {
+      "run": "m804-redsquare",
+      "map": "redsquare",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "fd8c215d509a505c6ade06c61287b6561d2e166fba936c583132254735e136ec",
+        "qagamex86.dll": "2d876378af02bcb0c952eff8576cdf73ae6876700df239e0e20397a5e6319f4b",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "da5a71da006360518f923c6b5e24e52c380abaded4b06b7b81ca24e6bc245b21",
+      "pilot_sha256": "1382bcbfbfaa47be44783ed7fc3156d0616becf8c31aff500424f9e386003494",
+      "config_sha256": "ecfd4686d98b2f6410e081228a3bc4abc44aede97aab912d730cf3ad84799245",
+      "prepared": [
+        "redsquare",
+        "trainstation"
+      ],
+      "script_start_ms": [
+        650,
+        334300
+      ],
+      "victory_clicks": [
+        "redsquare"
+      ],
+      "nextmap": [
+        {
+          "source": "redsquare",
+          "destination": "trainstation"
+        }
+      ],
+      "frames": {
+        "redsquare": {
+          "first_ms": 700,
+          "count": 6672,
+          "last_ms": 333550
+        },
+        "trainstation": {
+          "first_ms": 334350,
+          "count": 160,
+          "last_ms": 342300
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 9,
+      "objectives_done": [
+        {
+          "id": 2,
+          "ms": 103000
+        },
+        {
+          "id": 3,
+          "ms": 121800
+        },
+        {
+          "id": 1,
+          "ms": 219700
+        },
+        {
+          "id": 4,
+          "ms": 332450
+        }
+      ],
+      "last_current": [
+        4,
+        219700
+      ],
+      "next": "trainstation"
+    },
+    {
+      "run": "m539-trainstation",
+      "map": "trainstation",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "a94647b0692fde804d278f8e065b5f3ab9fc517641ebd4d6972b2874c35aa1a7",
+        "qagamex86.dll": "a513ed040b1d4f643c94cec5dc21c7a98cf33df0a01a31219695c3ef6d0401e7",
+        "cgamex86.dll": "82cd29ee01403b858eae0b7f37581567c2f681a9eb67db01bfaafd15947e002c",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "c634fc3d68c9a19082c864310c968b80da92c000191945a26e1434f42882f104",
+      "pilot_sha256": "ceb3cdd51b72eeb794fe424a6764f08c1458c97a91c0d004c3493de9224ee09d",
+      "config_sha256": "967d211154ce0b205ee7a56d6930313fc289a0ea302e604e52a584835a45b2c0",
+      "prepared": [
+        "trainstation",
+        "sewer"
+      ],
+      "script_start_ms": [
+        600,
+        138500
+      ],
+      "victory_clicks": [
+        "trainstation"
+      ],
+      "nextmap": [
+        {
+          "source": "trainstation",
+          "destination": "sewer"
+        }
+      ],
+      "frames": {
+        "trainstation": {
+          "first_ms": 650,
+          "count": 2753,
+          "last_ms": 137550
+        },
+        "sewer": {
+          "first_ms": 138550,
+          "count": 156,
+          "last_ms": 146300
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 9,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 136450
+        }
+      ],
+      "last_current": [
+        1,
+        600
+      ],
+      "next": "sewer"
+    },
+    {
+      "run": "m552-sewer",
+      "map": "sewer",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "f6f5f9a9657f7d3139f40f42ec266ae0f51c44dbe4aca0a7dcf44925d18727b3",
+        "qagamex86.dll": "21072b738268e3cbeb696204ef6cc136edff380cd2a45020f518a77d42cc1b55",
+        "cgamex86.dll": "1e14e1352dd2e6c38eea6ec39931a2d6299212ff6848e9131eaffd59a96ab85e",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "f0b18dc6400de8d106ad1315c0daba27bfeeaef281c236623b7dad150ad50cb8",
+      "pilot_sha256": "8d26c26f712486d29a6ad68dccd5ced9e6111add3e05d2afd7a41ef974f08a5a",
+      "config_sha256": "2f7644cd55ce344e08cf3dda3b1ad75b3285c78d8fb1a7011bc1e09fcde69f21",
+      "prepared": [
+        "sewer",
+        "pavlov"
+      ],
+      "script_start_ms": [
+        900,
+        161300
+      ],
+      "victory_clicks": [
+        "sewer"
+      ],
+      "nextmap": [
+        {
+          "source": "sewer",
+          "destination": "pavlov"
+        }
+      ],
+      "frames": {
+        "sewer": {
+          "first_ms": 950,
+          "count": 3205,
+          "last_ms": 160450
+        },
+        "pavlov": {
+          "first_ms": 161350,
+          "count": 158,
+          "last_ms": 169200
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 11,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 159350
+        }
+      ],
+      "last_current": [
+        1,
+        900
+      ],
+      "next": "pavlov"
+    },
+    {
+      "run": "m8481-pavlov",
+      "map": "pavlov",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 1,
+      "check_done": false,
+      "script_errors": true,
+      "modules_sha256": {
+        "WolfSP.exe": "fd8c215d509a505c6ade06c61287b6561d2e166fba936c583132254735e136ec",
+        "qagamex86.dll": "3e0b0fdf796523d10cb618bb7141b43c7540c4e7cf1d8e3064d4e01673e2b359",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "517118ebe041512e822767fbd906a4f6e26c84cd967e314ecb8fc7b25b82d44f",
+      "pilot_sha256": "2b8ad33ea4a1ea5b4816f36d7204c3a5cdbca8f058f8806186cf19188b212d03",
+      "config_sha256": "d0eadbfd1bc8591acbcfba32586b3eed747491a2bad457a7c94f98aa2a50522b",
+      "prepared": [
+        "pavlov"
+      ],
+      "script_start_ms": [
+        800
+      ],
+      "victory_clicks": [],
+      "nextmap": [],
+      "frames": {
+        "pavlov": {
+          "first_ms": 850,
+          "count": 20923,
+          "last_ms": 1046950
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 6,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 53050
+        },
+        {
+          "id": 2,
+          "ms": 160950
+        },
+        {
+          "id": 3,
+          "ms": 181000
+        },
+        {
+          "id": 4,
+          "ms": 589300
+        },
+        {
+          "id": 5,
+          "ms": 684850
+        },
+        {
+          "id": 6,
+          "ms": 761950
+        },
+        {
+          "id": 7,
+          "ms": 807000
+        }
+      ],
+      "last_current": [
+        9,
+        1047000
+      ],
+      "next": null
+    },
+    {
+      "run": "m822a-factory",
+      "map": "factory",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "fd8c215d509a505c6ade06c61287b6561d2e166fba936c583132254735e136ec",
+        "qagamex86.dll": "d673d78ffacb00f22068542a436da0be49859efd6148e221e61daa5fc58f210b",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "0d5717a975d834d625955a513e5da89c6c019839fe0d56ae278435b442b4ca77",
+      "pilot_sha256": "3f5b9cf75c48850180f5d61f54d80fc6621ea5c2ec9d46747546c0def1917c26",
+      "config_sha256": "55d551403fcdf97e15ab6e03f42c6dda1f51623b91db2183dc529ab6d12bed60",
+      "prepared": [
+        "factory",
+        "railyard"
+      ],
+      "script_start_ms": [
+        650,
+        176750
+      ],
+      "victory_clicks": [
+        "factory"
+      ],
+      "nextmap": [
+        {
+          "source": "factory",
+          "destination": "railyard"
+        }
+      ],
+      "frames": {
+        "factory": {
+          "first_ms": 700,
+          "count": 3522,
+          "last_ms": 176050
+        },
+        "railyard": {
+          "first_ms": 176800,
+          "count": 161,
+          "last_ms": 184800
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 8,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 173950
+        }
+      ],
+      "last_current": [
+        1,
+        650
+      ],
+      "next": "railyard"
+    },
+    {
+      "run": "m825r-railyard",
+      "map": "railyard",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "fd8c215d509a505c6ade06c61287b6561d2e166fba936c583132254735e136ec",
+        "qagamex86.dll": "3b38ee835f2aab4ca91ed33600dd9648470b8602a98a72a2927d53446d5698d0",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "7ce813d5ac5442e3032c0484065120aea93235e1721ad18cb697c12bfdfc2214",
+      "pilot_sha256": "d5b56e807fabd1a0365f2567075afa9b962f749de2e1af02a8c0e843fc3bdff3",
+      "config_sha256": "f89f0450cf8600f9a3bf93d6ee0726230f24f63f2b7cf08f79512b320e0d2e57",
+      "prepared": [
+        "railyard",
+        "tankdrivecountry"
+      ],
+      "script_start_ms": [
+        650,
+        149250
+      ],
+      "victory_clicks": [
+        "railyard"
+      ],
+      "nextmap": [
+        {
+          "source": "railyard",
+          "destination": "tankdrivecountry"
+        }
+      ],
+      "frames": {
+        "railyard": {
+          "first_ms": 700,
+          "count": 2961,
+          "last_ms": 148000
+        },
+        "tankdrivecountry": {
+          "first_ms": 149300,
+          "count": 150,
+          "last_ms": 156750
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 7,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 131900
+        }
+      ],
+      "last_current": [
+        1,
+        650
+      ],
+      "next": "tankdrivecountry"
+    },
+    {
+      "run": "m845c-tankdrivecountry",
+      "map": "tankdrivecountry",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "fd8c215d509a505c6ade06c61287b6561d2e166fba936c583132254735e136ec",
+        "qagamex86.dll": "bddbccda8db621071fbc2a534c34fcdd1a07e79c1255a5e644e63e43a6ca9c32",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "0212f0d02acc4fae2bf98c15d21df669dc26a9d47dfe6156f46dfd9727a42f33",
+      "pilot_sha256": "34b680bd7224e81d6109650d4a638af75c7b9dfc0d96ee41979dce4f63bd608e",
+      "config_sha256": "7938f53a7364b4e84b9f93719553a811724efdb7b3f4d28b4c8dbae3bd4f7157",
+      "prepared": [
+        "tankdrivecountry"
+      ],
+      "script_start_ms": [
+        1200
+      ],
+      "victory_clicks": [],
+      "nextmap": [],
+      "frames": {
+        "tankdrivecountry": {
+          "first_ms": 1250,
+          "count": 5552,
+          "last_ms": 277050
+        }
+      },
+      "player_deaths_ms": [
+        273250
+      ],
+      "save_refusals": 5,
+      "objectives_done": [],
+      "last_current": [
+        1,
+        1200
+      ],
+      "next": null
+    },
+    {
+      "run": "m825k-tankdrivetown",
+      "map": "tankdrivetown",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "fd8c215d509a505c6ade06c61287b6561d2e166fba936c583132254735e136ec",
+        "qagamex86.dll": "3b38ee835f2aab4ca91ed33600dd9648470b8602a98a72a2927d53446d5698d0",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "3828e0fd72ac725ba01df642d054520d039d8ef4e2cf35d2c22457e661ffff3b",
+      "pilot_sha256": "a5842519aa5b65438ebd9f4cb48c8badda503a93bf8980c9bb8c62e2438aa6cf",
+      "config_sha256": "2fd150a207f0a9bc83eba0e6c51825df3c125ad1f6ad75f53f21af14aae517ea",
+      "prepared": [
+        "tankdrivetown",
+        "allied_start"
+      ],
+      "script_start_ms": [
+        1050,
+        192050
+      ],
+      "victory_clicks": [
+        "tankdrivetown"
+      ],
+      "nextmap": [
+        {
+          "source": "tankdrivetown",
+          "destination": "allied_start"
+        }
+      ],
+      "frames": {
+        "tankdrivetown": {
+          "first_ms": 1100,
+          "count": 3822,
+          "last_ms": 191450
+        },
+        "allied_start": {
+          "first_ms": 192100,
+          "count": 163,
+          "last_ms": 200200
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 4,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 165500
+        },
+        {
+          "id": 2,
+          "ms": 186300
+        },
+        {
+          "id": 1,
+          "ms": 186300
+        },
+        {
+          "id": 3,
+          "ms": 189350
+        }
+      ],
+      "last_current": [
+        3,
+        186300
+      ],
+      "next": "allied_start"
+    },
+    {
+      "run": "m150-allied_start",
+      "map": "allied_start",
+      "kind": "briefing",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "testFollow": "1",
+        "com_maxfps": "60",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "4d26bea5f2356d7f34834c2de095cf62ce04aedbad426e58defbff78ee13778b",
+        "qagamex86.dll": "0cf99bc4f7a0a927026bf2c26919c72529d2aaccced87f7a0404bae5dde1d9c7",
+        "cgamex86.dll": "2638b94e8c2b49890cf4b475ca2a3e1f683627da473b12b796b73a498ba84c9f",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "aa1080c0724c317640533ec338db19131b77cbe964d5c21473062f173b14e3a0",
+      "config_sha256": "2b10698186247a59195c778cf3a34194f14cc8fb1b9dc930a7f1ea5ea49b3306",
+      "prepared": [
+        "allied_start",
+        "hurtgen"
+      ],
+      "script_start_ms": [
+        600,
+        81150
+      ],
+      "victory_clicks": [],
+      "nextmap": [
+        {
+          "source": "allied_start",
+          "destination": "hurtgen"
+        }
+      ],
+      "frames": {
+        "allied_start": {
+          "first_ms": 650,
+          "count": 1599,
+          "last_ms": 80550
+        },
+        "hurtgen": {
+          "first_ms": 81200,
+          "count": 163,
+          "last_ms": 89300
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 5,
+      "objectives_done": [],
+      "last_current": null,
+      "next": "hurtgen"
+    },
+    {
+      "run": "m738-hurtgen",
+      "map": "hurtgen",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "9e62982c5c6ceedbbe9be1b7bb86513e9bcd8add934b2314deab6efbb7dcdf36",
+        "qagamex86.dll": "75ae5f60f5b92e0a67aa4975e6d010eeaa9a01051c3469c40afa88fd055902df",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "352ad19054857f83a3809f2004596836137e3c0b5a0f22c830885efb32f05be1",
+      "pilot_sha256": "44f7830f2aa193b67391b14e797f2fc863438fd4a4efd5da280b100ff9087ade",
+      "config_sha256": "4228ea2805cdc55f0411fe198e53263be04b7ed2262bf909f7e82ab4af274722",
+      "prepared": [
+        "hurtgen",
+        "rocket"
+      ],
+      "script_start_ms": [
+        650,
+        235650
+      ],
+      "victory_clicks": [
+        "hurtgen"
+      ],
+      "nextmap": [
+        {
+          "source": "hurtgen",
+          "destination": "rocket"
+        }
+      ],
+      "frames": {
+        "hurtgen": {
+          "first_ms": 700,
+          "count": 4701,
+          "last_ms": 235000
+        },
+        "rocket": {
+          "first_ms": 235700,
+          "count": 162,
+          "last_ms": 243750
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 9,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 115100
+        },
+        {
+          "id": 2,
+          "ms": 161900
+        }
+      ],
+      "last_current": [
+        2,
+        161900
+      ],
+      "next": "rocket"
+    },
+    {
+      "run": "m731-rocket",
+      "map": "rocket",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "9e62982c5c6ceedbbe9be1b7bb86513e9bcd8add934b2314deab6efbb7dcdf36",
+        "qagamex86.dll": "bc1343530413b88c1e7269c5015d310c0289938c6d143d58d163680c3565445a",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "ebffefa812445b381eeff9b17a8659faf2c6151171704513cd7aebb859b14324",
+      "pilot_sha256": "c005e82fd4037f25ef5f58cd7241d5b4cbdd0fe930f476dbd0b3bb0b99a2b9bb",
+      "config_sha256": "77704f5b6b571de49c6cd22c6150b5637dc839d60aaa9d227b75214f127d0512",
+      "prepared": [
+        "rocket",
+        "berlin"
+      ],
+      "script_start_ms": [
+        650,
+        325900
+      ],
+      "victory_clicks": [
+        "rocket"
+      ],
+      "nextmap": [
+        {
+          "source": "rocket",
+          "destination": "berlin"
+        }
+      ],
+      "frames": {
+        "rocket": {
+          "first_ms": 700,
+          "count": 6504,
+          "last_ms": 325150
+        },
+        "berlin": {
+          "first_ms": 325950,
+          "count": 160,
+          "last_ms": 333900
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 11,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 102150
+        },
+        {
+          "id": 2,
+          "ms": 134850
+        },
+        {
+          "id": 3,
+          "ms": 203200
+        },
+        {
+          "id": 4,
+          "ms": 248100
+        },
+        {
+          "id": 5,
+          "ms": 296850
+        },
+        {
+          "id": 6,
+          "ms": 324050
+        }
+      ],
+      "last_current": [
+        6,
+        296850
+      ],
+      "next": "berlin"
+    },
+    {
+      "run": "m854b-berlin",
+      "map": "berlin",
+      "kind": "playable",
+      "launch": "+spdevmap",
+      "commands": [
+        "god"
+      ],
+      "settings": {
+        "testMapRng": "27411",
+        "testStopDeath": "1",
+        "testFollow": "1",
+        "com_maxfps": "125",
+        "r_skipBackEnd": "1",
+        "s_initsound": "0",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 1,
+      "check_done": false,
+      "script_errors": true,
+      "modules_sha256": {
+        "WolfSP.exe": "fd8c215d509a505c6ade06c61287b6561d2e166fba936c583132254735e136ec",
+        "qagamex86.dll": "4f6611a33afb04e94ad344cec7d08f9125a2816756fc6163da6979f03f722688",
+        "cgamex86.dll": "5f746cb8d7586f3bc87b729061c62530dde19ede72a8664ae8d5336bc96f8664",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "5d4c14adecb2b36b9c78aab96ca675286280f428cf110f87d4ce50b79ea44faa",
+      "pilot_sha256": "1e07bcff26b4cf47f394b115e9279f59b70a60ce4345dca0126ed67af328d9cf",
+      "config_sha256": "b929b10ebe672fda34b056b2ec6008549bafe5c99e49108b58f95a76da484144",
+      "prepared": [
+        "berlin"
+      ],
+      "script_start_ms": [
+        700
+      ],
+      "victory_clicks": [],
+      "nextmap": [],
+      "frames": {
+        "berlin": {
+          "first_ms": 750,
+          "count": 3386,
+          "last_ms": 170000
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 4,
+      "objectives_done": [
+        {
+          "id": 1,
+          "ms": 144500
+        },
+        {
+          "id": 1,
+          "ms": 144500
+        }
+      ],
+      "last_current": [
+        2,
+        144500
+      ],
+      "next": null
+    },
+    {
+      "run": "m12-credits",
+      "map": "credits",
+      "kind": "credits",
+      "launch": "+spdevmap",
+      "commands": [],
+      "settings": {
+        "com_maxfps": "60",
+        "r_skipBackEnd": "1",
+        "fixedtime": "50",
+        "g_skill": "1",
+        "sv_fps": "20",
+        "s_e0331Pcm": "1",
+        "r_smp": "1"
+      },
+      "exit": 0,
+      "check_done": true,
+      "script_errors": false,
+      "modules_sha256": {
+        "WolfSP.exe": "d482cdc2ce6e7bbeec1dc0f6fc9a8d163eeb53495f1e208dc61accf97fc22e9b",
+        "qagamex86.dll": "5c581dcb7933a2c4b8a17c36ab6dfd666f4c1cf91b10351799271cb974126621",
+        "cgamex86.dll": "13b8d3523e4351459427f979942a27ba3ffe6110f2e5d7b5da4c5ed43399fdaa",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+      },
+      "log_sha256": "780726a14710f4196727a3af6c365e596e619ba28c0105942fb18504e8d75fec",
+      "config_sha256": "96eee29193e72f7310185c7abfbbb9c772a290a7097198e02517367636ce888c",
+      "prepared": [
+        "credits"
+      ],
+      "script_start_ms": [
+        650
+      ],
+      "victory_clicks": [],
+      "nextmap": [],
+      "frames": {
+        "credits": {
+          "first_ms": 700,
+          "count": 621,
+          "last_ms": 31700
+        }
+      },
+      "player_deaths_ms": [],
+      "save_refusals": 2,
+      "objectives_done": [],
+      "last_current": null,
+      "next": null
+    }
+  ]
+}
