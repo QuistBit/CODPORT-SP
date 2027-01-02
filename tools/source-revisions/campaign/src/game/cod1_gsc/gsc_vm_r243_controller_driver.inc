@@ -464,11 +464,20 @@ static int r243_sequence_release(const R243ControllerLease*l,const R243Controlle
   return l->q.frame_generation==l->r->r237_frame_generation&&
     function_identity_valid(l->r,&l->q.custom)&&r243_scripted_retired(l,o,0);
  if(!o->ordinary_source)return r243_scripted_sequence_ended(l,o,1);
- return r243_custom_sequence_ended(l->r,o,l->q.frame_generation,1,pending)&&
-    GscMapOrdinarySource(l->q.locomotion_source)&&l->q.locomotion_source!=GSC_MAP_DEATH&&
-    l->q.locomotion_source!=GSC_MAP_PAIN&&o->actor_serial==l->q.actor_serial&&
-    state_ref_equal(&o->entity,&l->q.entity)&&o->runtime==l->q.runtime_identity&&
-    !memcmp(&l->map,&o->map,sizeof(o->map))&&!memcmp(&l->q.custom,&o->custom,sizeof(o->custom));
+ if(o->actor_serial!=l->q.actor_serial||!state_ref_equal(&o->entity,&l->q.entity)||
+    o->runtime!=l->q.runtime_identity||memcmp(&l->map,&o->map,sizeof(o->map)))return 0;
+ /* The reverse handoff also occurs. A scripted MAIN can take over
+  * directly after end_sequence cancelled a custom MAIN. Its request
+  * has no ordinary source or callable. Validate the outgoing callable
+  * on the retained owner and retire its actual children in both phases. */
+ if(!l->q.locomotion_source){
+  static const GscActorCallable empty={0};
+  return !memcmp(&l->q.custom,&empty,sizeof(empty))&&
+     r243_custom_sequence_ended(l->r,o,l->q.frame_generation,0,pending);
+ }
+ return GscMapOrdinarySource(l->q.locomotion_source)&&l->q.locomotion_source!=GSC_MAP_DEATH&&
+    l->q.locomotion_source!=GSC_MAP_PAIN&&!memcmp(&l->q.custom,&o->custom,sizeof(o->custom))&&
+    r243_custom_sequence_ended(l->r,o,l->q.frame_generation,1,pending);
 }
 static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fence)(void*),void *game){
  R243MainReplacement *x=context;

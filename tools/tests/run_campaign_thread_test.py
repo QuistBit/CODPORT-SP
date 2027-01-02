@@ -1853,7 +1853,7 @@ static void overlay_replacement_test(Task root,Task child,int source){
  printf("PASS completed MAIN %d, independent waiters, endon retirement and stale task owners\n",source);
 }
 static void custom_endon_test(Task root,Task child){
- for(int sleep=0;sleep<2;++sleep)for(int i=0;i<78;++i){
+ for(int direct=0;direct<2;++direct)for(int sleep=0;sleep<2;++sleep)for(int i=0;i<78;++i){
   GscRuntime r={0};Task t=root,later=child,sibling;
   R243ControllerLease lease={0};R243MainReplacement x={0};
   R243ControllerMainOwner*o=r.r243_controller_main;
@@ -1963,14 +1963,24 @@ static void custom_endon_test(Task root,Task child){
    r.actors[2]=&sibling;r.task_count=3;
   }
   assert(locomotion_custom_status(&r,o,t.serial)==((i==0||i>40)?GSC_ENTITY_ENTRY_RETURNED:0));
-  if(i>=20&&i<=40)continue;
+  if(i>=20&&i<=40){
+   lease.q.custom=(GscActorCallable){0};
+   assert(!r243_sequence_release(&lease,o,NULL));
+   continue;
+  }
   assert(!locomotion_custom_resume(&r,o,1,239)&&!r243_sequence_release(&lease,o,NULL));
-  o->resumed_generation=o->last_frame=239;lease.q.locomotion_source=1;
-  assert(locomotion_custom_resume(&r,o,1,239));
-  assert(!r243_custom_sequence_ended(&r,o,239,0,NULL));
+  if(direct){
+   /* Scripted entry has no ordinary source, resumed frame or callable. */
+   lease.q.custom=(GscActorCallable){0};
+   assert(r243_sequence_release(&lease,o,NULL));
+  }else{
+   o->resumed_generation=o->last_frame=239;lease.q.locomotion_source=1;
+   assert(locomotion_custom_resume(&r,o,1,239));
+   assert(!r243_custom_sequence_ended(&r,o,239,0,NULL));
+  }
   switch(i){
    case 41:lease.q.locomotion_source=GSC_MAP_DEATH;break;
-   case 42:o->resumed_generation--;break;
+   case 42:o->resumed_generation=238;break;
    case 43:lease.q.locomotion_source=GSC_MAP_PAIN;break;
    case 44:lease.q.frame_generation++;break;
    case 45:lease.q.runtime_identity++;break;
@@ -2006,7 +2016,7 @@ static void custom_endon_test(Task root,Task child){
   }
  }
  endingFault=notified=0;
- puts("PASS custom cancellation: 78 event, 78 timed, 10 stale queue or waiter cases");
+ puts("PASS custom cancellation: 78 event, 78 timed and 10 stale cases for resumed and direct scripted selection");
 }
 static void scripted_endon_test(Task root){
  for(int direct=0;direct<=1;direct++)
