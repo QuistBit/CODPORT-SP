@@ -733,14 +733,32 @@ static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t
     !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&(!a->mapPath.contact.serial||heldContact)&&
     ActorControllerUnrouted(a)&&ActorMapStoredGoal(l,a);
 }
+static int ActorMapContactPeer(const cod1ActorLease_t*,const cod1ActorLease_t*);
+/* The linked gunner retains the Actor already touching it while
+ * PUSH 9 suspends state 2. Neither the queued nor the entered 9 is
+ * an ordinary movement stack. Recheck both live allocations here
+ * without authorizing a new scan or a movement write. */
+static int ActorMapLinkedAimPeer(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return l->kind==COD1_ACTOR_LEASE_ACTOR&&l->actorIndex<COD1_ACTOR_CAPACITY&&
+    a==cod1Actors+l->actorIndex&&a->alive&&a->serial==l->serial&&m->actorSerial==l->serial&&
+    ActorRefEqual(&a->owner,&l->entity)&&ActorLeaseValid(l)&&
+    a->scriptedAux.link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a)&&
+    a->turretMount.currentStack[0]==2&&a->combat.active&&!a->combat.coverRoot&&
+    m->timer28==200&&a->defaults.allocation.cell025c==4&&a->defaults.allocation.cell0120==3&&
+    a->goal.assigned==1&&!a->positionAssignment&&!a->mapPath.replacement&&
+    !a->pathGraphReceipt&&!C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)&&
+    ActorMapContactPeer(l,&a->mapPath.contact);
+}
 static int ActorMapScriptedStartDomain(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  const C1NormalRecord*registered){
  /* ENTER 9 clears the route, not the physical separation peer. Only
   * the live, newly selected combat overlay may carry it to record start
   * and its first STEP. Registration consumes the queued prefix. */
  const int held=a->mapPath.contact.serial&&a->turretMount.currentStack[0]==2&&
-    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->mapPath.push.registration&&
-    ActorMapContactHeld(l,a)&&(registered?ActorMapScriptedClockOwner(l,a,registered):
+    a->mapPath.push.registration&&
+    (a->scriptedAux.link==FRESH_LINK_UNATTACHED?ActorMapContactHeld(l,a):ActorMapLinkedAimPeer(l,a))&&
+    (registered?ActorMapScriptedClockOwner(l,a,registered):
      (a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&
       ActorMapScriptedStack(l,a,cod1FaceFrames[l->actorIndex].identity,0)));
  return ActorControllerFreshDomain(a)||ActorMapScriptedGoal(l,a,held);
@@ -763,6 +781,23 @@ static int ActorMapFirstRecordGoal(const C1ControllerOperation*o,const cod1Actor
     a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.admitted==1&&
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&
     EntityLinkScripted(a)&&ActorMapScriptedGoal(l,a,0);
+}
+/* The initial node is read again on UPDATE. A linked gunner can
+ * still own the same contact after registration and on the one visit
+ * that frees the clip. ActorMapRecordGoal checks registration, tree,
+ * selection and adjacent end frame before calling this predicate. */
+static int ActorMapInitialRecordGoal(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
+ const cod1ActorLease_t*l=&o->lease;
+ const cod1ActorRecord_t*live=cod1Actors+l->actorIndex;
+ if(!a->mapPath.contact.serial&&!o->before->mapPath.contact.serial&&!live->mapPath.contact.serial)
+  return ActorMapScriptedGoal(l,a,0);
+ return a->mapPath.push.registration&&
+    !memcmp(a,o->before,sizeof(*a))&&!memcmp(a,live,sizeof(*a))&&ActorMapLinkedAimPeer(l,live)&&
+    (o->recordPointerBefore?
+     (cod1NormalRecords[l->actorIndex]&&ActorMapScriptedClockOwner(l,live,&o->recordBefore)):
+     (!cod1NormalRecords[l->actorIndex]&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
+      a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&o->recordBefore.mapIdentity==cod1FaceFrames[l->actorIndex].identity))&&
+    ActorMapScriptedGoal(l,a,1);
 }
 /* A script goal may change during CURRENT, before the next controller choice.
  * Preserve the committed destination while the existing script record owns
@@ -813,7 +848,7 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
      a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapStoredGoal(l,a);
  if(a->initialGoalAssignment==g->assignment)
    return a->initialGoalAssignment==o->before->initialGoalAssignment&&
-      a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapScriptedGoal(l,a,0);
+      a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapInitialRecordGoal(o,a);
   if(a->initialGoalAssignment)return 0;
   cod1NodeGoalSource_t node=G_Cod1NodeActorGoalSource(&g->node);
   if(node.status!=1||node.receipt!=a->goalGraphReceipt||memcmp(node.position,g->position,12)||
@@ -940,10 +975,19 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
     (a->mapPath.push.selection?
      (a->turretMount.currentStack[1]==9&&!a->pathGraphReceipt):
      (a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&!retarget&&ActorMapCombatStopped(a)));
- /* A stopped passenger or a combat walker can still touch a neighbour.
-  * 4E187 owns separation. Check the contact against the live allocation
-  * and both SELECT images, before and after route retirement. */
- if(a->mapPath.contact.serial||(before&&before->mapPath.contact.serial)){
+ /* 4E187 owns separation. An attached shooter can push from its
+  * stationary aim without a preceding stop. Only accept that same
+  * Actor peer on both SELECT images and the live allocation. The
+  * checks below verify the outgoing MAIN or its exact ENTER receipt. */
+ if(before&&m->currentSource==GSC_MAP_COMBAT&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
+    (a->mapPath.contact.serial||before->mapPath.contact.serial||cod1Actors[l->actorIndex].mapPath.contact.serial)){
+  const cod1ActorRecord_t*live=cod1Actors+l->actorIndex;
+  if(writing||m->lastSelectionFrame!=frame-1||memcmp(a,before,sizeof(*a))||
+     memcmp(a,live,sizeof(*a))||!ActorMapLinkedAimPeer(l,live)||
+     (a->mapPath.push.selection?(a->mapPath.category||a->mapPath.kind):
+      (a->turretMount.currentTop||retarget||!ActorMapCombatStationary(a))))return 0;
+ }else if(a->mapPath.contact.serial||(before&&before->mapPath.contact.serial)){
+  /* A stopped passenger or a combat walker can still touch a neighbour. */
   const cod1ActorRecord_t*live=cod1Actors+l->actorIndex;
   if(!before||writing||m->lastSelectionFrame!=frame-1||
      (!combatStop&&(m->currentSource!=1||a->turretMount.currentStack[0]!=4||a->pathGraphReceipt))||
