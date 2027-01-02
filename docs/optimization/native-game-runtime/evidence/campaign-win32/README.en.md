@@ -2,7 +2,7 @@
 
 [Русский](README.md) · [Map registry in Russian](../../CAMPAIGN_STATUS.md) · [Data for all 33 runs](routes.json)
 
-**2 January 2027.** The game reached the next map after **21 of 26 playable missions** and **all six briefings**. Of the successful gameplay runs, 4 used no invulnerability and 17 used it to test the script under fire. Another 5 missions have partial coverage. Credits ran separately.
+**2 January 2027.** The game reached the next map after **23 of 26 playable missions** and **all six briefings**. Of the successful gameplay runs, 5 used no invulnerability and 18 used it to test the script under fire. Another 3 missions have partial coverage. Credits ran separately.
 
 These are individual runs across several development builds. Each test started on the named map. A continuous run from Training to the finale on a single build remains unverified.
 
@@ -10,11 +10,9 @@ These are individual runs across several development builds. Each test started o
 
 | Mission | Last confirmed checkpoint |
 | --- | --- |
-| Dawnville | The church defense and mortar crews are complete. Objective 7 closed and objective 8 opened at 673,050 ms. Boarding the car and reaching CarRide remain unverified. Run `m852d` cleared the earlier cover failure. At 479,200 ms during objective 6 the combat route for actor 649 stopped. |
-| Stalingrad | Objective 1 completed. The second marker advanced inland. At 222,900 ms a soldier yielding to another actor could not start a scripted cover action. |
-| Pavlov | Objectives 1–7 completed. The player destroyed tanks with both anti-tank rifles. After the four-minute defense, objective 9 opened at 1,047,000 ms. Allied tanks could not find a target despite a live enemy tank. A follow-up run is testing the lookup fix. |
-| Tank Drive Country | The player passed two enemy groups and entered the next fight. The player tank was destroyed at 273,250 ms. The town transition remains unverified. |
-| Berlin | All four charges were planted. Objective 1 completed and objective 2 opened at 144,500 ms. With the radius write fixed, the script reached pose selection at 170,050 ms. The isStanceAllowed query stopped the run. |
+| Dawnville | The church defense and mortar crews are complete. Objective 7 closed and objective 8 opened at 673,050 ms. Boarding the car and reaching CarRide remain unverified. Run `m866d` passed the previous failure involving actor 649. At 536,650 ms during objective 7, actor 650 stopped while moving past a squad member. |
+| Stalingrad | Objective 1 completed. The second marker advanced inland. Actors 1503 and 1270 started their cover routines. At 223,200 ms the engine refused a scripted action while actor 1587 was yielding. |
+| Berlin | The player planted four charges. Objectives 1, 3 and 2 completed, the last on the roof at 377,100 ms. The final film started at 399,250 ms. Credits did not load. The game reported a lost map change at 519,550 ms. |
 
 ## Observed transitions
 
@@ -45,8 +43,10 @@ The frame count is the number of frames observed on the next map. Times are game
 | 21 | Red Square → Trainstation | Yes | 334300 | 160 | `m804` |
 | 22 | Trainstation → Sewer | Yes | 138500 | 156 | `m539` |
 | 23 | Sewer → Pavlov | Yes | 161300 | 158 | `m552` |
+| 24 | Pavlov → Factory | Yes | 1960600 | 159 | `m8591` |
 | 25 | Factory → Railyard | Yes | 176750 | 161 | `m822a` |
 | 26 | Railyard → Tank Drive Country | Yes | 149250 | 150 | `m825r` |
+| 27 | Tank Drive Country → Tank Drive Town | No | 325650 | 153 | `m870c` |
 | 28 | Tank Drive Town → allied_start | No | 192050 | 163 | `m825k` |
 | 29 | allied_start → Hurtgen | — | 81150 | 163 | `m150` |
 | 30 | Hurtgen → Rocket | Yes | 235650 | 162 | `m738` |
@@ -59,8 +59,10 @@ The observed **Brecourt → Chateau** route skipped the briefing. **us_mid → C
 - The development runs used `spdevmap` and `g_skill 1`. The harness supplied player input and the continue click. The installed game supplied the mission scripts.
 - The runs used `r_skipBackEnd 1` and some disabled sound. Graphics, audio, performance and release builds require separate checks.
 - **Mid-mission saves remain incomplete.** The log reports rejected saves because GSC VM/Session state is missing. Tank Drive Town logged four such refusals. Resume restores mission entry during regular campaign play. Test launches with `spdevmap` leave those saves unchanged.
+- **Pavlov.** All ten objectives completed, including the four-minute defense, clearing the area and rallying the squad. Factory started after the victory screen.
+- **Tank Drive Country.** The tank reached the exit with 3,500 of 7,500 health. The objective completed at 321,850 ms and Tank Drive Town loaded. Invulnerability was disabled.
 - **Tank Drive Town.** The player finished without invulnerability. Tank health fell from 7,500 to 3,500. Of the 13 Pz IV tanks destroyed, the player landed 12 final hits and an ally landed one.
-- **Credits.** Launched separately. The script started at 650 ms with 621 recorded frames through 31,700 ms. Entry from Berlin and the normal exit remain unverified.
+- **Credits.** A standalone run requested Training at 344,500 ms. The game remained paused after the victory click. Automatic entry from Berlin and exit from the credits remain unverified.
 
 ## Separate rifle checks
 

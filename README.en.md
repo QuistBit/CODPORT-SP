@@ -27,7 +27,7 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 
 ## Current development status
 
-**2 January 2027.** The game reached the next map after **21 of 26 playable missions** and **6 of 6 briefings**. Of the successful gameplay routes, 4 ran without invulnerability and 17 used it to test the script under fire. [Full map report](docs/optimization/native-game-runtime/evidence/campaign-win32/README.en.md) · [Technical registry in Russian](docs/optimization/native-game-runtime/CAMPAIGN_STATUS.md).
+**2 January 2027.** The game reached the next map after **23 of 26 playable missions** and **6 of 6 briefings**. Of the successful gameplay routes, 5 ran without invulnerability and 18 used it to test the script under fire. [Full map report](docs/optimization/native-game-runtime/evidence/campaign-win32/README.en.md) · [Technical registry in Russian](docs/optimization/native-game-runtime/CAMPAIGN_STATUS.md).
 
 | Area | Status |
 | --- | --- |
@@ -48,19 +48,19 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Truckride → Airfield | With invulnerability enabled, the truck reached the end of the route and Airfield loaded |
 | Airfield → Ship | With invulnerability enabled, the player destroyed the dive bombers. Price boarded the plane, and the game recorded both objectives as complete |
 | Ship → ru_stalingrad | With invulnerability enabled, the player completed all seven objectives and reached the Soviet campaign briefing |
-| Stalingrad | Invulnerability enabled. Objective 1 completed. The second marker advanced inland. At 222,900 ms a soldier yielding to another actor could not start a scripted cover action. |
+| Stalingrad | Invulnerability enabled. Objective 1 completed. The second marker advanced inland. Actors 1503 and 1270 started their cover routines. At 223,200 ms the engine refused a scripted action while actor 1587 was yielding. |
 | Red Square → Trainstation | Invulnerability enabled. Objectives 2, 3 and 1 completed. The station loaded. |
 | Trainstation → Sewer | With invulnerability enabled, the player cleared the station and reached the first autosave in Sewer |
 | Sewer → Pavlov | With invulnerability enabled, the player completed objective 1 and reached the next mission |
-| Pavlov | Invulnerability enabled. Objective 9 opened after the first seven objectives and a four-minute defense. Clearing the area and rallying the squad remain unverified. |
+| Pavlov → Factory | Invulnerability enabled. All ten objectives completed, including the four-minute defense, clearing the area and rallying the squad. Factory started after the victory screen. |
 | Factory → Railyard | Invulnerability enabled. Objective 1 completed at 173,950 ms. The next script continued after enemy contact. |
 | Railyard → Tank Drive Country | With invulnerability enabled, the squad killed all six required enemies. The captain reached the meeting point and the tank mission began after the dialogue |
-| Tank Drive Country | No invulnerability. The player passed two enemy groups and entered the next fight. The player tank was destroyed at 273,250 ms. The town transition remains unverified. |
+| Tank Drive Country → Tank Drive Town | No invulnerability. The tank reached the exit with 3,500 of 7,500 health. The objective completed at 321,850 ms and Tank Drive Town loaded. |
 | Tank Drive Town → allied_start | No invulnerability. Thirteen Pz IV tanks were destroyed. The player landed 12 final hits and an ally landed one. Tank health fell from 7,500 to 3,500. The Allied briefing started. |
 | Hurtgen → Rocket | Invulnerability enabled. Objectives 1 and 2 completed. Rocket loaded. |
 | Rocket → Berlin | Invulnerability enabled. Six objectives completed. The Berlin assault started. |
-| Berlin | Invulnerability enabled. The player planted four charges. Objective 1 completed and objective 2 started. |
-| Credits | Launched separately. The script started at 650 ms with 621 recorded frames through 31,700 ms. Entry from Berlin and the normal exit remain unverified. |
+| Berlin | Invulnerability enabled. The player planted four charges. Objectives 1, 3 and 2 completed, the last on the roof at 377,100 ms. The final film started at 399,250 ms. Credits did not load. The game reported a lost map change at 519,550 ms. |
+| Credits | A standalone run requested Training at 344,500 ms. The game remained paused after the victory click. Automatic entry from Berlin and exit from the credits remain unverified. |
 | Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
 | Pathfinder rifle fire | On `2615a20d` the game continued after 13 shots with a reload and two aimed shots in a separate run. Rendering was enabled and the initial menu click automated |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
