@@ -50,7 +50,8 @@ static c1XAnimRow_t* C1XAnimGet(int*tree,unsigned n){assert(tree==&cod1ActorXAni
 typedef struct { unsigned actorIndex,sentientIndex; GscEntityRef entity;uint64_t serial; } cod1ActorLease_t;
 typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
 enum { FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0,FRESH_LINK_UNATTACHED=0 };
-typedef struct {uint64_t identity,frame;int tick,done,open,count,nextNote;} C1FaceFrame;
+typedef struct {uint64_t identity,frame;int tick,done,open,count,nextNote;
+ uint64_t runtime,catalog;int gameFrame,suppressed;} C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[1];
 static struct { C1GARecord*record;struct {uint64_t actorSerial;}phase;uint64_t frame; } cod1ActorReserve;
 #define G_Cod1ActorReserveSettled() (!cod1ActorReserve.record)
@@ -111,7 +112,8 @@ static struct { struct { unsigned node0040; float position[3]; } rawGoal;struct 
 static cod1ActorRecord_t cod1Actors[1];
 static int cod1EntityReady=1;
 static uint64_t cod1ActorEngineSceneBusyEpoch;
-static struct {int spawning,restarted,time,previousTime;}level;
+#define Q_stricmp _stricmp
+static struct {int spawning,restarted,time,previousTime,framenum;}level;
 static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*l){
  if(!r||!ActorRefEqual(r,&cod1Actors->owner))return 0;
  memset(l,0,sizeof(*l));l->entity=*r;l->serial=cod1Actors->serial;return 1;
@@ -237,6 +239,53 @@ static void pendingNamedLeaf(cod1ActorRecord_t*a){
  *a=initial;
  assert(checks==896&&accepted==77);
  printf("PASS %d pending leaf checks, %d grants for cover and combat MAIN families\n",checks,accepted);
+}
+static void pendingCoverAngle(cod1ActorRecord_t*a){
+ cod1ActorRecord_t saved=*a;
+ C1FaceFrame savedFrame=cod1FaceFrames[0];
+ cod1ActorLease_t l;GscActorAnimationRequest q;
+ for(int k=0;k<=17;k++){
+  *a=saved;memset(&q,0,sizeof(q));failure=0;
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  C1FaceFrame*f=cod1FaceFrames;
+  q.method=GSC_ACTOR_ANIMATION_ORIENT_MODE;strcpy(q.notify,"face angle");
+  q.scalar_bits[0]=0x42b40000u;
+  a->owner.epoch=19;a->owner.generation=3;a->serial=7;
+  a->turretMount.claimedNode40=1;a->spatial.linked=1;
+  m->currentSource=a->mapPath.source=1;m->timer28=100;
+  m->initialized=1;m->initTask=4;m->actorSerial=a->serial;
+  m->nativeClass268=a->mapPath.kind=0;a->mapPath.category=7;
+  a->defaults.allocation.cell0120=4;
+  memset(f,0,sizeof(*f));f->open=1;f->tick=level.time;
+  f->gameFrame=level.framenum;f->frame=m->lastSelectionFrame+1;
+  f->runtime=m->runtime=q.runtime_identity=8;
+  f->catalog=m->catalog=q.catalog_identity=12;
+  switch(k){
+  case 1:failure=3;break;
+  case 2:a->turretMount.claimedNode40=0;break;
+  case 3:++q.runtime_identity;break;
+  case 4:++q.catalog_identity;break;
+  case 5:++f->frame;break;
+  case 6:f->open=0;break;
+  case 7:f->suppressed=1;break;
+  case 8:--f->tick;break;
+  case 9:--m->timer28;break;
+  case 10:++a->goal.assignment;break;
+  case 11:q.scalar_bits[2]=1;break;
+  case 12:q.animation[0].ordinal=9;break;
+  case 13:strcpy(q.notify,"face angleX");break;
+  case 14:q.method=GSC_ACTOR_ANIMATION_SET;break;
+  case 15:failure=2;break;
+  case 16:a->motion.busy=1;break;
+  case 17:++a->mapPath.kind;break;
+  }
+  assert(ActorMapAnimationLease(&a->owner,&l,&q,NULL)==(k==0));
+  if(!k){
+   assert(!ActorMapDeathFacing(&l,NULL));
+   ++l.serial;assert(!ActorMapDeathFacing(&l,&q));
+  }
+ }
+ failure=0;*a=saved;cod1FaceFrames[0]=savedFrame;
 }
 static void pendingSearchIdle(cod1ActorRecord_t*a){
  const cod1ActorRecord_t saved=*a;
@@ -877,7 +926,7 @@ int main(void){
     assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
     assert(a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
            a->critical.command_count==1&&ActorMapPendingCommand(a,NULL));
-    if(base==1)pendingNamedLeaf(a);
+    if(base==1){pendingNamedLeaf(a);pendingCoverAngle(a);}
     for(int gait=1;gait<=3;++gait){
      m->currentSource=a->mapPath.source=gait;
      gaitBucket(a);
@@ -1402,6 +1451,7 @@ def main():
               function(selection, "ActorMapGunnerDeath"),
               function(selection, "ActorMapDeathSource"),
               function(ready, "ActorMapCustomDeathPose"),
+              function(ready, "ActorMapPendingCoverRead"),
               function(placed, "ActorMapPendingAnimation"), function(placed, "ActorMapDeathFacing"),
               function(placed, "ActorMapDeathAimEnd"),
               placed[placed.index("static int ActorMapAnimationLease("):placed.index("\n}", placed.index("static int ActorMapAnimationLease("))+2],

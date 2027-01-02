@@ -1134,6 +1134,13 @@ static int ActorMapDeathFacing(const cod1ActorLease_t*l,const GscActorAnimationR
   if(f->frame!=m->lastSelectionFrame||f->tick!=level.previousTime||
      f->done!=1||f->open||f->count||f->nextNote||!ActorMapCustomDeathPose(l,a))return 0;
   if(!q)return 1; /* identity validation before command dispatch */
+ }else if(m->currentSource==1){
+  /* The outgoing crouch thread can follow its last GetNode() with
+   * face angle before SET 6. Revalidate the open frame and the claim
+   * at dispatch, even if the script already read this node. */
+  cod1ActorLease_t current;C1AC14Node held;
+  if(!q||!ActorMapPendingCoverRead(&l->entity,"node",&current)||
+     memcmp(l,&current,sizeof(*l))||!ActorClaimRead(l,level.time,&held))return 0;
  }else if(m->currentSource!=GSC_MAP_DEATH||!ActorMapDeathSource(a))return 0;
  return q&&q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
     !memcmp(q->notify,"face angle",sizeof("face angle"))&&!q->scalar_bits[1]&&!q->scalar_bits[2]&&
@@ -1153,7 +1160,9 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
   if(q&&q->method==GSC_ACTOR_ANIMATION_SET&&a->scriptedController.currentSource==GSC_MAP_CUSTOM)
    return ActorMapDeathAimEnd(l,q);
   const int valid=a->scriptedController.currentSource==GSC_MAP_CUSTOM?
-      ActorMapDeathFacing(l,q):ActorMapPendingAnimation(a,q);
+      ActorMapDeathFacing(l,q):ActorMapPendingAnimation(a,q)||
+      (a->scriptedController.currentSource==1&&q&&q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
+       ActorMapDeathFacing(l,q));
   if(!valid&&q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART){
    const unsigned n=q->animation[0].ordinal;
    const c1XAnimRow_t*row=n&&n<C1GA_COUNT?C1XAnimGet(&cod1ActorXAnim[l->actorIndex].tree,n):NULL;

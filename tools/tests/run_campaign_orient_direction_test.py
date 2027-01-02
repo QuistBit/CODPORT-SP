@@ -75,16 +75,19 @@ static uint64_t cod1EntityEpoch=51,cod1GenericEpoch=51;
 static gentity_t g_entities[18];
 static cod1ActorRecord_t cod1Actors[1];
 static C1GARecord cod1GenericActors[1];
-static int deathCase,deathOwned,pendingCustom;
+static int deathCase,deathOwned,outgoing;
 static int ActorClockLease(const GscEntityRef*e,cod1ActorLease_t*out){
  memset(out,0,sizeof(*out));out->entity=*e;out->serial=99;
  return valid(NULL,e);
 }
 #define ActorGoalLease(e,l) (!deathCase&&ActorClockLease(e,l))
-#define ActorMapDeathSource(a) ((a)==cod1Actors&&deathOwned&&!pendingCustom)
-#define ActorMapCustomDeathPose(l,a) ((a)==cod1Actors&&deathOwned&&pendingCustom&&(l)->serial==(a)->serial)
+#define ActorMapDeathSource(a) ((a)==cod1Actors&&deathOwned&&!outgoing)
+#define ActorMapCustomDeathPose(l,a) ((a)==cod1Actors&&deathOwned&&outgoing&&(l)->serial==(a)->serial)
 #define G_Cod1ActorReserveSettled() (deathCase!=4)
 #define ActorMapPendingCommand(a,q) 0
+typedef int C1AC14Node;
+#define ActorMapPendingCoverRead(e,name,l) (outgoing==2&&!strcmp(name,"node")&&ActorClockLease(e,l))
+#define ActorClaimRead(l,t,n) ((void)(n),deathOwned&&(l)->serial==cod1Actors->serial)
 #define ActorGoalBuffers(...) 1
 #define ActorImmediatePrivate(...) 0
 #define ActorControllerForeignMutationAllowed() 1
@@ -156,7 +159,8 @@ static int actorEdit(void*u,const GscActorAnimationRequest*q,char*err,size_t cap
   a->serial=m.lease.serial;a->mapPath.frame=1618;
   a->scriptedController=(cod1ActorScriptedController_t){1,0,GSC_MAP_DEATH,a->serial,1618,32,
       q->runtime_identity,q->catalog_identity};
-  if(pendingCustom){
+  if(outgoing==2)a->scriptedController.currentSource=1;
+  else if(outgoing==1){
    a->scriptedController.currentSource=GSC_MAP_CUSTOM;
    cod1FaceFrames->frame=1618;cod1FaceFrames->done=1;
   }
@@ -232,7 +236,7 @@ static void run(int stack,int scenario){
   const int modes[]={0,1,1,3,2,1};
   /* Pending SET 6 keeps the outgoing override until the locomotion
    * switch clears it. Once death is selected it never turns back on. */
-  MUST(a->defaults.allocation.cell0134==((deathCase&&!pendingCustom)?0:modes[scenario-10])&&
+  MUST(a->defaults.allocation.cell0134==((deathCase&&!outgoing)?0:modes[scenario-10])&&
        record->known144&&!record->cell0144);
   if(scenario==15){
    MUST(!ok&&!record->knownAngle&&strstr(gsc_runtime_error(testRuntime),"GetFloat(1)"));
@@ -294,7 +298,8 @@ int main(void){
  for(int stack=0;stack<2;++stack)for(int j=0;j<16;j++)run(stack,j);
  for(bankCase=1;bankCase<=15;bankCase++)for(int stack=0;stack<2;stack++)run(stack,11);
  bankCase=1;
- for(pendingCustom=0;pendingCustom<2;pendingCustom++)
+ /* Death MAIN, outgoing custom pose and outgoing crouch at a claimed node. */
+ for(outgoing=0;outgoing<3;outgoing++)
  for(deathCase=1;deathCase<=6;deathCase++)for(int stack=0;stack<2;stack++){
   run(stack,12);
   if(deathCase==1)for(int mode=10;mode<15;mode++)if(mode!=12)run(stack,mode);
