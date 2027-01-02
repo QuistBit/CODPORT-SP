@@ -40,7 +40,8 @@ typedef struct C1MapEyeRead {
  const void *initInstance;
  uint64_t initGeneration,initSession,shotSelection,shotRevision;
 } C1MapEyeRead;
-enum { C1_EYE_NATIVE=1, C1_EYE_NOTE_LOOK, C1_EYE_NOTE_SHOT, C1_EYE_NOTE_ORIGIN, C1_EYE_NOTE_TAG, C1_EYE_NOTE_SCRIPT_ORIGIN };
+enum { C1_EYE_NATIVE=1, C1_EYE_NOTE_LOOK, C1_EYE_NOTE_SHOT, C1_EYE_NOTE_ORIGIN, C1_EYE_NOTE_TAG, C1_EYE_NOTE_SCRIPT_ORIGIN,
+       C1_EYE_NOTE_SCRIPT_TARGET };
 /* The first trigger wave of the next frame can address INIT before the
  * Actor clock runs. Preserve both times and the actual owner across calls.
  * Pose queries still acquire their own physical read before sampling. */
@@ -484,6 +485,13 @@ static int ActorLookCommandRead(C1ALCall*c,int verify){
      ActorMapLookWake(&c->lease,f->identity,f->frame,GSC_MAP_WAKE_SCRIPT_EYE,verify?c->serial:0)&&
      ActorSessionLookRequest(c,f,1))
    allowed=C1_EYE_NOTE_SCRIPT_ORIGIN;
+  /* The resumed task may set a look target from that eye position.
+   * Reacquire the scripted frame for this independent state edit. It
+   * cannot borrow a GetEye receipt or issue a pose or weapon command. */
+  else if(method==GSC_ACTOR_LOOK_TARGET&&
+     ActorMapLookWake(&c->lease,f->identity,f->frame,GSC_MAP_WAKE_SCRIPT_TARGET,verify?c->serial:0)&&
+     ActorSessionLookRequest(c,f,1))
+   allowed=C1_EYE_NOTE_SCRIPT_TARGET;
  }
  return ActorMapEyeReadScoped(&c->lease,c->now,&c->eye,verify,allowed,NULL);
 }

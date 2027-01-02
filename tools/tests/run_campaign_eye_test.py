@@ -903,14 +903,24 @@ int main(void){
  inController=2;
  for(k=1;k<=GSC_ACTOR_LOOK_MELEE;k++){
   q.method=k;edit.q=q;
-  assert(enter(&c,2,&q,sizeof(q),&edit.q)==(k==GSC_ACTOR_LOOK_SHOOT));
+  assert(enter(&c,2,&q,sizeof(q),&edit.q)==(k==GSC_ACTOR_LOOK_SHOOT||k==GSC_ACTOR_LOOK_TARGET));
+  if(k==GSC_ACTOR_LOOK_TARGET){
+   savedFrame=*f;before=*r;
+   assert(c.eye.partial!=C1_EYE_NOTE_LOOK&&c.eye.partial!=C1_EYE_NOTE_SCRIPT_ORIGIN&&ActorLookFence(&c));
+   inController=1;
+   assert(!ActorLookFence(&c)&&!ActorMapLookCommand(&c,&edit,NULL,0)&&!memcmp(&before,r,sizeof(before)));
+   inController=2;
+   assert(ActorLookFence(&c)&&ActorMapLookCommand(&c,&edit,NULL,0));
+   assert(r->revision==before.revision+1&&!memcmp(&savedFrame,f,sizeof(savedFrame)));
+   assert(before.nodes==r->nodes&&clock->tick==700&&cod1ActorXAnim[1].tree.revision==41);
+  }
   if(k==GSC_ACTOR_LOOK_SHOOT){
    assert(c.eye.partial==3&&ActorLookFence(&c));
    inController=1;assert(!ActorLookFence(&c));inController=2;
   }
   cod1ActorLookOperation.busy=0;
  }
- puts("PASS scripted weapon note isolated from a combat look wake");
+ puts("PASS scripted target and weapon notes isolated from each other and combat look");
  printf("PASS previous INIT trigger, four state edits, %d refusals, cancellation, read-only Eye/Tag isolation\n",refused);
  return 0;
 }

@@ -58,7 +58,8 @@ static void checkLookWake(void){
   assert(ActorMapLookWake(&lease,75,301,GSC_MAP_WAKE_FACE,0)==
         (source==0||source==GSC_MAP_COMBAT));
   assert(ActorMapLookWake(&lease,75,301,GSC_MAP_WAKE_SCRIPT_EYE,0)==(source==0));
-  assert(!ActorMapLookWake(&lease,75,301,GSC_MAP_WAKE_SCRIPT_EYE+1,0));
+  assert(ActorMapLookWake(&lease,75,301,GSC_MAP_WAKE_SCRIPT_TARGET,0)==(source==0));
+  assert(!ActorMapLookWake(&lease,75,301,GSC_MAP_WAKE_SCRIPT_TARGET+1,0));
   assert(ActorMapLookWake(&lease,75,301,GSC_MAP_WAKE_SHOT,1)==(source==0));
   assert(LOOK()==(source==GSC_MAP_COMBAT));
  }
