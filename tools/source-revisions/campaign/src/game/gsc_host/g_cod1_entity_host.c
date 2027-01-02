@@ -587,7 +587,9 @@ static int EntitySearchReady(C1LookupField field){
         OrdinaryBspCurrent(cod1EntityEpoch,cod1OrdinaryBsp.receipt);
 }
 /* 1 match, 0 absent or different, -1 inconsistent storage. Never adopt
- * a stale row. Vehicle script handoff changes only the returned generation. */
+ * a stale row. Dynamic names written after spawn must participate in the
+ * same search as projected and placed names. Vehicle script handoff
+ * changes only the returned generation. */
 static int EntitySearchMatches(unsigned slot,C1LookupField field,const char *name){
     const gentity_t *e=g_entities+slot;
     const char *text;
@@ -599,7 +601,7 @@ static int EntitySearchMatches(unsigned slot,C1LookupField field,const char *nam
         const cod1EntityNativeStaticRecord_t *row=cod1EntityNativeStatic+slot;
         const cod1NativeStaticText_t *value;
         if(row->owner.epoch!=cod1EntityEpoch||row->owner.generation!=cod1EntityGeneration[slot]||
-           (!row->extrasPresent&&!row->bspNames))return 0;
+           (!row->extrasPresent&&!row->bspNames&&!row->spawnNames))return 0;
         if(row->owner.slot!=slot)return -1;
         value=field==C1_LOOKUP_EXPORT?&row->stored.exportName:&row->stored.scriptNoteworthy;
         if(!NativeStaticTextValid(value))return -1;
@@ -623,8 +625,7 @@ static int EntityLookup( void *user, const char *name, const char *field,
         EntityError( error, size, "getent field is outside the selected native string-field domain" );
         return 0;
     }
-    /* Exact author spelling, unique match. Do not silently choose one of a
-     * collection that needs getentarray; that API is not part of this stage. */
+    /* Exact author spelling, unique match. Leave ambiguous sets to getentarray. */
     for ( i = 0; i < level.num_entities && i < MAX_GENTITIES; ++i ) {
         int foundHere=EntitySearchMatches((unsigned)i,selected,name);
         if(foundHere<0){EntityError(error,size,"getent string field has no bounded value");return 0;}

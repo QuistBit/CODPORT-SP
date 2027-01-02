@@ -34,7 +34,7 @@ typedef struct {int inuse;const char*classname,*target,*targetname;} gentity_t;
 typedef struct {int present;const char*text;} cod1NativeStaticText_t;
 typedef struct {
  GscEntityRef owner;
- int extrasPresent,bspNames;
+ int extrasPresent,bspNames,spawnNames;
  struct {cod1NativeStaticText_t exportName,scriptNoteworthy;} stored;
 } cod1EntityNativeStaticRecord_t;
 static struct {int consumed,receipt;} cod1OrdinaryBsp;

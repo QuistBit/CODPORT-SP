@@ -47,6 +47,23 @@ static void EntityError(char *error,size_t size,const char *reason){
 
 CHECK = r"""
 #include "g_cod1_entity_native_static.inc"
+static struct { int consumed,receipt; } cod1OrdinaryBsp={1,9};
+static int OrdinaryBspCurrent(uint64_t epoch,int receipt){
+ return epoch==cod1EntityEpoch&&receipt==9;
+}
+static int EntityCollectionMode(uint64_t epoch,int count,int *mode){
+ *mode=40;return epoch==cod1EntityEpoch&&count==level.num_entities;
+}
+#define G_Cod1MapEntities() 1
+vmCvar_t g_gametype;
+/* LOOKUPS */
+static void findName(const char *field,const char *name,const GscEntityRef *expected){
+ GscEntityRef out[2]={{0}},single={0};size_t count=99;int found=-1;
+ assert(EntityLookup(NULL,name,field,&single,&found,NULL,0));
+ assert(EntityLookupArray(NULL,name,field,out,2,&count,NULL,0));
+ assert(found==(expected!=NULL)&&count==(size_t)found);
+ if(expected)assert(ActorRefEqual(expected,&single)&&ActorRefEqual(expected,out));
+}
 static void check(const GscEntityRef *r,int accept,const char*note,const char*tag){
  for(int field=0;field<2;++field){
   const char *expected=field?tag:note;
@@ -67,6 +84,7 @@ int main(void){
  cod1EntityNativeStaticSnapshot_t snap={0},source={0};
  cod1EntityNativeStaticExtras_t extras={0};
  GscEntityRef owner,body,old;
+ g_gametype.integer=GT_SINGLE_PLAYER;
  level.num_entities=i+1;e->inuse=qtrue;e->s.number=i;cod1EntityGeneration[i]=1;
  assert(G_Cod1EntityCapture(e,&owner));
  NativeStaticSpawnNames(e);
@@ -151,6 +169,23 @@ int main(void){
   assert(!NativeStaticWriteTextField(&body,&v,0));
   assert(NativeStaticWriteTextField(&owner,&v,0));
   check(&owner,1,"new",NULL);
+  findName("script_noteworthy","new",&owner);
+  findName("script_noteworthy","truck",NULL);
+  findName("script_noteworthy","NEW",NULL);
+  body=owner;cod1ScriptReservation[i]=++body.generation;published=owner;
+  strcpy(v.string,"axis_tank");assert(NativeStaticWriteTextField(&body,&v,0));
+  strcpy(v.string,"tank");assert(NativeStaticWriteTextField(&body,&v,1));
+  assert(record->spawnNames&&!record->extrasPresent&&!record->bspNames);
+  findName("script_noteworthy","new",NULL);
+  findName("script_noteworthy","axis_tank",&body);
+  findName("export","tank",&body);
+  ++cod1EntityGeneration[i];
+  findName("script_noteworthy","axis_tank",NULL);
+  --cod1EntityGeneration[i];
+  v.type=0;assert(NativeStaticWriteTextField(&body,&v,0));
+  findName("script_noteworthy","axis_tank",NULL);
+  findName("export","tank",&body);
+  cod1ScriptReservation[i]=0;
  }
  cod1EntityRetired[i]=1;
  check(&owner,0,NULL,NULL);cod1EntityRetired[i]=0;
@@ -174,7 +209,15 @@ def main():
                      host.index('#include "g_cod1_damage_source.inc"')]
     validate = host[host.index("static int EntityValidate( void *user,"):
                     host.index("/* GAME 41EC0")]
-    source = "\n".join([PRE, lifecycle, validate, CHECK])
+    lookup = host[host.index("/* GAME 41EC0"):host.index("static int EntityBrushOrigin(")]
+    generation = host[host.index("static uint32_t EntityScriptGeneration("):
+                      host.index("int G_Cod1VehicleEntityHandoff(")]
+    context = host[host.index("static int cod1EntityCollectionBusy,"):
+                   host.index('/* R131 pure ready-map')]
+    collection = host[host.index("static int EntityLookupArray("):
+                      host.index("const GscEntityCollectionHost *G_Cod1EntityCollectionHost(")]
+    lookups = "\n".join([generation, lookup, context, collection])
+    source = "\n".join([PRE, lifecycle, validate, CHECK.replace("/* LOOKUPS */", lookups)])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "names.c").write_text(source, encoding="utf-8")
