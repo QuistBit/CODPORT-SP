@@ -589,6 +589,33 @@ static void crossing(void){
     copy=arrived;copy.mapPath.category=1;assert(!ActorMapApproachWait(&copy,level.time));
     copy=arrived;copy.defaults.allocation.cell0120=3;assert(!ActorMapApproachWait(&copy,level.time));
    }
+   /* Arrival can post during the final 50 ms of an inherited STOP.
+    * Its next decision sees the exact deadline, not another live wait. */
+   level.time=arrived.mapPath.timeout;
+   arrived.critical.stack[0]=2;
+   arrived.defaults.cell0774=0;
+   arrived.defaults.allocation.cell025c=7;
+   arrived.scriptedController.actorSerial=arrived.serial;
+   arrived.scriptedController.currentSource=arrived.mapPath.source=1;
+   arrived.scriptedController.selectionSerial=27;
+   arrived.scriptedController.lastSelectionFrame=arrived.mapPath.frame;
+   C1PFSetShort(arrived.defaults.pathWords,0x38a,79);
+   copy=arrived;
+   assert(ActorMapRetainedStop(&arrived)&&ActorMapApproachWait(&arrived,level.time));
+   assert(!memcmp(&arrived,&copy,sizeof(copy)));
+#define NO_INHERITED_END(change) do{copy=arrived;change;assert(!ActorMapApproachWait(&copy,level.time));}while(0)
+   NO_INHERITED_END(--copy.mapPath.timeout);NO_INHERITED_END(copy.mapPath.timeout=0);
+   NO_INHERITED_END(++copy.avoidance778.serial);NO_INHERITED_END(++copy.avoidance77c.serial);
+   NO_INHERITED_END(++copy.scriptedController.actorSerial);NO_INHERITED_END(copy.scriptedController.selectionSerial=0);
+   NO_INHERITED_END(++copy.scriptedController.lastSelectionFrame);NO_INHERITED_END(copy.scriptedController.currentSource=3);
+   NO_INHERITED_END(copy.critical.command_count=1);NO_INHERITED_END(copy.turretMount.currentTop=1);
+   NO_INHERITED_END(copy.mapPath.singleWait=1);NO_INHERITED_END(copy.mapPath.contact=ally);
+   NO_INHERITED_END(copy.mapPath.goal++);NO_INHERITED_END(copy.pathGraphReceipt=0);
+   NO_INHERITED_END(copy.pathPlanning=1);NO_INHERITED_END(copy.combat.receipt++);
+   NO_INHERITED_END(copy.defaults.allocation.cell025c=1);NO_INHERITED_END(copy.rawGoalCell078f=2);
+   NO_INHERITED_END(copy.scriptedController.timer28=214);NO_INHERITED_END(copy.mapPath.category=1);
+   NO_INHERITED_END(C1PFSetShort(copy.defaults.pathWords,0x380,0));
+#undef NO_INHERITED_END
    level.time=38000;
   }
   assert(!memcmp(&driver,b,sizeof(driver))&&!memcmp(&opposite,c,sizeof(opposite)));

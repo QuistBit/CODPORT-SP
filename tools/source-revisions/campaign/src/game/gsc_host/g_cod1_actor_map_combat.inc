@@ -844,7 +844,16 @@ static int ActorMapApproachWait(const cod1ActorRecord_t*a,int now){
  if(pair<0)return 0;
  if(!pair||!a->rawGoalCell078f)return 1;
  if(!a->alive||a->turretMount.currentStack[0]!=2||m->timer28!=215||
-    now!=level.time||now<0||a->mapPath.timeout<=now||a->defaults.allocation.cell0120!=4)return 0;
+    now!=level.time||now<0||a->mapPath.timeout<now||a->defaults.allocation.cell0120!=4)return 0;
+ /* Arrival may have been posted by the last STOP tick of an inherited
+  * yield. At the deadline only that selection can still retire the path.
+  * Leave the peer pair and timeout unchanged for the following scan. */
+ if(a->mapPath.timeout==now)return now>0&&pair==2&&a->rawGoalCell078f==1&&
+     !a->pathPlanning&&!a->turretMount.currentTop&&a->critical.stack[0]==2&&
+     !a->critical.top&&!a->critical.command_count&&!a->mapPath.contact.serial&&
+     a->defaults.allocation.cell025c==7&&m->actorSerial==a->serial&&
+     m->selectionSerial&&m->lastSelectionFrame==a->mapPath.frame&&
+     m->currentSource==1&&a->mapPath.source==1&&ActorMapRetainedStop(a);
  if(ActorMapRetainedStop(a))return 1;
  /* A blocked bend can retire the path and select STOP, or WALK
   * while a contact is held. After arrival and any contact release,
