@@ -39,7 +39,7 @@ typedef struct {
  cod1ActorMotion_t motion;
  struct {uint32_t pathWords[246],cell0774;struct {int cell0120,cell025c;} allocation;} defaults;
  uint32_t rawGoalCell07e4;unsigned char rawGoalCell078f;
- uint64_t goalGraphReceipt,initialGoalAssignment,pathGraphReceipt,positionAssignment;
+ uint64_t goalGraphReceipt,initialGoalAssignment,firstScriptedNodeSelection,pathGraphReceipt,positionAssignment;
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,pathPlanning;
  int stationaryGoal,stationaryGoalTick,towerGoalTick;
  struct {int linked;} spatial;
@@ -914,7 +914,10 @@ int main(void){
  for(int n=0;n<64;n++)for(mode=1;mode<=3;mode++)for(int kind=1;kind<=17;kind++){
   cod1Nodes[731].type=kind;
   reset(n);
+  cod1Actors->scriptedController.currentSource=4;
+  cod1Actors->scriptedController.selectionSerial=13;
   assert(invoke()&&nodeCount==2&&readCount==1&&currentCalls==4);
+  assert(cod1Actors->firstScriptedNodeSelection==(mode==1?13:0));
   assert(cod1Actors->goal.assigned&&cod1Actors->goal.assignment==1&&cod1Actors->goal.changed);
   assert(!memcmp(&request.node,&cod1Actors->goal.node,sizeof(request.node)));
   assert(!memcmp(source.position,cod1Actors->goal.position,12)&&!memcmp(source.position,cod1Sentients->rawGoal.position,12));
@@ -923,6 +926,7 @@ int main(void){
   assert(!cod1Actors->defaults.cell0774&&!cod1Actors->rawGoalCell07e4);
   source.yaw=-96;cod1Actors->defaults.cell0774=65;currentCalls=0;
   assert(invoke()&&cod1Actors->goal.assignment==2&&!cod1Actors->goal.changed);
+  assert(!cod1Actors->firstScriptedNodeSelection);
   assert(cod1Sentients->defaults.cell0020==-96&&cod1Actors->defaults.cell0774==65);
   assert(cod1Actors->initialGoalAssignment==(mode==3?2:0));
   source.receipt++;assert(!invoke()&&cod1Actors->goal.assignment==2);count+=2;

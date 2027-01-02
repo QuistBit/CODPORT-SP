@@ -83,6 +83,7 @@ typedef struct {
     /* Private stamp of the placement used by the current scripted goal. */
     uint64_t goalGraphReceipt;
     uint64_t initialGoalAssignment; /* script command after INIT, before the first SELECT */
+    uint64_t firstScriptedNodeSelection; /* first destination set during state 9 */
     uint64_t positionAssignment;    /* explicit position, distinct from the first implicit goal */
     /* Native observation rows belong to the actual allocation lifetime.
      * These cells do not authorize perception callbacks or MAIN selection. */

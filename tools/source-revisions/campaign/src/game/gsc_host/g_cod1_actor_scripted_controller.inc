@@ -738,11 +738,15 @@ static int ActorControllerFreshDomain(const cod1ActorRecord_t*a){
 }
 static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 /* A spawned crew member can receive a new node after a vector order
- * while the same scripted state is still running. Neither order was
- * the INIT node and there is no displaced gait to carry into REPLACE. */
+ * while the same scripted state is still running. A first node needs
+ * its own write witness from that state. Neither order was the INIT
+ * node and there is no displaced gait to carry into REPLACE. */
 static int ActorMapRevisedCrewNode(const cod1ActorRecord_t*a){
+ const int first=a->goal.assignment==1&&a->goal.changed==1&&a->firstScriptedNodeSelection&&
+    a->firstScriptedNodeSelection<=a->scriptedController.selectionSerial&&
+    a->scriptedController.currentSource==4;
  return a->alive&&a->spawnCompletion.operation&&a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
-    a->goal.assigned==1&&a->goal.assignment>1&&!a->initialGoalAssignment&&!a->positionAssignment&&
+    a->goal.assigned==1&&(a->goal.assignment>1||first)&&!a->initialGoalAssignment&&!a->positionAssignment&&
     a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
     a->turretMount.currentStack[0]==4&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9&&
     a->critical.stack[0]==4&&a->critical.top==1&&a->critical.stack[1]==9&&

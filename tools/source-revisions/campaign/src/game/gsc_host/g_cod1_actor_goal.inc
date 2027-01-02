@@ -159,7 +159,7 @@ static int ActorGoalSetStationary(const GscActorGoalRequest *borrowed,const GscA
  /* The position command replaces an unstarted node command immediately.
   * Keep assignment identities monotonic for readers retaining an old node. */
  if(previous.assigned){
-     memset(&a->goal,0,sizeof(a->goal));a->goalGraphReceipt=0;a->initialGoalAssignment=0;
+     memset(&a->goal,0,sizeof(a->goal));a->goalGraphReceipt=0;a->initialGoalAssignment=0;a->firstScriptedNodeSelection=0;
      a->goal.assignment=previous.assignment+1;
  }
  a->stationaryGoal=1;a->stationaryGoalTick=now;
@@ -212,6 +212,7 @@ static void ActorGoalPublishPosition(cod1ActorRecord_t*a,const cod1SentientRecor
     a->goal=next;
     a->goalGraphReceipt=graph;
     a->initialGoalAssignment=mapped==3?next.assignment:0;
+    a->firstScriptedNodeSelection=0;
     a->positionAssignment=next.assignment;
     if(!a->defaults.pathWords[(0x6f4-0x374)/4])a->pathGraphReceipt=0;
 }
@@ -620,6 +621,13 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
         /* A detached placed passenger can receive its first node in
          * the interval between a queued REPLACE 9 and its SELECT. */
         cod1Actors[lease.actorIndex].initialGoalAssignment=(mapped==3||mapped==4)&&applyPosition?goal.assignment:0;
+        /* An Actor can play several scripted clips before receiving
+         * its first node. Only a revalidated active record (mode 1)
+         * can establish this selection. It is not an INIT order. */
+        cod1Actors[lease.actorIndex].firstScriptedNodeSelection=
+            mapped==1&&applyPosition&&!old.assignment&&!prior.path6f4&&!applied.path6f4&&
+            !prior.node40&&!prior.node8&&cod1Actors[lease.actorIndex].scriptedController.currentSource==4?
+            cod1Actors[lease.actorIndex].scriptedController.selectionSerial:0;
         cod1Actors[lease.actorIndex].stationaryGoal=0;
         cod1Actors[lease.actorIndex].goal=goal;
     }

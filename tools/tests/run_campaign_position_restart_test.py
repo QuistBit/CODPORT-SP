@@ -32,7 +32,7 @@ typedef struct {
  struct {float cell0020,goalradius;} defaults;
 } cod1SentientRecord_t;
 typedef struct {
- U serial,positionAssignment,initialGoalAssignment,goalGraphReceipt,pathGraphReceipt;
+ U serial,positionAssignment,initialGoalAssignment,firstScriptedNodeSelection,goalGraphReceipt,pathGraphReceipt;
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,pathPlanning,scriptStateBusy,alive;
  struct {int busy,model,active;} motion;
  struct {int present;} dobj;struct {U operation,serial;} spawnCompletion;
@@ -616,7 +616,12 @@ int main(int argc,char**argv){
   BAD_POS(s->rawGoal.node0040);BAD_POS(s->rawGoal.node004c);BAD_POS(s->claimGraph);BAD_POS(s->followPending);
   a->scriptedAux.link=FRESH_LINK_ATTACHED;assert(!ActorMapRestartPosition(&lease,a));
   a->scriptedAux.link=FRESH_LINK_UNATTACHED;
-  a->goal.assignment=1;assert(!ActorMapRestartPosition(&lease,a));a->goal.assignment=2;
+  a->goal.assignment=1;assert(!ActorMapRestartPosition(&lease,a));
+  a->firstScriptedNodeSelection=m->selectionSerial;assert(ActorMapRestartPosition(&lease,a));
+  BAD_POS(a->firstScriptedNodeSelection);BAD_POS(a->goal.changed);BAD_POS(a->goal.node.generation);
+  BAD_POS(a->mapPath.push.frame);BAD_POS(a->turretMount.claimedNode40);BAD_POS(a->spawnCompletion.serial);
+  a->goal.changed=0;assert(!ActorMapRestartPosition(&lease,a));a->goal.changed=1;
+  a->firstScriptedNodeSelection=0;a->goal.assignment=2;
   a->alive=0;assert(!ActorMapRestartPosition(&lease,a));a->alive=1;
  }
  if(stopped){
