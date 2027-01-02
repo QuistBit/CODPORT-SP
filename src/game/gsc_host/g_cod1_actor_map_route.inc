@@ -1344,13 +1344,17 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  const int root=m->q&&!m->lookNodes&&a->alive&&
     m->q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&!m->q->animation[1].ordinal&&
     dispatch&&dispatch>=a->mapPath.frame&&dispatch-a->mapPath.frame<=1;
- /* A spawn task can wake during STEP on its first search pose. The
-  * dispatch above checks the open bucket and its exact Actor. Pin
-  * that frame so a later closed clock cannot complete the edit. */
+ /* The spawn task can set its base pose during the first search or
+  * ordinary stop STEP. The dispatch above checks the open bucket.
+  * Keep the selected source and goal on that same partial frame. */
  const uint64_t step=root&&!m->triggerPose&&!f->done&&f->open==1&&!f->suppressed&&
-    dispatch==a->mapPath.frame+1&&c->selectionSerial==1&&c->currentSource==GSC_MAP_REACQUIRE&&
+    dispatch==a->mapPath.frame+1&&c->selectionSerial==1&&
     !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
-    ActorMapCombatRoot(a)&&ActorMapTriggerPathEdit(m,cod1GenericActors+i)?dispatch:0;
+    ((c->currentSource==GSC_MAP_REACQUIRE&&ActorMapCombatRoot(a))||
+     (c->currentSource==1&&c->timer28==500&&!a->combat.active&&!a->combat.receipt&&
+      a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
+      !a->pathPlanning&&ActorMapStopped(a)))&&
+    ActorMapTriggerPathEdit(m,cod1GenericActors+i)?dispatch:0;
  const int rootKnob=step||(root&&f->done&&!f->open&&
     ActorGenericBinding(m->q->animation+1,m->view.instance));
  const char*reason;
@@ -1379,12 +1383,14 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
   * task and clock domain across current(). */
  else if(m->rootTask){
   if(take&&rootKnob&&m->rootStep==step&&
+     (!step||(m->rootSource==c->currentSource&&m->rootGoal==a->mapPath.goal))&&
      MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,1)==m->rootTask)return 1;
   reason="side task";
  }
  else if(!take&&rootKnob&&
     (m->rootTask=MapSessionSideTask(m->q,m->current,m->ctx,c->actorSerial,0))){
-  m->rootStep=step;return 1;
+  m->rootStep=step;m->rootSource=c->currentSource;m->rootGoal=a->mapPath.goal;
+  return 1;
  }
  else if(m->lookNodes?
     MapSessionPathAim(m->lookNodes,m->current,m->ctx,c->actorSerial,c->selectionSerial,dispatch,c->currentSource,take,a->mapPath.frame):

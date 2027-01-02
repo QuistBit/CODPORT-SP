@@ -28,18 +28,23 @@ typedef struct {cod1ActorLease_t lease;int tick,used,detachedMG;uint64_t revisio
 #include "gsc_host/g_cod1_actor_pose_read.h"
 typedef struct {int selected,done,open,count,nextNote,poisoned,scripted,tick,gameFrame;
  uint64_t frame,identity,runtime,catalog;cod1ActorLease_t lease;int suppressed;} C1FaceFrame;
-typedef struct {int entered,invalid,currentSource,resumed4;uint64_t actorSerial,selectionSerial,lastSelectionFrame;} cod1ActorScriptedController_t;
-enum { FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0 };
-typedef struct {int alive;struct{int mounted,currentTop;}turretMount;
- struct{int top,command_count;}critical;
+typedef struct {int entered,invalid,currentSource,resumed4;uint64_t actorSerial,selectionSerial,lastSelectionFrame;
+ int timer28;} cod1ActorScriptedController_t;
+enum { FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0,COD1_CRITICAL_STATE=8 };
+typedef struct {int alive,pathPlanning;struct{int mounted,currentTop,currentStack[2];}turretMount;
+ struct{int top,command_count,stack[2];}critical;
  struct{int busy;}motion;struct{int record,link;}scriptedAux;
- struct{uint64_t frame,goal;int source;}mapPath;cod1ActorScriptedController_t scriptedController;
+ struct{int active;uint64_t receipt;}combat;
+ uint64_t goalGraphReceipt,pathGraphReceipt;
+ struct{uint32_t pathWords[246];}defaults;
+ struct{uint64_t frame,goal;int source,category,kind;cod1ActorLease_t contact;}mapPath;
+ cod1ActorScriptedController_t scriptedController;
  struct{uint64_t assignment;}goal;} cod1ActorRecord_t;
 typedef struct {uint64_t identity;struct{unsigned live,revision;}tree;} C1ActorXAnim;
 typedef struct {cod1ActorLease_t lease;const C1ActorPoseRead*triggerPose;
  const GscActorAnimationRequest*q;const GscActorLookRequest*lookNodes;
  int(*current)(void*);void*ctx;int now;struct{uint64_t epoch,program;}bank;
- struct{uint64_t instance,space;}view;uint64_t rootTask,rootStep;} C1ActorMapCommand;
+ struct{uint64_t instance,space;}view;uint64_t rootTask,rootStep,rootGoal;int rootSource;} C1ActorMapCommand;
 static cod1ActorRecord_t cod1Actors[1];
 static C1GARecord cod1GenericActors[1];
 static C1ActorXAnim cod1ActorXAnim[1];
@@ -123,6 +128,7 @@ uint64_t R232MapSideTask(const GscRuntime*r,const GscActorAnimationRequest*q,
  return side;
 }
 @session@
+#include "bg_cod1_path_follow.h"
 #define ActorLocomotionControllerCurrent(a,s) 1
 #define ActorMapMovementBeforePush(...) 0
 #define ActorMapClosingInterrupt(a) 0
@@ -303,18 +309,27 @@ static void root_knob(void){
  side=0;
  puts("PASS explicit root knob before and after STEP, side-task and MAIN leases, 34 refusals");
 }
-/* The independent base-pose task wakes while STEP is still advancing
- * the first search selection. Its one-shot instruction must stay bound
- * to the same partial face clock until the final review. */
-static void partial_root_knob(void){
+/* Select either valid first pose so switching between them across
+ * current() cannot pass by checking the new pose in isolation. */
+static void partial_selection(cod1ActorRecord_t*a,int stop){
+ a->mapPath.source=a->scriptedController.currentSource=stop?1:GSC_MAP_REACQUIRE;
+ a->scriptedController.timer28=stop?500:203;
+ a->turretMount.currentStack[0]=a->critical.stack[0]=stop?4:2;
+ a->combat.active=!stop;a->combat.receipt=stop?0:17;
+ a->goalGraphReceipt=17;a->mapPath.category=stop?7:2;
+}
+/* The independent base-pose task wakes while STEP is advancing the
+ * first selection. Keep the same partial face clock through both reads. */
+static void partial_root_knob(int stop){
  int denied=0;
- for(int finish=0;finish<2;++finish)for(int k=0;k<=(finish?26:23);++k){
+ for(int finish=0;finish<2;++finish)for(int k=0;k<=(stop?41:28);++k){
+  if(!finish&&k>=24&&k<=28)continue; /* callback-only changes */
   C1MapSetReview review={0};
   setup(GSC_ACTOR_ANIMATION_KNOB_ALL);
   side=931;partial=searchCurrent=1;
   cod1ActorRecord_t*a=cod1Actors;
   C1FaceFrame*f=cod1FaceFrames;
-  a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_REACQUIRE;
+  partial_selection(a,stop);
   a->scriptedController.selectionSerial=1;
   a->mapPath.goal=a->goal.assignment=1;
   cod1GenericActors->tick=f->tick=level.time;
@@ -345,7 +360,7 @@ static void partial_root_knob(void){
    case 13:a->critical.top=1;break;
    case 14:a->critical.command_count=1;break;
    case 15:++a->goal.assignment;break;
-   case 16:searchCurrent=0;break;
+   case 16:if(stop)++a->scriptedController.timer28;else searchCurrent=0;break;
    case 17:notes.pending[9]=1;break;
    case 18:notes.pendingTick[9]=1;break;
    case 19:memset(root,0,sizeof(*root));original=call.q;break;
@@ -356,25 +371,46 @@ static void partial_root_knob(void){
    case 24:f->open=0;f->done=1;break;
    case 25:++side;break;
    case 26:++cmd.rootStep;break;
+   case 27:partial_selection(a,!stop);break;
+   case 28:++a->mapPath.goal;++a->goal.assignment;break;
+   case 29:a->pathPlanning=1;break;
+   case 30:a->combat.active=1;break;
+   case 31:a->combat.receipt=17;break;
+   case 32:a->turretMount.currentStack[0]=2;break;
+   case 33:a->critical.stack[0]=2;break;
+   case 34:a->goalGraphReceipt=0;break;
+   case 35:a->pathGraphReceipt=a->goalGraphReceipt;break;
+   case 36:a->mapPath.category=1;break;
+   case 37:a->mapPath.kind=1;break;
+   case 38:a->defaults.pathWords[0x380/4]=1;break;
+   case 39:a->defaults.pathWords[0x380/4]=1u<<16;break;
+   case 40:a->mapPath.source=a->scriptedController.currentSource=2;break;
+   case 41:a->mapPath.source=a->scriptedController.currentSource=3;break;
   }
   if(!k){
+   cod1ActorRecord_t prior=*a;
    assert(ActorMapReviewOwner(&cmd,&review,1)&&ActorMapPathCommandCurrent(&cmd,1));
    assert(call.initialSetTaken&&!checked&&!ActorMapPathCommandCurrent(&cmd,1));
+   assert(!memcmp(&prior,a,sizeof(prior)));
    assert(f->open&&!f->done&&f->frame==611&&a->mapPath.frame==610);
   }else{
    assert(!ActorMapPathCommandCurrent(&cmd,finish)&&!checked);
-   assert(finish||!cmd.rootTask);++denied;
+   assert(finish||!cmd.rootTask);
+   if(k>=27)assert(!call.initialSetTaken);
+   ++denied;
   }
  }
  side=0;
- assert(denied==49);
- puts("PASS root knob on the first partial search STEP and 49 stale owners or callbacks");
+ assert(denied==(stop?77:51));
+ printf("PASS root knob on the first partial %s STEP and %d stale owners or callbacks\n",
+        stop?"stop":"search",denied);
 }
 int main(void){
  int n,active,method;
  C1ActorPoseRead alien={0};
  root_knob();
- partial_root_knob();
+ partial_root_knob(1);
+ partial_root_knob(0);
  assert(GSC_ACTOR_ANIMATION_PRONE_NODES==3&&GSC_ACTOR_ANIMATION_ENTER_PRONE==4);
  assert(GSC_ACTOR_ANIMATION_EXIT_PRONE==5&&GSC_ACTOR_ANIMATION_UPDATE_PRONE==9);
  setup(5);
@@ -456,7 +492,9 @@ def run(work, load, asan, expected=0):
     review += "\n" + parts(placed, "ActorMapTriggerPathEdit", "ActorMapTriggerPoseCurrent",
                            "ActorMapReviewRecord", "ActorMapReviewCore", "ActorMapReviewOwner")
     main = load(BASE / "cod1_gsc/gsc_session_map_main.inc")
-    path = parts(route, "ActorMapBlendClock", "ActorMapPathDispatch", "ActorMapPathCommandCurrent")
+    select = load(host / "g_cod1_actor_locomotion_select.inc")
+    path = parts(select, "ActorMapCriticalStopOwner", "ActorMapStopGait", "ActorMapStopShape", "ActorMapStopped")
+    path += "\n" + parts(route, "ActorMapBlendClock", "ActorMapPathDispatch", "ActorMapPathCommandCurrent")
     code = CHECK.replace("@prior@", prior).replace("@review@", review)
     scope = load(GAME / "cod1_gsc/gsc_session_map_actor_animations.inc")
     session = part(main, "MapSessionPathCommand") + "\n" + part(scope, "MapSessionSideTask")

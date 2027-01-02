@@ -268,7 +268,8 @@ static int pendingCombat;
 enum {GSC_ACTOR_ANIMATION_KNOB_ALL=7};
 typedef struct {int method;struct {unsigned ordinal;}animation[2];} TestCommand;
 typedef struct {cod1ActorLease_t lease;struct {uint64_t epoch,program;} bank;
- const TestCommand*q;int lookNodes;uint64_t frame,rootTask,rootStep;const void*triggerPose;} C1ActorMapCommand;
+ const TestCommand*q;int lookNodes;uint64_t frame,rootTask,rootStep,rootGoal;int rootSource;
+ const void*triggerPose;} C1ActorMapCommand;
 #define ActorMapTriggerPathEdit(...) (abort(),0)
 #define ActorMapCombatRoot(...) (abort(),0)
 #define ActorGenericBinding(...) (abort(),0)
