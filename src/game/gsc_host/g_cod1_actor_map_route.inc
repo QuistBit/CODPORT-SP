@@ -1093,7 +1093,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   if(!ActorMapOrdinaryStack(a)||m->currentSource!=a->mapPath.source||
      !(a->combat.active?ActorMapRetainedCombatShape(a):ActorMapCriticalRoute(a))||
       (a->defaults.allocation.cell025c!=a->mapPath.category&&!ActorMapSearchMotionCategory(a)&&
-       !ActorMapStopReturnCategory(a)&&
+       !ActorMapStopReturnCategory(a)&&!ActorCustomArrivalMotion(a)&&
        !(ActorMapCombatMoving(a)&&ActorMapTravelReturnCategory(a)))||
       m->nativeClass268!=a->mapPath.kind)goto done;
   if(a->combat.active){

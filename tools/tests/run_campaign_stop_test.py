@@ -3004,7 +3004,7 @@ def stop_guard():
     category = registry[registry.index("static void ActorSelectCategory("):registry.index("static cod1ActorCriticalState_t ActorStateQueueKernel(")]
     custom = (ROOT / "src/game/gsc_host/g_cod1_actor_custom_select.inc").read_text(encoding="utf-8")
     node = custom.index("static int ActorCustomStoppedNode(")
-    stopped_node = custom[custom.index("static int ActorCustomScriptedNode("):custom.index("\n}", node) + 2] + "\n"
+    stopped_node = custom[custom.index("static int ActorCustomLaterNode("):custom.index("\n}", node) + 2] + "\n"
     arrived = custom.index("static int ActorCustomArrival(")
     stopped_node += custom[arrived:custom.index("\n}", arrived) + 2] + "\n"
     wait = custom.index("static int ActorCustomPositionWait(")

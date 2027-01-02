@@ -285,15 +285,18 @@ static int ActorCustomDirectPath(const cod1ActorRecord_t*a){
 /* STOP after a scripted clip can still own the spawned Actor's first
  * target node. It has no path to retire. ActorMapRouteGoal verifies the
  * raw goal, graph and node coordinates before and after the MAIN. */
-static int ActorCustomScriptedNode(const cod1ActorRecord_t*a){
+static int ActorCustomLaterNode(const cod1ActorRecord_t*a){
  return a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
     a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->spawnCompletion.operation&&
     a->spawnCompletion.serial==a->serial&&a->dynamicTargetApplied==1&&!a->placedTargetApplied&&
     a->goal.assigned==1&&a->goal.assignment>1&&!a->initialGoalAssignment&&
-    !a->positionAssignment&&!a->mapPath.replacement&&!a->pathGraphReceipt&&
+    !a->positionAssignment&&!a->mapPath.replacement&&
     !a->mapPath.directInit&&!a->mapPath.directTree&&!a->stationaryGoal&&
     !a->turretMount.claimedNode40&&!a->combat.coverRoot&&
     !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch;
+}
+static int ActorCustomScriptedNode(const cod1ActorRecord_t*a){
+ return !a->pathGraphReceipt&&ActorCustomLaterNode(a);
 }
 /* A SET from STOP retains its own PUSH. Only the direct handoff from
  * a playing clip loses that PUSH at EXIT9. */
@@ -513,6 +516,34 @@ static int ActorCustomPositionWait(const cod1ActorRecord_t*a,int now){
  const int pair=ActorMapYieldState(a);
  return pair>=0&&(pair?!a->mapPath.singleWait:a->mapPath.singleWait==1);
 }
+/* Root motion can carry a stopped actor outside the node radius.
+ * POP10 was pathless. Only the same visit can plan the return leg and
+ * the following base selection must still name that node and graph. */
+static int ActorCustomResumeNode(const cod1ActorRecord_t*a){
+ const uint64_t selection=a->customReturn.selection,prior=a->mapPath.nodeStop;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ /* The replacement RUN may queue its own PUSH 8 before returning.
+  * Its critical visit keeps the same MAIN and rotation until POP.
+  * The outgoing custom MAIN cannot own a command on this stack. */
+ const int held=a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE;
+ const int critical=a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE;
+ const int single=a->critical.command_count==1;
+ const int overlay=m->currentSource==a->mapPath.source&&!m->resumed4&&
+    m->selectionSerial>selection&&m->selectionSerial-selection==1&&
+    (held?((critical&&!a->critical.command_count)||
+      (single&&(critical?(a->critical.commands[0].operation==1&&a->critical.commands[0].state==COD1_CRITICAL_STATE):
+                (!a->critical.top&&a->critical.commands[0].operation==3&&!a->critical.commands[0].state)))):
+     (!a->turretMount.currentTop&&critical&&single&&a->critical.commands[0].operation==2&&
+      a->critical.commands[0].state==COD1_CRITICAL_STATE));
+ return prior&&selection>prior&&selection-prior-1==a->mapPath.nodeResumes&&
+    prior>a->mapPath.releasedSelection&&a->customReturn.stoppedGoal==a->goal.assignment&&
+    a->mapPath.goal==a->goal.assignment&&ActorCustomLaterNode(a)&&
+    (overlay||(!a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count))&&
+    !a->mapPath.kind&&a->mapPath.category==1&&(a->mapPath.source==2||a->mapPath.source==3)&&
+    !a->mapPath.contact.serial&&!a->mapPath.timeout&&!a->mapPath.singleWait&&
+    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
+    C1PFData((const unsigned char*)a->defaults.pathWords,g_entities[a->owner.slot].r.currentOrigin);
+}
 /* Match the callable and the attachment revision that completed EXIT10.
  * A passenger keeps that parent for later updates. The ground actor
  * needs the return only for the same visit and immediate replacement. */
@@ -548,7 +579,7 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
      a->turretMount.occupiedGun.epoch||a->turretMount.requestedGun.epoch||
      a->mapPath.releasedSelection||a->mapPath.releasedSerial||a->mapPath.releasedTree||
      a->mapPath.releasedFrame||a->mapPath.releasedSlot||a->mapPath.releasedLeaf)return 0;
- }else if((!attached&&a->goal.assigned&&!ActorCustomStoppedNode(a))||
+ }else if((!attached&&a->goal.assigned&&!ActorCustomStoppedNode(a)&&!ActorCustomResumeNode(a))||
     !a->mapPath.releasedTree||!a->mapPath.releasedSerial||
     !a->mapPath.releasedSelection||a->mapPath.releasedSelection>=a->customReturn.selection)return 0;
  if(!attached&&(a->customReturn.parent.epoch||a->customReturn.parent.slot||a->customReturn.parent.generation||
@@ -556,7 +587,9 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
      !a->mapPath.releasedSlot||!a->mapPath.releasedLeaf))||
     a->mapPath.push.selection||a->mapPath.push.frame||a->mapPath.push.tree||
     a->mapPath.push.registration||a->mapPath.push.heldNode||a->mapPath.push.lower||a->mapPath.push.leftFrame||
-    a->mapPath.frame!=a->customReturn.frame||m->lastSelectionFrame!=a->customReturn.frame))return 0;
+    a->mapPath.frame!=m->lastSelectionFrame||a->mapPath.frame<a->customReturn.frame||
+    (a->mapPath.frame!=a->customReturn.frame&&
+      (!a->turretMount.currentTop||!ActorCustomResumeNode(a)))))return 0;
  if(m->currentSource==GSC_MAP_CUSTOM)
   return m->resumed4==1&&m->selectionSerial==a->customReturn.selection&&
     m->lastSelectionFrame==a->customReturn.frame&&a->mapPath.frame==a->customReturn.frame;
@@ -570,7 +603,8 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
  * cleared. This rotation-only frame can resume travel or STOP at the
  * original node after combat releases its last opponent. A position
  * route interrupted by a custom action can already have a new path
- * when the same base resumes. Retain the rotation for that visit only. */
+ * when the same base resumes. Only an actual critical overlay on the
+ * same replacement selection can retain that rotation into later visits. */
 static int ActorCustomArrivalMotion(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int position=!a->goal.assigned;
@@ -583,12 +617,12 @@ static int ActorCustomArrivalMotion(const cod1ActorRecord_t*a){
    if(a->pathGraphReceipt!=a->goalGraphReceipt||
       !C1PFData((const unsigned char*)a->defaults.pathWords,g_entities[a->owner.slot].r.currentOrigin))return 0;
   }else if(m->currentSource!=1||!ActorControllerUnrouted(a))return 0;
- }else if(!a->customReturn.arrivalTree)return 0;
+ }else if(!a->customReturn.arrivalTree&&!ActorCustomResumeNode(a))return 0;
  return m->lastCategory258==3&&!m->requestedCategory260&&!a->nativeMode264&&
    !m->nativeClass268&&!m->force250&&m->timer28==500&&
-   m->currentSource==a->mapPath.source&&!a->mapPath.kind&&!a->turretMount.currentTop&&
-   !a->critical.top&&!a->critical.command_count&&a->critical.stack[0]==4&&
-   a->turretMount.currentStack[0]==4&&!a->combat.active&&
+   m->currentSource==a->mapPath.source&&!a->mapPath.kind&&
+   ((!a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count)||ActorCustomResumeNode(a))&&
+   a->critical.stack[0]==4&&a->turretMount.currentStack[0]==4&&!a->combat.active&&
    (m->currentSource==1?
      (a->mapPath.category==7&&(position||(!a->pathGraphReceipt&&!a->defaults.pathWords[(0x6f4-0x374)/4]))):
      ((m->currentSource==2||m->currentSource==3)&&a->mapPath.category==1&&

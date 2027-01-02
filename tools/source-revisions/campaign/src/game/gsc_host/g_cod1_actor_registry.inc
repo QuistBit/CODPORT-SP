@@ -223,7 +223,7 @@ typedef struct {
         uint64_t selection,frame,aux;
         GscEntityRef parent;
         GscActorCallable function;
-        uint64_t gunTree,arrivalTree,arrivalGoal,leftFrame;
+        uint64_t gunTree,arrivalTree,arrivalGoal,leftFrame,stoppedGoal;
         GscEntityRef gun;
         int gunSource;
     } customReturn;

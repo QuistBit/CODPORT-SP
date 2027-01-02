@@ -48,6 +48,8 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
   a->customReturn.leftFrame=a->mapPath.push.leftFrame;
   a->customReturn.arrivalTree=a->mapPath.push.tree;
   a->customReturn.arrivalGoal=a->mapPath.goal;
+ }else if(a->mapPath.nodeStop&&ActorCustomScriptedNode(a)){
+  a->customReturn.stoppedGoal=a->mapPath.goal;
  }
  if(a->scriptedAux.link==FRESH_LINK_UNATTACHED)memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
  a->scriptedController.resumed4=1;
