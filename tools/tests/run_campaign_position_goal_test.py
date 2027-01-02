@@ -47,7 +47,7 @@ typedef struct {
  struct {int linked,busy;} spatial;
  struct {struct {float origin[3],angles[3];}entity;} nativeData;
  unsigned suppressionPlanes[4];
- uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment,firstScriptedNodeSelection,positionAssignment;
+ uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment,firstScriptedNodeSelection,positionAssignment,positionRunSelection;
  struct {uint64_t operation,program,runtime,catalog,serial;} spawnCompletion;
  struct {int top,command_count,stack[4];cod1ActorStateCommand_t commands[2];} critical;
  cod1ActorScriptedController_t scriptedController;

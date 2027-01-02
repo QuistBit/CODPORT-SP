@@ -39,7 +39,7 @@ typedef struct {
  cod1ActorMotion_t motion;
  struct {uint32_t pathWords[246],cell0774;struct {int cell0120,cell025c;} allocation;} defaults;
  uint32_t rawGoalCell07e4;unsigned char rawGoalCell078f;
- uint64_t goalGraphReceipt,initialGoalAssignment,firstScriptedNodeSelection,pathGraphReceipt,positionAssignment;
+ uint64_t goalGraphReceipt,initialGoalAssignment,firstScriptedNodeSelection,pathGraphReceipt,positionAssignment,positionRunSelection;
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,pathPlanning;
  int stationaryGoal,stationaryGoalTick,towerGoalTick;
  struct {int linked;} spatial;
@@ -691,6 +691,38 @@ static void pushedGoals(void){
  }
  puts("PASS 256 scripted and initial goal edits with retained cursor, stale count and bounds");
 }
+static void retargetRun(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ for(int stale=0;stale<=10;stale++){
+  preset(2,0,0,0);
+  a->mapPath.goal=7;a->mapPath.category=1;
+  a->mapPath.source=a->scriptedController.currentSource=2;
+  a->mapPath.frame=a->scriptedController.lastSelectionFrame=27;
+  a->scriptedController.selectionSerial=6;
+  a->scriptedController.entered=1;
+  a->scriptedController.actorSerial=a->serial=21;
+  a->positionRunSelection=3;
+  request.position[0]=5;
+  switch(stale){
+   case 1:a->scriptedController.lastSelectionFrame--;break;
+   case 2:a->scriptedController.actorSerial++;break;
+   case 3:a->scriptedController.currentSource=3;break;
+   case 4:a->mapPath.source=1;break;
+   case 5:a->mapPath.category=7;break;
+   case 6:a->scriptedController.selectionSerial=UINT64_MAX;break;
+   case 7:a->mapPath.goal--;break;
+   case 8:a->scriptedController.entered=0;break;
+   case 9:a->scriptedController.invalid=1;break;
+   case 10:request.position[0]=14;break;
+  }
+  assert(vectorInvoke()&&a->goal.assignment==8&&a->positionAssignment==8);
+  assert(a->positionRunSelection==(stale?0:6));
+  if(!stale){
+   request.positional=0;request.now_ms=level.time+=50;
+   assert(invoke()&&a->goal.assigned&&!a->positionRunSelection&&!a->positionAssignment);
+  }
+ }
+}
 static void vectorGoals(void){
  cod1ActorRecord_t*a=cod1Actors;
  cod1SentientRecord_t*s=cod1Sentients;
@@ -903,7 +935,7 @@ int main(void){
  cod1Nodes[731].type=1;
  deathNode();
  firstTravelNode();repeatedCustom();repeatedTravel();repeatedCover();repeatedCoverStop();pushedGoals();
- vectorGoals();nodeFromFollow();currentPosition();
+ retargetRun();vectorGoals();nodeFromFollow();currentPosition();
  int count=0,rejected=0;
  {
   char tiny[4]={0,0,0,42};

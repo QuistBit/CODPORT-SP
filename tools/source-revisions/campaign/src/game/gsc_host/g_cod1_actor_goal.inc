@@ -159,7 +159,7 @@ static int ActorGoalSetStationary(const GscActorGoalRequest *borrowed,const GscA
  /* The position command replaces an unstarted node command immediately.
   * Keep assignment identities monotonic for readers retaining an old node. */
  if(previous.assigned){
-     memset(&a->goal,0,sizeof(a->goal));a->goalGraphReceipt=0;a->initialGoalAssignment=0;a->firstScriptedNodeSelection=0;
+     memset(&a->goal,0,sizeof(a->goal));a->goalGraphReceipt=0;a->initialGoalAssignment=0;a->firstScriptedNodeSelection=0;a->positionRunSelection=0;
      a->goal.assignment=previous.assignment+1;
  }
  a->stationaryGoal=1;a->stationaryGoalTick=now;
@@ -208,6 +208,16 @@ static void ActorGoalPublishPosition(cod1ActorRecord_t*a,const cod1SentientRecor
     next.assignment=a->goal.assignment+1;
     next.changed=changed;
     memcpy(next.position,s->rawGoal.position,12);
+    /* A second RUN after pain can queue a stance change before 739A0
+     * retires its path. Keep the exact outgoing selection alongside
+     * this position assignment. A subsequent write supersedes both. */
+    a->positionRunSelection=changed&&mapped==2&&a->alive&&!a->combat.active&&
+        !s->rawGoal.entityGoal.epoch&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+        a->mapPath.frame&&a->mapPath.frame==a->scriptedController.lastSelectionFrame&&
+        a->mapPath.category==1&&a->mapPath.source==2&&a->scriptedController.currentSource==2&&
+        !a->mapPath.kind&&!a->scriptedController.invalid&&a->scriptedController.entered&&
+        a->serial&&a->scriptedController.actorSerial==a->serial&&
+        a->scriptedController.selectionSerial!=UINT64_MAX?a->scriptedController.selectionSerial:0;
     a->stationaryGoal=0;
     a->goal=next;
     a->goalGraphReceipt=graph;
@@ -618,6 +628,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
         }
         cod1Actors[lease.actorIndex].goalGraphReceipt=node.receipt;
         cod1Actors[lease.actorIndex].positionAssignment=0;
+        cod1Actors[lease.actorIndex].positionRunSelection=0;
         /* A detached placed passenger can receive its first node in
          * the interval between a queued REPLACE 9 and its SELECT. */
         cod1Actors[lease.actorIndex].initialGoalAssignment=(mapped==3||mapped==4)&&applyPosition?goal.assignment:0;

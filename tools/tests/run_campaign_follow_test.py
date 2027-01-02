@@ -197,7 +197,7 @@ typedef struct {
     Cod1ObservationTarget observationTargets[COD1_SENTIENT_CAPACITY];
     struct {int busy,active,model;} motion;
     int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied;
-    uint64_t positionAssignment,initialGoalAssignment;
+    uint64_t positionAssignment,initialGoalAssignment,firstScriptedNodeSelection,positionRunSelection;
     struct {struct {float origin[3];} entity;} nativeData;
     struct {int linked;} spatial;
     struct {struct {uint64_t serial;} contact;uint64_t frame,goal,replacement;int kind,source,category,singleWait,timeout;} mapPath;

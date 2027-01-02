@@ -236,7 +236,7 @@ typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {
  GscEntityRef owner;
  struct {struct {float origin[3];unsigned nativeEntityFlags;} entity;struct {unsigned history[21];}orientation;} nativeData;
- uint64_t pathGraphReceipt,goalGraphReceipt,serial,positionAssignment;
+ uint64_t pathGraphReceipt,goalGraphReceipt,serial,positionAssignment,positionRunSelection;
  int pathPlanning,alive,positionPostinit,pair,rawGoalCell078f;
  struct {struct {unsigned slot;} owner;} avoidance77c;
  uint32_t nativeMode264;
@@ -1209,12 +1209,14 @@ static void validateStop(void){
     assert(ActorMapOrdinaryStack(&x)&&ActorMapChangedTravelGoal(&x)&&!ActorMapSelectedPath(&x));
     /* The first RUN can queue its transition before setgoalpos
      * retires the path. Only the physical ENTER may hold that gait. */
-    if(source==2){
+    if(source==2)for(int repeated=0;repeated<2;repeated++){
      const int oldTime=level.time;
      cod1ActorRecord_t p=x;
      level.time=170600;
-     p.mapPath.goal=1;p.goal.assignment=p.positionAssignment=2;
-     p.scriptedController.selectionSerial=1;
+     p.mapPath.goal=repeated?7:1;
+     p.goal.assignment=p.positionAssignment=p.mapPath.goal+1;
+     p.scriptedController.selectionSerial=repeated?6:1;
+     p.positionRunSelection=repeated?6:0;
      p.defaults.allocation.cell0120=2;
      C1PFSetShort(p.defaults.pathWords,0x38a,2047);
      p.turretMount.currentTop=p.critical.top=0;
@@ -1245,6 +1247,11 @@ static void validateStop(void){
      NO_POSITION_PUSH(bad.scriptedController.currentSource=bad.mapPath.source=3);
      NO_POSITION_PUSH(bad.defaults.allocation.cell0120=4);NO_POSITION_PUSH(bad.scriptedController.lastCategory258=7);
      NO_POSITION_PUSH(bad.scriptedController.requestedCategory260=1);
+     NO_POSITION_PUSH(bad.positionRunSelection=9);
+     NO_POSITION_PUSH(bad.positionRunSelection=bad.scriptedController.selectionSerial=UINT64_MAX);
+     if(repeated){
+      NO_POSITION_PUSH(bad.positionRunSelection=0);NO_POSITION_PUSH(--bad.positionRunSelection);
+     }
 #undef NO_POSITION_PUSH
      assert(ActorMapConsumeState(&p,level.time,0)&&p.turretMount.currentTop==1);
      assert(p.scriptedController.criticalEnteredMs==level.time&&ActorMapChangedTravelGoal(&p));
@@ -1284,6 +1291,11 @@ static void validateStop(void){
       NO_POSITION_REPLACE(bad.mapPath.contact.serial=1);NO_POSITION_REPLACE(bad.pair=1);
       NO_POSITION_REPLACE(C1PFSetShort(bad.defaults.pathWords,0x382,1));
       NO_POSITION_REPLACE(C1PFSetShort(bad.defaults.pathWords,0x38a,421));
+      NO_POSITION_REPLACE(bad.positionRunSelection=9);
+      NO_POSITION_REPLACE(bad.positionRunSelection=bad.scriptedController.selectionSerial=UINT64_MAX);
+      if(repeated){
+       NO_POSITION_REPLACE(bad.positionRunSelection=0);NO_POSITION_REPLACE(--bad.positionRunSelection);
+      }
 #undef NO_POSITION_REPLACE
       assert(ActorMapConsumeState(&r,level.time,0)&&r.scriptedController.criticalEnteredMs==level.time);
       assert(!ActorMapPendingTravelReplace(&r)&&ActorMapHeldTravelGoal(&r)&&!ActorMapSelectedPath(&r));
@@ -1292,16 +1304,16 @@ static void validateStop(void){
       assert(Cod1ActorCriticalEnd(&r.critical,0)==COD1_CRITICAL_LEFT);
       assert(ActorMapHeldTravelGoal(&r)&&ActorMapConsumeState(&r,level.time,0));
       assert(!r.turretMount.currentTop&&!ActorMapSelectedPath(&r)&&ActorMapGoalReplaced(&r));
-      assert(r.mapPath.goal==1&&r.goal.assignment==2&&r.positionAssignment==2&&!r.pathGraphReceipt);
+      assert(r.mapPath.goal==(repeated?7:1)&&r.goal.assignment==r.mapPath.goal+1&&r.positionAssignment==r.goal.assignment&&!r.pathGraphReceipt);
       level.time=170650;
      }
      assert(Cod1ActorCriticalEnd(&p.critical,0)==COD1_CRITICAL_LEFT);
      assert(ActorMapHeldTravelGoal(&p)&&ActorMapConsumeState(&p,level.time,0));
      assert(!p.turretMount.currentTop&&!ActorMapChangedTravelGoal(&p)&&ActorMapGoalReplaced(&p));
      assert(!ActorMapSelectedPath(&p)&&!p.pathGraphReceipt&&!p.mapPath.timeout);
-     assert(p.mapPath.goal==1&&p.goal.assignment==2&&p.positionAssignment==2);
+     assert(p.mapPath.goal==(repeated?7:1)&&p.goal.assignment==p.mapPath.goal+1&&p.positionAssignment==p.goal.assignment);
      level.time=oldTime;
-     puts("PASS first RUN retargeted to a position before PUSH, held STOP and physical POP");
+     puts("PASS first and resumed RUN retargeted to a position before PUSH, held STOP and physical POP");
     }
     {
      cod1ActorRecord_t held=x;

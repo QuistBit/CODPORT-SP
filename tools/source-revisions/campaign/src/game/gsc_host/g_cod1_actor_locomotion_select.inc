@@ -422,7 +422,7 @@ static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
  if(a->combat.active)return ActorMapChangedCombatTravelGoal(a);
  if(!ActorMapChangedTravelSelection(a)){
   const cod1ActorScriptedController_t*m=&a->scriptedController;
-  /* The first RUN may already have queued Enter when a position
+  /* A RUN may already have queued Enter when a position
    * replaces the goal. Admit dispatch with a clear path and no yield.
    * Only the physical 8 can retain the gait. A queued Leave on the
    * original gait still belongs to ActorMapPendingPositionPop. */
@@ -430,7 +430,8 @@ static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
      a->combat.receipt||a->combat.coverRoot||m->timer28!=500||!ActorMapChangedTravelShape(a)||
      (a->mapPath.category==1&&(m->lastCategory258!=1||m->requestedCategory260)))return 0;
   if(!a->turretMount.currentTop){
-   if(m->selectionSerial!=1||m->currentSource!=2||a->defaults.allocation.cell0120!=2||
+   if(m->selectionSerial==UINT64_MAX||m->selectionSerial!=(a->positionRunSelection?a->positionRunSelection:1)||
+      m->currentSource!=2||a->defaults.allocation.cell0120!=2||
       a->mapPath.timeout||a->defaults.cell0774||ActorMapYieldState(a)||
       C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)!=2047)return 0;
   }else if(a->mapPath.category==1&&a->critical.command_count)return 0;
@@ -711,12 +712,13 @@ static int ActorMapPendingTravelReplace(const cod1ActorRecord_t*a){
    !m->requestedCategory260&&a->defaults.allocation.cell025c==a->mapPath.category&&
    (a->combat.active?ActorMapChangedCombatTravelOwner(a):
     ActorMapChangedTravelSelection(a)||
-    /* Another stance can replace the first RUN's active 8 while the
+    /* Another stance can replace the outgoing RUN's active 8 while the
      * new point still waits for the physical POP. Dispatch only. */
     (!a->goal.assigned&&a->positionAssignment==a->goal.assignment&&a->mapPath.category==7&&
      !a->combat.receipt&&!a->combat.coverRoot&&m->timer28==500&&
      m->criticalEnteredMs>0&&m->criticalEnteredMs<=level.time&&
-     m->selectionSerial==1&&m->currentSource==2&&a->defaults.allocation.cell0120==2&&
+     m->selectionSerial!=UINT64_MAX&&m->selectionSerial==(a->positionRunSelection?a->positionRunSelection:1)&&
+     m->currentSource==2&&a->defaults.allocation.cell0120==2&&
      !a->mapPath.timeout&&!a->defaults.cell0774&&!ActorMapYieldState(a)&&
      C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)==2047&&ActorMapChangedTravelShape(a)));
 }
