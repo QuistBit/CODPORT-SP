@@ -388,11 +388,13 @@ static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoa
      !a->critical.top&&a->critical.stack[0]==4&&!a->critical.command_count&&
      !a->turretMount.claimedNode40&&!a->turretMount.mounted&&!a->pathPlanning&&
      a->mapPath.timeout>level.time&&ActorMapTravelStop(a,level.time);
-  /* 53500 can inherit a driver's live wait in open combat without a
-   * critical overlay. The unchanged route still names that driver at
-   * +6FE. Keep the pair, cursor and deadline for the next decision. */
+  /* In open combat 53500 can stop for a peer or inherit a driver's
+   * wait. The unchanged route must name that peer or driver at +6FE.
+   * Keep the pair, cursor and deadline for the next decision. */
   if(!a->turretMount.currentTop){
    const cod1ActorScriptedController_t*m=&a->scriptedController;
+   const int pair=ActorMapYieldState(a);
+   const unsigned tail=a->defaults.pathWords[0x388/4]>>16;
    return a->alive&&a->turretMount.currentStack[0]==2&&!a->turretMount.mounted&&
       !a->critical.top&&a->critical.stack[0]==2&&!a->critical.command_count&&
       !a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->combat.receipt==graph&&
@@ -400,8 +402,9 @@ static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoa
       m->selectionSerial&&m->lastSelectionFrame==a->mapPath.frame&&
       m->currentSource==1&&a->mapPath.source==1&&!a->pathPlanning&&!a->mapPath.contact.serial&&
       level.time>=0&&a->mapPath.timeout>level.time&&a->mapPath.timeout-level.time<=500&&
-      !a->mapPath.singleWait&&ActorMapYieldState(a)==2&&
-      (a->defaults.pathWords[0x388/4]>>16)==a->avoidance778.owner.slot&&ActorMapCombatStopped(a);
+      !a->mapPath.singleWait&&
+      (pair==1?tail==a->avoidance77c.owner.slot:pair==2&&tail==a->avoidance778.owner.slot)&&
+      ActorMapCombatStopped(a);
   }
   /* The selected combat STOP can retain its path and pair beyond
    * the yield deadline while state 8 owns the animation. */

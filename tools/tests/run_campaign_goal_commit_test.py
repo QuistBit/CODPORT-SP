@@ -264,6 +264,7 @@ static void repeatedTravel(void){
  cod1ActorRecord_t*a=cod1Actors;
  const int faults[]={1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,30};
  for(int active=0;active<=5;active++)for(int gait=2;gait<=3;gait++)
+ for(int direct=0;direct<(active==5?2:1);direct++)
  for(unsigned k=0;k<=sizeof(faults)/sizeof(*faults);k++){
   cod1ActorGoalSnapshot_t next;
   C1PostinitPosition prior;
@@ -297,17 +298,22 @@ static void repeatedTravel(void){
    a->scriptedController.timer28=gait==2?215:211;
   }
   if(active==5){
-   /* Combat can inherit the driver's yield and remain in state 2.
-    * The tail, driver and peer survive an identical node order. */
+   /* In state 2 the actor may be the driver or inherit the wait.
+    * The route tail names the peer or the driver, respectively. */
    a->alive=a->scriptedController.entered=1;
    a->serial=a->scriptedController.actorSerial=lease.serial;
    a->mapPath.category=a->defaults.allocation.cell025c=7;
    a->mapPath.source=a->scriptedController.currentSource=1;
    a->scriptedController.selectionSerial=13;
    a->scriptedController.lastSelectionFrame=a->mapPath.frame;
-   a->mapPath.timeout=level.time+400;
-   a->avoidance77c.pair=2;a->avoidance77c.owner.slot=24;
-   a->avoidance778.owner.slot=25;a->defaults.pathWords[0x388/4]=25u<<16;
+   a->mapPath.timeout=level.time+(direct?450:400);
+   a->avoidance77c.pair=direct?1:2;a->avoidance77c.owner.slot=24;
+   a->avoidance778.owner.slot=direct?lease.entity.slot:25;
+   a->defaults.pathWords[0x388/4]=(direct?24u:25u)<<16;
+   if(direct){
+    a->defaults.pathWords[0x380/4]=2|(2u<<16);
+    a->defaults.pathWords[0x384/4]=1u<<16;
+   }
    assert(ActorMapCombatStopped(a));
   }
   if(active==4){
@@ -367,7 +373,10 @@ static void repeatedTravel(void){
    NO_REPEAT(++bad.scriptedController.actorSerial);NO_REPEAT(bad.mapPath.singleWait=1);
    NO_REPEAT(bad.mapPath.timeout=level.time);NO_REPEAT(bad.mapPath.timeout=level.time+501);
    NO_REPEAT(bad.avoidance77c.pair=-1);NO_REPEAT(bad.avoidance77c.pair=0);
-   NO_REPEAT(bad.avoidance77c.pair=1);NO_REPEAT(++bad.avoidance778.owner.slot);
+   NO_REPEAT(bad.avoidance77c.pair=direct?2:1);
+   if(direct)NO_REPEAT(++bad.avoidance77c.owner.slot);
+   else NO_REPEAT(++bad.avoidance778.owner.slot);
+   NO_REPEAT(bad.defaults.pathWords[0x388/4]=(direct?lease.entity.slot:24u)<<16);
    NO_REPEAT(bad.defaults.pathWords[0x388/4]=2047u<<16);
    NO_REPEAT(p.path6f4=bad.defaults.pathWords[0x380/4]=3|(2u<<16));
   }else if(active==3){
@@ -389,11 +398,12 @@ static void repeatedTravel(void){
    assert(invoke()&&a->goal.assignment==serial&&a->mapPath.goal==serial&&!a->goal.changed);
    assert(cod1Sentients->defaults.cell0020==-96&&a->pathGraphReceipt==source.receipt);
    assert(a->defaults.pathWords[0x380/4]==prior.path6f4&&a->defaults.cell0774==49&&a->rawGoalCell07e4==98&&a->rawGoalCell078f);
-   assert(a->defaults.pathWords[0x384/4]==((active==4?1u:2u)<<16));
+   assert(a->defaults.pathWords[0x384/4]==((active==4||direct?1u:2u)<<16));
    if(active==3)assert(a->mapPath.timeout==level.time+250&&ActorMapTravelStop(a,level.time));
-    if(active==5)assert(a->mapPath.timeout==level.time+400&&ActorMapCombatStopped(a)&&
-       a->avoidance77c.pair==2&&a->avoidance77c.owner.slot==24&&a->avoidance778.owner.slot==25&&
-       a->defaults.pathWords[0x388/4]==(25u<<16));
+   if(active==5)assert(a->mapPath.timeout==level.time+(direct?450:400)&&ActorMapCombatStopped(a)&&
+      a->avoidance77c.pair==(direct?1:2)&&a->avoidance77c.owner.slot==24&&
+      a->avoidance778.owner.slot==(direct?lease.entity.slot:25)&&
+      a->defaults.pathWords[0x388/4]==((direct?24u:25u)<<16));
    if(active==4)assert(a->mapPath.timeout==level.time-300&&ActorMapCombatStopped(a)&&
       a->avoidance77c.pair==1&&a->avoidance77c.owner.slot==24&&a->defaults.pathWords[0x388/4]==(24u<<16));
   }
@@ -403,7 +413,7 @@ static void repeatedTravel(void){
   repeatNode=731;
  }
  memset(g_entities[lease.entity.slot].r.currentOrigin,0,12);
- puts("PASS repeated orders in state 8 and during travel and inherited combat stops, 216 changed callbacks");
+ puts("PASS repeated orders in state 8, travel and direct and inherited combat stops, 252 changed callbacks");
 }
 /* A fatal hit replaces 8 with SET 6. Only the matching node revision
  * passes to the pending death pose. The cover claim stays with EXIT1. */
