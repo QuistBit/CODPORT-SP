@@ -397,7 +397,10 @@ int main(void){
     controller.q.locomotion_source=source;
     assert(r243_controller_side_current(&vm,&car,GSC_MAP_WAKE_FACE)==
            (source==0||source==GSC_MAP_COMBAT));
+    assert(r243_controller_side_current(&vm,&car,GSC_MAP_WAKE_EYE_POSE)==
+           (source==0||source==GSC_MAP_COMBAT));
     assert(!r243_controller_side_current(&vm,&car,GSC_MAP_WAKE_SHOT));
+    assert(!r243_controller_side_current(&vm,&car,GSC_MAP_WAKE_SCRIPT_TARGET));
     assert(METHOD()==(source==GSC_MAP_COMBAT?method:0));
    }
    controller.q.locomotion_source=GSC_MAP_COMBAT;

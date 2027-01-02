@@ -133,7 +133,7 @@ static const R243ControllerLease*r243_controller_wake_current(const GscRuntime*r
 }
 static int r243_controller_side_current(const GscRuntime*r,const GscEntityRef*owner,int kind){
  const R243ControllerLease*l=r243_controller_wake_current(r);
- return l&&(kind==GSC_MAP_WAKE_GAZE||kind==GSC_MAP_WAKE_FACE)&&
+ return l&&(kind==GSC_MAP_WAKE_GAZE||kind==GSC_MAP_WAKE_FACE||kind==GSC_MAP_WAKE_EYE_POSE)&&
     GscMapWakeSource(l->q.locomotion_source,kind)&&state_ref_equal(owner,&l->q.entity);
 }
 static int r243_controller_look_current(const GscRuntime*r,const GscEntityRef*owner){

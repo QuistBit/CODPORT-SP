@@ -422,7 +422,15 @@ int main(void){
   cod1FaceFrames[0]=(C1FaceFrame){0,0,0,1,5,level.time,level.framenum,7};
   assert(!ActorMapFacialCurrent(&m,&save,0));wake=1;
   assert(ActorMapFacialCurrent(&m,&save,0)&&ActorMapFacialCurrent(&m,&save,1));
+  for(stepSource=-1;stepSource<=GSC_MAP_TRAVERSE_LIMIT;stepSource++){
+   assert(ActorMapFacialCurrent(&m,&save,0)==(stepSource==0||stepSource==GSC_MAP_COMBAT));
+   assert(ActorMapFacialCurrent(&m,&save,1)==(stepSource==0||stepSource==GSC_MAP_COMBAT));
+  }
+  stepSource=0;
   ++cod1FaceFrames[0].identity;assert(!ActorMapFacialCurrent(&m,&save,1));--cod1FaceFrames[0].identity;
+  ++clip.identity;assert(!ActorMapFacialCurrent(&m,&save,1));--clip.identity;
+  q.notify[0]='X';assert(!ActorMapFacialCurrent(&m,&save,0));q.notify[0]=0;
+  stepSource=GSC_MAP_COMBAT;
   ++cod1FaceFrames[0].gameFrame;assert(!ActorMapFacialCurrent(&m,&save,1));--cod1FaceFrames[0].gameFrame;
   cod1GenericDefinitions[n].children=1;assert(!ActorMapFacialCurrent(&m,&save,0));
   q.animation[0].ordinal=5;

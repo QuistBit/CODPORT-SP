@@ -314,7 +314,7 @@ GscActorCatalogView R232MapValidationData(const GscRuntime*r,const GscAnimationC
     (l->faceStep&&(l->faceStep!=r->r243_source_step_owner||
        !r243_controller_side_current(r,input,l->faceKind)||
        (q&&(!r232_map_face_edit(l->task,q)||
-        l->faceKind!=(q->method==GSC_ACTOR_ANIMATION_SET?GSC_MAP_WAKE_GAZE:GSC_MAP_WAKE_FACE)))))||
+        l->faceKind!=(q->method==GSC_ACTOR_ANIMATION_SET?GSC_MAP_WAKE_EYE_POSE:GSC_MAP_WAKE_FACE)))))||
     l->checking||!actor_animation_scope(l)||memcmp(input,&l->entity,sizeof(*input))||
     l->task->context_retired||l->task->depth!=m->depth||
     l->task->frames[m->depth-1].fn!=m->fn||l->task->frames[m->depth-1].pc!=m->pc)return none;
@@ -614,7 +614,7 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
         /* Pin the waking controller and edit kind across validation and
          * invoke. GAME checks the clip, facial group and live frame. */
         if(r->r243_source_step_active&&r232_map_face_edit(t,&q)){
-            l.faceKind=kind==GSC_ACTOR_ANIMATION_SET?GSC_MAP_WAKE_GAZE:GSC_MAP_WAKE_FACE;
+            l.faceKind=kind==GSC_ACTOR_ANIMATION_SET?GSC_MAP_WAKE_EYE_POSE:GSC_MAP_WAKE_FACE;
             if(r243_controller_side_current(r,&q.entity,l.faceKind))l.faceStep=r->r243_source_step_owner;
         }
         m.lease=&l;m.borrowed=&borrowed;m.current=call_current;m.context=call_context;
