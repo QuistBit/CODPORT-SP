@@ -241,13 +241,23 @@ static int ActorCustomArrivalPath(const cod1ActorRecord_t*a){
 }
 /* STOP can be waiting on another Actor with a live route to a script
  * position. PUSH 10 suspends the wait. Keep the assigned destination
- * and the previous scripted registration separate from INIT arrivals. */
+ * separate from node arrival. An initial setgoalpos carries the INIT
+ * tree rather than a registration from a previously released clip. */
+static int ActorCustomInitialPosition(const cod1ActorRecord_t*a){
+ return !a->goal.assigned&&a->goal.assignment==1&&a->initialGoalAssignment==a->goal.assignment&&
+    a->positionAssignment==a->goal.assignment&&!a->mapPath.replacement&&
+    a->scriptedController.initTask&&a->mapPath.directInit==a->scriptedController.initTask&&
+    a->mapPath.directTree&&!a->mapPath.releasedSerial&&!a->mapPath.releasedTree&&
+    !a->mapPath.releasedLeaf&&!a->mapPath.releasedSlot&&!a->mapPath.releasedFrame&&
+    !a->mapPath.releasedSelection&&!a->mapPath.releasedAux&&!a->mapPath.releasedQueueFrame;
+}
 static int ActorCustomPositionStop(const cod1ActorRecord_t*a){
  return a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
     a->scriptedController.timer28==500&&a->defaults.allocation.cell0120==2&&
     !a->goal.assigned&&a->goal.assignment&&a->positionAssignment==a->goal.assignment&&
-    a->mapPath.goal==a->goal.assignment&&!a->initialGoalAssignment&&
-    !a->mapPath.directInit&&!a->mapPath.directTree&&a->mapPath.releasedSerial&&
+    a->mapPath.goal==a->goal.assignment&&
+    (a->mapPath.directInit?ActorCustomInitialPosition(a):
+     (!a->initialGoalAssignment&&!a->mapPath.directTree&&a->mapPath.releasedSerial))&&
     a->mapPath.timeout>0&&!a->mapPath.contact.serial&&!a->mapPath.push.leftFrame;
 }
 /* Visit has validated the outgoing STOP and assigned the PUSH. Only
@@ -259,10 +269,19 @@ static int ActorCustomPositionPath(const cod1ActorRecord_t*a){
     a->pathGraphReceipt==a->goalGraphReceipt&&a->pathGraphReceipt&&
     a->mapPath.push.selection==m->selectionSerial&&a->mapPath.push.frame&&
     a->mapPath.push.frame-1==m->lastSelectionFrame&&a->mapPath.frame==a->mapPath.push.frame&&
-    a->mapPath.push.tree==a->mapPath.releasedTree&&
-    a->mapPath.push.registration>=a->mapPath.releasedSerial&&
+    (a->mapPath.directInit?(!a->rawGoalCell078f&&a->mapPath.push.tree==a->mapPath.directTree):
+      (a->mapPath.push.tree==a->mapPath.releasedTree&&
+       a->mapPath.push.registration>=a->mapPath.releasedSerial))&&
     a->mapPath.push.lower==a->defaults.pathWords[(0x6f8-0x374)/4]>>16&&
     C1PFData((const unsigned char*)a->defaults.pathWords,g_entities[a->owner.slot].r.currentOrigin);
+}
+/* A wait on the first position is not a goal notification. The path
+ * belongs to STOP until ENTER 10 clears it, leaving the same lower index. */
+static int ActorCustomDirectPath(const cod1ActorRecord_t*a){
+ if(a->goal.assigned)return ActorCustomArrivalPath(a);
+ return ActorCustomInitialPosition(a)&&ActorCustomPositionStop(a)&&
+    a->mapPath.push.selection&&a->mapPath.push.frame&&a->mapPath.push.tree==a->mapPath.directTree&&
+    (a->pathGraphReceipt?ActorCustomPositionPath(a):a->turretMount.currentTop&&ActorControllerUnrouted(a));
 }
 /* STOP after a scripted clip can still own the spawned Actor's first
  * target node. It has no path to retire. ActorMapRouteGoal verifies the
@@ -337,7 +356,7 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
     cod1EntityLinks[a->owner.slot].parent.slot||cod1EntityLinks[a->owner.slot].parent.generation||
     a->stationaryGoal||a->pathPlanning||a->motion.busy||a->motion.model||
     a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
-    (arrival?(replacing||!ActorCustomArrivalPath(a)):
+    (arrival?(replacing||!ActorCustomDirectPath(a)):
       ((a->goal.assigned&&!ActorCustomStoppedNode(a))||
        (a->pathGraphReceipt?!ActorCustomPositionPath(a):!ActorControllerUnrouted(a))||
        !a->mapPath.releasedSerial||!a->mapPath.releasedLeaf||!a->mapPath.releasedSlot||
@@ -360,7 +379,7 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
   if(m->selectionSerial!=a->mapPath.push.selection||m->lastSelectionFrame!=a->mapPath.push.frame-1||
      a->mapPath.frame!=a->mapPath.push.frame||
      (base==1?(m->currentSource<GSC_MAP_COVER_FIRST||m->currentSource>GSC_MAP_COVER_LAST):
-      arrival?(m->currentSource!=2&&m->currentSource!=3&&m->currentSource!=GSC_MAP_REACQUIRE&&
+      arrival&&a->goal.assigned?(m->currentSource!=2&&m->currentSource!=3&&m->currentSource!=GSC_MAP_REACQUIRE&&
         (m->currentSource!=1||base!=4)):m->currentSource!=1))return 0;
   if(!a->turretMount.currentTop||a->turretMount.currentStack[1]==COD1_CRITICAL_STATE)
    return ActorCustomGroundPush(a)&&(base!=1||ActorCoverBinding(a));
@@ -442,7 +461,7 @@ static int ActorCustomSelectionOwner(const cod1ActorRecord_t*a,int visiting){
    a->mapPath.goal&&(a->mapPath.goal==a->goal.assignment||
      (visiting&&a->goal.changed==1&&a->mapPath.goal<a->goal.assignment&&
       a->mapPath.replacement==a->goal.assignment&&ActorCustomPassengerNode(a)))&&
-   (a->turretMount.currentStack[0]==3||ActorCustomArrival(a)||
+   (a->turretMount.currentStack[0]==3||ActorCustomArrival(a)||ActorCustomInitialPosition(a)||
     (a->mapPath.releasedSerial&&a->mapPath.releasedTree))&&
    a->custom244.program==cod1GenericMapOwner.program&&ActorCustomBody(a);
 }
@@ -477,7 +496,8 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
     a->scriptedAux.actorSerial!=a->serial||!EntityLinkScripted(a)||
     !ActorRefEqual(&a->customReturn.parent,&cod1EntityLinks[a->owner.slot].parent))return 0;
  if(arrival){
-  if(attached||!ActorCustomArrival(a)||a->mapPath.directTree!=a->customReturn.arrivalTree||
+  if(attached||(!ActorCustomArrival(a)&&!ActorCustomInitialPosition(a))||
+     a->mapPath.directTree!=a->customReturn.arrivalTree||
      a->goal.assignment!=a->customReturn.arrivalGoal||!a->goalGraphReceipt||
      a->mapPath.goal!=a->goal.assignment||a->mapTurret.source||a->mapTraverse.serial||
      a->customReturn.gunSource||a->customReturn.gun.epoch||a->customReturn.gun.slot||
@@ -514,7 +534,7 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
  * original node after combat releases its last opponent. */
 static int ActorCustomArrivalMotion(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- return a->customReturn.arrivalTree&&a->defaults.allocation.cell025c==3&&
+ return a->customReturn.arrivalTree&&a->goal.assigned&&a->defaults.allocation.cell025c==3&&
    m->lastCategory258==3&&!m->requestedCategory260&&!a->nativeMode264&&
    !m->nativeClass268&&!m->force250&&m->timer28==500&&
    m->currentSource==a->mapPath.source&&!a->mapPath.kind&&!a->turretMount.currentTop&&
@@ -651,7 +671,7 @@ static int ActorCustomGroundTransition(void*ctx,int phase,int state,int related,
   return a->turretMount.currentTop==1&&state==COD1_CRITICAL_STATE&&related==10;
  if(phase!=COD1_ACTOR_STATE_ENTER||state!=10||related!=a->turretMount.currentStack[1])return 0;
  if((a->turretMount.currentStack[0]==4||a->turretMount.currentStack[0]==2)&&a->mapPath.directInit){
-  if(!ActorCustomArrivalPath(a)||
+  if(!ActorCustomDirectPath(a)||
      !ActorMapClearPath(a,g_entities[a->owner.slot].r.currentOrigin))return 0;
   memset(&a->customReturn,0,sizeof(a->customReturn));
  }else if(a->pathGraphReceipt){

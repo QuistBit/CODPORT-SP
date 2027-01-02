@@ -22,7 +22,7 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
  cod1ActorActualState_t actual;
  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
  cod1ActorStateCallbacks_t cb={a,ActorCustomPopState};
- const int arrival=ActorCustomArrival(a);
+ const int arrival=ActorCustomArrival(a)||ActorCustomInitialPosition(a);
  if(!ActorCustomCurrent(a)||queue.command_count||queue.top!=1||queue.stack[1]!=10||
     a->scriptedController.revision>=UINT64_MAX-3||a->scriptedController.selectionSerial==UINT64_MAX||
     !a->scriptedAux.revision||(a->turretMount.currentStack[0]!=3&&!arrival&&
@@ -83,7 +83,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
  const uint64_t selection=m->selectionSerial;
  const int gunner=ActorCustomGunnerPush(a);
  const int push=gunner||ActorCustomGroundPush(a);
- const int arrival=push&&!gunner&&a->mapPath.directInit;
+ const int arrival=push&&!gunner&&a->mapPath.directInit&&a->goal.assigned;
  const int yielding=push&&!gunner&&!arrival&&a->pathGraphReceipt;
  int replace;
  GscEntityExecutionCertificate cert={0};

@@ -3009,7 +3009,7 @@ def stop_guard():
     stopped_node += custom[arrived:custom.index("\n}", arrived) + 2] + "\n"
     wait = custom.index("static int ActorCustomPositionWait(")
     position = custom.index("static int ActorCustomPositionStop(")
-    delay = (custom[position:custom.index("\n}", position) + 2] + "\n" +
+    delay = (custom[custom.index("static int ActorCustomInitialPosition("):custom.index("\n}", position) + 2] + "\n" +
              custom[wait:custom.index("\n}", wait) + 2] + "\n")
     return STAGE + delay + stop_owner + travel + select[a:b] + category + select[a0:b0] + pending + stopped_node + stance[c:d] + guards.replace("/* stop override */", override)
 

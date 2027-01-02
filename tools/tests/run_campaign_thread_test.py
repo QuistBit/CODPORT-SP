@@ -334,7 +334,7 @@ int main(void){
  /* A recruit can yield on a position route when the script queues
   * PUSH 10. Only ENTER retires that path. The earlier registration,
   * destination, lower index and bounded delay remain independently checked. */
- for(unsigned lower=0;lower<=1;++lower){
+ for(int initial=0;initial<=1;initial++)for(unsigned lower=0;lower<=1;++lower){
   cod1ActorRecord_t x=a,invalid;
   cod1ActorScriptedController_t*c=&x.scriptedController;
   cod1ActorActualState_t actual;
@@ -352,7 +352,15 @@ int main(void){
   x.mapPath.push.selection=c->selectionSerial=4;
   x.mapPath.push.tree=x.mapPath.releasedTree;x.mapPath.push.registration=x.mapPath.releasedSerial;
   x.pathGraphReceipt=x.goalGraphReceipt=280;
-  x.positionAssignment=x.goal.assignment=x.mapPath.goal=3;x.goal.changed=1;
+  x.positionAssignment=x.goal.assignment=x.mapPath.goal=initial?1:3;x.goal.changed=1;
+  if(initial){
+   x.initialGoalAssignment=x.goal.assignment;
+   x.mapPath.directInit=c->initTask=101;
+   x.mapPath.directTree=x.mapPath.push.tree;
+   x.mapPath.releasedSerial=x.mapPath.releasedTree=x.mapPath.releasedSelection=0;
+   x.mapPath.releasedFrame=x.mapPath.releasedLeaf=x.mapPath.releasedSlot=0;
+   x.mapPath.push.registration=0;
+  }
   x.defaults.allocation.cell0120=2;x.defaults.allocation.cell025c=7;
   x.mapPath.timeout=2050;
   c->currentSource=1;c->lastSelectionFrame=31;c->nativeClass268=0;c->timer28=500;
@@ -364,7 +372,15 @@ int main(void){
   DENY_YIELD(invalid.positionAssignment--);DENY_YIELD(invalid.goal.assigned=1);
   DENY_YIELD(invalid.initialGoalAssignment=3);DENY_YIELD(invalid.pathGraphReceipt++);
   DENY_YIELD(invalid.mapPath.push.tree++);DENY_YIELD(invalid.mapPath.push.lower++);
-  DENY_YIELD(invalid.mapPath.push.frame++);DENY_YIELD(invalid.mapPath.push.registration--);
+  DENY_YIELD(invalid.mapPath.push.frame++);
+  if(initial){
+   DENY_YIELD(invalid.mapPath.directTree++);DENY_YIELD(invalid.mapPath.directInit++);
+   DENY_YIELD(invalid.mapPath.releasedFrame++);DENY_YIELD(invalid.mapPath.releasedSlot++);
+   DENY_YIELD(invalid.mapPath.releasedSerial++);DENY_YIELD(invalid.mapPath.releasedAux++);
+   DENY_YIELD(invalid.mapPath.releasedSelection++);DENY_YIELD(invalid.mapPath.releasedQueueFrame++);
+   DENY_YIELD(invalid.mapPath.replacement++);DENY_YIELD(invalid.rawGoalCell078f=1);
+   DENY_YIELD(invalid.initialGoalAssignment=0);
+  }else{DENY_YIELD(invalid.mapPath.push.registration--);}
   DENY_YIELD(invalid.mapPath.goal++);DENY_YIELD(invalid.mapPath.contact.serial=1);
   DENY_YIELD(invalid.mapPath.timeout=0);DENY_YIELD(invalid.mapPath.push.leftFrame=10);
   DENY_YIELD(invalid.scriptedController.currentSource=2);DENY_YIELD(invalid.scriptedController.timer28=215);
@@ -375,7 +391,7 @@ int main(void){
   assert(Cod1ActorStateConsume(&actual,&queue,1600,&cb));
   ActorControllerActualCommit(&x,&actual);ActorStateQueueCommit(&x,&queue);
   assert(!x.pathGraphReceipt&&!C1PFWord(path,0x380)&&C1PFShort(path,0x386)==lower);
-  assert(x.mapPath.timeout==2050&&x.positionAssignment==3&&x.goal.assignment==3&&c->force250);
+  assert(x.mapPath.timeout==2050&&x.positionAssignment==(initial?1:3)&&x.goal.assignment==x.positionAssignment&&c->force250);
   assert(ActorCustomGroundOwner(&x)&&ActorControllerUnrouted(&x)&&!ActorCustomCurrent(&x));
   x.defaults.allocation.cell0134=1;c->currentSource=GSC_MAP_CUSTOM;c->nativeClass268=1;
   c->lastSelectionFrame=32;c->selectionSerial++;c->force250=0;
@@ -389,7 +405,14 @@ int main(void){
   x.mapPath.singleWait=1;assert(ActorCustomPositionWait(&x,1600));
   yieldPair=1;assert(!ActorCustomPositionWait(&x,1600));x.mapPath.singleWait=0;
   assert(ActorCustomPop(&x,1700)&&resumes==count+1&&ActorCustomReturned(&x,32));
-  assert(!ActorCustomPositionWait(&x,1700)&&!x.mapPath.push.selection&&x.positionAssignment==3);
+  assert(!ActorCustomPositionWait(&x,1700)&&!x.mapPath.push.selection&&x.positionAssignment==(initial?1:3));
+  assert(!x.goal.assigned&&!x.rawGoalCell078f&&x.mapPath.timeout==2050);
+  if(initial){
+   assert(x.customReturn.arrivalGoal==1&&x.customReturn.arrivalTree==x.mapPath.directTree);
+   invalid=x;invalid.customReturn.arrivalTree++;assert(!ActorCustomResumeOwner(&invalid));
+   invalid=x;invalid.positionAssignment=0;assert(!ActorCustomResumeOwner(&invalid));
+   invalid=x;invalid.mapPath.releasedTree++;assert(!ActorCustomResumeOwner(&invalid));
+  }
   --resumes;yieldPair=0;
   cod1EntityLinks[1].parent=parent;
  }
@@ -2405,8 +2428,10 @@ def main():
                     read_function(select, "static int ActorCustomArrivalPath("),
                     read_function(select, "static int ActorCustomScriptedNode("),
                     read_function(select, "static int ActorCustomStoppedNode("),
+                    read_function(select, "static int ActorCustomInitialPosition("),
                     read_function(select, "static int ActorCustomPositionStop("),
                     read_function(select, "static int ActorCustomPositionPath("),
+                    read_function(select, "static int ActorCustomDirectPath("),
                     read_function(actor / "g_cod1_actor_map_pain.inc", "static int ActorMapRetirePath("),
                     read_function(actor / "g_cod1_actor_map_pain.inc", "static void ActorMapRetireCommit("),
                     read_function(actor / "g_cod1_actor_map_pain.inc", "static int ActorMapClearPath("),
