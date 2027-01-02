@@ -163,7 +163,7 @@ static int GscPlaybackInvoke(void *user,const GscEntityTreeRequest *q,char *erro
         memcmp(&state->space,&in.space,sizeof(in.space))) return 0;
     if (start) {
         const gentity_t *entity=g_entities+q->entity.slot;
-        if (!G_Cod1ScriptRecordPrepare(&q->entity,&edge) || (q->death_plant&&edge.parent.epoch) ||
+        if (!G_Cod1ScriptRecordPrepare(&q->entity,&edge) ||
             !GscTreeModelCurrent(model,&seal,NULL,s,q,current,ctx,now,frame,0) ||
             state!=G_Cod1ScriptPlayback(&q->entity,model) || state->cursor!=in.cursor ||
             memcmp(&state->space,&in.space,sizeof(in.space))) return 0;

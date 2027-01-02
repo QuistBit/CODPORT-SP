@@ -8,8 +8,8 @@ static int RecordEdgeCurrent(const GscEntityRef *ref,const C1EntityLink *edge){
         !memcmp(edge,cod1EntityLinks+ref->slot,sizeof(*edge));
 }
 static int RecordFollow(const GscEntityRef *ref,const C1EntityLink *edge,uint64_t turn,
-        const c1asr14Pose_t *pose,c1elFollow_t *out){
-    float parent[12],rebind[12];
+        const c1asr14Pose_t *pose,c1elFollow_t *out,float rebind[12]){
+    float parent[12];
     int ok;
     if(cod1EntityLinkBusy || !turn)return 0;
     cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;
@@ -26,12 +26,12 @@ static int RecordCurrent(const GscEntityRef *ref,const GscTreeModel *tree,
     return level.time==now && level.framenum==frame &&
         G_Cod1LinkReadStamp(ref)==turn && G_Cod1ScriptPlayback(ref,tree)==play &&
         !memcmp(tree,seal,sizeof(*seal)) && play->cursor==cursor &&
-        play->clip==clip && play->deathPlant==plant && plant<=1 && !(plant&&edge) &&
+        play->clip==clip && play->deathPlant==plant && plant<=1 &&
         !play->pending && RecordEdgeCurrent(ref,edge) &&
         !scriptMotion[ref->slot][0].owner.epoch && !scriptMotion[ref->slot][1].owner.epoch;
 }
 
-/* A detached scripted death follows the sampled root horizontally.
+/* A scripted death follows the sampled world root horizontally.
  * Project onto the local walkable plane and tilt in the model's yaw
  * frame. Always use the fresh sample so corrections never accumulate.
  * Allow one step up and one standing height down. A cliff or a steep
@@ -62,6 +62,22 @@ static int RecordDeathPlant(const GscEntityRef *ref,c1asr14Pose_t *pose){
     pose->angles[0]+=(float)(atan2(x,z)/rad);
     pose->angles[2]+=(float)(atan2(-y,sqrt(x*x+z*z))/rad);
     return isfinite(pose->angles[0])&&isfinite(pose->angles[2]);
+}
+
+/* The ground query can invalidate the parent's pose. Keep the local
+ * transform of the projected sample only for the same parent frame.
+ * The clip's initial inverse remains the basis for the next sample. */
+static int RecordRebindPlant(const GscEntityRef *ref,const C1EntityLink *edge,uint64_t turn,
+        const float rebind[12],const c1asr14Pose_t *pose,float local[12]){
+    float parent[12];
+    int ok;
+    if(cod1EntityLinkBusy || !turn)return 0;
+    cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;
+    ok=EntityLinkRecordFrame(ref,edge,turn,parent) &&
+        G_Cod1LinkReadStamp(ref)==turn && !memcmp(parent,rebind,sizeof(parent)) &&
+        C1EL_Bind(parent,0,pose->origin,pose->angles,local,NULL);
+    cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;
+    return ok;
 }
 
 /* The script scheduler may start a clip on the same tick its previous
@@ -106,6 +122,7 @@ static int RecordVisitOwned(gentity_t *entity) {
     C1EntityLink snapshot;
     const C1EntityLink *edge=NULL;
     c1elFollow_t followed;
+    float rebind[12];
     c1asr14Record_t record,prior;
     c1asr14Pose_t pose;
     cod1PlayRequest_t in={0};
@@ -148,17 +165,19 @@ static int RecordVisitOwned(gentity_t *entity) {
          * across clips. Other script tree owners keep the GAME default. */
         if (sample.clip!=record.clip || sample.present!=!!p->cursor ||
             !C1ASR14_UpdatePose(&record,sample.q,sample.translation,r->kind==1?r->angleLerpRate:540.f,&pose))return -1;
-        if (plant && (!RecordDeathPlant(&ref,&pose) ||
-            !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,plant,&seal,now,frame,edge) ||
-            !p->recordLive || memcmp(&prior,p->record,sizeof(prior)) ||
-            memcmp(&in.space,&p->space,sizeof(in.space))))return -1;
         if (edge) {
-            if (!RecordFollow(&ref,edge,turn,&pose,&followed) ||
+            if (!RecordFollow(&ref,edge,turn,&pose,&followed,rebind) ||
                 !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,plant,&seal,now,frame,edge) ||
                 !p->recordLive || memcmp(&prior,p->record,sizeof(prior)) ||
                 memcmp(&in.space,&p->space,sizeof(in.space)))return -1;
             pose=followed.pose;
         }
+        if (plant && (!RecordDeathPlant(&ref,&pose) ||
+            (edge && (!RecordEdgeCurrent(&ref,edge) ||
+                !RecordRebindPlant(&ref,edge,turn,rebind,&pose,followed.local))) ||
+            !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,plant,&seal,now,frame,edge) ||
+            !p->recordLive || memcmp(&prior,p->record,sizeof(prior)) ||
+            memcmp(&in.space,&p->space,sizeof(in.space))))return -1;
         if (record.firstUpdate)
             end=C1ASR14_Finished(sample.present,sample.phase,sample.oldPhase,sample.cycle,sample.oldCycle);
         if (end<0)return -1;

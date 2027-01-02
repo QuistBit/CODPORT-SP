@@ -180,11 +180,15 @@ static void G_Cod1GscTestEntityEvent(gentity_t *self,const char*name){
 /* motion frame */
 typedef struct {int startsolid,allsolid;float fraction,endpos[3];struct {float normal[3];}plane;} trace_t;
 static int floorMode,probes;
+static float probeStart[3];
 static int trap_Cod1SpatialBoxTrace(const cod1SpatialTraceQuery_t *q,trace_t *hit){
     assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
     assert(q->passEntity[0]==(int)child.slot&&q->passEntity[1]==ENTITYNUM_NONE);
     assert(q->contentsMask==COD1_SPATIAL_FLOOR_MASK&&q->start[2]>q->end[2]);
     ++probes;
+    memcpy(probeStart,q->start,sizeof(probeStart));
+    if(floorMode==7)++cod1EntityLinks[child.slot].parent.generation;
+    if(floorMode==8)g_entities[parent.slot].r.currentOrigin[0]+=1;
     if(floorMode==1)return COD1_SPATIAL_UNAVAILABLE;
     if(floorMode==2){hit->fraction=1;return COD1_SPATIAL_OK;}
     if(floorMode==3)hit->startsolid=1;
@@ -313,7 +317,35 @@ int main(void){
     assert(!probes);
     replaceRead=replaceStop=finish=0;
     play->deathPlant=1;
-    assert(G_Cod1ScriptRecordVisit(self)==-1&&!probes&&links==7);
+    /* A linked model can start deathplant at its script_origin.
+     * Trace the world sample. Keep its adjusted local transform
+     * when the record reaches its terminal pose. */
+    memset(&record,0,sizeof(record));
+    assert(C1ASR14_NormalBasis(&record,4,0,start,zero));
+    record.firstUpdate=1;
+    p->r.currentOrigin[2]=30;
+    for(floorMode=0;floorMode<9;++floorMode){
+        const int before=links;
+        const int ok=floorMode==0||floorMode==2||floorMode==3||floorMode==5;
+        float local[12];
+        memcpy(local,edge->local,sizeof(local));
+        p->r.currentOrigin[0]=154;edge->parent=parent;
+        memcpy(play->record,&record,sizeof(record));play->deathPlant=1;
+        assert(G_Cod1ScriptRecordVisit(self)==(ok?1:-1));
+        assert(links==before+ok&&probes==floorMode+1);
+        assert(probeStart[0]==13&&probeStart[2]==55);
+        if(ok){
+            assert(fabsf(self->r.currentOrigin[2]-(floorMode?37.f:34.5f))<.001f);
+            assert(fabsf(edge->local[11]-(self->r.currentOrigin[2]-30))<.001f);
+        }else assert(!memcmp(local,edge->local,sizeof(local))&&!memcmp(&record,play->record,sizeof(record)));
+    }
+    p->r.currentOrigin[0]=154;floorMode=0;finish=1;
+    assert(G_Cod1ScriptRecordVisit(self)==1&&!play->clip&&!play->deathPlant&&play->recordLive);
+    assert(self->r.currentOrigin[2]==34.5f&&edge->local[11]==4.5f);
+    p->r.currentOrigin[2]+=5;
+    assert(G_Cod1ScriptRecordVisit(self)==1&&!play->recordLive&&probes==10);
+    assert(fabsf(self->r.currentOrigin[2]-39.5f)<.001f);
+    probes=finish=0;play->cursor=2;play->clip=4;play->recordLive=1;
     memset(edge,0,sizeof(*edge));
     for(floorMode=0;floorMode<7;++floorMode){
         const int before=links;
@@ -367,7 +399,7 @@ int main(void){
         }
     }
     puts("PASS paired endpoints, premature, pending, stale axes, event retirement and replacement");
-    puts("PASS deathplant support, missing floor, stale playback, terminal release and attached exclusion");
+    puts("PASS linked and free deathplant support, missing floor, stale parent, stale playback and terminal release");
     puts("PASS reused launch slots, linked corrections, callback replacements, terminal double publication and live detach");
     return 0;
 }
