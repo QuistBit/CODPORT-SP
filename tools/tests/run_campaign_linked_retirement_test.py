@@ -33,7 +33,7 @@ typedef struct {
 typedef struct {
  uint64_t epoch,receipt,transaction;unsigned row;GscEntityRef entity;cod1ActorLease_t lease;
  GscEntityRef occupiedGun;
- uint64_t scriptedSelection,scriptedAuxRevision;
+ uint64_t scriptedSelection,scriptedAuxRevision,preparedFrame,preparedIdentity;
 } cod1ActorDeleteReceipt_t;
 typedef struct {
  int (*candidate)(const GscEntityRef*,cod1ActorLease_t*);
@@ -811,6 +811,45 @@ int main(void){
    STALE_INIT(a->scriptedAux.record);STALE_INIT(a->motion.model);STALE_INIT(initial.row);
 #undef STALE_INIT
    a->scriptedController.initTask=0;assert(!h->current(&initial));a->scriptedController.initTask=1;
+   /* A note can force another spawn after PREPARE and before the
+    * first MAIN of the victim. Only the matching unconsumed row is
+    * eligible, and its receipt must not survive the end of STEP. */
+   {
+    C1FaceFrame*f=cod1FaceFrames+1,saved=*f;
+    C1MCCursor*w=&gscFrameCursor.mapClock;C1MCRequest*q=&w->q;
+    cod1ActorDeleteReceipt_t prepared;
+    f->selected=1;f->lease=l;f->tick=level.time;f->gameFrame=level.framenum;
+    f->open=1;f->done=0;f->frame=9;
+    gscFrameCursor.stage=GSC_FRAME_NATIVE;gscFrameCursor.sessionId=gscTestId;
+    w->next=0;w->count=2;w->owners[1]=(C1MCPrepared){l,28};
+    w->owners[0]=w->owners[1];w->owners[0].identity=17;w->owners[0].lease.entity.slot=4;
+    q->stage=C1MC_STEP;q->generation=9;q->now=level.time;q->previous=level.previousTime;
+    q->gameFrame=level.framenum;q->binding=gscMapClockBinding;
+    q->expected=w->owners[0];q->slot=4;
+    assert(!h->admit(&child,&l,&prepared));
+    gscMapClockBucket=w;
+    assert(h->admit(&child,&l,&prepared)&&h->notified(&prepared)&&h->current(&prepared));
+    assert(!h->current(&initial)&&prepared.preparedFrame==9&&prepared.preparedIdentity==28);
+    assert(FactoryRetireQuiesce(&child,&l,current,&prepared));
+#define BAD_PREP(field) do{++(field);assert(!h->current(&prepared));--(field);assert(h->current(&prepared));}while(0)
+    BAD_PREP(f->tick);BAD_PREP(f->gameFrame);BAD_PREP(f->frame);BAD_PREP(f->identity);
+    BAD_PREP(f->count);BAD_PREP(f->nextNote);BAD_PREP(f->done);BAD_PREP(f->open);
+    BAD_PREP(f->suppressed);BAD_PREP(w->owners[1].identity);BAD_PREP(w->owners[1].lease.serial);
+    BAD_PREP(w->owners[1].body);BAD_PREP(w->owners[1].lease.entity.generation);
+    BAD_PREP(a->scriptedController.selectionSerial);BAD_PREP(a->mapPath.frame);
+    BAD_PREP(gscMapClockCall);BAD_PREP(q->generation);BAD_PREP(q->previous);BAD_PREP(q->expected.identity);
+    BAD_PREP(gscFrameCursor.sessionId);BAD_PREP(gscTestStopRequested);BAD_PREP(cod1ActorGoalBusy);
+    BAD_PREP(prepared.preparedFrame);BAD_PREP(prepared.preparedIdentity);
+#undef BAD_PREP
+    f->selected=0;assert(!h->current(&prepared));f->selected=1;
+    f->open=0;assert(!h->current(&prepared));f->open=1;
+    ++f->frame;++q->generation;assert(!h->current(&prepared));--f->frame;--q->generation;
+    w->next=1;q->expected=w->owners[1];q->slot=(int)child.slot;
+    assert(h->current(&prepared));
+    gscMapClockBucket=NULL;assert(!h->current(&prepared));
+    memset(&gscFrameCursor,0,sizeof(gscFrameCursor));*f=saved;
+    assert(!h->current(&prepared)&&h->current(&initial));
+   }
    cod1FaceFrames[1].tick=level.previousTime;
     {
      C1FaceFrame*prior=&cod1FaceFrames[1];

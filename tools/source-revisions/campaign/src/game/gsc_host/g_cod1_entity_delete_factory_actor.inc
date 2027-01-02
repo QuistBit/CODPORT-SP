@@ -151,8 +151,15 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
        !frame->done&&frame->selected&&frame->gameFrame>=0&&frame->gameFrame<INT_MAX&&
        frame->gameFrame+1==level.framenum;
     if(!a->scriptedController.initTask||!ActorMapFirstVisit(l,a)||
-       frame->open||frame->suppressed||frame->count||frame->nextNote||
+       frame->suppressed||frame->count||frame->nextNote||
        (frame->tick!=level.time&&!previous)||cod1ActorGoalBusy)return "initial actor";
+    /* PREPARE opens all selected rows before the first note resumes.
+     * A forced replacement can retire an INIT task in that bucket only
+     * while its own empty row still belongs to the unconsumed suffix. */
+    if(frame->open&&(frame->open!=1||frame->done||!frame->selected||
+       frame->tick!=level.time||frame->gameFrame!=level.framenum||
+       memcmp(l,&frame->lease,sizeof(*l))||
+       !G_Cod1GscMapPathPartial(l,frame->identity,frame->frame)))return "initial clock";
     return s->rawGoal.node0040||s->claimGraph||a->turretMount.claimedNode40?
         "initial node owner":NULL;
  }
@@ -243,8 +250,13 @@ static int FactoryRetireAdmit(const GscEntityRef *ref,const cod1ActorLease_t *l,
  else if(!cod1Actors[l->actorIndex].scriptedController.selectionSerial){
   /* INIT and MAIN task numbers may coincide. No physical parent or
    * route slot can have this row. */
+  const C1FaceFrame*frame=cod1FaceFrames+l->actorIndex;
   out->transaction=cod1Actors[l->actorIndex].scriptedController.initTask;
   out->row=MAX_GENTITIES;
+  if(frame->open){
+   out->preparedFrame=frame->frame;
+   out->preparedIdentity=frame->identity;
+  }
  }
  else{
   out->transaction=cod1Actors[l->actorIndex].scriptedController.selectionSerial;

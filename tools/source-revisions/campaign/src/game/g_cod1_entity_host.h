@@ -239,6 +239,8 @@ typedef struct {
     GscEntityRef occupiedGun;
     /* A replacement MAIN can start at the same heap revision. */
     uint64_t scriptedSelection,scriptedAuxRevision;
+    /* INIT may retire inside the first prepared animation bucket. */
+    uint64_t preparedFrame,preparedIdentity;
 } cod1ActorDeleteReceipt_t;
 typedef struct {
     GscEntityRef entity;
