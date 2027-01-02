@@ -19,7 +19,7 @@ FIXTURE = r"""
 #include <limits.h>
 enum {MAX_CLIENTS=128,MAX_GENTITIES=1024,ENTITYNUM_WORLD=1022,GT_SINGLE_PLAYER=2,
  COD1_ACTOR_CAPACITY=32,COD1_SENTIENT_CAPACITY=36,COD1_ACTOR_LEASE_ACTOR=1,
- COD1_ACTOR_LEASE_PLAYER=2,C1GA_COUNT=12};
+ COD1_ACTOR_LEASE_PLAYER=2,C1GA_COUNT=12,COD1_CRITICAL_STATE=8};
 #define COD1_ACTOR_NO_INDEX UINT32_MAX
 typedef struct {uint64_t epoch;uint32_t slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;uint64_t serial;uint32_t actorIndex,sentientIndex,kind;} cod1ActorLease_t;

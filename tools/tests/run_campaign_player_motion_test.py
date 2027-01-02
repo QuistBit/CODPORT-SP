@@ -387,7 +387,7 @@ def source():
         routine(link, "static int BG_Cod1LinkBound("),
         routine(link, "static int BG_Cod1LinkLean("),
     ]
-    assert "after.stats[STAT_COD1_MODE]&=(COD1_MOTION_PERMISSION_MASK|COD1_BLOCK_AUTO_PICKUP|COD1_VEHICLE_WEAPON);" in host.read_text()
+    assert "after.stats[STAT_COD1_MODE]&=(COD1_MOTION_PERMISSION_MASK|COD1_BLOCK_AUTO_PICKUP|COD1_VEHICLE_WEAPON|COD1_TURRET_WEAPON);" in host.read_text(encoding="utf-8")
     return CHECK.replace("@GAME@", "\n".join(parts))
 
 
