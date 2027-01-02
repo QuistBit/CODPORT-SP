@@ -347,6 +347,28 @@ static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  * owner row and the VM's retained root task. */
 extern int G_Cod1GscMapPoseStore(const cod1ActorLease_t*,uint64_t,const GscEntityRef*,
  const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,int);
+/* Stop on a held cover node can finish a stance and ask for the
+ * facing of that same node in the lethal STEP. Limit this exception to
+ * the runtime reader. ActorClaimRead still checks the claim, graph and
+ * allocation before the field can return a node reference. */
+static int ActorMapPendingCoverRead(const GscEntityRef*ref,const char*name,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ const C1FaceFrame*f;
+ if(!ref||!name||Q_stricmp(name,"node")||!cod1EntityReady||level.spawning||level.restarted||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorClockLease(ref,l))return 0;
+ a=cod1Actors+l->actorIndex;m=&a->scriptedController;f=cod1FaceFrames+l->actorIndex;
+ return a->turretMount.currentStack[0]==1&&a->turretMount.claimedNode40&&
+    !a->turretMount.mounted&&a->spatial.linked&&!a->motion.busy&&
+    ActorMapPendingCommand(a,NULL)&&m->currentSource==1&&m->timer28==100&&
+    m->initialized&&m->initTask&&m->actorSerial==l->serial&&!m->force250&&!m->resumed4&&
+    a->mapPath.category==7&&!a->mapPath.kind&&!a->pathPlanning&&!a->pathGraphReceipt&&
+    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)&&
+    a->defaults.allocation.cell0120==4&&m->runtime==f->runtime&&m->catalog==f->catalog&&
+    ActorMapFaceBound(l->actorIndex)&&f->open==1&&!f->done&&!f->suppressed&&
+    f->tick==level.time&&f->gameFrame==level.framenum&&
+    f->frame>m->lastSelectionFrame&&f->frame-m->lastSelectionFrame==1;
+}
 /* Stop completes the stance and starts a named idle on the same
  * search route before the queued SET 6 consumes it. Both commands
  * still need the pending death, current goal and selection. */

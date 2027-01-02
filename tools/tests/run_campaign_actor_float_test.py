@@ -482,6 +482,8 @@ def source():
     goals = read("gsc_host/g_cod1_actor_goal.inc")
     host.extend(function(goals, name) for name in ("ActorClockLease", "ActorGoalLease"))
     host.append(function(read("gsc_host/g_cod1_actor_map_ready.inc"), "ActorMapFallingLease"))
+    # No cover controller or death clock is installed in this scalar fixture.
+    host.append("static int ActorMapPendingCoverRead(const GscEntityRef*r,const char*n,cod1ActorLease_t*l){return 0;}")
     host.extend(function(fields, name) for name in (
         "ActorScriptLease", "ActorPoseLease", "ActorScriptExactFloat", "ActorScriptFloat",
         "ActorScriptFlagCell", "ActorScriptInt32Cell", "ActorScriptShort16Cell", "ActorScriptByteCell",

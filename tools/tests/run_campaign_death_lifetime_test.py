@@ -330,6 +330,33 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
     *f=savedFrame;
    }
   }
+  /* After the final crouch, cover's stop MAIN can ask which node
+   * it still holds. The read never enables the generic field owner. */
+  {
+   cod1ActorLease_t lease;
+   *a=combat;a->turretMount.currentStack[0]=1;a->turretMount.claimedNode40=1;
+   m->currentSource=a->mapPath.source=1;m->timer28=100;m->nativeClass268=a->mapPath.kind=0;
+   a->mapPath.category=7;a->defaults.allocation.cell0120=4;
+   const cod1ActorRecord_t snapshot=*a;
+#define READ_HELD ActorMapPendingCoverRead(&ref,"node",&lease)
+#define STALE_HELD(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
+   (x)=(y);assert(!READ_HELD);memcpy(&(x),orig,sizeof(x));assert(READ_HELD);}while(0)
+   assert(READ_HELD&&ActorLeaseValid(&lease)&&ActorMapPendingCoverRead(&ref,"NODE",&lease));
+   assert(!ActorRetainedFieldOwner(&ref,"node",&lease)&&!ActorMapPendingCoverRead(&ref,"prevnode",&lease));
+   STALE_HELD(ref.generation,20);STALE_HELD(a->turretMount.currentStack[0],2);
+   STALE_HELD(a->turretMount.claimedNode40,0);STALE_HELD(a->turretMount.mounted,1);
+   STALE_HELD(a->critical.command_count,0);STALE_HELD(a->critical.commands[0].state,8);
+   STALE_HELD(a->combat.receipt,a->goalGraphReceipt+1);STALE_HELD(a->mapPath.goal,0);
+   STALE_HELD(m->currentSource,2);STALE_HELD(m->timer28,101);STALE_HELD(m->actorSerial,124);
+   STALE_HELD(a->mapPath.category,4);STALE_HELD(a->pathGraphReceipt,1);
+   STALE_HELD(a->defaults.pathWords[0x380/4],1u);STALE_HELD(a->defaults.allocation.cell0120,2);
+   STALE_HELD(m->runtime,12);STALE_HELD(f->open,0);STALE_HELD(f->done,1);
+   STALE_HELD(f->frame,11);STALE_HELD(f->tick,level.previousTime);STALE_HELD(f->gameFrame,213);
+   STALE_HELD(a->motion.busy,1);STALE_HELD(a->spatial.linked,0);STALE_HELD(f->suppressed,1);
+   assert(!memcmp(&snapshot,a,sizeof(snapshot)));
+#undef STALE_HELD
+#undef READ_HELD
+  }
   /* A search MAIN completing stop in STEP must retain the actual
    * path, receipt, selection and pending death on this actor. */
   *a=combat;a->turretMount.currentStack[0]=2;
@@ -761,7 +788,7 @@ def main():
     start = ready.index("static int ActorMapCustomDeathPose(")
     end = ready.index("static int ActorMapDeathReady(", start)
     code = code.replace("@DEATH_READY@", ready[start:ready.index("\n}", end)+2])
-    p = ready.index("static int ActorMapPendingSearchStop(")
+    p = ready.index("static int ActorMapPendingCoverRead(")
     death = ready[ready.index("static int ActorMapDeathClockLease("):ready.index("extern int G_Cod1GscMapPoseStore(")]
     controller = selection[selection.index("static int ActorLocomotionSourceCurrent("):
                            selection.index("static int ActorOrdinarySourceCurrent(")]

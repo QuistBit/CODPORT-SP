@@ -246,6 +246,7 @@ static float *ScriptModelAngleRate(const GscEntityRef *ref){
        !ScriptModelThreadCurrent(ref,ref->generation))return NULL;
     return &r->angleLerpRate;
 }
+static int ActorMapPendingCoverRead(const GscEntityRef*,const char*,cod1ActorLease_t*);
 static int ActorScriptFieldReadSelected(int runtime,void *user,const GscEntityRef *input,const char *name,
     GscStringCastValue *out,char *error,size_t size) {
     cod1ActorLease_t lease;GscStringCastValue copy;float *number;void *cell;uint16_t *shortCell;uint8_t *byteCell;(void)user;
@@ -311,7 +312,10 @@ static int ActorScriptFieldReadSelected(int runtime,void *user,const GscEntityRe
         }
     }
     if(!(runtime?ActorPoseLease(input,&lease):ActorScriptLease(input,&lease))&&
-       !ActorDamageFieldOwner(input,name,&lease)&&!ActorRetainedFieldOwner(input,name,&lease)){EntityError(error,size,"native field read requires a current owned actor in a ready map");return 0;}
+       !ActorDamageFieldOwner(input,name,&lease)&&!ActorRetainedFieldOwner(input,name,&lease)&&
+       !(runtime&&ActorMapPendingCoverRead(input,name,&lease))){
+        EntityError(error,size,"native field read requires a current owned actor in a ready map");return 0;
+    }
     memset(&copy,0,sizeof(copy));
     if(!Q_stricmp(name,"anglelerprate")){
         const cod1EntityNativeStaticRecord_t *record=NativeStaticFind(&lease.entity);
