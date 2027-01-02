@@ -227,12 +227,14 @@ typedef struct {
  int criticalEnteredMs,base_entered_ms,painEnteredMs,force250,timer28,entered,invalid,currentSource,nativeClass268;
  int requestedClass269,requestedCategory260,lastCategory258;
  uint16_t painHeldNode;
- uint64_t lastSelectionFrame,selectionSerial,actorSerial,runtime;
+ uint64_t lastSelectionFrame,selectionSerial,actorSerial,runtime,initTask;
 } cod1ActorScriptedController_t;
 enum { FRESH_LINK_UNATTACHED=1,FRESH_LINK_ATTACHED=2 };
 typedef struct {uint64_t program,runtime;int module,function;} GscActorCallable;
 typedef struct {uint64_t program,runtime;} R243StanceRequest;
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {
+ GscEntityRef owner;
  struct {struct {float origin[3];unsigned nativeEntityFlags;} entity;struct {unsigned history[21];}orientation;} nativeData;
  uint64_t pathGraphReceipt,goalGraphReceipt,serial,positionAssignment;
  int pathPlanning,alive,positionPostinit,pair,rawGoalCell078f;
@@ -240,16 +242,17 @@ typedef struct {
  uint32_t nativeMode264;
  unsigned sentientIndex;
  cod1ActorScriptedController_t scriptedController;
- struct {int active,coverRoot,attempt;uint64_t receipt;struct {uint64_t epoch;} enemy;} combat;
+ struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;} combat;
  struct {int currentTop,currentStack[6],claimedNode40,mounted;struct {uint64_t epoch;} occupiedGun,requestedGun;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120,cell0134,cell025c;} allocation;} defaults;
  struct {struct {uint64_t serial;}contact;uint64_t frame,goal,replacement,deathSelection,deathGoal;
   int deathFrom,kind,category,source,timeout,singleWait;
   uint64_t directInit,directTree,releasedSelection,releasedFrame,releasedTree,releasedSerial,releasedLeaf,releasedSlot;
+  uint64_t releasedAux,releasedQueueFrame;
   struct {uint64_t selection,frame,tree,registration,leftFrame;unsigned heldNode,lower;} push;
  } mapPath;
- struct {uint64_t selection;} customReturn;
+ struct {uint64_t selection,frame,leftFrame,arrivalTree,arrivalGoal;} customReturn;
  int stationaryGoal;
  struct {uint64_t operation,serial;} spawnCompletion;
  struct {uint64_t revision;int link;} scriptedAux;
@@ -300,10 +303,11 @@ static int ActorMapMovementBeforePush(const cod1ActorLease_t*l,const cod1ActorRe
  return !l->actorIndex&&a==cod1Actors&&tree==29&&program==7&&
      frame==a->scriptedController.lastSelectionFrame+1&&a->alive&&
      a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
-     a->critical.stack[0]==2&&a->critical.top==1&&a->critical.stack[1]==9&&
+     a->critical.stack[0]==2&&a->critical.top==1&&
      a->critical.command_count==1&&a->critical.commands[0].operation==2&&
-     a->critical.commands[0].state==9&&!a->pathPlanning&&
-     a->scriptedController.timer28==200&&a->scriptedController.currentSource==5&&
+     a->critical.commands[0].state==a->critical.stack[1]&&!a->pathPlanning&&
+     ((a->critical.stack[1]==9&&a->scriptedController.timer28==200&&a->scriptedController.currentSource==5)||
+      (a->critical.stack[1]==10&&a->scriptedController.timer28==210&&a->scriptedController.currentSource==GSC_MAP_REACQUIRE))&&
      !a->mapPath.push.selection&&!a->mapPath.contact.serial;
 }
 static int change,local,selection=37;
@@ -1491,7 +1495,7 @@ static void validateStop(void){
  puts("PASS state 8 across walking and running, retained and replaced routes, PUSH and POP");
  puts("PASS 4 replaced travel overlays, 192 command pairs and 120 stale state refusals");
  assert(ActorMapStopped(&src)&&ActorMapSelectedPath(&src));
- {
+ for(int search=0;search<=1;search++){
   R243StanceRequest request={7,9};
   cod1ActorRecord_t pending=src;
   const C1FaceFrame prepared={412,29,413,1};
@@ -1508,8 +1512,17 @@ static void validateStop(void){
   pending.scriptedController.selectionSerial=3;pending.scriptedController.runtime=9;
   pending.scriptedAux.link=FRESH_LINK_ATTACHED;pending.scriptedAux.revision=15;
   pending.defaults.allocation.cell0120=3;
+  if(search){
+   pending.critical.stack[1]=pending.critical.commands[0].state=10;
+   pending.scriptedAux.link=FRESH_LINK_UNATTACHED;
+   pending.defaults.allocation.cell0120=4;pending.scriptedController.timer28=210;
+   pending.mapPath.source=pending.scriptedController.currentSource=GSC_MAP_REACQUIRE;
+   pending.mapPath.category=2;pending.custom244.program=request.program;
+   pending.custom244.runtime=request.runtime;
+  }
   f.source=&request;cod1Actors[0]=pending;cod1FaceFrames[0]=prepared;
-  assert(!ActorMapSelectedPath(&pending)&&ActorMapCombatStationary(&pending));
+  assert(!ActorMapSelectedPath(&pending));
+  assert(search?ActorMapCombatSearching(&pending):ActorMapCombatStationary(&pending));
   for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
    int path=StancePathMask(&f);
    assert(path==7&&!local&&!f.receipt&&!f.reading&&C1APS14_Allowed(mask,path,bit,&allowed));
@@ -1517,7 +1530,7 @@ static void validateStop(void){
   }
   const int edits[]={1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,20,21,22,24,25,26,27,31,32,33,35,37,38,39,40,41};
   for(i=0;i<sizeof(edits)/sizeof(*edits);i++){
-   change=edits[i];assert(StancePathMask(&f)<0&&!local);change=0;
+   change=search&&edits[i]==41?34:edits[i];assert(StancePathMask(&f)<0&&!local);change=0;
    cod1Sentients[0].rawGoal.node0040=0;cod1Sentients[0].claimGraph=0;
    cod1Actors[0]=pending;cod1FaceFrames[0]=prepared;
   }
@@ -1528,10 +1541,16 @@ static void validateStop(void){
   BAD_LINKED_PUSH(cod1Actors[0].turretMount.claimedNode40);
   BAD_LINKED_PUSH(cod1Actors[0].combat.coverRoot);
   BAD_LINKED_PUSH(request.program);
+  if(search){
+   BAD_LINKED_PUSH(cod1Actors[0].custom244.program);
+   BAD_LINKED_PUSH(cod1Actors[0].custom244.runtime);
+   change=30;assert(StancePathMask(&f)<0);change=0;cod1Actors[0]=pending;
+  }
 #undef BAD_LINKED_PUSH
   cod1Actors[0].scriptedController.selectionSerial=0;assert(StancePathMask(&f)<0);
   cod1Actors[0]=src;f.source=NULL;local=0;memset(cod1FaceFrames,0,sizeof(cod1FaceFrames));
-  puts("PASS stance on the last stationary combat pose before a linked PUSH, held frame and stale callbacks");
+  puts(search?"PASS stance on the last search pose before PUSH 10 and changed callable":
+              "PASS stance on the last stationary combat pose before a linked PUSH, held frame and stale callbacks");
  }
  {
   cod1ActorRecord_t wait={0},before;
@@ -1597,8 +1616,29 @@ static void validateStop(void){
    }
    assert(StancePathMask(&f)<0);
   }
-  cod1Sentients[0].rawGoal.node004c=0;local=0;f.source=NULL;cod1Actors[0]=src;
   puts("PASS stopped spawn node under custom MAIN, actor masks=24, stale/refused=33");
+  custom.turretMount.currentStack[0]=2;custom.scriptedController.timer28=210;
+  custom.combat.active=1;custom.combat.receipt=custom.goalGraphReceipt=11;
+  custom.combat.enemy=(GscEntityRef){0};custom.rawGoalCell078f=1;
+  custom.mapPath.directInit=custom.scriptedController.initTask=337;
+  custom.mapPath.directTree=custom.mapPath.push.tree;cod1Actors[0]=custom;local=0;
+  assert(StanceCustomNode(&custom)&&ActorCustomCurrent(&custom));
+  assert(StancePathMask(&f)==7&&!local);
+  const int edits[]={1,2,3,4,5,6,7,8,9,10,20,21,26,27,28,29,30,31,32,33,34,35,36};
+  for(i=0;i<sizeof(edits)/sizeof(*edits);i++){
+   change=edits[i];assert(StancePathMask(&f)<0&&!local);change=0;
+   cod1Sentients[0].rawGoal.node0040=0;cod1Sentients[0].claimGraph=0;cod1Actors[0]=custom;
+  }
+#define BAD_CUSTOM_SEARCH(field) do{++(field);assert(StancePathMask(&f)<0);--(field);}while(0)
+  BAD_CUSTOM_SEARCH(cod1Actors[0].scriptedController.timer28);
+  BAD_CUSTOM_SEARCH(cod1Actors[0].mapPath.directInit);
+  BAD_CUSTOM_SEARCH(cod1Actors[0].mapPath.directTree);
+  BAD_CUSTOM_SEARCH(cod1Actors[0].initialGoalAssignment);
+  BAD_CUSTOM_SEARCH(cod1Actors[0].turretMount.claimedNode40);
+  BAD_CUSTOM_SEARCH(cod1Actors[0].mapPath.releasedSerial);
+#undef BAD_CUSTOM_SEARCH
+  cod1Sentients[0].rawGoal.node004c=0;local=0;f.source=NULL;cod1Actors[0]=src;
+  puts("PASS first custom pose at a direct INIT search node and stale selection refusals");
  }
  for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
   int path=StancePathMask(&f);
@@ -2965,6 +3005,8 @@ def stop_guard():
     custom = (ROOT / "src/game/gsc_host/g_cod1_actor_custom_select.inc").read_text(encoding="utf-8")
     node = custom.index("static int ActorCustomStoppedNode(")
     stopped_node = custom[custom.index("static int ActorCustomScriptedNode("):custom.index("\n}", node) + 2] + "\n"
+    arrived = custom.index("static int ActorCustomArrival(")
+    stopped_node += custom[arrived:custom.index("\n}", arrived) + 2] + "\n"
     wait = custom.index("static int ActorCustomPositionWait(")
     position = custom.index("static int ActorCustomPositionStop(")
     delay = (custom[position:custom.index("\n}", position) + 2] + "\n" +

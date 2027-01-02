@@ -574,6 +574,20 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   REFUSE_ARRIVAL(a.scriptedAux.link);REFUSE_ARRIVAL(a.mapPath.contact.serial);
   REFUSE_ARRIVAL(a.defaults.allocation.cell0120);REFUSE_ARRIVAL(a.turretMount.claimedNode40);
   REFUSE_ARRIVAL(m->timer28);REFUSE_ARRIVAL(a.custom244.runtime);REFUSE_ARRIVAL(f.frame);
+  assert(COMBAT_CUSTOM());
+  /* A search after the initial arrival keeps no path. The outgoing
+   * animation may query its pose while the same PUSH is pending. */
+  m->currentSource=a.mapPath.source=GSC_MAP_REACQUIRE;m->timer28=210;a.mapPath.category=2;
+  assert(!ActorCustomGroundPush(&a)&&!COMBAT_CUSTOM());
+  a.pathGraphReceipt=0;C1PFSetShort(path,0x380,0);C1PFSetShort(path,0x382,0);
+  assert(ActorCustomGroundPush(&a)&&COMBAT_CUSTOM());
+  assert(ActorMapMovementBeforePush(l,&a,f.frame,op.treeOwnerIdentity,op.map.bank.program));
+  REFUSE_ARRIVAL(a.combat.receipt);REFUSE_ARRIVAL(a.combat.enemy.generation);
+  REFUSE_ARRIVAL(a.mapPath.category);REFUSE_ARRIVAL(a.pathGraphReceipt);
+  REFUSE_ARRIVAL(a.mapPath.directTree);REFUSE_ARRIVAL(a.mapPath.directInit);
+  REFUSE_ARRIVAL(a.rawGoalCell078f);REFUSE_ARRIVAL(a.initialGoalAssignment);
+  REFUSE_ARRIVAL(a.mapPath.timeout);REFUSE_ARRIVAL(a.mapPath.singleWait);
+  REFUSE_ARRIVAL(m->timer28);REFUSE_ARRIVAL(f.frame);
   assert(COMBAT_CUSTOM());a=moving;
 #undef REFUSE_ARRIVAL
 #undef COMBAT_CUSTOM

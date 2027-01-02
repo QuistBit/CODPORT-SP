@@ -118,7 +118,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
    if(!ActorCustomArrival(a)||!ActorCustomArrivalEntry(a)||
       a->mapPath.push.frame||a->mapPath.push.tree||a->mapPath.push.registration||
       a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
-      a->mapPath.category!=(m->currentSource==1?7:1)||a->mapPath.kind||
+      a->mapPath.category!=(m->currentSource==1?7:m->currentSource==GSC_MAP_REACQUIRE?2:1)||a->mapPath.kind||
       (a->defaults.pathWords[(0x6f8-0x374)/4]>>16)>32)goto done;
   }else if(yielding){
    if(m->currentSource!=1||a->turretMount.currentTop||a->mapPath.timeout<=q->now||

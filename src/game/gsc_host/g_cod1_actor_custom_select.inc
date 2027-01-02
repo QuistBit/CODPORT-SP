@@ -223,6 +223,9 @@ static int ActorCustomArrivalEntry(const cod1ActorRecord_t*a){
  if(m->currentSource==1)
   return a->turretMount.currentStack[0]==4&&m->timer28==500&&
      a->defaults.allocation.cell025c==7&&!a->pathGraphReceipt&&!counts;
+ if(m->currentSource==GSC_MAP_REACQUIRE)
+  return a->turretMount.currentStack[0]==2&&m->timer28==210&&
+     a->defaults.allocation.cell0120==4&&!a->pathGraphReceipt&&!counts;
  return (m->currentSource==2||m->currentSource==3)&&
     m->timer28==(a->turretMount.currentStack[0]==2?215:500)&&
     a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&(counts&0xffffu);
@@ -357,7 +360,7 @@ static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
   if(m->selectionSerial!=a->mapPath.push.selection||m->lastSelectionFrame!=a->mapPath.push.frame-1||
      a->mapPath.frame!=a->mapPath.push.frame||
      (base==1?(m->currentSource<GSC_MAP_COVER_FIRST||m->currentSource>GSC_MAP_COVER_LAST):
-      arrival?(m->currentSource!=2&&m->currentSource!=3&&
+      arrival?(m->currentSource!=2&&m->currentSource!=3&&m->currentSource!=GSC_MAP_REACQUIRE&&
         (m->currentSource!=1||base!=4)):m->currentSource!=1))return 0;
   if(!a->turretMount.currentTop||a->turretMount.currentStack[1]==COD1_CRITICAL_STATE)
    return ActorCustomGroundPush(a)&&(base!=1||ActorCoverBinding(a));

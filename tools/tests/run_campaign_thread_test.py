@@ -396,7 +396,9 @@ int main(void){
  /* The arrival callback can queue custom movement on a direct INIT
   * route. Preserve both the live tree and the retired path index. */
  for(int combat=0;combat<=1;combat++)for(int replace=0;replace<=1-combat;replace++)
- for(int gait=2;gait<=3;gait++)for(int lower=0;lower<=1;lower++){
+ for(int index=0;index<2+combat;index++)for(int lower=0;lower<=1;lower++){
+  const int sources[]={2,3,GSC_MAP_REACQUIRE};
+  const int gait=sources[index],search=gait==GSC_MAP_REACQUIRE;
   cod1ActorRecord_t x=a,invalid;
   cod1ActorScriptedController_t*c=&x.scriptedController;
   cod1ActorActualState_t actual;
@@ -417,7 +419,7 @@ int main(void){
   x.pathGraphReceipt=x.goalGraphReceipt=280;
   x.goal.assigned=x.rawGoalCell078f=1;x.initialGoalAssignment=x.goal.assignment;
   c->currentSource=gait;c->lastSelectionFrame=31;c->nativeClass268=0;
-  c->timer28=combat?215:500;
+  c->timer28=search?210:combat?215:500;
   if(combat){
    x.turretMount.currentStack[0]=x.critical.stack[0]=2;
    x.combat.active=1;x.combat.receipt=x.goalGraphReceipt;
@@ -428,6 +430,12 @@ int main(void){
   C1PFSetFloat(path,2*28,2);C1PFSetFloat(path,2*28+16,1);C1PFSetFloat(path,2*28+20,6);
   C1PFSetFloat(path,0x3c4,1);C1PFSetFloat(path,0x3b0,3);
   assert(C1PFData(path,g_entities[1].r.currentOrigin)&&!ActorControllerUnrouted(&x));
+  if(search){
+   assert(!ActorCustomGroundPush(&x)&&!ActorCustomGroundOwner(&x));
+   C1PFSetShort(path,0x380,0);C1PFSetShort(path,0x382,0);
+   assert(!ActorCustomGroundPush(&x)&&!ActorCustomGroundOwner(&x));
+   x.pathGraphReceipt=0;
+  }
   assert(ActorCustomGroundPush(&x)&&ActorCustomGroundOwner(&x)&&!ActorCustomCurrent(&x));
 #define BAD_ARRIVE(edit) do{invalid=x;edit;assert(!ActorCustomGroundOwner(&invalid));}while(0)
   BAD_ARRIVE(invalid.rawGoalCell078f=0);BAD_ARRIVE(invalid.goal.assigned=0);
@@ -456,9 +464,9 @@ int main(void){
   x.customReturn.arrivalGoal=85;x.customReturn.arrivalTree=34;
   C1PFSetShort(path,0x382,3);
   ActorControllerActualRead(&x,&actual);queue=x.critical;
-  assert(!Cod1ActorStateConsume(&actual,&queue,1600,&cb)&&x.pathGraphReceipt==280);
+  assert(!Cod1ActorStateConsume(&actual,&queue,1600,&cb)&&x.pathGraphReceipt==(search?0:280));
   assert(!c->force250&&x.customReturn.arrivalGoal==85&&x.customReturn.arrivalTree==34);
-  C1PFSetShort(path,0x382,4);
+  C1PFSetShort(path,0x382,search?0:4);
   ActorControllerActualRead(&x,&actual);queue=x.critical;
   assert(Cod1ActorStateConsume(&actual,&queue,1600,&cb));
   ActorControllerActualCommit(&x,&actual);ActorStateQueueCommit(&x,&queue);

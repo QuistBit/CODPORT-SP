@@ -504,6 +504,11 @@ static int ActorControllerPendingGun(const cod1ActorTurretMount_t*m){
 static int ActorCustomGroundPush(const cod1ActorRecord_t*a){
  const int base=a->turretMount.currentStack[0];
  const cod1ActorScriptedController_t*m=&a->scriptedController;
+ /* An initial node can be reached before a search MAIN finishes.
+  * Only action 210 at rest may hand its pathless pose to PUSH 10. */
+ const int search=base==2&&m->currentSource==GSC_MAP_REACQUIRE&&m->timer28==210&&
+    !a->pathGraphReceipt&&!a->defaults.pathWords[(0x6f4-0x374)/4]&&
+    !a->mapPath.replacement&&!a->mapPath.timeout&&!a->mapPath.singleWait;
  if(a->turretMount.currentTop&&
     (a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
      base!=4||m->criticalEnteredMs<m->base_entered_ms||m->currentSource!=1||m->timer28!=500||
@@ -520,9 +525,9 @@ static int ActorCustomGroundPush(const cod1ActorRecord_t*a){
     !a->turretMount.claimedNode40&&
     ((base==4&&!a->combat.active&&!a->combat.receipt)||
      (base==2&&a->combat.active==1&&a->combat.receipt==a->goalGraphReceipt&&
-      !a->combat.coverRoot&&a->scriptedController.timer28==215&&a->defaults.allocation.cell0120==4))&&
+      !a->combat.coverRoot&&(search||m->timer28==215)&&a->defaults.allocation.cell0120==4))&&
     ((base==4&&a->scriptedController.currentSource==1)||
-     ((a->scriptedController.currentSource==2||a->scriptedController.currentSource==3)&&
+     ((search||m->currentSource==2||m->currentSource==3)&&
       a->rawGoalCell078f==1&&a->goal.assigned==1&&a->goal.assignment&&
       a->initialGoalAssignment==a->goal.assignment&&!a->positionAssignment&&
       a->mapPath.directInit&&a->mapPath.directInit==a->scriptedController.initTask&&
@@ -1142,7 +1147,8 @@ static int ActorMapMovementBeforePush(const cod1ActorLease_t*l,const cod1ActorRe
  const uint64_t selected=a->scriptedController.lastSelectionFrame;
  /* The outgoing MAIN still owns its last notes after LinkTo. Verify
   * the live edge through ActorMapRouteScriptOwner before each write. */
- return (a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED||ActorCustomCoverPush(a))&&
+ return (a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED||ActorCustomCoverPush(a)||
+         (a->scriptedController.currentSource==GSC_MAP_REACQUIRE&&ActorCustomGroundPush(a)))&&
         (a->scriptedAux.link==FRESH_LINK_UNATTACHED||a->scriptedAux.link==FRESH_LINK_ATTACHED)&&
         ((a->combat.active&&(a->turretMount.currentStack[0]==2||a->turretMount.currentStack[0]==1))||
          (a->scriptedController.currentSource==GSC_MAP_CUSTOM&&
