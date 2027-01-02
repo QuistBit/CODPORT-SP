@@ -45,7 +45,7 @@ typedef struct {
  cod1ActorModelComposition_t modelComposition;
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,stationaryGoalTick,alive,pathPlanning;
  struct {int linked,busy;} spatial;
- struct {struct {float origin[3];}entity;} nativeData;
+ struct {struct {float origin[3],angles[3];}entity;} nativeData;
  unsigned suppressionPlanes[4];
  uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment,positionAssignment;
  struct {uint64_t operation,program,runtime,catalog,serial;} spawnCompletion;
@@ -163,6 +163,11 @@ typedef struct {
  cod1ActorLease_t lease;
  struct {int clip,firstUpdate;} value;
 } C1NormalRecord;
+typedef struct {
+ C1NormalRecord *recordPointer,record;
+ cod1ActorRecord_t actor;
+ int committed,present;
+} C1ControllerExpected;
 typedef struct {int locomotion_source;uint64_t frame_generation;
  struct {uint64_t runtime,program;int module,function;}custom;} GscActorControllerRequest;
 typedef struct {
@@ -171,6 +176,7 @@ typedef struct {
  int kind,replacing9,now,busy;
  uint64_t resourceRevision,epoch;
  C1NormalRecord recordBefore,*recordPointerBefore;
+ C1ControllerExpected *expected;
  cod1ActorRecord_t*stage;
  uint64_t treeOwnerIdentity;
  cod1ActorLease_t lease;
@@ -927,6 +933,29 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
    before=a=*cod1Actors;
    assert(a.initialGoalAssignment==a.goal.assignment&&ActorControllerRecordDomain(&update,&a));
    assert(ActorControllerRecordDomain(&update,cod1Actors));
+   /* Parent motion has already updated the published transform when
+    * the normal record returns. Only its precomputed result may differ. */
+   {
+    C1ControllerExpected e={0};
+    update.expected=&e;update.busy=1;e.actor=before;e.present=e.committed=1;
+    e.recordPointer=p;e.record=*p;e.record.updated=update.now;
+    e.actor.nativeData.entity.origin[1]+=3.125f;e.actor.nativeData.entity.angles[0]+=0.875f;
+    *cod1Actors=e.actor;
+    assert(ActorControllerRecordDomain(&update,cod1Actors));
+    assert(!ActorControllerRecordDomain(&update,&a));
+#define BAD_RETURN(change) do{C1ControllerExpected saved=e;cod1ActorRecord_t original=*cod1Actors; \
+ change;assert(!ActorControllerRecordDomain(&update,cod1Actors));e=saved;*cod1Actors=original;}while(0)
+    BAD_RETURN(e.present=0);BAD_RETURN(e.committed=0);BAD_RETURN(e.recordPointer=NULL);
+    BAD_RETURN(--e.record.updated);BAD_RETURN(++cod1Actors->nativeData.entity.angles[0]);
+    BAD_RETURN(++cod1Actors->nativeData.entity.origin[1]);BAD_RETURN(++cod1Actors->scriptedAux.revision);
+    BAD_RETURN(++cod1Actors->mapPath.contact.entity.generation);
+    BAD_RETURN(++e.actor.mapPath.contact.serial;*cod1Actors=e.actor);
+    BAD_RETURN(++e.actor.mapPath.push.frame;*cod1Actors=e.actor);
+    update.busy=0;assert(!ActorControllerRecordDomain(&update,cod1Actors));update.busy=1;
+    update.expected=NULL;assert(!ActorControllerRecordDomain(&update,cod1Actors));
+    *cod1Actors=before;
+#undef BAD_RETURN
+   }
 #define BAD_UPDATE(v) do{++(v);assert(!ActorControllerRecordDomain(&update,&a));--(v);}while(0)
    BAD_UPDATE(before.mapPath.contact.serial);BAD_UPDATE(cod1Actors->mapPath.contact.serial);
    a.mapPath.contact.serial=0;assert(!ActorControllerRecordDomain(&update,&a));a=before;
@@ -942,6 +971,19 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
    assert(ActorControllerRecordDomain(&update,&a));
    p->endFrame=update.q.step.frame_generation;p->endOrdinal=p->value.clip;p->value.clip=0;
    ++update.q.step.frame_generation;update.now+=50;
+   {
+    C1ControllerExpected e={0};
+    update.expected=&e;update.busy=1;e.actor=before;e.record=*p;
+    ++e.actor.scriptedAux.revision;e.actor.scriptedAux.record=FRESH_AUX_EMPTY;
+    *cod1Actors=e.actor;cod1NormalRecords[0]=0;
+    assert(ActorControllerRecordDomain(&update,cod1Actors));
+    ++p->endFrame;assert(!ActorControllerRecordDomain(&update,cod1Actors));--p->endFrame;
+    ++e.actor.scriptedAux.revision;assert(!ActorControllerRecordDomain(&update,cod1Actors));
+    --e.actor.scriptedAux.revision;
+    e.recordPointer=p;assert(!ActorControllerRecordDomain(&update,cod1Actors));e.recordPointer=NULL;
+    cod1NormalRecords[0]=1;assert(!ActorControllerRecordDomain(&update,cod1Actors));
+    update.expected=NULL;*cod1Actors=before;
+   }
    a.scriptedAux.record=FRESH_AUX_EMPTY;update.recordPointerBefore=NULL;cod1NormalRecords[0]=0;
    before=*cod1Actors=a;
    assert(ActorControllerRecordDomain(&update,&a));

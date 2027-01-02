@@ -791,13 +791,31 @@ static int ActorMapInitialRecordGoal(const C1ControllerOperation*o,const cod1Act
  const cod1ActorRecord_t*live=cod1Actors+l->actorIndex;
  if(!a->mapPath.contact.serial&&!o->before->mapPath.contact.serial&&!live->mapPath.contact.serial)
   return ActorMapScriptedGoal(l,a,0);
- return a->mapPath.push.registration&&
-    !memcmp(a,o->before,sizeof(*a))&&!memcmp(a,live,sizeof(*a))&&ActorMapLinkedAimPeer(l,live)&&
-    (o->recordPointerBefore?
-     (cod1NormalRecords[l->actorIndex]&&ActorMapScriptedClockOwner(l,live,&o->recordBefore)):
-     (!cod1NormalRecords[l->actorIndex]&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
-      a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&o->recordBefore.mapIdentity==cod1FaceFrames[l->actorIndex].identity))&&
-    ActorMapScriptedGoal(l,a,1);
+ if(!a->mapPath.push.registration||memcmp(a,live,sizeof(*a))||!ActorMapLinkedAimPeer(l,live))return 0;
+ if(memcmp(a,o->before,sizeof(*a))){
+  /* The provider has returned but the controller still holds its old
+   * snapshot. A linked parent moves the child during this call. Accept
+   * the complete, independently predicted actor only at this boundary.
+   * ExpectedMatches also checks the entity, tree and real record before
+   * publishing the new snapshot. Never rebase a contact or a new PUSH. */
+  const C1ControllerExpected*e=o->expected;
+  const C1NormalRecord*p=&o->recordBefore;
+  if(a!=live||o->kind!=C1CTRL_UPDATE||!o->busy||!e||!o->recordPointerBefore||
+     memcmp(a,&e->actor,sizeof(*a))||memcmp(&a->mapPath,&o->before->mapPath,sizeof(a->mapPath))||
+     !ActorMapScriptedClockOwner(l,o->before,p))return 0;
+  if(p->value.clip){
+   if(!e->committed||!e->present||e->recordPointer!=o->recordPointerBefore||
+      e->record.updated!=o->now||!cod1NormalRecords[l->actorIndex]||
+      !ActorMapScriptedClockOwner(l,live,p))return 0;
+  }else if(e->committed||e->present||e->recordPointer||cod1NormalRecords[l->actorIndex]||
+      !p->endOrdinal||!p->endFrame||p->endFrame==UINT64_MAX||p->endFrame+1!=o->q.step.frame_generation||
+      a->scriptedAux.record!=FRESH_AUX_EMPTY||a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||
+      o->before->scriptedAux.revision==UINT64_MAX||a->scriptedAux.revision!=o->before->scriptedAux.revision+1)return 0;
+ }else if(o->recordPointerBefore){
+  if(!cod1NormalRecords[l->actorIndex]||!ActorMapScriptedClockOwner(l,live,&o->recordBefore))return 0;
+ }else if(cod1NormalRecords[l->actorIndex]||a->scriptedAux.record!=FRESH_AUX_EMPTY||
+    a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||o->recordBefore.mapIdentity!=cod1FaceFrames[l->actorIndex].identity)return 0;
+ return ActorMapScriptedGoal(l,a,1);
 }
 /* A script goal may change during CURRENT, before the next controller choice.
  * Preserve the committed destination while the existing script record owns
