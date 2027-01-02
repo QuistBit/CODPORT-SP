@@ -2462,10 +2462,32 @@ static void validateStop(void){
       NO_COMBAT_PUSH(bad.combat.receipt++);NO_COMBAT_PUSH(bad.scriptedController.timer28=210);
       NO_COMBAT_PUSH(bad.scriptedController.lastSelectionFrame++);NO_COMBAT_PUSH(bad.scriptedController.actorSerial++);
       NO_COMBAT_PUSH(bad.scriptedController.requestedCategory260=1);NO_COMBAT_PUSH(bad.scriptedController.lastCategory258=7);
-      NO_COMBAT_PUSH(bad.mapPath.timeout=1);NO_COMBAT_PUSH(bad.defaults.cell0774=1);
+      NO_COMBAT_PUSH(bad.mapPath.timeout=level.time+1);NO_COMBAT_PUSH(bad.defaults.cell0774=1);
       NO_COMBAT_PUSH(bad.mapPath.contact.serial=1);NO_COMBAT_PUSH(bad.pair=1);
       NO_COMBAT_PUSH(bad.critical.command_count=2);NO_COMBAT_PUSH(bad.critical.commands[0].operation=1);
       NO_COMBAT_PUSH(bad.critical.commands[0].state=9);NO_COMBAT_PUSH(bad.critical.stack[1]=7);
+      {
+       const int oldTime=level.time;
+       level.time=827100;
+       pending.mapPath.timeout=826750;
+       /* A released separation deadline can precede both the new
+        * order and the physical ENTER. The old RUN owns no route. */
+       assert(ActorMapPendingCombatPush(&pending)==(travel==211&&gait==2));
+       if(travel==211&&gait==2){
+        cod1ActorRecord_t held=pending;
+        assert(ActorMapOrdinaryStack(&held)&&!ActorMapSelectedPath(&held));
+        NO_COMBAT_PUSH(bad.mapPath.timeout=level.time);
+        NO_COMBAT_PUSH(bad.mapPath.timeout=-1);
+        NO_COMBAT_PUSH(bad.goal.assignment++;bad.mapPath.replacement++);
+        NO_COMBAT_PUSH(bad.mapPath.singleWait=1);NO_COMBAT_PUSH(bad.pair=1);
+        NO_COMBAT_PUSH(bad.mapPath.contact.serial=1);NO_COMBAT_PUSH(bad.defaults.cell0774=1);
+        NO_COMBAT_PUSH(C1PFSetShort(bad.defaults.pathWords,0x38a,509));
+        assert(ActorMapConsumeState(&held,level.time,0)&&ActorMapChangedCombatTravelGoal(&held));
+        ActorMapStageCritical(&held,held.mapPath.frame+1);
+        assert(ActorMapHeldTravelGoal(&held)&&!ActorMapSelectedPath(&held)&&!ActorMapCombatMoving(&held));
+       }
+       level.time=oldTime;pending.mapPath.timeout=0;
+      }
 #undef NO_COMBAT_PUSH
       cod1Sentients[pending.sentientIndex].rawGoal.node0040=1;
       assert(!ActorMapPendingCombatPush(&pending));

@@ -351,7 +351,11 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
      (leaving||entering||(retiredPeer&&a->turretMount.currentTop==1&&a->defaults.allocation.cell0120==2))&&
      (a->mapPath.category!=1||(m->lastCategory258==1&&!m->requestedCategory260));
   const int node=a->combat.active&&a->goal.assigned==1&&!a->positionAssignment&&
-     a->turretMount.currentTop==1&&!a->defaults.cell0774&&
+     /* A RUN may already have queued PUSH 8 on the same visit that
+      * released the peer. Keep only a cleared, expired delay for this
+      * one node change. Motion still requires the physical overlay. */
+     (a->turretMount.currentTop==1||(!a->turretMount.currentTop&&base==2&&
+       m->timer28==211&&entering))&&!a->defaults.cell0774&&
      ((base==1&&m->timer28==100&&tail==2047)||
       /* Both open travel actions can retire a detour on a node write.
        * The old peer is only a trace of that route. It carries no wait. */
@@ -684,7 +688,7 @@ static int ActorMapPendingCombatPush(const cod1ActorRecord_t*a){
     a->goal.assigned==1&&!a->positionAssignment&&a->mapPath.replacement==a->goal.assignment&&
     a->defaults.allocation.cell0120==4&&a->mapPath.category==1&&
     m->lastCategory258==1&&!m->requestedCategory260&&
-    !a->mapPath.timeout&&!a->defaults.cell0774&&!ActorMapYieldState(a)&&
+    !a->defaults.cell0774&&!ActorMapYieldState(a)&&
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)==2047&&ActorMapChangedTravelOwner(a);
 }
 /* A completed travel selection can receive Leave and Enter before
