@@ -183,6 +183,7 @@ static int ActorMapFollowCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapNodeGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapDeathNodeCapture(const cod1ActorLease_t *,C1MapGoalOwner *);
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
+static int ActorCustomCurrent(const cod1ActorRecord_t*);
 static int ActorMapCriticalStopOwner(const cod1ActorRecord_t*);
 static int ActorMapCombatStopped(const cod1ActorRecord_t*);
 static int ActorMapGoalReplaced(const cod1ActorRecord_t*);
@@ -323,14 +324,29 @@ done:
     return ok;
 }
 /* Equal coordinates alone do not identify a repeated node order. */
-static int ActorMapSameTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
+static int ActorMapSameNode(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
                                   const C1PostinitPosition*prior,uint64_t graph){
  const cod1ActorGoalSnapshot_t*old=&a->goal;
  return !next->changed&&old->assigned==1&&next->assigned==1&&old->assignment&&
     next->assignment&&next->assignment-1==old->assignment&&
     !memcmp(&old->node,&next->node,sizeof(next->node))&&!memcmp(old->position,next->position,12)&&
     !memcmp(prior->goal,next->position,12)&&graph&&a->goalGraphReceipt==graph&&
-    !prior->node8&&!prior->node4c&&!a->positionAssignment&&!a->mapPath.kind;
+    !prior->node8&&!prior->node4c&&!a->positionAssignment;
+}
+static int ActorMapSameTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
+                                  const C1PostinitPosition*prior,uint64_t graph){
+ return !a->mapPath.kind&&ActorMapSameNode(a,next,prior,graph);
+}
+/* A custom MAIN can reissue the node that STOP reached before returning
+ * to its base. Keep the PUSH and its original selection. Only a fully
+ * identical, unclaimed destination may advance the route serial. */
+static int ActorMapRepeatCustomNode(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
+                                    const C1PostinitPosition*prior,uint64_t graph){
+ return a->mapPath.kind==1&&a->mapPath.nodeStop&&a->mapPath.goal==a->goal.assignment&&
+    !a->mapPath.replacement&&!a->initialGoalAssignment&&!a->pathGraphReceipt&&
+    !prior->node40&&!prior->path6f4&&!a->mapPath.timeout&&!a->mapPath.singleWait&&
+    !a->mapPath.contact.serial&&!ActorMapYieldState(a)&&
+    ActorMapSameNode(a,next,prior,graph)&&ActorCustomCurrent(a);
 }
 /* The first order retired the route under a claimed cover gait. A
  * repeated order for that exact node must not lose the replacement
@@ -593,6 +609,8 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
         if(mapped==2&&applyPosition){
             cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;
             if(applied.node40==prior.node40&&ActorMapRepeatTravelNode(a,&goal,&prior,node.receipt))
+                a->mapPath.goal=goal.assignment;
+            else if(!applied.node40&&!applied.path6f4&&ActorMapRepeatCustomNode(a,&goal,&prior,node.receipt))
                 a->mapPath.goal=goal.assignment;
             else if(applied.node40==prior.node40&&ActorMapRepeatCoverGoal(a,&goal,&prior,node.receipt))
                 goal.changed=1;

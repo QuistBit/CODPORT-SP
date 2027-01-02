@@ -32,7 +32,7 @@ typedef struct {
  uint64_t serial;
  struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;} combat;
  struct {int currentStack[4],currentTop,mounted,claimedNode40;} turretMount;
- struct {struct {uint64_t serial;} contact;uint64_t goal,replacement,frame,deathSelection,deathGoal;int deathFrom,category,kind,source,timeout,singleWait;} mapPath;
+ struct {struct {uint64_t serial;} contact;uint64_t goal,replacement,frame,deathSelection,deathGoal,nodeStop;int deathFrom,category,kind,source,timeout,singleWait;} mapPath;
  cod1ActorScriptedController_t scriptedController;
  struct {GscEntityRef owner;int pair;} avoidance778,avoidance77c;
  cod1ActorGoalSnapshot_t goal;
@@ -66,6 +66,8 @@ static GscActorGoalRequest request;
 static cod1ActorLease_t lease={{71,21,3},0,0,45};
 static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->combat.active;}
 #define ActorMapYieldState(a) ((a)->avoidance77c.pair)
+static int customCurrent;
+#define ActorCustomCurrent(a) (customCurrent)
 static int C1PFShort(const unsigned char*p,unsigned off){int16_t n;memcpy(&n,p+off,2);return n;}
 static uint32_t C1PFWord(const unsigned char*p,unsigned off){uint32_t n;memcpy(&n,p+off,4);return n;}
 typedef struct {unsigned index;} C1AC14Node;
@@ -308,6 +310,55 @@ static void firstTravelNode(void){
          a->critical.command_count==1&&!a->turretMount.currentTop);
  }
  puts("PASS first node keeps an identical spawn path through a queued critical push");
+}
+static void repeatedCustom(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ C1PostinitPosition prior;
+ cod1ActorLease_t enemy;
+ cod1ActorGoalSnapshot_t next;
+ const int faults[]={0,1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,30};
+ for(unsigned k=0;k<sizeof(faults)/sizeof(*faults);++k){
+  preset(2,0,0,0);
+  request.positional=0;request.node=(GscNodeRef){770,731,6};
+  a->goal.assigned=a->rawGoalCell078f=1;a->goal.node=request.node;
+  memcpy(a->goal.position,source.position,12);
+  memcpy(cod1Sentients->rawGoal.position,source.position,12);
+  a->mapPath.kind=1;a->mapPath.nodeStop=40;a->mapPath.goal=a->goal.assignment;
+  a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_CUSTOM;
+  a->mapPath.frame=a->scriptedController.lastSelectionFrame=27;
+  a->scriptedController.selectionSerial=42;
+  a->pathGraphReceipt=0;a->defaults.pathWords[0x380/4]=a->defaults.pathWords[0x384/4]=0;
+  a->turretMount.currentStack[0]=4;
+  a->turretMount.currentTop=a->critical.top=1;
+  a->turretMount.currentStack[1]=a->critical.stack[1]=10;
+  assert(ActorGoalReadPosition(&lease,&prior,&enemy,0));
+  next=a->goal;++next.assignment;
+  assert(!ActorMapRepeatCustomNode(a,&next,&prior,source.receipt));
+  customCurrent=1;
+  assert(ActorMapRepeatCustomNode(a,&next,&prior,source.receipt));
+  assert(!ActorMapSameTravelNode(a,&next,&prior,source.receipt));
+#define NO_CUSTOM(change) do{cod1ActorRecord_t b=*a;cod1ActorGoalSnapshot_t n=next; \
+ C1PostinitPosition p=prior;change;assert(!ActorMapRepeatCustomNode(&b,&n,&p,source.receipt));}while(0)
+  NO_CUSTOM(b.mapPath.kind=0);NO_CUSTOM(b.mapPath.nodeStop=0);NO_CUSTOM(b.mapPath.goal--);
+  NO_CUSTOM(b.mapPath.replacement++);NO_CUSTOM(b.initialGoalAssignment++);NO_CUSTOM(b.pathGraphReceipt++);
+  NO_CUSTOM(b.mapPath.timeout++);NO_CUSTOM(b.mapPath.singleWait=1);NO_CUSTOM(b.avoidance77c.pair=1);
+  NO_CUSTOM(b.mapPath.contact.serial++);NO_CUSTOM(p.node40++);NO_CUSTOM(p.path6f4++);
+  NO_CUSTOM(p.node8++);NO_CUSTOM(p.node4c++);NO_CUSTOM(b.positionAssignment++);
+  NO_CUSTOM(n.node.index++);NO_CUSTOM(n.node.generation++);NO_CUSTOM(n.node.epoch++);
+  NO_CUSTOM(n.position[0]++);NO_CUSTOM(p.goal[0]++);NO_CUSTOM(n.assignment++);NO_CUSTOM(n.changed++);
+  NO_CUSTOM(b.goalGraphReceipt++);NO_CUSTOM(b.goal.assigned=0);
+#undef NO_CUSTOM
+  fault=faults[k];
+  if(fault){
+   assert(!invoke()&&a->mapPath.goal==7&&a->goal.assignment==7);
+  }else{
+   assert(invoke()&&a->mapPath.goal==8&&a->goal.assignment==8&&!a->goal.changed);
+   assert(a->mapPath.nodeStop==40&&a->scriptedController.selectionSerial==42&&
+      a->mapPath.frame==27&&!a->mapPath.replacement&&!a->pathGraphReceipt);
+  }
+  customCurrent=0;
+ }
+ puts("PASS repeated stopped node in a custom MAIN, retained selection and failed-write rollback");
 }
 static void repeatedTravel(void){
  cod1ActorRecord_t*a=cod1Actors;
@@ -851,7 +902,7 @@ static void deathNode(void){
 int main(void){
  cod1Nodes[731].type=1;
  deathNode();
- firstTravelNode();repeatedTravel();repeatedCover();repeatedCoverStop();pushedGoals();
+ firstTravelNode();repeatedCustom();repeatedTravel();repeatedCover();repeatedCoverStop();pushedGoals();
  vectorGoals();nodeFromFollow();currentPosition();
  int count=0,rejected=0;
  {
@@ -956,7 +1007,7 @@ def main():
     methods += "\n" + get(damage, "ActorDamageExitTravel")
     methods += "\n" + "\n".join(get(goal, name) for name in (
         "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorMapSetDestination",
-        "ActorMapSameTravelNode", "ActorMapRepeatCoverGoal", "ActorMapRepeatTravelNode", "ActorGoalInvoke"))
+        "ActorMapSameNode", "ActorMapSameTravelNode", "ActorMapRepeatCustomNode", "ActorMapRepeatCoverGoal", "ActorMapRepeatTravelNode", "ActorGoalInvoke"))
     graph = (overlay / "g_cod1_node_registry.inc").read_text(encoding="utf-8")
     start = graph.index("cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(")
     types = graph[graph.index("static const char *const cod1NodeClasses"):graph.index("static const char *const cod1NodeTypes")]
