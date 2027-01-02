@@ -39,7 +39,7 @@ typedef struct {
  struct {struct {unsigned nativeEntityFlags;float origin[3];} entity;} nativeData;
  struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],claimedNode40;} turretMount;
  struct {int active,coverRoot;U receipt;GscEntityRef enemy;} combat;
- struct {unsigned pathWords[246],cell0774;} defaults;
+ struct {unsigned pathWords[246],cell0774;struct {int cell0120;} allocation;} defaults;
  struct {U frame,goal,source,directInit,directTree;struct {U serial;} contact;
   U releasedFrame,releasedTree,releasedSlot,releasedSerial,releasedSelection,releasedAux;
   unsigned releasedLeaf;GscEntityRef releasedParent;
@@ -59,7 +59,7 @@ typedef struct {U runtime,catalog,revision;int tick,used;Notify*notify;Clock*nod
 typedef struct {int firstUpdate;unsigned clip;} Record;
 typedef struct {int present,created,updated;U revision,mapSlot,mapRegistration,mapSelection,mapIdentity,resources,runtime,catalog;
  U endOrdinal,endFrame,endSlot,endSelection,endTree,endRegistration,clockSelection;
- unsigned clipNative;Record value;cod1ActorLease_t lease;GscEntityRef parent;} C1NormalRecord;
+ unsigned clipNative;Record value;cod1ActorLease_t lease;GscEntityRef parent;float bindInverse[12];} C1NormalRecord;
 typedef struct {U identity,frame,runtime,catalog;int selected,scripted,poisoned,count,nextNote,tick,gameFrame,open,done;cod1ActorLease_t lease;} C1FaceFrame;
 typedef struct {int now,previousTime,gameFrame;U epoch,session,generation;} cod1ActorReadPhase_t;
 typedef struct {U lease,identity,frame,selection,registration,slot,record,aux;unsigned ordinal,detached;} C1MapQueued;
@@ -1009,7 +1009,7 @@ def source():
         ("map_previous", "ActorMapPrefixFrame"),
         ("map_queued", "ActorMapDisarmedLeaf ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
         ("map_record", "ActorMapQueuedRebind ActorMapDetachedNode ActorMapQueuedPosition ActorMapLinkedNode"),
-        ("scripted_controller", "ActorMapScriptedStack ActorMapScriptedClockOwner ActorMapScriptedGoalPath ActorMapCaptureGoalOwner"),
+        ("scripted_controller", "ActorMapScriptedStack ActorMapSpawnGoalCurrent ActorMapUnlinkedPassenger ActorMapScriptedClockOwner ActorMapScriptedGoalPath ActorMapCaptureGoalOwner"),
         ("map_previous", "ActorMapPreviousOwner ActorMapStageDisarm ActorMapPreviousCommit"),
         ("scripted_controller", "ActorControllerActualCommit"),
         ("map_previous", "ActorMapSequenceExit ActorMapSequenceOwner ActorMapSequencePop"),

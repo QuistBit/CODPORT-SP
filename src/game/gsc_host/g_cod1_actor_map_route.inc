@@ -621,14 +621,18 @@ static int ActorMapScriptedResumeOwner(const cod1ActorLease_t*l,const cod1ActorR
     run->frontier==GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD&&!run->record_present&&
     run->main_receipt&&run->task_serial&&run->actor_serial==l->serial&&ActorRefEqual(&run->entity,&l->entity);
 }
-/* The returning open combat entry has chosen 200 or 202 but has no
- * new MAIN yet. The suspended walk's separation peer still belongs to
- * this actor until 4E187 measures it against the current positions. */
+/* Position is read twice on POP. The first read can still see the
+ * unlinked passenger's suspended search. The second follows open
+ * combat choosing 200 or 202. Neither read can acquire a new peer. */
 static int ActorMapResumingContact(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const C1FaceFrame*f=cod1FaceFrames+l->actorIndex;
  const int action=a->scriptedController.timer28;
- return a->mapPath.contact.serial&&a->combat.active&&a->combat.attempt==level.time&&
-    (action==200||action==202)&&a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
+ return a->mapPath.contact.serial&&a->combat.active&&
+    (a->combat.attempt==level.time?(action==200||action==202):
+     (a->combat.attempt<level.time&&!a->combat.coverRoot&&a->goal.assigned==1&&
+      !a->positionAssignment&&!a->mapPath.replacement&&ActorMapSpawnGoalCurrent(a)&&
+      ActorMapSearchPeerState(a)&&ActorMapContactPeer(l,&a->mapPath.contact)))&&
+    a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
     !a->critical.top&&!a->critical.command_count&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
     f->tick==level.time&&ActorMapReleasedFrame(l,a,f->frame)&&ActorMapScriptedBase(l,a)&&

@@ -612,14 +612,35 @@ static int ActorMapScriptedGoalPath(const cod1ActorRecord_t*a,uint64_t tree,uint
     !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&
     registration&&ActorMapScriptedPush(a,tree,registration);
 }
+static int ActorMapSpawnGoalCurrent(const cod1ActorRecord_t*a){
+ return a->initialGoalAssignment==a->goal.assignment&&a->spawnCompletion.operation&&
+    a->spawnCompletion.serial==a->serial&&a->dynamicTargetApplied==1&&!a->placedTargetApplied;
+}
+/* UNLINK moves an already updated passenger clip into world space.
+ * The old parent and its inverse must both have been retired. A new
+ * prefix cannot use this path to start an unlinked animation. */
+static int ActorMapUnlinkedPassenger(const cod1ActorRecord_t*a,const C1NormalRecord*p){
+ static const float unbound[12]={0};
+ return p&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    (a->turretMount.currentStack[0]==4||
+     (a->turretMount.currentStack[0]==2&&a->combat.active&&a->defaults.allocation.cell0120==4))&&
+    ActorMapSpawnGoalCurrent(a)&&
+    p->value.firstUpdate&&p->updated>=p->created&&p->revision>1&&
+    !p->parent.epoch&&!p->parent.slot&&!p->parent.generation&&
+    !memcmp(p->bindInverse,unbound,sizeof(unbound));
+}
 /* On later frames the queued prefix has already been consumed.
  * The old movement source no longer identifies this actor. Check
  * the clip pinned to this clock before dispatching its next SELECT. */
 static int ActorMapScriptedClockOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,const C1NormalRecord*p){
- return (a->turretMount.currentStack[0]==2||a->turretMount.currentStack[0]==1)&&cod1GenericMapOwner.program&&
+ const int base=a->turretMount.currentStack[0];
+ return cod1GenericMapOwner.program&&
     cod1GenericMapOwner.epoch==l->entity.epoch&&a->scriptedAux.record==FRESH_AUX_OWNED&&
     a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&p&&p->present&&p->revision&&p->mapSlot&&p->mapRegistration&&
     p->mapSelection==a->scriptedController.selectionSerial&&p->mapIdentity==cod1FaceFrames[l->actorIndex].identity&&
+    (base==2||base==1||(base==4&&a->mapPath.contact.serial&&
+      (a->scriptedAux.link==FRESH_LINK_ATTACHED||ActorMapUnlinkedPassenger(a,p))&&
+      ActorMapScriptedPush(a,p->mapIdentity,p->mapRegistration)))&&
     !memcmp(&p->lease,l,sizeof(*l))&&ActorMapScriptedStack(l,a,p->mapIdentity,p->mapRegistration);
 }
 /* A waittill can issue consecutive node commands inside the current
@@ -734,30 +755,50 @@ static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t
     ActorControllerUnrouted(a)&&ActorMapStoredGoal(l,a);
 }
 static int ActorMapContactPeer(const cod1ActorLease_t*,const cod1ActorLease_t*);
-/* The linked gunner retains the Actor already touching it while
- * PUSH 9 suspends state 2. Neither the queued nor the entered 9 is
- * an ordinary movement stack. Recheck both live allocations here
- * without authorizing a new scan or a movement write. */
-static int ActorMapLinkedAimPeer(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+/* A stationary reacquire MAIN retains its search action after ENTER.
+ * The category changes from 2 to 4 before the old MAIN is released.
+ * Routed sidesteps and a new cover claim belong to another visit. */
+static int ActorMapSearchPeerState(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- return l->kind==COD1_ACTOR_LEASE_ACTOR&&l->actorIndex<COD1_ACTOR_CAPACITY&&
-    a==cod1Actors+l->actorIndex&&a->alive&&a->serial==l->serial&&m->actorSerial==l->serial&&
-    ActorRefEqual(&a->owner,&l->entity)&&ActorLeaseValid(l)&&
-    a->scriptedAux.link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a)&&
-    a->turretMount.currentStack[0]==2&&a->combat.active&&!a->combat.coverRoot&&
-    m->timer28==200&&a->defaults.allocation.cell025c==4&&a->defaults.allocation.cell0120==3&&
-    a->goal.assigned==1&&!a->positionAssignment&&!a->mapPath.replacement&&
-    !a->pathGraphReceipt&&!C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)&&
-    ActorMapContactPeer(l,&a->mapPath.contact);
+ return (m->currentSource==GSC_MAP_REACQUIRE||m->currentSource==4)&&
+    ((m->timer28>=203&&m->timer28<=206)||m->timer28==208||m->timer28==210)&&
+    a->defaults.allocation.cell0120==4&&!a->mapPath.kind&&
+    (a->mapPath.push.selection?(!a->mapPath.category&&a->defaults.allocation.cell025c==4):
+      (a->mapPath.category==2&&a->defaults.allocation.cell025c==2))&&
+    a->initialGoalAssignment==a->goal.assignment&&!a->turretMount.claimedNode40&&!a->mapPath.push.heldNode;
+}
+/* An attached shooter or a stopped passenger can still touch a second
+ * Actor when PUSH 9 retires the route. A passenger must retain the INIT
+ * node and the completed PUSH. No branch starts a separation scan. */
+static int ActorMapScriptPeer(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,const C1NormalRecord*record){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(l->kind!=COD1_ACTOR_LEASE_ACTOR||l->actorIndex>=COD1_ACTOR_CAPACITY||
+    a!=cod1Actors+l->actorIndex||!a->alive||a->serial!=l->serial||m->actorSerial!=l->serial||
+    !ActorRefEqual(&a->owner,&l->entity)||!ActorLeaseValid(l)||
+    (a->scriptedAux.link!=FRESH_LINK_ATTACHED&&!ActorMapUnlinkedPassenger(a,record))||!EntityLinkScripted(a)||
+    a->goal.assigned!=1||a->positionAssignment||a->mapPath.replacement||
+    a->pathGraphReceipt||C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)||
+    !ActorMapContactPeer(l,&a->mapPath.contact))return 0;
+ if(a->turretMount.currentStack[0]==2){
+  if(!a->combat.active||a->combat.coverRoot)return 0;
+  if(m->timer28==200)return m->currentSource!=GSC_MAP_REACQUIRE&&
+     a->defaults.allocation.cell025c==4&&a->defaults.allocation.cell0120==3;
+  return ActorMapSearchPeerState(a);
+ }
+ return a->turretMount.currentStack[0]==4&&!a->combat.active&&!a->combat.coverRoot&&a->defaults.allocation.cell025c==4&&
+    m->timer28==500&&a->defaults.allocation.cell0120==2&&a->initialGoalAssignment==a->goal.assignment&&
+    !a->turretMount.claimedNode40&&!a->mapPath.push.heldNode&&!a->mapPath.push.lower&&
+    !a->mapPath.category&&!a->mapPath.kind&&!a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&
+    ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0);
 }
 static int ActorMapScriptedStartDomain(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  const C1NormalRecord*registered){
  /* ENTER 9 clears the route, not the physical separation peer. Only
-  * the live, newly selected combat overlay may carry it to record start
+  * the live, newly selected overlay may carry it to record start
   * and its first STEP. Registration consumes the queued prefix. */
- const int held=a->mapPath.contact.serial&&a->turretMount.currentStack[0]==2&&
-    a->mapPath.push.registration&&
-    (a->scriptedAux.link==FRESH_LINK_UNATTACHED?ActorMapContactHeld(l,a):ActorMapLinkedAimPeer(l,a))&&
+ const int held=a->mapPath.contact.serial&&a->mapPath.push.registration&&
+    (a->scriptedAux.link==FRESH_LINK_UNATTACHED?
+      (a->turretMount.currentStack[0]==2&&ActorMapContactHeld(l,a)):ActorMapScriptPeer(l,a,NULL))&&
     (registered?ActorMapScriptedClockOwner(l,a,registered):
      (a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&
       ActorMapScriptedStack(l,a,cod1FaceFrames[l->actorIndex].identity,0)));
@@ -782,16 +823,17 @@ static int ActorMapFirstRecordGoal(const C1ControllerOperation*o,const cod1Actor
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&
     EntityLinkScripted(a)&&ActorMapScriptedGoal(l,a,0);
 }
-/* The initial node is read again on UPDATE. A linked gunner can
- * still own the same contact after registration and on the one visit
- * that frees the clip. ActorMapRecordGoal checks registration, tree,
+/* The initial node is read again on SELECT and UPDATE. The same
+ * contact can survive registration, unlink and the one visit that
+ * frees the clip. ActorMapRecordGoal checks registration, tree,
  * selection and adjacent end frame before calling this predicate. */
 static int ActorMapInitialRecordGoal(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  const cod1ActorLease_t*l=&o->lease;
  const cod1ActorRecord_t*live=cod1Actors+l->actorIndex;
  if(!a->mapPath.contact.serial&&!o->before->mapPath.contact.serial&&!live->mapPath.contact.serial)
   return ActorMapScriptedGoal(l,a,0);
- if(!a->mapPath.push.registration||memcmp(a,live,sizeof(*a))||!ActorMapLinkedAimPeer(l,live))return 0;
+ if(!a->mapPath.push.registration||memcmp(a,live,sizeof(*a))||!ActorMapScriptPeer(l,live,&o->recordBefore)||
+    !ActorMapScriptedPush(a,o->recordBefore.mapIdentity,o->recordBefore.mapRegistration))return 0;
  if(memcmp(a,o->before,sizeof(*a))){
   /* The provider has returned but the controller still holds its old
    * snapshot. A linked parent moves the child during this call. Accept
@@ -994,16 +1036,18 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
      (a->turretMount.currentStack[1]==9&&!a->pathGraphReceipt):
      (a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&!retarget&&ActorMapCombatStopped(a)));
  /* 4E187 owns separation. An attached shooter can push from its
-  * stationary aim without a preceding stop. Only accept that same
-  * Actor peer on both SELECT images and the live allocation. The
+  * stationary aim or pathless search. Only accept that same Actor
+  * peer on both SELECT images and the live allocation. The
   * checks below verify the outgoing MAIN or its exact ENTER receipt. */
- if(before&&m->currentSource==GSC_MAP_COMBAT&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
+ if(before&&(m->currentSource==GSC_MAP_COMBAT||m->currentSource==GSC_MAP_REACQUIRE)&&
+    a->scriptedAux.link==FRESH_LINK_ATTACHED&&
     (a->mapPath.contact.serial||before->mapPath.contact.serial||cod1Actors[l->actorIndex].mapPath.contact.serial)){
   const cod1ActorRecord_t*live=cod1Actors+l->actorIndex;
   if(writing||m->lastSelectionFrame!=frame-1||memcmp(a,before,sizeof(*a))||
-     memcmp(a,live,sizeof(*a))||!ActorMapLinkedAimPeer(l,live)||
+     memcmp(a,live,sizeof(*a))||!ActorMapScriptPeer(l,live,NULL)||
      (a->mapPath.push.selection?(a->mapPath.category||a->mapPath.kind):
-      (a->turretMount.currentTop||retarget||!ActorMapCombatStationary(a))))return 0;
+      (a->turretMount.currentTop||retarget||
+        !(m->currentSource==GSC_MAP_REACQUIRE?ActorMapCombatSearching(a):ActorMapCombatStationary(a)))))return 0;
  }else if(a->mapPath.contact.serial||(before&&before->mapPath.contact.serial)){
   /* A stopped passenger or a combat walker can still touch a neighbour. */
   const cod1ActorRecord_t*live=cod1Actors+l->actorIndex;

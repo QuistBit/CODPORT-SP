@@ -88,7 +88,7 @@ enum { FRESH_AUX_EMPTY=0,FRESH_AUX_OWNED=1,FRESH_LINK_UNATTACHED=0,FRESH_LINK_AT
 #include "bg_cod1_path_follow.h"
 static int ActorDeathLifetime(const cod1ActorRecord_t*a){return !a->alive;}
 #define ActorCustomDeathPath(a) (assert(0),0)
-static int currentPeer,linkedAimStarts;
+static int currentPeer,linkedAimStarts,linkedStopStarts,linkedSearchStarts,detachedPassengers;
 static int ActorLeaseValid(const cod1ActorLease_t*l){
  if(l->actorIndex)return valid&&currentPeer&&l->actorIndex==1&&l->sentientIndex==3&&
     l->entity.slot==228&&l->entity.generation==22&&l->serial==80;
@@ -162,6 +162,8 @@ typedef struct {
  uint64_t revision,mapSlot,mapRegistration,mapSelection,mapIdentity,resources,runtime,catalog,endFrame;
  cod1ActorLease_t lease;
  struct {int clip,firstUpdate;} value;
+ GscEntityRef parent;
+ float bindInverse[12];
 } C1NormalRecord;
 typedef struct {
  C1NormalRecord *recordPointer,record;
@@ -223,11 +225,6 @@ static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
 
 static int ActorMapCoverQueued(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapRetainedStop(const cod1ActorRecord_t*);
-static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
- return !a->pathGraphReceipt&&a->mapPath.category==2&&
-        (a->scriptedController.timer28==208||a->scriptedController.timer28==210)&&
-        a->defaults.allocation.cell0120==4&&a->mapPath.source==GSC_MAP_REACQUIRE;
-}
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){
  if(a->mapPath.category==1&&(a->scriptedController.timer28==211||a->scriptedController.timer28==215))
@@ -248,8 +245,10 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
 #define ActorCustomResumeSelection(o,a) 0
 #define ActorCustomDomain(o,a) (assert(0),0)
 static int currentLink;
+static int ActorMapContactPeer(const cod1ActorLease_t*,const cod1ActorLease_t*);
 static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
- return currentPeer&&a==cod1Actors+l->actorIndex&&l->serial==a->serial&&a->mapPath.contact.serial==8;
+ return currentPeer&&a==cod1Actors+l->actorIndex&&l->serial==a->serial&&
+     (a->turretMount.currentStack[0]==4?ActorMapContactPeer(l,&a->mapPath.contact):a->mapPath.contact.serial==8);
 }
 static int EntityLinkScripted(const cod1ActorRecord_t*a){
  return a->scriptedAux.link==FRESH_LINK_UNATTACHED||(a->scriptedAux.link==FRESH_LINK_ATTACHED&&currentLink);
@@ -854,9 +853,12 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   BAD_PUSH(a.pathGraphReceipt);C1PFSetShort(path,0x382,3);
   assert(!ActorControllerRecordDomain(&op,&a));C1PFSetShort(path,0x382,4);
  }
- /* A stationary gunner is still touching a second linked Actor.
-  * The consumed stack retains an inactive 8 below the next PUSH. */
- if(aim&&!arrived&&!direct&&a.goal.assigned){
+ /* Aim, a pathless search and a stop can all retain a live peer at
+  * PUSH. The consumed stack can retain an inactive 8. */
+ if((aim||search||(source==1&&base==4))&&!arrived&&!direct&&a.goal.assigned)
+ for(int variant=0;variant<(search?6:aim?1:2);variant++){
+  static const int actions[]={204,203,205,206,208,210};
+  const int spawned=search||variant;
   const cod1ActorRecord_t saved=*cod1Actors,moving=a;
   const uint64_t identity=cod1FaceFrames->identity;
   cod1ActorActualState_t entered=actual;
@@ -866,7 +868,42 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   a.scriptedAux.link=FRESH_LINK_ATTACHED;a.defaults.allocation.cell025c=4;
   a.turretMount.currentStack[1]=entered.stack[1]=COD1_CRITICAL_STATE;
   a.mapPath.contact=(cod1ActorLease_t){{l->entity.epoch,228,22},1,3,80,COD1_ACTOR_LEASE_ACTOR};
-  for(int retired=0;retired<=1;retired++){
+  if(spawned){
+   a.placedTargetApplied=0;a.dynamicTargetApplied=1;
+   a.spawnCompletion.operation=77;a.spawnCompletion.serial=l->serial;
+   a.spawnCompletion.program=op.map.bank.program;
+   a.spawnCompletion.runtime=m->runtime;a.spawnCompletion.catalog=m->catalog;
+   a.goal.assignment=a.mapPath.goal=a.initialGoalAssignment=1;
+  }
+  if(search){
+   a.defaults.allocation.cell025c=2;m->timer28=actions[variant];
+   assert(ActorMapCombatSearching(&a));
+  }
+  if(base==4){
+   a.defaults.allocation.cell025c=7;a.defaults.allocation.cell0120=2;m->timer28=500;
+   currentLink=1;before=*cod1Actors=a;
+   assert(!ActorControllerRecordDomain(&op,&a));
+   currentPeer=1;assert(ActorControllerRecordDomain(&op,&a));
+   currentLink=0;assert(!ActorControllerRecordDomain(&op,&a));currentLink=1;
+   BAD_PUSH(before.mapPath.contact.serial);BAD_PUSH(a.mapPath.contact.serial);
+   BAD_PUSH(cod1Actors->mapPath.contact.serial);BAD_PUSH(cod1Actors->mapPath.category);
+   BAD_PUSH(cod1Actors->pathGraphReceipt);BAD_PUSH(cod1Actors->scriptedController.selectionSerial);
+   BAD_PUSH(cod1Actors->mapPath.frame);BAD_PUSH(op.q.step.frame_generation);
+   assert(ActorControllerScriptStart(&op,&entered,&pending)&&entered.top==1&&entered.stack[1]==9);
+   assert(!a.mapPath.source&&!a.mapPath.frame&&a.mapPath.contact.serial==80);
+   a.turretMount.currentTop=1;a.turretMount.currentStack[1]=9;a.critical.command_count=0;
+   m->force250=0;
+   assert(!ActorControllerRecordDomain(&op,&a));
+   before=*cod1Actors=a;
+   assert(ActorControllerRecordDomain(&op,&a));
+   BAD_PUSH(cod1Actors->mapPath.frame);BAD_PUSH(cod1Actors->mapPath.source);
+   BAD_PUSH(cod1Actors->mapPath.push.selection);BAD_PUSH(cod1Actors->mapPath.push.registration);
+   BAD_PUSH(a.mapPath.contact.serial);BAD_PUSH(cod1Actors->mapPath.contact.serial);
+   a.mapPath.contact.serial=0;assert(!ActorControllerRecordDomain(&op,&a));
+   a=before;a.defaults.allocation.cell025c=4;
+  }else for(int retired=0;retired<=1;retired++){
+   /* The new scripted category is staged before the MAIN cleanup. */
+   if(retired&&search)a.defaults.allocation.cell025c=4;
    before=*cod1Actors=a;
    currentPeer=0;currentLink=1;assert(!ActorControllerRecordDomain(&op,&a));
    currentPeer=1;currentLink=0;assert(!ActorControllerRecordDomain(&op,&a));
@@ -887,7 +924,14 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
    BAD_LINKED(++a.mapPath.contact.serial);BAD_LINKED(++a.mapPath.contact.entity.generation);
    BAD_LINKED(++a.mapPath.contact.entity.epoch);BAD_LINKED(a.scriptedAux.link=FRESH_LINK_UNATTACHED);
    BAD_LINKED(++a.defaults.allocation.cell0120);BAD_LINKED(++a.defaults.allocation.cell025c);
-   BAD_LINKED(++m->timer28);BAD_LINKED(++a.mapPath.category);BAD_LINKED(++a.pathGraphReceipt);
+   if(search){
+    BAD_LINKED(m->timer28=200);BAD_LINKED(m->timer28=202);
+    BAD_LINKED(m->timer28=207);BAD_LINKED(m->timer28=209);BAD_LINKED(m->timer28=211);
+    BAD_LINKED(m->currentSource=GSC_MAP_COMBAT);
+    BAD_LINKED(a.initialGoalAssignment=0);BAD_LINKED(++a.turretMount.claimedNode40);
+    BAD_LINKED(a.defaults.allocation.cell025c=retired?2:4);
+   }else BAD_LINKED(++m->timer28);
+   BAD_LINKED(++a.mapPath.category);BAD_LINKED(++a.pathGraphReceipt);
    BAD_LINKED(++a.combat.coverRoot);BAD_LINKED(++a.combat.receipt);BAD_LINKED(++a.positionAssignment);
    BAD_LINKED(++a.mapPath.frame);BAD_LINKED(++a.mapPath.goal);BAD_LINKED(++a.mapPath.source);
    BAD_LINKED(++a.defaults.pathWords[0x380/4]);BAD_LINKED(++a.turretMount.currentTop);
@@ -908,6 +952,26 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   assert(!ActorMapScriptedStartDomain(l,&a,NULL)&&ActorMapScriptedStartDomain(l,cod1Actors,NULL));
   assert(ActorMapStartPredecessor(&seal,l,cod1Actors,r,&f));
   currentPeer=0;assert(!ActorMapScriptedStartDomain(l,cod1Actors,NULL));currentPeer=1;
+  if(!aim){
+#define BAD_PASSENGER(change) do{change;assert(!ActorMapScriptedStartDomain(l,cod1Actors,NULL));*cod1Actors=a;}while(0)
+   BAD_PASSENGER(cod1Actors->scriptedAux.link=FRESH_LINK_UNATTACHED);
+   BAD_PASSENGER(cod1Actors->mapPath.contact.kind=COD1_ACTOR_LEASE_PLAYER);
+   BAD_PASSENGER(++cod1Actors->mapPath.contact.entity.generation);
+   BAD_PASSENGER(cod1Actors->initialGoalAssignment=0);
+   if(spawned)BAD_PASSENGER(++cod1Actors->spawnCompletion.serial);
+   else BAD_PASSENGER(cod1Actors->placedTargetApplied=0);
+   BAD_PASSENGER(++cod1Actors->defaults.allocation.cell0120);
+   BAD_PASSENGER(++cod1Actors->defaults.allocation.cell025c);
+   BAD_PASSENGER(++cod1Actors->mapPath.push.frame);
+   BAD_PASSENGER(++cod1Actors->mapPath.push.tree);
+   BAD_PASSENGER(++cod1Actors->mapPath.push.selection);
+   BAD_PASSENGER(++cod1Actors->mapPath.push.heldNode);
+   BAD_PASSENGER(++cod1Actors->combat.active);
+   BAD_PASSENGER(++cod1Actors->mapPath.category);
+   BAD_PASSENGER(++cod1Actors->critical.command_count);
+   BAD_PASSENGER(++cod1Actors->pathGraphReceipt);
+#undef BAD_PASSENGER
+  }
   ++r->notify->serial;assert(!ActorMapStartPredecessor(&seal,l,cod1Actors,r,&f));--r->notify->serial;
   {
    C1NormalRecord n={0};
@@ -919,12 +983,19 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
 #define BAD_REGISTERED(x) do{++(x);assert(!ActorMapScriptedStartDomain(l,cod1Actors,&n));--(x);}while(0)
    BAD_REGISTERED(n.mapIdentity);BAD_REGISTERED(n.mapSelection);BAD_REGISTERED(n.lease.serial);
    BAD_REGISTERED(cod1Actors->mapPath.contact.entity.generation);BAD_REGISTERED(cod1Actors->mapPath.contact.serial);
-   BAD_REGISTERED(cod1Actors->scriptedController.timer28);BAD_REGISTERED(cod1Actors->mapPath.push.registration);
+   if(search){
+    cod1Actors->scriptedController.timer28=207;assert(!ActorMapScriptedStartDomain(l,cod1Actors,&n));
+    cod1Actors->scriptedController.timer28=actions[variant];
+   }else BAD_REGISTERED(cod1Actors->scriptedController.timer28);
+   BAD_REGISTERED(cod1Actors->mapPath.push.registration);
    BAD_REGISTERED(cod1Actors->mapPath.push.frame);BAD_REGISTERED(cod1Actors->mapPath.push.selection);
 #undef BAD_REGISTERED
    currentPeer=0;assert(!ActorMapScriptedStartDomain(l,cod1Actors,&n));
    currentPeer=1;currentLink=0;assert(!ActorMapScriptedStartDomain(l,cod1Actors,&n));
    currentLink=1;
+   const cod1ActorRecord_t registered=*cod1Actors;
+   for(int detached=0;detached<=(!aim&&spawned);++detached){
+   *cod1Actors=registered;currentLink=1;
    C1ControllerOperation update=op;
    C1NormalRecord*p=&update.recordBefore;
    update.kind=C1CTRL_UPDATE;update.recordPointerBefore=p;cod1NormalRecords[0]=1;
@@ -969,6 +1040,26 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
    assert(ActorControllerRecordDomain(&update,&a));
    ++update.q.step.frame_generation;update.now+=50;
    assert(ActorControllerRecordDomain(&update,&a));
+   /* UNLINK converts the running record to world space. The contact
+    * predates the clip and must outlive the parent through SELECT,
+    * the remaining updates and release on the next frame. */
+   if(detached){
+    a.scriptedAux.link=FRESH_LINK_UNATTACHED;++a.scriptedAux.revision;
+    before=*cod1Actors=a;currentLink=0;
+    update.kind=C1CTRL_SELECT;
+    assert(ActorControllerRecordDomain(&update,&a));
+    assert(!ActorMapScriptedStartDomain(l,cod1Actors,p));
+    BAD_UPDATE(p->parent.epoch);BAD_UPDATE(p->parent.generation);BAD_UPDATE(p->parent.slot);
+    BAD_UPDATE(p->bindInverse[0]);BAD_UPDATE(p->bindInverse[11]);
+    --p->revision;assert(!ActorControllerRecordDomain(&update,&a));++p->revision;
+    BAD_UPDATE(p->mapSelection);BAD_UPDATE(p->mapIdentity);
+    BAD_UPDATE(before.mapPath.contact.serial);BAD_UPDATE(cod1Actors->mapPath.contact.entity.generation);
+    p->value.firstUpdate=0;assert(!ActorControllerRecordDomain(&update,&a));p->value.firstUpdate=1;
+    p->updated=p->created-1;assert(!ActorControllerRecordDomain(&update,&a));p->updated=p->created;
+    currentPeer=0;assert(!ActorControllerRecordDomain(&update,&a));currentPeer=1;
+    update.kind=C1CTRL_UPDATE;assert(ActorControllerRecordDomain(&update,cod1Actors));
+    ++detachedPassengers;
+   }
    p->endFrame=update.q.step.frame_generation;p->endOrdinal=p->value.clip;p->value.clip=0;
    ++update.q.step.frame_generation;update.now+=50;
    {
@@ -992,8 +1083,45 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
    BAD_UPDATE(cod1FaceFrames->identity);BAD_UPDATE(a.scriptedAux.prefix);
    currentPeer=0;assert(!ActorControllerRecordDomain(&update,&a));currentPeer=1;
 #undef BAD_UPDATE
+   /* The first position read after POP precedes RESUME. The suspended
+    * search and its separation peer still belong to this exact actor. */
+   if(detached&&search){
+    const C1FaceFrame savedFrame=*cod1FaceFrames;
+    const int tick=level.time;
+    level.time=cod1FaceFrames->tick=update.now;
+    cod1FaceFrames->frame=a.mapPath.releasedFrame=update.q.step.frame_generation;
+    a.mapPath.releasedSelection=m->selectionSerial;a.mapPath.releasedTree=p->mapIdentity;
+    a.mapPath.releasedSerial=p->mapRegistration;a.mapPath.releasedSlot=p->mapSlot;
+    a.mapPath.releasedLeaf=p->endOrdinal;
+    a.turretMount.currentTop=a.critical.top=0;m->resumed4=1;a.combat.attempt=op.now;
+    *cod1Actors=a;
+    assert(ActorMapReleasedFrame(l,cod1Actors,cod1FaceFrames->frame));
+    assert(ActorMapResumingContact(l,cod1Actors));
+#define BAD_POP(change) do{change;assert(!ActorMapResumingContact(l,cod1Actors));*cod1Actors=a;}while(0)
+    BAD_POP(++cod1Actors->mapPath.contact.entity.generation);
+    BAD_POP(cod1Actors->mapPath.contact.kind=COD1_ACTOR_LEASE_PLAYER);
+    BAD_POP(++cod1Actors->mapPath.releasedFrame);BAD_POP(++cod1Actors->mapPath.releasedTree);
+    BAD_POP(++cod1Actors->mapPath.releasedSelection);BAD_POP(++cod1Actors->mapPath.push.registration);
+    BAD_POP(++cod1Actors->critical.command_count);BAD_POP(++cod1Actors->turretMount.currentTop);
+    BAD_POP(++cod1Actors->scriptedAux.link);BAD_POP(++cod1Actors->scriptedAux.record);
+    BAD_POP(++cod1Actors->scriptedAux.prefix);BAD_POP(++cod1Actors->initialGoalAssignment);
+    BAD_POP(++cod1Actors->spawnCompletion.serial);BAD_POP(cod1Actors->dynamicTargetApplied=0);
+    BAD_POP(++cod1Actors->placedTargetApplied);BAD_POP(++cod1Actors->positionAssignment);
+    BAD_POP(++cod1Actors->mapPath.replacement);BAD_POP(++cod1Actors->mapPath.kind);
+    BAD_POP(++cod1Actors->defaults.allocation.cell0120);BAD_POP(++cod1Actors->defaults.allocation.cell025c);
+    BAD_POP(++cod1Actors->mapPath.category);BAD_POP(++cod1Actors->mapPath.push.heldNode);
+    BAD_POP(++cod1Actors->combat.coverRoot);BAD_POP(cod1Actors->combat.attempt=level.time);
+    BAD_POP(cod1Actors->scriptedController.timer28=207);BAD_POP(cod1Actors->scriptedController.timer28=209);
+    BAD_POP(cod1Actors->scriptedController.timer28=211);BAD_POP(cod1Actors->scriptedController.timer28=202);
+    currentPeer=0;assert(!ActorMapResumingContact(l,cod1Actors));currentPeer=1;
+    assert(ActorMapResumingContact(l,cod1Actors));
+#undef BAD_POP
+    level.time=tick;*cod1FaceFrames=savedFrame;
+   }
+   }
   }
-  ++linkedAimStarts;currentLink=linked;currentPeer=0;cod1FaceFrames->identity=identity;
+  if(aim)++linkedAimStarts;else if(search)++linkedSearchStarts;else ++linkedStopStarts;
+  currentLink=linked;currentPeer=0;cod1FaceFrames->identity=identity;
   *cod1Actors=saved;before=a=moving;
  }
  /* The combat walk still owns its separation peer at SET(8,9).
@@ -1048,33 +1176,6 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
    currentPeer=0;assert(!ActorMapScriptedStartDomain(l,cod1Actors,&n));
   }
   currentPeer=0;cod1FaceFrames->identity=identity;*cod1Actors=saved;before=a=moving;
- }
- if(source==1&&base==4&&!direct&&!arrived){
-  cod1ActorRecord_t live=*cod1Actors,passenger=a;
-  cod1ActorActualState_t entered=actual;
-  cod1ActorCriticalState_t pending=queue;
-  int link=currentLink;
-  a.scriptedAux.link=FRESH_LINK_ATTACHED;a.mapPath.contact.serial=8;
-  currentLink=1;before=*cod1Actors=a;
-  assert(!ActorControllerRecordDomain(&op,&a));
-  currentPeer=1;assert(ActorControllerRecordDomain(&op,&a));
-  currentLink=0;assert(!ActorControllerRecordDomain(&op,&a));currentLink=1;
-  BAD_PUSH(before.mapPath.contact.serial);BAD_PUSH(a.mapPath.contact.serial);
-  BAD_PUSH(cod1Actors->mapPath.contact.serial);BAD_PUSH(cod1Actors->mapPath.category);
-  BAD_PUSH(cod1Actors->pathGraphReceipt);BAD_PUSH(cod1Actors->scriptedController.selectionSerial);
-  BAD_PUSH(cod1Actors->mapPath.frame);BAD_PUSH(op.q.step.frame_generation);
-  assert(ActorControllerScriptStart(&op,&entered,&pending)&&entered.top==1&&entered.stack[1]==9);
-  assert(!a.mapPath.source&&!a.mapPath.frame&&a.mapPath.contact.serial==8);
-  a.turretMount.currentTop=1;a.turretMount.currentStack[1]=9;a.critical.command_count=0;
-  m->force250=0;
-  assert(!ActorControllerRecordDomain(&op,&a));
-  before=*cod1Actors=a;
-  assert(ActorControllerRecordDomain(&op,&a));
-  BAD_PUSH(cod1Actors->mapPath.frame);BAD_PUSH(cod1Actors->mapPath.source);
-  BAD_PUSH(cod1Actors->mapPath.push.selection);BAD_PUSH(cod1Actors->mapPath.push.registration);
-  BAD_PUSH(a.mapPath.contact.serial);BAD_PUSH(cod1Actors->mapPath.contact.serial);
-  a.mapPath.contact.serial=0;assert(!ActorControllerRecordDomain(&op,&a));
-  currentPeer=0;currentLink=link;*cod1Actors=live;before=a=passenger;
  }
  assert(!memcmp(&before,&a,sizeof(a)));
  assert(ActorControllerScriptStart(&op,&actual,&queue));
@@ -1756,8 +1857,10 @@ static void first_visit(void){
  assert(pushNodeCount==512&&handoffs>0);
  assert(painReplacements[4]==128&&painReplacements[2]==256);
  assert(stopReplacements==384);
- assert(linkedAimStarts==128);
- puts("PASS 128 linked aiming Actors with a live peer at PUSH, ENTER, registration, UPDATE and release");
+ assert(linkedAimStarts==128&&linkedStopStarts==256&&linkedSearchStarts==768);
+ assert(detachedPassengers==896);
+ puts("PASS 896 spawned passengers with a retained peer through unlink, selection, update and release");
+ puts("PASS 128 linked gunners, 768 pathless searches and 256 stopped passengers with a peer at PUSH, ENTER, registration, UPDATE and release");
  puts("PASS 128 goal and 256 combat injury replacements preserving the base action and ownership");
  puts("PASS 512 moving and arrived combat routes reassigned between a scripted PUSH and ENTER 9");
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
@@ -2176,7 +2279,7 @@ def main():
                function(route, "ActorMapFirstGoal")]
     initial.extend(function(selection, name) for name in (
         "ActorMapCriticalStopOwner", "ActorMapStopGait", "ActorMapStopShape", "ActorMapStopped", "ActorMapRetainedStop",
-        "ActorMapCombatStationary", "ActorMapCoverTravel", "ActorMapCoverOwner", "ActorMapCoverFiring", "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving", "ActorMapCombatStopped", "ActorMapGoalReplaced", "ActorMapSearchStop",
+        "ActorMapCombatStationary", "ActorMapCoverTravel", "ActorMapCoverOwner", "ActorMapCoverFiring", "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving", "ActorMapCombatStopped", "ActorMapGoalReplaced", "ActorMapSearchStop", "ActorMapCombatSearching",
         "ActorMapChangedTravelOwner", "ActorMapChangedTravelShape", "ActorMapChangedTravelSelection",
         "ActorMapChangedCombatTravelOwner", "ActorMapChangedCombatTravelGoal",
         "ActorMapChangedTravelGoal", "ActorMapHeldTravelGoal", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
@@ -2205,8 +2308,8 @@ def main():
     path_step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     clear.append(function(path_step, "ActorMapContactPeer"))
     code = code.replace("@SCRIPTED@", "\n".join(clear) + "\n" + "\n".join(function(controller, name) for name in (
-        "ActorMapScriptedBase", "ActorMapScriptedStack", "ActorMapScriptedClockOwner",
-        "ActorControllerFreshDomain", "ActorMapRevisedCrewNode", "ActorMapScriptedGoal", "ActorMapLinkedAimPeer", "ActorMapScriptedStartDomain",
+        "ActorMapScriptedBase", "ActorMapScriptedStack", "ActorMapSpawnGoalCurrent", "ActorMapUnlinkedPassenger", "ActorMapScriptedClockOwner",
+        "ActorControllerFreshDomain", "ActorMapRevisedCrewNode", "ActorMapScriptedGoal", "ActorMapSearchPeerState", "ActorMapScriptPeer", "ActorMapScriptedStartDomain",
         "ActorMapFirstRecordGoal", "ActorMapInitialRecordGoal", "ActorMapRecordGoal", "ActorCustomGroundPush", "ActorCustomCoverPush", "ActorMapTravelPushNode", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
         "ActorMapRouteEnter", "ActorMapStoppedPassengerGoal", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback", "ActorControllerScriptStart")) + "\n" +
